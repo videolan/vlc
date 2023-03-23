@@ -1057,6 +1057,24 @@ static int ParseMicroDvd( vlc_object_t *p_obj, subs_properties_t *p_props,
     return VLC_SUCCESS;
 }
 
+/* TextAtNextCue
+ *  Tells whether psz_line, the first non-blank line read after one or more
+ *  blank lines, starts the next cue: either it is a timing line, or it is
+ *  a line the timing scan would skip (the SubRip cue number) followed by a
+ *  timing line.
+ */
+static bool TextAtNextCue( text_t *txt, const char *psz_line,
+                           int (*pf_parse_timing)(subtitle_t *, const char *) )
+{
+    subtitle_t cue;
+
+    if( pf_parse_timing( &cue, psz_line ) == VLC_SUCCESS )
+        return true;
+
+    return txt->i_line < txt->i_line_count &&
+           pf_parse_timing( &cue, txt->line[txt->i_line] ) == VLC_SUCCESS;
+}
+
 /* ParseSubRipSubViewer
  *  Format SubRip
  *      n
@@ -1096,22 +1114,34 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
         }
     }
 
-    /* Now read text until an empty line */
+    /* Now read text until an empty line separating this cue from the next */
     size_t i_old = 0;
     psz_text = NULL;
     for( ;; )
     {
         const char *s = TextGetLine( txt );
-        size_t i_len;
+        size_t i_blank = 0;
 
-        i_len = s ? strlen( s ) : 0;
-        if( i_len == 0 )
+        /* Blank lines end the cue only at end of file or right before the
+         * next cue: some files use them as line breaks within the cue text,
+         * not only as cue separators (#27950) */
+        while( s != NULL && *s == '\0' )
         {
+            i_blank++;
+            s = TextGetLine( txt );
+        }
+
+        if( s == NULL ||
+            ( i_blank > 0 && TextAtNextCue( txt, s, pf_parse_timing ) ) )
+        {
+            if( s != NULL )
+                TextPreviousLine( txt );
             p_subtitle->psz_text = psz_text;
             return VLC_SUCCESS;
         }
 
-        void *r_text = realloc( psz_text, i_old + i_len + 1 + 1 );
+        size_t i_len = strlen( s );
+        void *r_text = realloc( psz_text, i_old + i_blank + i_len + 1 + 1 );
         if( unlikely( r_text == NULL ) )
         {
             free( psz_text );
@@ -1119,6 +1149,8 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
         }
         psz_text = r_text;
 
+        memset( &psz_text[i_old], '\n', i_blank );
+        i_old += i_blank;
         memcpy( &psz_text[i_old], s, i_len );
         psz_text[i_old + i_len + 0] = '\n';
         psz_text[i_old + i_len + 1] = '\0';
