@@ -202,4 +202,7 @@ struct mc_api
     int (*release_out_ts)(mc_api *, int i_index, int64_t i_ts_ns);
 };
 
+char* MediaCodec_GetName(vlc_object_t *p_obj, vlc_fourcc_t codec,
+                         const char *psz_mime, int profile, int *p_quirks);
+
 #endif
