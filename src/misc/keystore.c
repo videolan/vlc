@@ -26,6 +26,7 @@
 #include <vlc_dialog.h>
 #include <vlc_keystore.h>
 #include <vlc_modules.h>
+#include <vlc_strings.h>
 #include <vlc_url.h>
 #include <vlc_interrupt.h>
 #include "../libvlc.h"
@@ -362,6 +363,9 @@ vlc_credential_clean(vlc_credential *p_credential)
     if (p_credential->i_entries_count > 0)
         vlc_keystore_release_entries(p_credential->p_entries,
                                      p_credential->i_entries_count);
+    if (p_credential->i_bearer_entries_count > 0)
+        vlc_keystore_release_entries(p_credential->p_bearer_entries,
+                                     p_credential->i_bearer_entries_count);
     if (p_credential->p_keystore)
         vlc_keystore_release(p_credential->p_keystore);
 
@@ -500,6 +504,156 @@ vlc_credential_get(vlc_credential *p_credential, vlc_object_t *p_parent,
         }
     }
     return is_credential_valid(p_credential) ? 0 : -ENOENT;
+}
+
+static bool
+bearer_realm_matches(const vlc_keystore_entry *p_entry, const char *psz_realm)
+{
+    const char *psz_entry_realm = p_entry->ppsz_values[KEY_REALM];
+    return psz_realm == NULL || psz_entry_realm == NULL
+        || strcmp(psz_entry_realm, psz_realm) == 0;
+}
+
+static bool
+bearer_has_scope(vlc_keystore *p_keystore, const char *ppsz_values[KEY_MAX],
+                 const char *psz_realm, const char *psz_scope,
+                 const vlc_keystore_entry *p_token)
+{
+    ppsz_values[KEY_SCOPE] = psz_scope;
+
+    vlc_keystore_entry *p_entries;
+    unsigned int i_count = vlc_keystore_find(p_keystore, ppsz_values,
+                                             &p_entries);
+    bool b_found = false;
+    for (unsigned int i = 0; i < i_count && !b_found; ++i)
+        b_found = bearer_realm_matches(&p_entries[i], psz_realm)
+               && p_entries[i].i_secret_len == p_token->i_secret_len
+               && memcmp(p_entries[i].p_secret, p_token->p_secret,
+                         p_token->i_secret_len) == 0;
+    if (i_count > 0)
+        vlc_keystore_release_entries(p_entries, i_count);
+    return b_found;
+}
+
+static bool
+bearer_find(vlc_credential *p_credential, vlc_keystore *p_keystore,
+            const char *ppsz_values[KEY_MAX], bool b_unscoped)
+{
+    const char *psz_realm = p_credential->psz_realm;
+    const char *const *ppsz_scopes = p_credential->ppsz_scopes;
+    const size_t i_scopes = b_unscoped ? 0 : p_credential->i_scopes;
+
+    ppsz_values[KEY_SCOPE] = i_scopes > 0 ? ppsz_scopes[0] : NULL;
+
+    vlc_keystore_entry *p_entries;
+    unsigned int i_count = vlc_keystore_find(p_keystore, ppsz_values,
+                                             &p_entries);
+    for (unsigned int i = 0; i < i_count; ++i)
+    {
+        vlc_keystore_entry *p_entry = &p_entries[i];
+        if (p_entry->i_secret_len == 0
+         || p_entry->p_secret[p_entry->i_secret_len - 1] != '\0'
+         || (b_unscoped && p_entry->ppsz_values[KEY_SCOPE] != NULL)
+         || !bearer_realm_matches(p_entry, psz_realm))
+            continue;
+
+        size_t j = 1;
+        while (j < i_scopes
+            && bearer_has_scope(p_keystore, ppsz_values, psz_realm,
+                                ppsz_scopes[j], p_entry))
+            ++j;
+        if (j < i_scopes)
+            continue;
+
+        if (p_credential->i_bearer_entries_count > 0)
+            vlc_keystore_release_entries(p_credential->p_bearer_entries,
+                                         p_credential->i_bearer_entries_count);
+        p_credential->p_bearer_entries = p_entries;
+        p_credential->i_bearer_entries_count = i_count;
+        p_credential->psz_token = (const char *)p_entry->p_secret;
+        return true;
+    }
+    if (i_count > 0)
+        vlc_keystore_release_entries(p_entries, i_count);
+    return false;
+}
+
+static bool
+bearer_find_realm(vlc_credential *p_credential, vlc_keystore *p_keystore,
+                  const char *ppsz_values[KEY_MAX])
+{
+    return bearer_find(p_credential, p_keystore, ppsz_values, false)
+        || (p_credential->i_scopes > 0
+         && bearer_find(p_credential, p_keystore, ppsz_values, true));
+}
+
+static bool
+bearer_lookup(vlc_credential *p_credential, vlc_keystore *p_keystore,
+              const char *ppsz_values[KEY_MAX])
+{
+    if (bearer_find_realm(p_credential, p_keystore, ppsz_values))
+        return true;
+    if (ppsz_values[KEY_REALM] == NULL)
+        return false;
+    ppsz_values[KEY_REALM] = NULL;
+    return bearer_find_realm(p_credential, p_keystore, ppsz_values);
+}
+
+static char *
+bearer_values_init(const vlc_url_t *p_url, const char *psz_realm,
+                   char psz_port[21], const char *ppsz_values[KEY_MAX])
+{
+    if (vlc_ascii_strcasecmp(p_url->psz_protocol, "https") != 0)
+        return NULL;
+
+    char *psz_host = strdup(p_url->psz_host);
+    if (psz_host == NULL)
+        return NULL;
+    for (char *p = psz_host; *p != '\0'; ++p)
+        *p = vlc_ascii_tolower(*p);
+
+    ppsz_values[KEY_PROTOCOL] = "https";
+    ppsz_values[KEY_SERVER] = psz_host;
+    ppsz_values[KEY_PORT] = protocol_set_port(p_url, psz_port)
+                          ? psz_port : NULL;
+    ppsz_values[KEY_REALM] = psz_realm;
+    ppsz_values[KEY_AUTHTYPE] = "Bearer";
+    return psz_host;
+}
+
+#undef vlc_credential_get_bearer
+int
+vlc_credential_get_bearer(vlc_credential *p_credential, vlc_object_t *p_parent)
+{
+    assert(p_credential && p_parent);
+    const vlc_url_t *p_url = p_credential->p_url;
+
+    if (!is_url_valid(p_url))
+    {
+        msg_Err(p_parent, "vlc_credential_get_bearer: invalid url");
+        return -EINVAL;
+    }
+
+    p_credential->psz_token = NULL;
+
+    vlc_keystore *p_memory = get_memory_keystore(p_parent);
+    if (p_memory == NULL)
+        return -ENOENT;
+
+    char psz_port[21];
+    const char *ppsz_values[KEY_MAX] = { 0 };
+    char *psz_host = bearer_values_init(p_url, p_credential->psz_realm,
+                                        psz_port, ppsz_values);
+    if (psz_host == NULL)
+        return -ENOENT;
+
+    bool b_found = bearer_lookup(p_credential, p_memory, ppsz_values);
+    free(psz_host);
+    if (!b_found)
+        return -ENOENT;
+
+    p_credential->b_from_keystore = true;
+    return 0;
 }
 
 #undef vlc_credential_store
