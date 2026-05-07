@@ -35,6 +35,7 @@
 #include <vlc_keystore.h>
 #include <vlc_plugin.h>
 #include <vlc_url.h>
+#include <vlc_vector.h>
 
 #include "connmgr.h"
 #include "resource.h"
@@ -152,6 +153,23 @@ static int LiveControl(stream_t *access, int query, va_list args)
     return VLC_SUCCESS;
 }
 
+static size_t SplitScopes(char *str, const char ***restrict tabp)
+{
+    struct VLC_VECTOR(const char *) vec = VLC_VECTOR_INITIALIZER;
+
+    if (str != NULL)
+    {
+        char *save;
+
+        for (char *s = strtok_r(str, " ", &save); s != NULL;
+             s = strtok_r(NULL, " ", &save))
+            if (!vlc_vector_push(&vec, s))
+                break;
+    }
+    *tabp = vec.data;
+    return vec.size;
+}
+
 static int Open(vlc_object_t *obj)
 {
     stream_t *access = (stream_t *)obj;
@@ -197,27 +215,66 @@ static int Open(vlc_object_t *obj)
                                crd.psz_username, crd.psz_password);
     else if (ret == -EINTR)
         goto error;
+    else if (vlc_credential_get_bearer(&crd, obj) == 0)
+        vlc_http_res_set_bearer(sys->resource, crd.psz_token);
 
     ret = VLC_EGENERIC;
 
     int status = vlc_http_res_get_status(sys->resource);
 
+    bool b_bearer_retried = false;
+
     while (status == 401) /* authentication */
     {
-        crd.psz_authtype = "Basic";
         free(psz_realm);
         psz_realm = vlc_http_res_get_basic_realm(sys->resource);
 
-        if (psz_realm == NULL)
-            break;
-        crd.psz_realm = psz_realm;
-        if (vlc_credential_get(&crd, obj, NULL, NULL, _("HTTP authentication"),
-                               _("Please enter a valid login name and "
-                                 "a password for realm %s."), crd.psz_realm) != 0)
+        bool b_progress = false;
+
+        if (!b_bearer_retried)
+            for (unsigned i = 0; !b_progress
+                 && vlc_http_res_has_bearer_challenge(sys->resource, i); i++)
+            {
+                char *psz_bearer_realm =
+                    vlc_http_res_get_bearer_param(sys->resource, i, "realm");
+                char *psz_bearer_scope =
+                    vlc_http_res_get_bearer_param(sys->resource, i, "scope");
+                const char **ppsz_scopes;
+
+                b_bearer_retried = true;
+                crd.psz_realm = psz_bearer_realm;
+                crd.i_scopes = SplitScopes(psz_bearer_scope, &ppsz_scopes);
+                crd.ppsz_scopes = ppsz_scopes;
+                b_progress = vlc_credential_get_bearer(&crd, obj) == 0;
+                if (b_progress)
+                    vlc_http_res_set_bearer(sys->resource, crd.psz_token);
+                free(ppsz_scopes);
+                free(psz_bearer_scope);
+                free(psz_bearer_realm);
+                crd.psz_realm = NULL;
+                crd.ppsz_scopes = NULL;
+                crd.i_scopes = 0;
+            }
+
+        if (!b_progress && psz_realm != NULL)
+        {
+            crd.psz_authtype = "Basic";
+            crd.psz_realm = psz_realm;
+            if (vlc_credential_get(&crd, obj, NULL, NULL,
+                                   _("HTTP authentication"),
+                                   _("Please enter a valid login name and "
+                                     "a password for realm %s."),
+                                   crd.psz_realm) == 0)
+            {
+                vlc_http_res_set_login(sys->resource,
+                                       crd.psz_username, crd.psz_password);
+                b_progress = true;
+            }
+        }
+
+        if (!b_progress)
             break;
 
-        vlc_http_res_set_login(sys->resource,
-                               crd.psz_username, crd.psz_password);
         status = vlc_http_res_get_status(sys->resource);
     }
 
