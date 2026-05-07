@@ -1,5 +1,6 @@
 libvlc_errmsg
 libvlc_clearerr
+libvlc_add_http_auth_token
 libvlc_audio_equalizer_get_amp_at_index
 libvlc_audio_equalizer_get_band_count
 libvlc_audio_equalizer_get_band_frequency

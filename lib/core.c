@@ -28,6 +28,7 @@
 #include <vlc_modules.h>
 #include <vlc/vlc.h>
 
+#include <vlc_keystore.h>
 #include <vlc_interface.h>
 
 #include <stdarg.h>
@@ -131,6 +132,15 @@ void libvlc_set_app_id(libvlc_instance_t *p_i, const char *id,
     var_SetString(p_libvlc, "app-id", id ? id : "");
     var_SetString(p_libvlc, "app-version", version ? version : "");
     var_SetString(p_libvlc, "app-icon-name", icon ? icon : "");
+}
+
+int libvlc_add_http_auth_token(libvlc_instance_t *p_i, const char *origin,
+                               const char *realm, const char *const *scopes,
+                               size_t scope_count, const char *token)
+{
+    return libvlc_InternalHttpBearerStore(p_i->p_libvlc_int, origin, realm,
+                                          scopes, scope_count,
+                                          token) == VLC_SUCCESS ? 0 : -1;
 }
 
 const char * libvlc_get_version(void)
