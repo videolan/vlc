@@ -182,6 +182,28 @@ static const char *check_realm(const char *line, const char *realm)
     return realm;
 }
 
+static const char *check_bearer(const char *line, unsigned index,
+                                const char *param, const char *expected)
+{
+    struct vlc_http_msg *m;
+    char *value;
+
+    m = vlc_http_resp_create(401);
+    assert(m != NULL);
+    assert(vlc_http_msg_add_header(m, "WWW-Authenticate", "%s", line) == 0);
+    value = vlc_http_msg_get_bearer_param(m, index, param);
+    if (expected == NULL)
+        assert(value == NULL);
+    else
+    {
+        assert(value != NULL);
+        assert(!strcmp(value, expected));
+        free(value);
+    }
+    vlc_http_msg_destroy(m);
+    return expected;
+}
+
 int main(void)
 {
     struct vlc_http_msg *m;
@@ -234,6 +256,20 @@ int main(void)
     assert(check_realm("Basic realm=\"Realm is \\\"Hello world!\\\"\"",
                        "Realm is \"Hello world!\""));
     assert(check_realm("Basic", NULL) == NULL);
+
+    assert(check_bearer("Bearer realm=\"media\", scope=\"read write\"", 0,
+                        "scope", "read write"));
+    assert(check_bearer("Bearer scope=video", 0, "scope", "video"));
+    assert(check_bearer("Bearer scope=\"video\", Basic realm=\"kingdom\"", 0,
+                        "realm", NULL) == NULL);
+    assert(check_bearer("Bearer realm=\"a\", Bearer realm=\"b\", scope=\"s\"",
+                        0, "scope", NULL) == NULL);
+    assert(check_bearer("Bearer realm=\"a\", Bearer realm=\"b\", scope=\"s\"",
+                        1, "realm", "b"));
+    assert(check_bearer("Bearer realm=\"a\", Bearer realm=\"b\", scope=\"s\"",
+                        1, "scope", "s"));
+    assert(check_bearer("Bearer realm=\"a\"", 1, "realm", NULL) == NULL);
+    assert(check_bearer("Basic realm=\"kingdom\"", 0, "realm", NULL) == NULL);
 
     m = vlc_http_req_create("PRI", "https", "*", NULL);
     assert(m != NULL);

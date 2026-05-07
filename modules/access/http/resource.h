@@ -56,6 +56,7 @@ struct vlc_http_resource
     char *password;
     char *agent;
     char *referrer;
+    char *bearer;
 };
 
 int vlc_http_res_init(struct vlc_http_resource *,
@@ -99,6 +100,12 @@ block_t *vlc_http_res_read(struct vlc_http_resource *);
 int vlc_http_res_set_login(struct vlc_http_resource *res,
                            const char *username, const char *password);
 char *vlc_http_res_get_basic_realm(struct vlc_http_resource *res);
+bool vlc_http_res_has_bearer_challenge(struct vlc_http_resource *res,
+                                       unsigned index);
+char *vlc_http_res_get_bearer_param(struct vlc_http_resource *res,
+                                    unsigned index, const char *param);
+int vlc_http_res_set_bearer(struct vlc_http_resource *res,
+                            const char *token);
 
 /** @} */
 #endif

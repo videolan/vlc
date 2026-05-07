@@ -60,6 +60,9 @@ vlc_http_res_req(const struct vlc_http_resource *res, void *opaque)
     /* Authentication */
     if (res->username != NULL && res->password != NULL)
         vlc_http_msg_add_creds_basic(req, false, res->username, res->password);
+    else if (res->bearer != NULL)
+        vlc_http_msg_add_header(req, "Authorization", "Bearer %s",
+                                res->bearer);
 
     /* Request context */
     if (res->agent != NULL)
@@ -147,6 +150,7 @@ int vlc_http_res_get_status(struct vlc_http_resource *res)
 
 static void vlc_http_res_deinit(struct vlc_http_resource *res)
 {
+    free(res->bearer);
     free(res->referrer);
     free(res->agent);
     free(res->password);
@@ -205,6 +209,7 @@ int vlc_http_res_init(struct vlc_http_resource *restrict res,
                                                : NULL;
     res->agent = (ua != NULL) ? strdup(ua) : NULL;
     res->referrer = (ref != NULL) ? strdup(ref) : NULL;
+    res->bearer = NULL;
 
     const char *path = url.psz_path;
     if (path == NULL)
@@ -338,8 +343,10 @@ int vlc_http_res_set_login(struct vlc_http_resource *res,
 
     free(res->password);
     free(res->username);
+    free(res->bearer);
     res->username = user;
     res->password = pass;
+    res->bearer = NULL;
 
     if (res->response != NULL && vlc_http_msg_get_status(res->response) == 401)
     {
@@ -356,4 +363,33 @@ char *vlc_http_res_get_basic_realm(struct vlc_http_resource *res)
     if (status != 401)
         return NULL;
     return vlc_http_msg_get_basic_realm(res->response);
+}
+
+bool vlc_http_res_has_bearer_challenge(struct vlc_http_resource *res,
+                                       unsigned index)
+{
+    int status = vlc_http_res_get_status(res);
+    if (status != 401)
+        return false;
+    return vlc_http_msg_has_bearer_challenge(res->response, index);
+}
+
+char *vlc_http_res_get_bearer_param(struct vlc_http_resource *res,
+                                    unsigned index, const char *param)
+{
+    int status = vlc_http_res_get_status(res);
+    if (status != 401)
+        return NULL;
+    return vlc_http_msg_get_bearer_param(res->response, index, param);
+}
+
+int vlc_http_res_set_bearer(struct vlc_http_resource *res, const char *token)
+{
+    char *copy = strdup(token);
+    if (unlikely(copy == NULL))
+        return -1;
+
+    vlc_http_res_set_login(res, NULL, NULL);
+    res->bearer = copy;
+    return 0;
 }

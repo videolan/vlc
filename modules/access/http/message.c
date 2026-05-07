@@ -1005,6 +1005,65 @@ char *vlc_http_msg_get_basic_realm(const struct vlc_http_msg *m)
     return vlc_http_get_token_value(auth, "realm");
 }
 
+static char *vlc_http_get_param_value(const char *value, const char *name)
+{   /* IETF RFC9110 §11.2 */
+    const size_t length = strlen(name);
+
+    while (value != NULL)
+    {
+        size_t len = vlc_http_token_length(value);
+        const char *p = value + len;
+
+        p += strspn(p, " \t"); /* BWS */
+        if (len == 0 || *p != '=')
+            return NULL;
+
+        p++;
+        p += strspn(p, " \t"); /* BWS */
+
+        if (len == length && !strncasecmp(name, value, length))
+        {
+            if (*p == '"')
+                return vlc_http_get_token_value(value, name);
+
+            len = vlc_http_token_length(p);
+            return (len > 0) ? strndup(p, len) : NULL;
+        }
+
+        value = vlc_http_next_token(value);
+    }
+    return NULL;
+}
+
+static const char *vlc_http_msg_get_bearer(const struct vlc_http_msg *m,
+                                           unsigned index)
+{
+    const char *auth = vlc_http_msg_get_token(m, "WWW-Authenticate", "Bearer");
+
+    while (auth != NULL && index-- > 0)
+        auth = vlc_http_get_token(vlc_http_next_token(auth), "Bearer");
+    return auth;
+}
+
+bool vlc_http_msg_has_bearer_challenge(const struct vlc_http_msg *m,
+                                       unsigned index)
+{
+    return vlc_http_msg_get_bearer(m, index) != NULL;
+}
+
+char *vlc_http_msg_get_bearer_param(const struct vlc_http_msg *m,
+                                    unsigned index, const char *param)
+{
+    const char *auth = vlc_http_msg_get_bearer(m, index);
+    if (auth == NULL)
+        return NULL;
+
+    auth += sizeof("Bearer") - 1;
+    auth += strspn(auth, " ");
+
+    return vlc_http_get_param_value(auth, param);
+}
+
 int vlc_http_msg_add_creds_basic(struct vlc_http_msg *m, bool proxy,
                                  const char *username, const char *password)
 {
