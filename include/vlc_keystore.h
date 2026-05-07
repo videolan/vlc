@@ -283,6 +283,23 @@ vlc_credential_get_bearer(vlc_credential *p_credential, vlc_object_t *p_parent);
     vlc_credential_get_bearer(a, VLC_OBJECT(b))
 
 /**
+ * Store a bearer token for an HTTPS origin URL in the per-libvlc memory
+ * keystore.
+ *
+ * The token replaces, scope by scope, any token previously stored for the
+ * same origin and realm. A NULL realm matches any realm and an empty scope
+ * list matches any scope, so a token stored with neither replaces all tokens
+ * of the origin.
+ *
+ * If psz_token is NULL, the matching tokens are removed.
+ */
+VLC_API int
+libvlc_InternalHttpBearerStore(libvlc_int_t *p_libvlc, const char *psz_origin,
+                               const char *psz_realm,
+                               const char *const *ppsz_scopes, size_t i_scopes,
+                               const char *psz_token);
+
+/**
  * @}
  * @defgroup keystore_implementation Implemented by keystore modules
  * @{
