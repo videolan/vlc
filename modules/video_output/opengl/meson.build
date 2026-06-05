@@ -135,6 +135,18 @@ if have_osx
         ],
         'plugin_dir' : 'video_output',
     }
+
+    vlc_modules += {
+        'name' : 'glinterop_cvpx',
+        'sources' : files('interop_cvpx.m'),
+        'link_with' : [libvlc_vtutils],
+        'dependencies' : [
+            gl_common_dep, opengl_dep,
+            frameworks['Foundation'], frameworks['CoreVideo'],
+            frameworks['IOSurface'], frameworks['Metal'],
+        ],
+        'plugin_dir' : 'video_output',
+    }
 endif
 
 # glfilter_draw

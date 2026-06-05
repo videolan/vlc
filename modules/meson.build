@@ -110,6 +110,7 @@ framework_conditions = [
             'CoreGraphics',
             'AVKit',
             'Metal',
+            'IOSurface',
         ],
         'condition': host_system == 'darwin'
     },
