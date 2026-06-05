@@ -115,6 +115,28 @@ vlc_modules += {
     'enabled' : opengles2_dep.found(),
 }
 
+# macOS OpenGL vouts
+if have_osx
+    vlc_modules += {
+        'name' : 'vout_macosx',
+        'sources' : [files('../macosx.m'), opengl_vout_commonsources],
+        'objc_args' : ['-fobjc-arc'],
+        'dependencies' : [gl_plugin_dep, opengl_dep, m_lib, frameworks['Cocoa']],
+        'plugin_dir' : 'video_output',
+    }
+
+    vlc_modules += {
+        'name' : 'caopengllayer',
+        'sources' : [files('../caopengllayer.m'), opengl_vout_commonsources],
+        'objc_args' : ['-fobjc-arc'],
+        'dependencies' : [
+            gl_plugin_dep, opengl_dep, m_lib,
+            frameworks['Cocoa'], frameworks['QuartzCore'],
+        ],
+        'plugin_dir' : 'video_output',
+    }
+endif
+
 # glfilter_draw
 vlc_modules += {
     'name' : 'glfilter_draw',
