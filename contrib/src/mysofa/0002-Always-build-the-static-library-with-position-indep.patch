@@ -1,0 +1,27 @@
+From 3a3ad8ed6a5fd14f83f00969001b8f649f05bd8e Mon Sep 17 00:00:00 2001
+From: Jean-Baptiste Kempf <jb@videolan.org>
+Date: Fri, 18 Dec 2026 15:25:10 +0000
+Subject: [PATCH] Always build the static library with position independent
+ code
+
+The static library is linked into shared objects. Tying
+POSITION_INDEPENDENT_CODE to BUILD_SHARED_LIBS builds the archive
+without -fPIC in a static-only build and overrides any
+CMAKE_POSITION_INDEPENDENT_CODE passed by the caller.
+---
+ src/CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index b580b99..b9e6415 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -81,7 +81,7 @@ endif()
+ set_target_properties(
+   mysofa-static
+   PROPERTIES OUTPUT_NAME mysofa CLEAN_DIRECT_OUTPUT 1 POSITION_INDEPENDENT_CODE
+-                                                      ${BUILD_SHARED_LIBS})
++                                                      ON)
+ set_target_properties( mysofa-static PROPERTIES PUBLIC_HEADER "${public-headers}" )
+ install(TARGETS mysofa-static
+   EXPORT mysofa_exports
