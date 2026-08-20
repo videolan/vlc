@@ -60,6 +60,7 @@ qt: qtbase-everywhere-src-$(QTBASE_VERSION_FULL).tar.xz .sum-qt
 	$(APPLY) $(SRC)/qt/0001-rhi-d3d11-fix-availability-on-Windows-7-with-the-pla.patch
 	$(APPLY) $(SRC)/qt/0001-rhi-d3d11-emulate-constant-buffer-offsetting-if-ther.patch
 	$(APPLY) $(SRC)/qt/0001-rhi-make-QDxgiVSyncService-opt-in-on-Windows-7.patch
+	$(APPLY) $(SRC)/qt/0001-QIORing-win-fix-availability-with-old-MinGW.patch
 	$(MOVE)
 
 ifdef HAVE_WIN32
