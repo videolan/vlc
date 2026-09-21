@@ -1,4 +1,4 @@
-From 860320923375aa88f7909998a1fc5a016b663c35 Mon Sep 17 00:00:00 2001
+From 6150afef4ebc6ec1625cfb5b76d641ba7dafae47 Mon Sep 17 00:00:00 2001
 From: Fatih Uzunoglu <fuzun54@outlook.com>
 Date: Sat, 30 May 2026 18:38:26 +0300
 Subject: [PATCH] rhi: d3d11: emulate constant buffer offsetting if there is no
@@ -18,10 +18,10 @@ with VMWare drivers).
  2 files changed, 94 insertions(+), 8 deletions(-)
 
 diff --git a/src/gui/rhi/qrhid3d11.cpp b/src/gui/rhi/qrhid3d11.cpp
-index 5053559959f..a30a632133c 100644
+index a0d42f95a0a..88599c8f544 100644
 --- a/src/gui/rhi/qrhid3d11.cpp
 +++ b/src/gui/rhi/qrhid3d11.cpp
-@@ -359,12 +359,12 @@ bool QRhiD3D11::create(QRhi::Flags flags)
+@@ -363,12 +363,12 @@ bool QRhiD3D11::create(QRhi::Flags flags)
              // still not support this D3D_FEATURE_LEVEL_11_1 feature. (e.g.
              // because it only does 11_0)
              if (!features.ConstantBufferOffsetting) {
@@ -35,7 +35,7 @@ index 5053559959f..a30a632133c 100644
              }
          } else {
              static const char *msg = "D3D11 smoke test: Failed to query D3D11_FEATURE_D3D11_OPTIONS";
-@@ -424,6 +424,10 @@ void QRhiD3D11::destroy()
+@@ -434,6 +434,10 @@ void QRhiD3D11::destroy()
  
      clearShaderCache();
  
@@ -46,7 +46,7 @@ index 5053559959f..a30a632133c 100644
      if (ofr.tsDisjointQuery) {
          ofr.tsDisjointQuery->Release();
          ofr.tsDisjointQuery = nullptr;
-@@ -2585,9 +2589,57 @@ static inline uint clampedResourceCount(uint startSlot, int countSlots, uint max
+@@ -2774,9 +2778,57 @@ static inline uint clampedResourceCount(uint startSlot, int countSlots, uint max
      return countSlots;
  }
  
@@ -99,13 +99,13 @@ index 5053559959f..a30a632133c 100644
 +}
 +
 +#define SETUBUFBATCH(stagePrefixL, stagePrefixU, stageIdx) \
-     if (srbD->stagePrefixL##UniformBufferBatches.present) { \
-         const QD3D11ShaderResourceBindings::StageUniformBufferBatches &batches(srbD->stagePrefixL##UniformBufferBatches); \
+     if (allResourceBatches.stagePrefixL##UniformBufferBatches.present) { \
+         const QD3D11ShaderResourceBindings::StageUniformBufferBatches &batches(allResourceBatches.stagePrefixL##UniformBufferBatches); \
 +        if (!doNotUseConstantBufferOffsetting) { \
          for (int i = 0, ie = batches.ubufs.batches.count(); i != ie; ++i) { \
              const uint count = clampedResourceCount(batches.ubufs.batches[i].startBinding, \
                                                      batches.ubufs.batches[i].resources.count(), \
-@@ -2611,6 +2663,12 @@ static inline uint clampedResourceCount(uint startSlot, int countSlots, uint max
+@@ -2800,6 +2852,12 @@ static inline uint clampedResourceCount(uint startSlot, int countSlots, uint max
                                                     batches.ubufsizes.batches[i].resources.constData()); \
                  } \
              } \
@@ -118,7 +118,7 @@ index 5053559959f..a30a632133c 100644
          } \
      }
  
-@@ -2655,12 +2713,12 @@ void QRhiD3D11::bindShaderResources(QD3D11ShaderResourceBindings *srbD,
+@@ -2846,12 +2904,12 @@ void QRhiD3D11::bindShaderResources(QD3D11CommandBuffer *cbD,
  {
      UINT offsets[QD3D11CommandBuffer::MAX_DYNAMIC_OFFSET_COUNT];
  
@@ -137,7 +137,7 @@ index 5053559959f..a30a632133c 100644
  
      if (!offsetOnlyChange) {
          SETSAMPLERBATCH(vs, VS)
-@@ -5090,6 +5148,29 @@ bool QD3D11SwapChain::newColorBuffer(const QSize &size, DXGI_FORMAT format, DXGI
+@@ -5354,6 +5412,29 @@ bool QD3D11SwapChain::newColorBuffer(const QSize &size, DXGI_FORMAT format, DXGI
      return true;
  }
  
@@ -168,19 +168,19 @@ index 5053559959f..a30a632133c 100644
  {
      if (dcompDevice)
 diff --git a/src/gui/rhi/qrhid3d11_p.h b/src/gui/rhi/qrhid3d11_p.h
-index 44ad7017d9f..cc5b91efa8b 100644
+index 3c4fc43df76..582691044f7 100644
 --- a/src/gui/rhi/qrhid3d11_p.h
 +++ b/src/gui/rhi/qrhid3d11_p.h
-@@ -705,6 +705,8 @@ public:
-                      quint32 instanceCount, quint32 firstIndex,
-                      qint32 vertexOffset, quint32 firstInstance) override;
+@@ -815,6 +815,8 @@ public:
+     void drawIndexedIndirect(QRhiCommandBuffer *cb, QRhiBuffer *indirectBuffer,
+                              quint32 indirectBufferOffset, quint32 drawCount, quint32 stride) override;
  
 +    ID3D11Buffer * emulatedOffsetScratchBuffer(uint stageIndex, uint slot);
 +
      void debugMarkBegin(QRhiCommandBuffer *cb, const QByteArray &name) override;
      void debugMarkEnd(QRhiCommandBuffer *cb) override;
      void debugMarkMsg(QRhiCommandBuffer *cb, const QByteArray &msg) override;
-@@ -773,10 +775,13 @@ public:
+@@ -888,10 +890,13 @@ public:
      IDCompositionDevice *dcompDevice = nullptr;
      bool supportsAllowTearing = false;
      bool useLegacySwapchainModel = false;
@@ -195,5 +195,5 @@ index 44ad7017d9f..cc5b91efa8b 100644
          int vsHighestActiveVertexBufferBinding = -1;
          bool vsHasIndexBufferBound = false;
 -- 
-2.55.0
+2.56.1
 
