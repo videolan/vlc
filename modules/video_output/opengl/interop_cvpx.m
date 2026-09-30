@@ -380,6 +380,9 @@ Open(struct vlc_gl_interop *interop)
     return VLC_SUCCESS;
 
 error:
+#if TARGET_OS_IPHONE
+    CFRelease(priv->cache);
+#endif
     free(priv);
     return VLC_EGENERIC;
 }
