@@ -26,6 +26,8 @@
 # include "config.h"
 #endif
 
+#include <stdatomic.h>
+
 #include <vlc_common.h>
 #include <vlc_filter.h>
 #include <vlc_plugin.h>
@@ -883,6 +885,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
 {
     @public
     filter_t *converter;
+    atomic_bool isPictureInPictureActive;
 }
     @property (nonatomic, readonly, weak) VLCView *window;
     @property (nonatomic, readonly) vout_display_t *vd;
@@ -902,6 +905,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     - (void)attachHDRMetadataFromFormat:(const video_format_t *)format
                           toPixelBuffer:(CVPixelBufferRef)pixelBuffer
                           API_AVAILABLE(ios(11.0));
+    - (void)pictureInPictureStateChanged:(BOOL)isActive;
 @end
 
 @implementation VLCSampleBufferDisplay
@@ -1107,6 +1111,13 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
                               (__bridge CFDataRef)data,
                               kCVAttachmentMode_ShouldPropagate);
     }
+}
+
+- (void)pictureInPictureStateChanged:(BOOL)isActive {
+    atomic_store(&isPictureInPictureActive, isActive);
+
+    msg_Dbg(_vd, "picture in picture %s",
+            isActive ? "started" : "stopped");
 }
 
 - (void)close {
@@ -1432,9 +1443,23 @@ static int PlacementChanged(vout_display_t *vd, const vout_display_place_t *plac
     return VLC_SUCCESS;
 }
 
+static void PipControllerStateChanged( void *opaque, bool is_active )
+{
+    VLCSampleBufferDisplay *sys = (__bridge VLCSampleBufferDisplay *)opaque;
+
+    [sys pictureInPictureStateChanged:is_active];
+}
+
 static pip_controller_t * CreatePipController( vout_display_t *vd, void *cbs_opaque )
 {
     pip_controller_t *pip_controller = vlc_object_create(vd, sizeof(pip_controller_t));
+
+    static const struct pip_controller_display_callbacks display_cbs = {
+        PipControllerStateChanged
+    };
+
+    pip_controller->display_cbs = &display_cbs;
+    pip_controller->display_opaque = cbs_opaque;
 
     module_t **mods;
     ssize_t total = vlc_module_match("pictureinpicture", NULL, false, &mods, NULL);

@@ -36,6 +36,10 @@ struct pip_controller_operations {
     int (*close)(pip_controller_t *);
 };
 
+struct pip_controller_display_callbacks {
+    void (*state_changed)(void *opaque, bool is_active);
+};
+
 struct pip_controller_media_callbacks {
     void (*play)(void* opaque);
     void (*pause)(void* opaque);
@@ -54,6 +58,9 @@ struct pip_controller_t
 
     const struct pip_controller_operations *ops;
     const struct pip_controller_media_callbacks *media_cbs;
+
+    const struct pip_controller_display_callbacks *display_cbs;
+    void               *display_opaque;
 };
 
 #endif // VLC_PIP_CONTROLLER_H

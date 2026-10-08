@@ -56,6 +56,16 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
 
 @implementation VLCPictureInPictureController
 
+- (void)notifyDisplayStateChanged:(BOOL)isActive {
+    const struct pip_controller_display_callbacks *displayCallbacks =
+        _pipcontroller->display_cbs;
+
+    if (!displayCallbacks || !displayCallbacks->state_changed)
+        return;
+
+    displayCallbacks->state_changed(_pipcontroller->display_opaque, isActive);
+}
+
 - (instancetype)initWithPipController:(pip_controller_t *)pipcontroller {
     self = [super init];
     if (!self)
@@ -205,6 +215,8 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
      * called each time PiP is activated
      */
     [self invalidatePlaybackState];
+
+    [self notifyDisplayStateChanged:YES];
 }
 
 - (void)pictureInPictureControllerDidStartPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
@@ -213,6 +225,8 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
 }
 
 - (void)pictureInPictureControllerDidStopPictureInPicture:(AVPictureInPictureController *)pictureInPictureController {
+    [self notifyDisplayStateChanged:NO];
+
     if(_stateChangeEventHandler)
         _stateChangeEventHandler(NO);
 }
