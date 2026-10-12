@@ -38,6 +38,7 @@
 
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
+#import <CoreImage/CoreImage.h>
 
 #include "../../codec/vt_utils.h"
 #include "vlc_pip_controller.h"
@@ -199,6 +200,134 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 - (void)dealloc
 {
     CVPixelBufferPoolRelease(_rotationPool);
+}
+@end
+
+#pragma mark - VLCCompositedPixelBufferProvider
+
+@interface VLCCompositedPixelBufferProvider : NSObject
+- (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer;
+@end
+
+@implementation VLCCompositedPixelBufferProvider
+{
+    CVPixelBufferPoolRef _compositionPool;
+}
+
+- (BOOL)_validateCompositionPoolWithBuffer:(CVPixelBufferRef)pixelBuffer
+{
+    if (!_compositionPool)
+        return NO;
+
+    uint32_t poolWidth, poolHeight, poolPixelFormat;
+    uint32_t bufferWidth, bufferHeight, bufferPixelFormat;
+
+    bufferWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+    bufferHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
+    bufferPixelFormat = (uint32_t)CVPixelBufferGetPixelFormatType(pixelBuffer);
+
+    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_compositionPool);
+    if (!poolAttr) {
+        return NO;
+    }
+    CFTypeRef value;
+    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferWidthKey);
+    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
+        || !CFNumberGetValue(value, kCFNumberIntType, &poolWidth)
+        || poolWidth != bufferWidth)
+    {
+        return NO;
+    }
+
+    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferHeightKey);
+    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
+        || !CFNumberGetValue(value, kCFNumberIntType, &poolHeight)
+        || poolHeight != bufferHeight)
+    {
+        return NO;
+    }
+
+    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferPixelFormatTypeKey);
+    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
+        || !CFNumberGetValue(value, kCFNumberIntType, &poolPixelFormat)
+        || poolPixelFormat != bufferPixelFormat)
+    {
+        return NO;
+    }
+
+    return YES;
+}
+
+- (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
+{
+    if (![self _validateCompositionPoolWithBuffer:pixelBuffer]) {
+        CVPixelBufferPoolRelease(_compositionPool);
+        _compositionPool = NULL;
+    }
+
+    if (!_compositionPool) {
+        uint32_t width = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+        uint32_t height = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
+
+        CFTypeRef keys[] = {
+            kCVPixelBufferPixelFormatTypeKey,
+            kCVPixelBufferWidthKey,
+            kCVPixelBufferHeightKey,
+            kCVPixelBufferIOSurfacePropertiesKey,
+            kCVPixelBufferMetalCompatibilityKey,
+#if TARGET_OS_OSX
+            kCVPixelBufferOpenGLCompatibilityKey,
+#elif !defined(TARGET_OS_VISION) || !TARGET_OS_VISION
+            kCVPixelBufferOpenGLESCompatibilityKey,
+#endif
+        };
+
+        CFTypeRef values[] = {
+            (__bridge CFNumberRef)(@(CVPixelBufferGetPixelFormatType(pixelBuffer))),
+            (__bridge CFNumberRef)(@(width)),
+            (__bridge CFNumberRef)(@(height)),
+            (__bridge CFDictionaryRef)@{},
+            kCFBooleanTrue,
+#if !defined(TARGET_OS_VISION) || !TARGET_OS_VISION
+            kCFBooleanTrue
+#endif
+        };
+        _Static_assert(ARRAY_SIZE(keys) == ARRAY_SIZE(values),
+            "Mismatch between keys and values array sizes");
+
+        CFDictionaryRef poolAttr = CFDictionaryCreate(NULL, keys, values, ARRAY_SIZE(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+
+        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_compositionPool);
+        CFRelease(poolAttr);
+        if (status != noErr) {
+            _compositionPool = NULL;
+            return NULL;
+        }
+    }
+
+    CVPixelBufferRef composited;
+    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _compositionPool, &composited);
+    if (status != noErr) {
+        return NULL;
+    }
+    CFDictionaryRef attachments;
+    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+        attachments = CVBufferCopyAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
+    } else {
+        attachments = CVBufferGetAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
+    }
+    if (attachments) {
+        CVBufferSetAttachments(composited, attachments, kCVAttachmentMode_ShouldPropagate);
+        if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+            CFRelease(attachments);
+        }
+    }
+    return composited;
+}
+
+- (void)dealloc
+{
+    CVPixelBufferPoolRelease(_compositionPool);
 }
 @end
 
@@ -503,6 +632,150 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @end
 
 @implementation VLCSampleBufferSubpicture
+
+@end
+
+#pragma mark - VLCSubpictureCompositor
+
+static CGRect ClampRectIntoSize(CGRect rect, CGSize size)
+{
+    if (CGRectGetMaxX(rect) > size.width)
+        rect.origin.x = size.width - CGRectGetWidth(rect);
+    if (CGRectGetMinX(rect) < 0.f)
+        rect.origin.x = 0.f;
+    if (CGRectGetMaxY(rect) > size.height)
+        rect.origin.y = size.height - CGRectGetHeight(rect);
+    if (CGRectGetMinY(rect) < 0.f)
+        rect.origin.y = 0.f;
+    return rect;
+}
+
+@interface VLCSubpictureCompositor : NSObject
+- (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
+                             ontoBuffer:(CVPixelBufferRef)pixelBuffer
+                                  place:(const vout_display_place_t *)place
+                            displaySize:(CGSize)displaySize;
+@end
+
+@implementation VLCSubpictureCompositor
+{
+    VLCCompositedPixelBufferProvider *_bufferProvider;
+    CIContext *_compositingContext;
+}
+
+- (instancetype)init
+{
+    self = [super init];
+    if (self) {
+        _compositingContext = [[CIContext alloc] initWithOptions:@{
+            kCIContextWorkingColorSpace: [NSNull null]
+        }];
+        if (!_compositingContext)
+            return nil;
+    }
+    return self;
+}
+
+- (CIImage *)_imageForRegion:(VLCSampleBufferSubpictureRegion *)region
+                 destination:(CGRect)destination
+{
+    CIImage *image = [CIImage imageWithCGImage:region.image];
+    if (!image)
+        return nil;
+
+    CGRect extent = image.extent;
+    if (CGRectIsEmpty(extent) || CGRectIsInfinite(extent))
+        return nil;
+
+    if (region.alpha < 1.f) {
+        CIFilter *alphaFilter = [CIFilter filterWithName:@"CIColorMatrix"];
+        if (!alphaFilter)
+            return nil;
+        [alphaFilter setValue:image forKey:kCIInputImageKey];
+        [alphaFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:0.f W:region.alpha]
+                       forKey:@"inputAVector"];
+        image = alphaFilter.outputImage;
+        if (!image)
+            return nil;
+    }
+
+    CGAffineTransform transform =
+        CGAffineTransformMakeTranslation(CGRectGetMinX(destination),
+                                         CGRectGetMinY(destination));
+    transform = CGAffineTransformScale(
+        transform,
+        CGRectGetWidth(destination) / CGRectGetWidth(extent),
+        CGRectGetHeight(destination) / CGRectGetHeight(extent)
+    );
+    transform = CGAffineTransformTranslate(transform,
+                                           -CGRectGetMinX(extent),
+                                           -CGRectGetMinY(extent));
+
+    return [image imageByApplyingTransform:transform];
+}
+
+- (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
+                             ontoBuffer:(CVPixelBufferRef)pixelBuffer
+                                  place:(const vout_display_place_t *)place
+                            displaySize:(CGSize)displaySize
+{
+    if (pixelBuffer == NULL || subpicture.regions.count == 0)
+        return NULL;
+
+    if (place->width == 0 || place->height == 0)
+        return NULL;
+
+    CGSize bufferSize = CGSizeMake(CVPixelBufferGetWidth(pixelBuffer),
+                                   CVPixelBufferGetHeight(pixelBuffer));
+    if (bufferSize.width == 0.f || bufferSize.height == 0.f)
+        return NULL;
+
+    CIImage *composition = [CIImage imageWithCVPixelBuffer:pixelBuffer];
+    if (!composition)
+        return NULL;
+
+    const CGFloat horizontalScale = bufferSize.width / place->width;
+    const CGFloat verticalScale = bufferSize.height / place->height;
+    const CGFloat placeBottom = displaySize.height - place->y - place->height;
+
+    BOOL hasCompositedRegion = NO;
+    VLCSampleBufferSubpictureRegion *region;
+    for (region in subpicture.regions) {
+        CGRect backingFrame = region.backingFrame;
+        CGRect destination = CGRectMake(
+            (CGRectGetMinX(backingFrame) - place->x) * horizontalScale,
+            (CGRectGetMinY(backingFrame) - placeBottom) * verticalScale,
+            CGRectGetWidth(backingFrame) * horizontalScale,
+            CGRectGetHeight(backingFrame) * verticalScale
+        );
+        if (CGRectIsEmpty(destination))
+            continue;
+
+        destination = ClampRectIntoSize(destination, bufferSize);
+
+        CIImage *regionImage = [self _imageForRegion:region
+                                         destination:destination];
+        if (!regionImage)
+            continue;
+
+        composition = [regionImage imageByCompositingOverImage:composition];
+        hasCompositedRegion = YES;
+    }
+
+    if (!hasCompositedRegion)
+        return NULL;
+
+    if (!_bufferProvider)
+        _bufferProvider = [VLCCompositedPixelBufferProvider new];
+
+    CVPixelBufferRef composited = [_bufferProvider provideFromBuffer:pixelBuffer];
+    if (!composited)
+        return NULL;
+
+    [_compositingContext render:composition toCVPixelBuffer:composited];
+
+    return composited;
+}
 
 @end
 
