@@ -1159,6 +1159,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     @public
     filter_t *converter;
     atomic_bool isPictureInPictureActive;
+    bool hasLoggedCompositingFailure;
 }
     @property (nonatomic, readonly, weak) VLCView *window;
     @property (nonatomic, readonly) vout_display_t *vd;
@@ -1167,6 +1168,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     @property (nonatomic) VLCSampleBufferSubpictureView *spuView;
     @property (nonatomic) VLCSampleBufferSubpicture *subpicture;
     @property (nonatomic) id<VLCPixelBufferRotationContext> rotationContext;
+    @property (nonatomic) VLCSubpictureCompositor *subpictureCompositor;
     @property (nonatomic) VLCDisplayCriteriaMatcher *displayModeMatcher;
 
     @property (nonatomic, readonly) pip_controller_t *pipcontroller;
@@ -1196,6 +1198,12 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     return _rotationContext;
 }
 
+- (VLCSubpictureCompositor *)subpictureCompositor
+{
+    if (!_subpictureCompositor)
+        _subpictureCompositor = [VLCSubpictureCompositor new];
+    return _subpictureCompositor;
+}
 
 - (instancetype)initWithVoutDisplay:(vout_display_t *)vd
 {
@@ -1389,6 +1397,10 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
 - (void)pictureInPictureStateChanged:(BOOL)isActive {
     atomic_store(&isPictureInPictureActive, isActive);
 
+    self.spuView.hidden = isActive;
+    if (!isActive)
+        [self.spuView drawSubpicture:self.subpicture];
+
     msg_Dbg(_vd, "picture in picture %s",
             isActive ? "started" : "stopped");
 }
@@ -1488,6 +1500,26 @@ static void RenderPicture(vout_display_t *vd, picture_t *pic, vlc_tick_t date) {
         if (rotated) {
             CVPixelBufferRelease(pixelBuffer);
             pixelBuffer = rotated;
+        }
+    }
+
+    if (atomic_load(&sys->isPictureInPictureActive)) {
+        @autoreleasepool {
+            CGSize displaySize = CGSizeMake(vd->cfg->display.width,
+                                            vd->cfg->display.height);
+            CVPixelBufferRef composited =
+                [sys.subpictureCompositor compositeSubpicture:sys.subpicture
+                                                   ontoBuffer:pixelBuffer
+                                                        place:vd->place
+                                                  displaySize:displaySize];
+            if (composited) {
+                CVPixelBufferRelease(pixelBuffer);
+                pixelBuffer = composited;
+            } else if (sys.subpicture.regions.count > 0
+                       && !sys->hasLoggedCompositingFailure) {
+                msg_Warn(vd, "Subpicture compositing failed, rendering without subpictures");
+                sys->hasLoggedCompositingFailure = true;
+            }
         }
     }
 
@@ -1691,11 +1723,11 @@ static void Prepare (vout_display_t *vd, picture_t *pic,
                      const vlc_render_subpicture *subpicture, vlc_tick_t date)
 {
     PrepareDisplay(vd);
+    RenderSubpicture(vd, subpicture);
+
     if (pic) {
         RenderPicture(vd, pic, date);
     }
-
-    RenderSubpicture(vd, subpicture);
 }
 
 static void Display(vout_display_t *vd, picture_t *pic)
