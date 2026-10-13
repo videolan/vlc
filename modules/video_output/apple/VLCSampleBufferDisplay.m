@@ -650,6 +650,20 @@ static CGRect ClampRectIntoSize(CGRect rect, CGSize size)
     return rect;
 }
 
+static bool IsPixelFormatCompositable(OSType pixelFormat)
+{
+    switch (pixelFormat) {
+        case kCVPixelFormatType_32BGRA:
+        case kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange:
+        case kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:
+        case kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange:
+        case kCVPixelFormatType_420YpCbCr10BiPlanarFullRange:
+            return true;
+        default:
+            return false;
+    }
+}
+
 @interface VLCSubpictureCompositor : NSObject
 - (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
                              ontoBuffer:(CVPixelBufferRef)pixelBuffer
@@ -720,6 +734,9 @@ static CGRect ClampRectIntoSize(CGRect rect, CGSize size)
                             displaySize:(CGSize)displaySize
 {
     if (pixelBuffer == NULL || subpicture.regions.count == 0)
+        return NULL;
+
+    if (!IsPixelFormatCompositable(CVPixelBufferGetPixelFormatType(pixelBuffer)))
         return NULL;
 
     if (place->width == 0 || place->height == 0)
