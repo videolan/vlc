@@ -140,8 +140,11 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
         (AVPictureInPictureController *)_avPipController;
     NSObject *observer = self;
     dispatch_async(dispatch_get_main_queue(),^{
+        BOOL wasPictureInPictureActive = avPipController.isPictureInPictureActive;
         avPipController.contentSource = nil;
         [avPipController removeObserver:observer forKeyPath:@"isPictureInPicturePossible"];
+        if (wasPictureInPictureActive && self.stateChangeEventHandler)
+            self.stateChangeEventHandler(NO);
     });
     _avPipController = nil;
 }
