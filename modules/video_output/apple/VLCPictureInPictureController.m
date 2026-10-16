@@ -244,6 +244,14 @@ API_AVAILABLE(ios(15.0), tvos(15.0), macosx(12.0))
         _stateChangeEventHandler(NO);
 }
 
+- (void)pictureInPictureController:(AVPictureInPictureController *)pictureInPictureController
+    failedToStartPictureInPictureWithError:(NSError *)error {
+    [self notifyDisplayStateChanged:NO];
+
+    msg_Warn(_pipcontroller, "Picture in picture failed to start: %s",
+             error.localizedDescription.UTF8String);
+}
+
 #pragma mark - VLCDisplayPictureInPictureControlling
 
 - (void)startPictureInPicture {
