@@ -1176,7 +1176,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     @public
     filter_t *converter;
     atomic_bool isPictureInPictureActive;
-    bool hasLoggedCompositingFailure;
+    atomic_bool hasLoggedCompositingFailure;
 }
     @property (nonatomic, readonly, weak) VLCView *window;
     @property (nonatomic, readonly) vout_display_t *vd;
@@ -1412,6 +1412,8 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
 }
 
 - (void)pictureInPictureStateChanged:(BOOL)isActive {
+    if (isActive)
+        atomic_store(&hasLoggedCompositingFailure, false);
     atomic_store(&isPictureInPictureActive, isActive);
 
     self.spuView.hidden = isActive;
@@ -1533,9 +1535,16 @@ static void RenderPicture(vout_display_t *vd, picture_t *pic, vlc_tick_t date) {
                 CVPixelBufferRelease(pixelBuffer);
                 pixelBuffer = composited;
             } else if (sys.subpicture.regions.count > 0
-                       && !sys->hasLoggedCompositingFailure) {
-                msg_Warn(vd, "Subpicture compositing failed, rendering without subpictures");
-                sys->hasLoggedCompositingFailure = true;
+                       && !atomic_load(&sys->hasLoggedCompositingFailure)) {
+                OSType pixelFormat = CVPixelBufferGetPixelFormatType(pixelBuffer);
+                if (!IsPixelFormatCompositable(pixelFormat)) {
+                    OSType pixelFormatCode = CFSwapInt32HostToBig(pixelFormat);
+                    msg_Warn(vd, "Subpictures not drawn in picture in picture: unsupported pixel format %4.4s",
+                             (const char *)&pixelFormatCode);
+                } else {
+                    msg_Warn(vd, "Subpicture compositing failed, rendering without subpictures");
+                }
+                atomic_store(&sys->hasLoggedCompositingFailure, true);
             }
         }
     }
