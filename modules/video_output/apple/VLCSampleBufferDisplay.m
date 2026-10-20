@@ -664,6 +664,31 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
     }
 }
 
+static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
+{
+    CFTypeRef transferFunction;
+    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+        transferFunction = CVBufferCopyAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey, NULL);
+    } else {
+        transferFunction = CVBufferGetAttachment(pixelBuffer, kCVImageBufferTransferFunctionKey, NULL);
+    }
+    if (transferFunction == NULL)
+        return 1.f;
+
+    CGFloat referenceWhiteSignal = 1.f;
+    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
+            referenceWhiteSignal = 0.58f;
+        else if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
+            referenceWhiteSignal = 0.75f;
+    }
+
+    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
+        CFRelease(transferFunction);
+    }
+    return referenceWhiteSignal;
+}
+
 @interface VLCSubpictureCompositor : NSObject
 - (CVPixelBufferRef)compositeSubpicture:(VLCSampleBufferSubpicture *)subpicture
                              ontoBuffer:(CVPixelBufferRef)pixelBuffer
@@ -692,6 +717,7 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
 
 - (CIImage *)_imageForRegion:(VLCSampleBufferSubpictureRegion *)region
                  destination:(CGRect)destination
+        referenceWhiteSignal:(CGFloat)referenceWhiteSignal
 {
     CIImage *image = [CIImage imageWithCGImage:region.image];
     if (!image)
@@ -701,14 +727,20 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
     if (CGRectIsEmpty(extent) || CGRectIsInfinite(extent))
         return nil;
 
-    if (region.alpha < 1.f) {
-        CIFilter *alphaFilter = [CIFilter filterWithName:@"CIColorMatrix"];
-        if (!alphaFilter)
+    if (region.alpha < 1.f || referenceWhiteSignal < 1.f) {
+        CIFilter *colorMatrixFilter = [CIFilter filterWithName:@"CIColorMatrix"];
+        if (!colorMatrixFilter)
             return nil;
-        [alphaFilter setValue:image forKey:kCIInputImageKey];
-        [alphaFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:0.f W:region.alpha]
-                       forKey:@"inputAVector"];
-        image = alphaFilter.outputImage;
+        [colorMatrixFilter setValue:image forKey:kCIInputImageKey];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:referenceWhiteSignal Y:0.f Z:0.f W:0.f]
+                             forKey:@"inputRVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:referenceWhiteSignal Z:0.f W:0.f]
+                             forKey:@"inputGVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:referenceWhiteSignal W:0.f]
+                             forKey:@"inputBVector"];
+        [colorMatrixFilter setValue:[CIVector vectorWithX:0.f Y:0.f Z:0.f W:region.alpha]
+                             forKey:@"inputAVector"];
+        image = colorMatrixFilter.outputImage;
         if (!image)
             return nil;
     }
@@ -754,6 +786,7 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
     const CGFloat horizontalScale = bufferSize.width / place->width;
     const CGFloat verticalScale = bufferSize.height / place->height;
     const CGFloat placeBottom = displaySize.height - place->y - place->height;
+    const CGFloat referenceWhiteSignal = ReferenceWhiteSignalForBuffer(pixelBuffer);
 
     BOOL hasCompositedRegion = NO;
     VLCSampleBufferSubpictureRegion *region;
@@ -771,7 +804,8 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
         destination = ClampRectIntoSize(destination, bufferSize);
 
         CIImage *regionImage = [self _imageForRegion:region
-                                         destination:destination];
+                                         destination:destination
+                                referenceWhiteSignal:referenceWhiteSignal];
         if (!regionImage)
             continue;
 
