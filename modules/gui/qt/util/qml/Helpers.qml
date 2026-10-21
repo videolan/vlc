@@ -83,6 +83,21 @@ QtObject {
         return Math.round(a / b) * b
     }
 
+    // Returns the smallest multiple of `1 / scale` that is not smaller than `a`.
+    // With the device pixel ratio as `scale`, it returns the smallest size that
+    // spans a whole number of device pixels, so that a texture with that many
+    // pixels can be displayed without stretching.
+    // To use when an item is displayed through a texture, such as a layer or
+    // a `ShaderEffectSource`: both the captured area and the item displaying
+    // the texture should get the aligned size.
+    function alignUpAtScale(a : real, scale : real) : real {
+        // Tolerate floating point error, so that an already aligned value
+        // is not extended by an extra step. 1e-9 is big enough to correct
+        // most floating point errors, and small enough not to introduce
+        // a new error:
+        return Math.ceil(a * scale * (1 - 1e-9)) / scale
+    }
+
     // Currently only supports .25, .5, .75
     function denominatorForFloat(number : real) : int {
         const fraction = number % 1
