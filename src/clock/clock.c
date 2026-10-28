@@ -429,7 +429,6 @@ static void vlc_clock_main_reset(vlc_clock_main_t *main_clock,
     AvgResetAndFill(&main_clock->coeff_avg, ctx->coeff);
 
     main_clock->wait_sync_ref_priority = UINT_MAX;
-    main_clock->pause_date = VLC_TICK_INVALID;
     vlc_cond_broadcast(&main_clock->cond);
 
     if (!switch_contexts)
@@ -866,7 +865,9 @@ vlc_clock_output_start(vlc_clock_t *clock,
     vlc_mutex_assert(&main_clock->lock);
 
     if (clock->last_conversion == VLC_TICK_INVALID)
-        clock->last_conversion = start_date;
+        clock->last_conversion =
+            main_clock->paused && main_clock->pause_date != VLC_TICK_INVALID
+            ? main_clock->pause_date : start_date;
 
     /* Attach to the correct context in case of reset */
     struct vlc_clock_context *context
@@ -1117,9 +1118,7 @@ void vlc_clock_main_ChangePause(vlc_clock_main_t *main_clock, vlc_tick_t now,
         return;
     }
 
-    /* Reset was called before resume from Pause */
-    if (main_clock->pause_date == VLC_TICK_INVALID)
-        return;
+    assert(main_clock->pause_date != VLC_TICK_INVALID);
 
     const vlc_tick_t delay = now - main_clock->pause_date;
 
