@@ -744,18 +744,17 @@ static void Eia608RollUp( eia608_t *h )
     /* Reset current row */
     Eia608ClearScreenRow( h, i_screen, h->cursor.i_row );
 }
-static void Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
+/* Check the odd parity of the pair and follow the data channel of the
+ * control codes. A pair with a parity error is dropped; the pairs that
+ * follow still belong to the current channel. */
+static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
 {
-    /* Check odd parity */
     static const int p4[16] = {
         0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0
     };
     if( p4[d[0] & 0xf] == p4[d[0] >> 4] ||
         p4[d[1] & 0xf] == p4[ d[1] >> 4] )
-    {
-        h->i_channel = -1;
-        return;
-    }
+        return false;
 
     /* */
     const int d1 = d[0] & 0x7f;
@@ -763,6 +762,7 @@ static void Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
         h->i_channel = 1 + ((d1 & 0x08) != 0);
     else if( d1 < 0x10 )
         h->i_channel = 3;
+    return true;
 }
 static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
 {
@@ -1322,9 +1322,10 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
     if( d1 == 0 && d2 == 0 )
         return EIA608_STATUS_DEFAULT;   /* Ignore padding (parity check are sometimes invalid on them) */
 
-    Eia608ParseChannel( h, data );
+    if( !Eia608ParseChannel( h, data ) )
+        return EIA608_STATUS_DEFAULT;
     if( h->i_channel != i_channel_selected )
-        return false;
+        return EIA608_STATUS_DEFAULT;
     //fprintf( stderr, "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC %x %x\n", data[0], data[1] );
 
     if( d1 >= 0x10 )
