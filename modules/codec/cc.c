@@ -1244,7 +1244,11 @@ static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t
     for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
     {
         if( !screen->row_used[i] )
+        {
+            /* the rows after a gap are placed in their own region */
+            b_newregion = !!p_region->p_segments;
             continue;
+        }
 
         text_segment_t *p_segments = Eia608TextLine( screen, i );
         if( p_segments )
