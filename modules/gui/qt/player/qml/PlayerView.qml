@@ -70,7 +70,7 @@ FocusScope {
 
     // Events
 
-    Component.onCompleted: MainCtx.preferHotkeys = true
+    Component.onCompleted: MainCtx.preferHotkeys = Qt.binding(() => !controlBar.menu)
     Component.onDestruction: MainCtx.preferHotkeys = false
 
     Keys.priority: Keys.AfterItem

@@ -75,6 +75,13 @@ T.Popup {
         focus: true
         clip: true
 
+        Keys.onEscapePressed: {
+            if (stackView.depth > 1)
+                trackMenuController.requestBack()
+            else
+                root.close()
+        }
+
         initialItem: TracksListPage {
             trackMenuController: trackMenuController
         }
