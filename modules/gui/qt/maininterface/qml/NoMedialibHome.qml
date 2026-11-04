@@ -43,10 +43,10 @@ FocusScope {
 
         property real spacing: VLCStyle.margin_large
 
-        implicitWidth: orientation === Qt.Vertical ? Math.max(cone.implicitWidth, button.implicitWidth)
-                                                   : cone.implicitWidth + spacing + button.implicitWidth
-        implicitHeight: orientation === Qt.Vertical ? cone.implicitHeight + spacing + button.implicitHeight
-                                                    : cone.implicitHeight
+        implicitWidth: orientation === Qt.Vertical ? Math.max(cone.effectiveImplicitWidth, button.implicitWidth)
+                                                   : cone.effectiveImplicitWidth + spacing + button.implicitWidth
+        implicitHeight: orientation === Qt.Vertical ? cone.effectiveImplicitHeight + spacing + button.implicitHeight
+                                                    : cone.effectiveImplicitHeight
 
         states: [
             State {
@@ -97,9 +97,15 @@ FocusScope {
         Image {
             id: cone
 
-            property real _eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
+            property real _eDPR: MainCtx.effectiveDevicePixelRatio(Window.window) || 1.0
 
-            sourceSize: Qt.size(0, orientation === Qt.Vertical ? VLCStyle.colWidth(1)
+            readonly property real effectiveImplicitWidth: implicitWidth / _eDPR
+            readonly property real effectiveImplicitHeight: implicitHeight / _eDPR
+
+            width: effectiveImplicitWidth
+            height: effectiveImplicitHeight
+
+            sourceSize: Qt.size(0, orientation === Qt.Vertical ? VLCStyle.colWidth(1) * _eDPR
                                                                : button.implicitHeight * 1.618 * _eDPR) // 1.618 = golden ratio approximation
 
             source: MainCtx.useXmasCone() ? "qrc:///logo/vlc48-xmas.png" // TODO: new xmas cone designs
@@ -114,7 +120,7 @@ FocusScope {
                     // want, and we don't want to re-load all images on DPR change. But
                     // in this case we depend on the implicit size, so we should re-load
                     // the image with the updated DPR:
-                    cone._eDPR = MainCtx.effectiveDevicePixelRatio(cone.Window.window)
+                    cone._eDPR = MainCtx.effectiveDevicePixelRatio(cone.Window.window) || 1.0
                 }
             }
         }
