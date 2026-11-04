@@ -772,9 +772,11 @@ static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
     Debug(printf("[TA %d]", i_index));
     h->color = pac2_attribs[i_index].i_color;
     h->font  = pac2_attribs[i_index].i_font;
-    Eia608Cursor( h, 1 );
+    /* A mid-row code occupies a cell, shown as a space with the new
+     * attributes */
+    Eia608Write( h, ' ' );
 
-    return EIA608_STATUS_DEFAULT;
+    return EIA608_STATUS_CHANGED;
 }
 static eia608_status_t Eia608ParseSingle( eia608_t *h, const uint8_t dx )
 {
