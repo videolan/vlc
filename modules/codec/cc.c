@@ -1275,7 +1275,7 @@ static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t
             if( p_region->p_segments == NULL ) /* First segment in the [new] region */
             {
                 p_region->origin.y = (float) i /* start line number */
-                                     / (EIA608_SCREEN_ROWS * FONT_TO_LINE_HEIGHT_RATIO);
+                                     / EIA608_SCREEN_ROWS;
                 p_region->flags |= UPDT_REGION_ORIGIN_Y_IS_RATIO;
             }
             else /* Insert line break between region lines */
