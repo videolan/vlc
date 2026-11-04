@@ -99,7 +99,8 @@ typedef enum
     EIA608_FONT_REGULAR    = 0x00,
     EIA608_FONT_ITALICS    = 0x01,
     EIA608_FONT_UNDERLINE  = 0x02,
-    EIA608_FONT_UNDERLINE_ITALICS = EIA608_FONT_UNDERLINE | EIA608_FONT_ITALICS
+    EIA608_FONT_UNDERLINE_ITALICS = EIA608_FONT_UNDERLINE | EIA608_FONT_ITALICS,
+    EIA608_FONT_FLASH      = 0x04, /* Flash On, until the next PAC or mid-row code */
 } eia608_font_t;
 
 #define EIA608_SCREEN_ROWS 15
@@ -859,7 +860,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
         break;
     case 0x28:  /* Flash on */
         Debug(printf("[FON]"));
-        /* TODO */
+        h->font |= EIA608_FONT_FLASH;
         break;
     case 0x29:  /* Resume direct captionning */
         Debug(printf("[RDC]"));
@@ -1212,6 +1213,11 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
             if(font & EIA608_FONT_UNDERLINE)
             {
                 p_segment->style->i_style_flags |= STYLE_UNDERLINE;
+                p_segment->style->i_features |= STYLE_HAS_FLAGS;
+            }
+            if(font & EIA608_FONT_FLASH)
+            {
+                p_segment->style->i_style_flags |= STYLE_BLINK_FOREGROUND;
                 p_segment->style->i_features |= STYLE_HAS_FLAGS;
             }
 
