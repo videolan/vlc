@@ -1010,6 +1010,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0x7c, 0xc3,0xb7), // division symbol
         E2( 0x7d, 0xc3,0x91), // uppercase N tilde
         E2( 0x7e, 0xc3,0xb1), // lowercase n tilde
+        E3( 0x7f, 0xe2,0x96,0x88), // solid block
         // THIS BLOCK INCLUDES THE 16 EXTENDED (TWO-BYTE) LINE 21 CHARACTERS
         // THAT COME FROM HI BYTE=0x11 AND LOW BETWEEN 0x30 AND 0x3F
         E2( 0x80, 0xc2,0xae), // Registered symbol (R)
