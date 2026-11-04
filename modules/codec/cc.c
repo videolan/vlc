@@ -1323,7 +1323,13 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
         return EIA608_STATUS_DEFAULT;   /* Ignore padding (parity check are sometimes invalid on them) */
 
     if( !Eia608ParseChannel( h, data ) )
+    {
+        /* The dropped pair separates the control codes around it: the next
+         * one is not the redundant copy of the last one */
+        h->last.d1 = 0x00;
+        h->last.d2 = 0x00;
         return EIA608_STATUS_DEFAULT;
+    }
     if( h->i_channel != i_channel_selected )
         return EIA608_STATUS_DEFAULT;
     //fprintf( stderr, "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC %x %x\n", data[0], data[1] );
