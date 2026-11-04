@@ -68,165 +68,30 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     kVLCSampleBufferPixelFlip_V = 1 << 1,
 };
 
-#pragma mark - VLCRotatedPixelBufferProvider
+#pragma mark - VLCPixelBufferProvider
 
-@interface VLCRotatedPixelBufferProvider : NSObject
+@interface VLCPixelBufferProvider : NSObject
 - (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
-                             rotation:(VLCSampleBufferPixelRotation)rotation;
+                                width:(uint32_t)width
+                               height:(uint32_t)height;
 @end
 
-@implementation VLCRotatedPixelBufferProvider
+@implementation VLCPixelBufferProvider
 {
-    CVPixelBufferPoolRef _rotationPool;
+    CVPixelBufferPoolRef _pool;
 }
 
-- (BOOL)_validateRotationPoolWithBuffer:(CVPixelBufferRef)pixelBuffer
-                               rotation:(VLCSampleBufferPixelRotation)rotation
+- (BOOL)_validatePoolWithBuffer:(CVPixelBufferRef)pixelBuffer
+                          width:(uint32_t)width
+                         height:(uint32_t)height
 {
-    if (!_rotationPool)
-        return NO;
-
-    uint32_t poolWidth, poolHeigth, bufferWidth, bufferHeight;
-
-    bufferWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
-    bufferHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
-    if (rotation == kVLCSampleBufferPixelRotation_90CW || rotation == kVLCSampleBufferPixelRotation_90CCW)
-    {
-        uint32_t swap = bufferWidth;
-        bufferWidth = bufferHeight;
-        bufferHeight = swap;
-    }
-
-    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_rotationPool);
-    if (!poolAttr) {
-        return NO;
-    }
-    CFTypeRef value;
-    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferWidthKey);
-    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
-        || !CFNumberGetValue(value, kCFNumberIntType, &poolWidth)
-        || poolWidth != bufferWidth)
-    {
-        return NO;
-    }
-
-    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferHeightKey);
-    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
-        || !CFNumberGetValue(value, kCFNumberIntType, &poolHeigth)
-        || poolHeigth != bufferHeight)
-    {
-        return NO;
-    }
-
-    OSType poolFormat;
-    value = CFDictionaryGetValue(poolAttr, kCVPixelBufferPixelFormatTypeKey);
-    if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
-        || !CFNumberGetValue(value, kCFNumberIntType, &poolFormat)
-        || poolFormat != CVPixelBufferGetPixelFormatType(pixelBuffer))
-    {
-        return NO;
-    }
-
-    return YES;
-}
-
-- (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
-                             rotation:(VLCSampleBufferPixelRotation)rotation
-{
-    if (![self _validateRotationPoolWithBuffer:pixelBuffer rotation:rotation]) {
-        CVPixelBufferPoolRelease(_rotationPool);
-        _rotationPool = NULL;
-    }
-
-    if (!_rotationPool) {
-        bool rotated = rotation == kVLCSampleBufferPixelRotation_90CW || rotation == kVLCSampleBufferPixelRotation_90CCW;
-        uint32_t srcWidth = CVPixelBufferGetWidth(pixelBuffer);
-        uint32_t srcHeight = CVPixelBufferGetHeight(pixelBuffer);
-        uint32_t dstWidth = rotated ? srcHeight : srcWidth;
-        uint32_t dstHeight = rotated ? srcWidth : srcHeight;
-
-        CFTypeRef keys[] = {
-            kCVPixelBufferPixelFormatTypeKey,
-            kCVPixelBufferWidthKey,
-            kCVPixelBufferHeightKey,
-            kCVPixelBufferIOSurfacePropertiesKey,
-            kCVPixelBufferMetalCompatibilityKey,
-#if TARGET_OS_OSX
-            kCVPixelBufferOpenGLCompatibilityKey,
-#elif !defined(TARGET_OS_VISION) || !TARGET_OS_VISION
-            kCVPixelBufferOpenGLESCompatibilityKey,
-#endif
-        };
-
-        CFTypeRef values[] = {
-            (__bridge CFNumberRef)(@(CVPixelBufferGetPixelFormatType(pixelBuffer))),
-            (__bridge CFNumberRef)(@(dstWidth)),
-            (__bridge CFNumberRef)(@(dstHeight)),
-            (__bridge CFDictionaryRef)@{},
-            kCFBooleanTrue,
-#if !defined(TARGET_OS_VISION) || !TARGET_OS_VISION
-            kCFBooleanTrue
-#endif
-        };
-        _Static_assert(ARRAY_SIZE(keys) == ARRAY_SIZE(values),
-            "Mismatch between keys and values array sizes");
-
-        CFDictionaryRef poolAttr = CFDictionaryCreate(NULL, keys, values, ARRAY_SIZE(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-
-        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_rotationPool);
-        CFRelease(poolAttr);
-        if (status != noErr)
-            return NULL;
-    }
-
-    CVPixelBufferRef rotated;
-    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _rotationPool, &rotated);
-    if (status != noErr) {
-        return NULL;
-    }
-    CFDictionaryRef attachments;
-    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
-        attachments = CVBufferCopyAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
-    } else {
-        attachments = CVBufferGetAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
-    }
-    CVBufferSetAttachments(rotated, attachments, kCVAttachmentMode_ShouldPropagate);
-    if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
-        CFRelease(attachments);
-    }
-    return rotated;
-}
-
-- (void)dealloc
-{
-    CVPixelBufferPoolRelease(_rotationPool);
-}
-@end
-
-#pragma mark - VLCCompositedPixelBufferProvider
-
-@interface VLCCompositedPixelBufferProvider : NSObject
-- (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer;
-@end
-
-@implementation VLCCompositedPixelBufferProvider
-{
-    CVPixelBufferPoolRef _compositionPool;
-}
-
-- (BOOL)_validateCompositionPoolWithBuffer:(CVPixelBufferRef)pixelBuffer
-{
-    if (!_compositionPool)
+    if (!_pool)
         return NO;
 
     uint32_t poolWidth, poolHeight, poolPixelFormat;
-    uint32_t bufferWidth, bufferHeight, bufferPixelFormat;
+    uint32_t bufferPixelFormat = (uint32_t)CVPixelBufferGetPixelFormatType(pixelBuffer);
 
-    bufferWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
-    bufferHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
-    bufferPixelFormat = (uint32_t)CVPixelBufferGetPixelFormatType(pixelBuffer);
-
-    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_compositionPool);
+    CFDictionaryRef poolAttr = CVPixelBufferPoolGetPixelBufferAttributes(_pool);
     if (!poolAttr) {
         return NO;
     }
@@ -234,7 +99,7 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     value = CFDictionaryGetValue(poolAttr, kCVPixelBufferWidthKey);
     if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
         || !CFNumberGetValue(value, kCFNumberIntType, &poolWidth)
-        || poolWidth != bufferWidth)
+        || poolWidth != width)
     {
         return NO;
     }
@@ -242,7 +107,7 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
     value = CFDictionaryGetValue(poolAttr, kCVPixelBufferHeightKey);
     if (!value || CFGetTypeID(value) != CFNumberGetTypeID()
         || !CFNumberGetValue(value, kCFNumberIntType, &poolHeight)
-        || poolHeight != bufferHeight)
+        || poolHeight != height)
     {
         return NO;
     }
@@ -259,16 +124,15 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 }
 
 - (CVPixelBufferRef)provideFromBuffer:(CVPixelBufferRef)pixelBuffer
+                                width:(uint32_t)width
+                               height:(uint32_t)height
 {
-    if (![self _validateCompositionPoolWithBuffer:pixelBuffer]) {
-        CVPixelBufferPoolRelease(_compositionPool);
-        _compositionPool = NULL;
+    if (![self _validatePoolWithBuffer:pixelBuffer width:width height:height]) {
+        CVPixelBufferPoolRelease(_pool);
+        _pool = NULL;
     }
 
-    if (!_compositionPool) {
-        uint32_t width = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
-        uint32_t height = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
-
+    if (!_pool) {
         CFTypeRef keys[] = {
             kCVPixelBufferPixelFormatTypeKey,
             kCVPixelBufferWidthKey,
@@ -297,16 +161,16 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
 
         CFDictionaryRef poolAttr = CFDictionaryCreate(NULL, keys, values, ARRAY_SIZE(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 
-        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_compositionPool);
+        OSStatus status = CVPixelBufferPoolCreate(NULL, NULL, poolAttr, &_pool);
         CFRelease(poolAttr);
         if (status != noErr) {
-            _compositionPool = NULL;
+            _pool = NULL;
             return NULL;
         }
     }
 
-    CVPixelBufferRef composited;
-    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _compositionPool, &composited);
+    CVPixelBufferRef providedBuffer;
+    OSStatus status = CVPixelBufferPoolCreatePixelBuffer(NULL, _pool, &providedBuffer);
     if (status != noErr) {
         return NULL;
     }
@@ -317,17 +181,17 @@ typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelFlip) {
         attachments = CVBufferGetAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
     }
     if (attachments) {
-        CVBufferSetAttachments(composited, attachments, kCVAttachmentMode_ShouldPropagate);
+        CVBufferSetAttachments(providedBuffer, attachments, kCVAttachmentMode_ShouldPropagate);
         if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
             CFRelease(attachments);
         }
     }
-    return composited;
+    return providedBuffer;
 }
 
 - (void)dealloc
 {
-    CVPixelBufferPoolRelease(_compositionPool);
+    CVPixelBufferPoolRelease(_pool);
 }
 @end
 
@@ -349,7 +213,7 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 @implementation VLCPixelBufferRotationContextVT
 {
-    VLCRotatedPixelBufferProvider *_bufferProvider;
+    VLCPixelBufferProvider *_bufferProvider;
     VTPixelRotationSessionRef _rotationSession;
 }
 
@@ -401,10 +265,16 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 - (CVPixelBufferRef)rotate:(CVPixelBufferRef)pixelBuffer {
     if (!_bufferProvider)
-        _bufferProvider = [VLCRotatedPixelBufferProvider new];
+        _bufferProvider = [VLCPixelBufferProvider new];
+
+    bool swapsDimensions = _rotation == kVLCSampleBufferPixelRotation_90CW || _rotation == kVLCSampleBufferPixelRotation_90CCW;
+    uint32_t sourceWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+    uint32_t sourceHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
 
     CVPixelBufferRef rotated;
-    rotated = [_bufferProvider provideFromBuffer:pixelBuffer rotation:_rotation];
+    rotated = [_bufferProvider provideFromBuffer:pixelBuffer
+                                           width:swapsDimensions ? sourceHeight : sourceWidth
+                                          height:swapsDimensions ? sourceWidth : sourceHeight];
     if (!rotated)
         return NULL;
 
@@ -437,7 +307,7 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 @implementation VLCPixelBufferRotationContextCI
 {
-    VLCRotatedPixelBufferProvider *_bufferProvider;
+    VLCPixelBufferProvider *_bufferProvider;
     CIContext *_rotationContext;
     CGImagePropertyOrientation _orientation;
 }
@@ -525,10 +395,16 @@ API_AVAILABLE(ios(16.0), tvos(16.0), macosx(13.0))
 
 - (CVPixelBufferRef)rotate:(CVPixelBufferRef)pixelBuffer {
     if (!_bufferProvider)
-        _bufferProvider = [VLCRotatedPixelBufferProvider new];
+        _bufferProvider = [VLCPixelBufferProvider new];
+
+    bool swapsDimensions = _rotation == kVLCSampleBufferPixelRotation_90CW || _rotation == kVLCSampleBufferPixelRotation_90CCW;
+    uint32_t sourceWidth = (uint32_t)CVPixelBufferGetWidth(pixelBuffer);
+    uint32_t sourceHeight = (uint32_t)CVPixelBufferGetHeight(pixelBuffer);
 
     CVPixelBufferRef rotated;
-    rotated = [_bufferProvider provideFromBuffer:pixelBuffer rotation:_rotation];
+    rotated = [_bufferProvider provideFromBuffer:pixelBuffer
+                                           width:swapsDimensions ? sourceHeight : sourceWidth
+                                          height:swapsDimensions ? sourceWidth : sourceHeight];
     if (!rotated)
         return NULL;
 
@@ -698,7 +574,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 
 @implementation VLCSubpictureCompositor
 {
-    VLCCompositedPixelBufferProvider *_bufferProvider;
+    VLCPixelBufferProvider *_bufferProvider;
     CIContext *_compositingContext;
 }
 
@@ -817,9 +693,12 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
         return NULL;
 
     if (!_bufferProvider)
-        _bufferProvider = [VLCCompositedPixelBufferProvider new];
+        _bufferProvider = [VLCPixelBufferProvider new];
 
-    CVPixelBufferRef composited = [_bufferProvider provideFromBuffer:pixelBuffer];
+    CVPixelBufferRef composited =
+        [_bufferProvider provideFromBuffer:pixelBuffer
+                                     width:(uint32_t)CVPixelBufferGetWidth(pixelBuffer)
+                                    height:(uint32_t)CVPixelBufferGetHeight(pixelBuffer)];
     if (!composited)
         return NULL;
 
