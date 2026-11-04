@@ -1037,14 +1037,14 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0x93, 0xc3,0x9a), // capital letter U with acute
         E2( 0x94, 0xc3,0x9c), // capital letter U with diaeresis
         E2( 0x95, 0xc3,0xbc), // lowercase letter U with diaeresis
-        E1( 0x96, 0x27), // apostrophe
+        E3( 0x96, 0xe2,0x80,0x98), // left single quotation mark
         E2( 0x97, 0xc2,0xa1), // inverted exclamation mark
         E1( 0x98, 0x2a), // asterisk
-        E1( 0x99, 0x27), // apostrophe (yes, duped). See CCADI source code.
-        E1( 0x9a, 0x2d), // hyphen-minus
+        E3( 0x99, 0xe2,0x80,0x99), // right single quotation mark
+        E3( 0x9a, 0xe2,0x80,0x94), // em dash
         E2( 0x9b, 0xc2,0xa9), // copyright sign
         E3( 0x9c, 0xe2,0x84,0xa0), // Service mark
-        E1( 0x9d, 0x2e), // Full stop (.)
+        E3( 0x9d, 0xe2,0x80,0xa2), // bullet
         E3( 0x9e, 0xe2,0x80,0x9c), // Quotation mark
         E3( 0x9f, 0xe2,0x80,0x9d), // Quotation mark
         E2( 0xa0, 0xc3,0x80), // uppercase A, grave accent
@@ -1093,10 +1093,10 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0xc9, 0xc3,0xa5), // Lowercase A, ring
         E2( 0xca, 0xc3,0x98), // Uppercase O, slash
         E2( 0xcb, 0xc3,0xb8), // Lowercase o, slash
-        E3( 0xcc, 0xe2,0x8c,0x9c), // Upper left corner
-        E3( 0xcd, 0xe2,0x8c,0x9d), // Upper right corner
-        E3( 0xce, 0xe2,0x8c,0x9e), // Lower left corner
-        E3( 0xcf, 0xe2,0x8c,0x9f), // Lower right corner
+        E3( 0xcc, 0xe2,0x94,0x8c), // box drawings light down and right (upper left corner)
+        E3( 0xcd, 0xe2,0x94,0x90), // box drawings light down and left (upper right corner)
+        E3( 0xce, 0xe2,0x94,0x94), // box drawings light up and right (lower left corner)
+        E3( 0xcf, 0xe2,0x94,0x98), // box drawings light up and left (lower right corner)
 
         E1(0,0)
     };
