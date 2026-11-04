@@ -830,6 +830,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
     case 0x24:  /* Delete to end of row */
         Debug(printf("[DER]"));
         Eia608EraseToEndOfRow( h );
+        i_status = EIA608_STATUS_CHANGED;
         break;
     case 0x25:  /* Rollup 2 */
     case 0x26:  /* Rollup 3 */
