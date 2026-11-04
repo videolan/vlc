@@ -1179,21 +1179,26 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
 
         if(font != prev_font || color != prev_color)
         {
-            EnsureUTF8(psz_text);
-            p_segment->psz_text = strdup(psz_text);
-            psz_text[0] = '\0';
-            p_segment->p_next = text_segment_New( NULL );
-            p_segment = p_segment->p_next;
-            if(!p_segment)
-                return p_segments_head;
-
-            p_segment->style = text_style_Create( STYLE_NO_DEFAULTS );
-            if(!p_segment->style)
+            /* The text so far keeps its style in its own segment; an empty
+             * one takes the new style instead */
+            if(psz_text[0] != '\0')
             {
-                text_segment_Delete(p_segment);
-                return p_segments_head;
+                EnsureUTF8(psz_text);
+                p_segment->psz_text = strdup(psz_text);
+                psz_text[0] = '\0';
+                p_segment->p_next = text_segment_New( NULL );
+                p_segment = p_segment->p_next;
+                if(!p_segment)
+                    return p_segments_head;
+
+                p_segment->style = text_style_Create( STYLE_NO_DEFAULTS );
+                if(!p_segment->style)
+                {
+                    text_segment_Delete(p_segment);
+                    return p_segments_head;
+                }
+                p_segment->style->i_style_flags |= STYLE_MONOSPACED;
             }
-            p_segment->style->i_style_flags |= STYLE_MONOSPACED;
 
             /* start segment with new style */
             if(font & EIA608_FONT_ITALICS)
