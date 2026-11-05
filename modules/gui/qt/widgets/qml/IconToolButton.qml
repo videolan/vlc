@@ -42,6 +42,8 @@ T.ToolButton {
 
     // Settings
 
+    flat: true
+
     padding: 0
 
     enabled: !paintOnly
@@ -98,9 +100,16 @@ T.ToolButton {
 
         enabled: theme.initialized
 
-        color: control.backgroundColor
+        color: (!control.flat || (control.enabled && (control.hovered || control.down)))
+               ? control.backgroundColor : Qt.alpha(control.backgroundColor, 0.0)
 
-        border.color: visualFocus ? theme.visualFocus : theme.border
+        border.color: {
+            if (control.visualFocus)
+                return theme.visualFocus
+            if (!control.flat || (control.enabled && (control.hovered || control.down)))
+                return theme.border
+            return Qt.alpha(theme.border, 0.0)
+        }
 
         radius: control.radius
     }

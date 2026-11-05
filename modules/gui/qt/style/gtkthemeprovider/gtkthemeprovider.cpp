@@ -289,11 +289,6 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
         setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_HOVERED, toolButtonHover);
         setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_PRESSED, toolButtonPressed);
 
-        GdkRGBA toolbuttonbg = GetBgColor(TOOLBUTTON_SELECTOR);
-        toolbuttonbg.alpha = 0.0;
-        setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_NORMAL, toolbuttonbg);
-        setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_DISABLED, toolbuttonbg);
-
         GdkRGBA toolbuttonborder = GetBorderColor(TOOLBUTTON_SELECTOR);
         toolbuttonborder.alpha = 0.0;
         setGtkColor(obj, CS, VQTC_SECTION_DECORATION, VQTC_NAME_BORDER, VQTC_STATE_NORMAL, toolbuttonborder);
