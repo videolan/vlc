@@ -859,9 +859,11 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
             h->cursor.i_row = h->i_row_rollup;
         }
         break;
-    case 0x28:  /* Flash on */
+    case 0x28:  /* Flash on: a spacing attribute, shown as a space */
         Debug(printf("[FON]"));
         h->font |= EIA608_FONT_FLASH;
+        Eia608Write( h, ' ' );
+        i_status = EIA608_STATUS_CHANGED;
         break;
     case 0x29:  /* Resume direct captionning */
         Debug(printf("[RDC]"));
