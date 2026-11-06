@@ -899,10 +899,9 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
         Debug(printf("[ENM]"));
         Eia608EraseScreen( h, false );
         break;
-    case 0x2f: /* End of caption (flip screen if not paint on) */
+    case 0x2f: /* End of caption: flip the memories, pop-on style follows */
         Debug(printf("[EOC]"));
-        if( h->mode != EIA608_MODE_PAINTON )
-            h->i_screen = 1 - h->i_screen;
+        h->i_screen = 1 - h->i_screen;
         h->mode = EIA608_MODE_POPUP;
         h->cursor.i_column = 0;
         h->cursor.i_row = 0;
