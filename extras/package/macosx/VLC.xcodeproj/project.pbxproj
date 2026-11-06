@@ -42,6 +42,7 @@
 		1C3113D71E508C6900D4DD76 /* VLCPopupPanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1C7CB91B1D787E7600388902 /* VLCPopupPanelController.m */; };
 		1C3113D91E508C6900D4DD76 /* VLCSimplePrefsController.m in Sources */ = {isa = PBXBuildFile; fileRef = CCB24D5D0D54BBAE004D780C /* VLCSimplePrefsController.m */; };
 		7A0C6F602C925000008A1D00 /* VLCPreferencesControlHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A0C6F622C925000008A1D00 /* VLCPreferencesControlHelper.m */; };
+		7A0C6F702C925000008A1D00 /* VLCVideoPreferencesController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A0C6F722C925000008A1D00 /* VLCVideoPreferencesController.m */; };
 		7A0C6F632C925000008A1D00 /* VLCAudioPreferencesController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A0C6F652C925000008A1D00 /* VLCAudioPreferencesController.m */; };
 		7A0C6F502C925000008A1D00 /* VLCHotkeyPreferencesController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A0C6F522C925000008A1D00 /* VLCHotkeyPreferencesController.m */; };
 		7A0C6F402C925000008A1D00 /* VLCMediaLibraryFolderManagementController.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A0C6F422C925000008A1D00 /* VLCMediaLibraryFolderManagementController.m */; };
@@ -1069,6 +1070,8 @@
 		CCB24D5E0D54BBAE004D780C /* VLCSimplePrefsController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCSimplePrefsController.h; sourceTree = "<group>"; };
 		7A0C6F612C925000008A1D00 /* VLCPreferencesControlHelper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCPreferencesControlHelper.h; sourceTree = "<group>"; };
 		7A0C6F622C925000008A1D00 /* VLCPreferencesControlHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCPreferencesControlHelper.m; sourceTree = "<group>"; };
+		7A0C6F712C925000008A1D00 /* VLCVideoPreferencesController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCVideoPreferencesController.h; sourceTree = "<group>"; };
+		7A0C6F722C925000008A1D00 /* VLCVideoPreferencesController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCVideoPreferencesController.m; sourceTree = "<group>"; };
 		7A0C6F642C925000008A1D00 /* VLCAudioPreferencesController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCAudioPreferencesController.h; sourceTree = "<group>"; };
 		7A0C6F652C925000008A1D00 /* VLCAudioPreferencesController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCAudioPreferencesController.m; sourceTree = "<group>"; };
 		7A0C6F512C925000008A1D00 /* VLCHotkeyPreferencesController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCHotkeyPreferencesController.h; sourceTree = "<group>"; };
@@ -1475,6 +1478,8 @@
 				6B4D508F1E79781F004479B5 /* VLCHotkeyChangeWindow.m */,
 				7A0C6F612C925000008A1D00 /* VLCPreferencesControlHelper.h */,
 				7A0C6F622C925000008A1D00 /* VLCPreferencesControlHelper.m */,
+				7A0C6F712C925000008A1D00 /* VLCVideoPreferencesController.h */,
+				7A0C6F722C925000008A1D00 /* VLCVideoPreferencesController.m */,
 				7A0C6F642C925000008A1D00 /* VLCAudioPreferencesController.h */,
 				7A0C6F652C925000008A1D00 /* VLCAudioPreferencesController.m */,
 				7A0C6F512C925000008A1D00 /* VLCHotkeyPreferencesController.h */,
@@ -2730,6 +2735,7 @@
 				7D445D8B22032B9200263D34 /* VLCPlayQueueTableView.m in Sources */,
 				1C3113D91E508C6900D4DD76 /* VLCSimplePrefsController.m in Sources */,
 				7A0C6F602C925000008A1D00 /* VLCPreferencesControlHelper.m in Sources */,
+				7A0C6F702C925000008A1D00 /* VLCVideoPreferencesController.m in Sources */,
 				7A0C6F632C925000008A1D00 /* VLCAudioPreferencesController.m in Sources */,
 				7A0C6F502C925000008A1D00 /* VLCHotkeyPreferencesController.m in Sources */,
 				7A0C6F402C925000008A1D00 /* VLCMediaLibraryFolderManagementController.m in Sources */,
