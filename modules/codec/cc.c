@@ -128,7 +128,7 @@ typedef enum
 
 struct eia608_screen // A CC buffer
 {
-    uint8_t characters[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
+    uint8_t characters[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // 0: a cell nothing has addressed
     eia608_color_t colors[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
     eia608_font_t fonts[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // Extra char at the end for a 0
     uint8_t backgrounds[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // eia608_background_t
@@ -640,7 +640,7 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
         screen->row_used[i_row] = false;
         for( int i = 0; i < x; i++ )
         {
-            if( screen->characters[i_row][i] != ' ' ||
+            if( screen->characters[i_row][i] != 0 ||
                 screen->colors[i_row][i] != EIA608_COLOR_DEFAULT ||
                 screen->fonts[i_row][i] != EIA608_FONT_REGULAR ||
                 screen->backgrounds[i_row][i] != EIA608_BACKGROUND_DEFAULT )
@@ -653,7 +653,7 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
 
     for( ; x < EIA608_SCREEN_COLUMNS+1; x++ )
     {
-        screen->characters[i_row][x] = x < EIA608_SCREEN_COLUMNS ? ' ' : '\0';
+        screen->characters[i_row][x] = 0;
         screen->colors[i_row][x] = EIA608_COLOR_DEFAULT;
         screen->fonts[i_row][x] = EIA608_FONT_REGULAR;
         screen->backgrounds[i_row][x] = EIA608_BACKGROUND_DEFAULT;
@@ -740,8 +740,11 @@ static void Eia608Erase( eia608_t *h )
 
     screen = &h->screen[Eia608GetWritingScreenIndex( h )];
 
-    /* FIXME do we need to reset row_used/colors/font ? */
-    screen->characters[i_row][i_column] = ' ';
+    /* The cell is empty again */
+    screen->characters[i_row][i_column] = 0;
+    screen->colors[i_row][i_column] = EIA608_COLOR_DEFAULT;
+    screen->fonts[i_row][i_column] = EIA608_FONT_REGULAR;
+    screen->backgrounds[i_row][i_column] = EIA608_BACKGROUND_DEFAULT;
     Eia608Cursor( h, -1 );
 }
 static void Eia608EraseToEndOfRow( eia608_t *h )
@@ -1323,12 +1326,12 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     psz_text[0] = '\0';
 
     /* The first and the last cell addressed: the indent before the text is
-     * not part of the caption, nor are the free cells after it */
+     * not part of the caption, nor are the empty cells after it */
     i_start = 0;
-    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == ' ' )
+    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == 0 )
         i_start++;
     i_end = EIA608_SCREEN_COLUMNS-1;
-    while( i_end > i_start && p_char[i_end] == ' ' )
+    while( i_end > i_start && p_char[i_end] == 0 )
         i_end--;
 
     /* */
@@ -1348,21 +1351,44 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     /* Ensure we get a monospaced font (required for accurate positioning */
     p_segment->style->i_style_flags |= STYLE_MONOSPACED;
 
+    /* Whether a displayed character other than a space stands before, or
+     * after, a cell within its element: the spaces at the ends of an element
+     * stay in the box as non-breaking ones, which the renderer does not
+     * strip, the ones between characters are regular spaces */
+    bool b_char_before[EIA608_SCREEN_COLUMNS], b_char_after[EIA608_SCREEN_COLUMNS];
+    for( x = 0, b_char_before[0] = false; x < EIA608_SCREEN_COLUMNS; x++ )
+    {
+        if( x > 0 )
+            b_char_before[x] = p_char[x-1] == 0 ? false :
+                               p_char[x-1] == ' ' ? b_char_before[x-1] : true;
+    }
+    for( x = EIA608_SCREEN_COLUMNS - 1, b_char_after[x] = false; x >= 0; x-- )
+    {
+        if( x < EIA608_SCREEN_COLUMNS - 1 )
+            b_char_after[x] = p_char[x+1] == 0 ? false :
+                              p_char[x+1] == ' ' ? b_char_after[x+1] : true;
+    }
+
     for( x = 0; x <= i_end; x++ )
     {
-        /* The indent is written as non-breaking spaces, so that the text
-         * keeps its place, over the video */
-        const bool b_indent = x < i_start;
-        eia608_color_t color = b_indent ? EIA608_COLOR_DEFAULT : p_color[x];
-        eia608_font_t font = b_indent ? EIA608_FONT_REGULAR : p_font[x];
-        uint8_t background = b_indent ? EIA608_BACKGROUND_TRANSPARENT : p_background[x];
+        /* The empty cells, the indent and the gaps between the elements of
+         * the row, are written as non-breaking spaces over the video, so
+         * that the text keeps its place */
+        const bool b_empty = p_char[x] == 0;
+        eia608_color_t color = b_empty ? EIA608_COLOR_DEFAULT : p_color[x];
+        eia608_font_t font = b_empty ? EIA608_FONT_REGULAR : p_font[x];
+        uint8_t background = b_empty ? EIA608_BACKGROUND_TRANSPARENT : p_background[x];
+        uint8_t c = b_empty ? 0x89 : p_char[x];
 
         /* A transparent space shows the video, unless a displayed character
          * touches it and needs the box to stay legible */
-        if( !b_indent && p_char[x] == 0x89 &&
-            !( x > i_start && p_char[x-1] != 0x89 ) &&
-            !( x < i_end && p_char[x+1] != 0x89 ) )
+        if( c == 0x89 && !b_empty &&
+            !( x > 0 && p_char[x-1] != 0 && p_char[x-1] != 0x89 ) &&
+            !( x < i_end && p_char[x+1] != 0 && p_char[x+1] != 0x89 ) )
             background = EIA608_BACKGROUND_TRANSPARENT;
+
+        if( c == ' ' && ( !b_char_before[x] || !b_char_after[x] ) )
+            c = 0x89;
 
         if(font != prev_font || color != prev_color || background != prev_background)
         {
@@ -1423,7 +1449,7 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
             }
         }
 
-        Eia608TextUtf8( utf8, b_indent ? 0x89 : p_char[x] );
+        Eia608TextUtf8( utf8, c );
         CAT( utf8 );
 
         /* */
