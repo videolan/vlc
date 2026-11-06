@@ -1091,7 +1091,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E1( 0xbb, 0x5c), // Backslash
         E1( 0xbc, 0x5e), // Caret
         E1( 0xbd, 0x5f), // Underscore
-        E2( 0xbe, 0xc2,0xa6), // Pipe (broken bar)
+        E1( 0xbe, 0x7c), // Vertical bar
         E1( 0xbf, 0x7e), // Tilde (utf8 code unsure)
         E2( 0xc0, 0xc3,0x84), // Uppercase A, umlaut
         E2( 0xc1, 0xc3,0xa4), // Lowercase A, umlaut
@@ -1100,7 +1100,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
         E2( 0xc4, 0xc3,0x9f), // Esszett (sharp S)
         E2( 0xc5, 0xc2,0xa5), // Yen symbol
         E2( 0xc6, 0xc2,0xa4), // Currency symbol
-        E1( 0xc7, 0x7c), // Vertical bar
+        E2( 0xc7, 0xc2,0xa6), // Broken bar
         E2( 0xc8, 0xc3,0x85), // Uppercase A, ring
         E2( 0xc9, 0xc3,0xa5), // Lowercase A, ring
         E2( 0xca, 0xc3,0x98), // Uppercase O, slash
