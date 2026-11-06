@@ -90,8 +90,25 @@ typedef enum
     EIA608_COLOR_RED = 4,
     EIA608_COLOR_YELLOW = 5,
     EIA608_COLOR_MAGENTA = 6,
-    EIA608_COLOR_USERDEFINED = 7
+    EIA608_COLOR_BLACK = 7, /* Foreground Black, an optional attribute code */
 } eia608_color_t;
+
+/* The background of a cell: a colour, opaque, semi-transparent or
+ * transparent, from the optional attribute codes */
+typedef enum
+{
+    EIA608_BACKGROUND_BLACK   = 0, /* the default */
+    EIA608_BACKGROUND_WHITE   = 1,
+    EIA608_BACKGROUND_GREEN   = 2,
+    EIA608_BACKGROUND_BLUE    = 3,
+    EIA608_BACKGROUND_CYAN    = 4,
+    EIA608_BACKGROUND_RED     = 5,
+    EIA608_BACKGROUND_YELLOW  = 6,
+    EIA608_BACKGROUND_MAGENTA = 7,
+    EIA608_BACKGROUND_SEMI        = 0x08, /* semi-transparent */
+    EIA608_BACKGROUND_TRANSPARENT = 0x10, /* Background Transparent */
+} eia608_background_t;
+#define EIA608_BACKGROUND_DEFAULT EIA608_BACKGROUND_BLACK
 
 typedef enum
 {
@@ -114,6 +131,7 @@ struct eia608_screen // A CC buffer
     uint8_t characters[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
     eia608_color_t colors[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1];
     eia608_font_t fonts[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // Extra char at the end for a 0
+    uint8_t backgrounds[EIA608_SCREEN_ROWS][EIA608_SCREEN_COLUMNS+1]; // eia608_background_t
     int row_used[EIA608_SCREEN_ROWS]; // Any data in row?
 };
 typedef struct eia608_screen eia608_screen;
@@ -177,7 +195,18 @@ static const uint32_t rgi_eia608_colors[] = {
     0xff0000,  // red
     0xffff00,  // yellow
     0xff00ff,  // magenta
-    0xffffff,  // user defined XXX we use white
+    0x000000,  // black
+};
+
+static const uint32_t rgi_eia608_backgrounds[] = {
+    0x000000,  // black
+    0xffffff,  // white
+    0x00ff00,  // green
+    0x0000ff,  // blue
+    0x00ffff,  // cyan
+    0xff0000,  // red
+    0xffff00,  // yellow
+    0xff00ff,  // magenta
 };
 
 typedef struct
@@ -200,6 +229,7 @@ typedef struct
     bool b_text; /* Text mode: the data channel carries text, not captions */
     eia608_color_t color;
     eia608_font_t font;
+    uint8_t background; /* eia608_background_t */
     int i_row_rollup;
 
     /* The control code acted upon in the previous pair: its copy in this
@@ -613,7 +643,8 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
         {
             if( screen->characters[i_row][i] != ' ' ||
                 screen->colors[i_row][i] != EIA608_COLOR_DEFAULT ||
-                screen->fonts[i_row][i] != EIA608_FONT_REGULAR )
+                screen->fonts[i_row][i] != EIA608_FONT_REGULAR ||
+                screen->backgrounds[i_row][i] != EIA608_BACKGROUND_DEFAULT )
             {
                 screen->row_used[i_row] = true;
                 break;
@@ -626,6 +657,7 @@ static void Eia608ClearScreenRowX( eia608_t *h, int i_screen, int i_row, int x )
         screen->characters[i_row][x] = x < EIA608_SCREEN_COLUMNS ? ' ' : '\0';
         screen->colors[i_row][x] = EIA608_COLOR_DEFAULT;
         screen->fonts[i_row][x] = EIA608_FONT_REGULAR;
+        screen->backgrounds[i_row][x] = EIA608_BACKGROUND_DEFAULT;
     }
 }
 
@@ -675,8 +707,28 @@ static void Eia608Write( eia608_t *h, const uint8_t c )
     screen->characters[i_row][i_column] = c;
     screen->colors[i_row][i_column] = h->color;
     screen->fonts[i_row][i_column] = h->font;
+    screen->backgrounds[i_row][i_column] = h->background;
     screen->row_used[i_row] = true;
     Eia608Cursor( h, 1 );
+}
+
+/* The optional attribute codes are non-spacing and follow a standard
+ * space: that space takes the new attributes too, so the result looks like
+ * the cell of a mid-row code */
+static void Eia608RestyleSpaceBefore( eia608_t *h )
+{
+    const int i_row = h->cursor.i_row;
+    const int i_column = h->cursor.i_column - 1;
+    eia608_screen *screen;
+
+    if( i_column < 0 )
+        return;
+    screen = &h->screen[Eia608GetWritingScreenIndex( h )];
+    if( screen->characters[i_row][i_column] != ' ' )
+        return;
+    screen->colors[i_row][i_column] = h->color;
+    screen->fonts[i_row][i_column] = h->font;
+    screen->backgrounds[i_row][i_column] = h->background;
 }
 static void Eia608Erase( eia608_t *h )
 {
@@ -755,6 +807,7 @@ static void Eia608MoveRollUpWindow( eia608_t *h, int i_row )
         memcpy( screen->characters[i_to], old.characters[i_from], sizeof(screen->characters[0]) );
         memcpy( screen->colors[i_to], old.colors[i_from], sizeof(screen->colors[0]) );
         memcpy( screen->fonts[i_to], old.fonts[i_from], sizeof(screen->fonts[0]) );
+        memcpy( screen->backgrounds[i_to], old.backgrounds[i_from], sizeof(screen->backgrounds[0]) );
         screen->row_used[i_to] = old.row_used[i_from];
     }
     h->cursor.i_row = i_row;
@@ -787,6 +840,7 @@ static void Eia608RollUp( eia608_t *h )
         memcpy( screen->characters[i_row], screen->characters[i_row+1], sizeof(*screen->characters) );
         memcpy( screen->colors[i_row], screen->colors[i_row+1], sizeof(*screen->colors) );
         memcpy( screen->fonts[i_row], screen->fonts[i_row+1], sizeof(*screen->fonts) );
+        memcpy( screen->backgrounds[i_row], screen->backgrounds[i_row+1], sizeof(*screen->backgrounds) );
         screen->row_used[i_row] = screen->row_used[i_row+1];
     }
     /* Reset current row */
@@ -832,6 +886,44 @@ static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
 
     return EIA608_STATUS_CHANGED;
 }
+/* 10h 20h to 2Fh: the background colour, opaque or semi-transparent */
+static eia608_status_t Eia608ParseBackground( eia608_t *h, uint8_t d2 )
+{
+    static const uint8_t pi_background[8] = {
+        EIA608_BACKGROUND_WHITE, EIA608_BACKGROUND_GREEN,
+        EIA608_BACKGROUND_BLUE,  EIA608_BACKGROUND_CYAN,
+        EIA608_BACKGROUND_RED,   EIA608_BACKGROUND_YELLOW,
+        EIA608_BACKGROUND_MAGENTA, EIA608_BACKGROUND_BLACK,
+    };
+    assert( d2 >= 0x20 && d2 <= 0x2f );
+
+    Debug(printf("[BG %d]", d2 - 0x20));
+    h->background = pi_background[(d2 - 0x20) >> 1] |
+                    ((d2 & 1) ? EIA608_BACKGROUND_SEMI : 0);
+    Eia608RestyleSpaceBefore( h );
+    return EIA608_STATUS_CHANGED;
+}
+
+/* 17h 2Dh Background Transparent, 2Eh Foreground Black, 2Fh Foreground
+ * Black Underline */
+static eia608_status_t Eia608ParseForeground( eia608_t *h, uint8_t d2 )
+{
+    assert( d2 >= 0x2d && d2 <= 0x2f );
+
+    Debug(printf("[%s]", d2 == 0x2d ? "BT" : d2 == 0x2e ? "FA" : "FAU"));
+    if( d2 == 0x2d )
+        h->background |= EIA608_BACKGROUND_TRANSPARENT;
+    else
+    {
+        h->color = EIA608_COLOR_BLACK;
+        h->font &= ~EIA608_FONT_UNDERLINE;
+        if( d2 == 0x2f )
+            h->font |= EIA608_FONT_UNDERLINE;
+    }
+    Eia608RestyleSpaceBefore( h );
+    return EIA608_STATUS_CHANGED;
+}
+
 static eia608_status_t Eia608ParseSingle( eia608_t *h, const uint8_t dx )
 {
     assert( dx >= 0x20 );
@@ -956,6 +1048,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
         h->cursor.i_row = 0;
         h->color = EIA608_COLOR_DEFAULT;
         h->font = EIA608_FONT_REGULAR;
+        h->background = EIA608_BACKGROUND_DEFAULT;
         i_status = EIA608_STATUS_CHANGED | EIA608_STATUS_CAPTION_ENDED;
         break;
     }
@@ -1007,6 +1100,7 @@ static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
     h->cursor.i_column = pac2_attribs[d2].i_column;
     h->color = pac2_attribs[d2].i_color;
     h->font  = pac2_attribs[d2].i_font;
+    h->background = EIA608_BACKGROUND_DEFAULT;
 
     return i_status;
 }
@@ -1038,6 +1132,9 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
 #define ON( d2min, d2max, cmd ) do { if( d2 >= d2min && d2 <= d2max ) i_status = cmd; } while(0)
     switch( d1 )
     {
+    case 0x10:
+        ON( 0x20, 0x2f, Eia608ParseBackground( h, d2 ) );
+        break;
     case 0x11:
         ON( 0x20, 0x2f, Eia608ParseTextAttribute( h, d2 ) );
         ON( 0x30, 0x3f, Eia608ParseDouble( h, d2 ) );
@@ -1050,7 +1147,7 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
         break;
     case 0x17:
         ON( 0x21, 0x23, Eia608ParseCommand0x17( h, d2 ) );
-        ON( 0x2e, 0x2f, Eia608ParseTextAttribute( h, d2 ) );
+        ON( 0x2d, 0x2f, Eia608ParseForeground( h, d2 ) );
         break;
     }
     if( d1 == 0x10 )
@@ -1215,11 +1312,13 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     const uint8_t *p_char = screen->characters[i_row];
     const eia608_color_t *p_color = screen->colors[i_row];
     const eia608_font_t *p_font = screen->fonts[i_row];
+    const uint8_t *p_background = screen->backgrounds[i_row];
     int i_start;
     int i_end;
     int x;
     eia608_color_t prev_color = EIA608_COLOR_DEFAULT;
     eia608_font_t prev_font = EIA608_FONT_REGULAR;
+    uint8_t prev_background = EIA608_BACKGROUND_DEFAULT;
 
     char utf8[4];
     char psz_text[(4 * EIA608_SCREEN_COLUMNS + 1) + 1];
@@ -1262,8 +1361,9 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     {
         eia608_color_t color = p_color[x];
         eia608_font_t font = p_font[x];
+        uint8_t background = p_background[x];
 
-        if(font != prev_font || color != prev_color)
+        if(font != prev_font || color != prev_color || background != prev_background)
         {
             /* The text so far keeps its style in its own segment; an empty
              * one takes the new style instead */
@@ -1308,6 +1408,18 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
                 p_segment->style->i_font_color = rgi_eia608_colors[color];
                 p_segment->style->i_features |= STYLE_HAS_FONT_COLOR;
             }
+
+            if(background != EIA608_BACKGROUND_DEFAULT)
+            {
+                p_segment->style->i_background_color = rgi_eia608_backgrounds[background & 7];
+                p_segment->style->i_background_alpha =
+                    (background & EIA608_BACKGROUND_TRANSPARENT) ? STYLE_ALPHA_TRANSPARENT :
+                    (background & EIA608_BACKGROUND_SEMI) ? 0x80 : STYLE_ALPHA_OPAQUE;
+                p_segment->style->i_style_flags |= STYLE_BACKGROUND;
+                p_segment->style->i_features |= STYLE_HAS_BACKGROUND_COLOR |
+                                                STYLE_HAS_BACKGROUND_ALPHA |
+                                                STYLE_HAS_FLAGS;
+            }
         }
 
         Eia608TextUtf8( utf8, p_char[x] );
@@ -1316,6 +1428,7 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
         /* */
         prev_font = font;
         prev_color = color;
+        prev_background = background;
     }
 
 #undef CAT
