@@ -772,8 +772,14 @@ static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
     assert( d2 >= 0x20 && d2 <= 0x2f );
 
     Debug(printf("[TA %d]", i_index));
-    h->color = pac2_attribs[i_index].i_color;
-    h->font  = pac2_attribs[i_index].i_font;
+    /* The italics code keeps the colour; a colour code turns italics off */
+    if( pac2_attribs[i_index].i_font & EIA608_FONT_ITALICS )
+        h->font = pac2_attribs[i_index].i_font;
+    else
+    {
+        h->color = pac2_attribs[i_index].i_color;
+        h->font  = pac2_attribs[i_index].i_font;
+    }
     /* A mid-row code occupies a cell, shown as a space with the new
      * attributes */
     Eia608Write( h, ' ' );
