@@ -504,7 +504,9 @@ static subpicture_t *Subtitle( decoder_t *p_dec, eia608_t *h, vlc_tick_t i_pts )
         return NULL;
 
     p_spu->i_start    = i_pts;
-    p_spu->i_stop     = i_pts + VLC_TICK_FROM_SEC(10);   /* 10s max */
+    /* A caption stays until the stream erases or replaces it: no stop
+     * time, the next subpicture ends this one */
+    p_spu->i_stop     = VLC_TICK_INVALID;
     p_spu->b_ephemer  = true;
 
     subtext_updater_sys_t *p_spu_sys = p_spu->updater.sys;
