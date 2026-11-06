@@ -1334,60 +1334,39 @@ static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t
 {
     struct eia608_screen *screen = &h->screen[h->i_screen];
     substext_updater_region_t *p_region = &p_updater->region;
-    text_segment_t **pp_last = &p_region->p_segments;
-    bool b_newregion = false;
 
+    /* Every row is a region of its own, placed at its fifteenth of the
+     * caption area: the rows' pitch is the grid's, not the text renderer's
+     * line height */
     for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
     {
         if( !screen->row_used[i] )
-        {
-            /* the rows after a gap are placed in their own region */
-            b_newregion = !!p_region->p_segments;
             continue;
-        }
 
         text_segment_t *p_segments = Eia608TextLine( screen, i );
-        if( p_segments )
-        {
-            if( b_newregion )
-            {
-                substext_updater_region_t *p_newregion;
-                p_newregion = SubpictureUpdaterSysRegionNew();
-                if( !p_newregion )
-                {
-                    text_segment_ChainDelete( p_segments );
-                    return;
-                }
-                /* Copy defaults */
-                p_newregion->align = p_region->align;
-                p_newregion->inner_align = p_region->inner_align;
-                p_newregion->flags = p_region->flags;
-                SubpictureUpdaterSysRegionAdd( p_region, p_newregion );
-                p_region = p_newregion;
-                pp_last = &p_region->p_segments;
-                b_newregion = false;
-            }
+        if( !p_segments )
+            continue;
 
-            if( p_region->p_segments == NULL ) /* First segment in the [new] region */
-            {
-                p_region->origin.y = (float) i /* start line number */
-                                     / EIA608_SCREEN_ROWS;
-                p_region->flags |= UPDT_REGION_ORIGIN_Y_IS_RATIO;
-            }
-            else /* Insert line break between region lines */
-            {
-                *pp_last = text_segment_New( "\n" );
-                if( *pp_last )
-                    pp_last = &((*pp_last)->p_next);
-            }
-
-            *pp_last = p_segments;
-            do { pp_last = &((*pp_last)->p_next); } while ( *pp_last != NULL );
-        }
-        else
+        if( p_region->p_segments )
         {
-            b_newregion = !!p_region->p_segments;
+            substext_updater_region_t *p_newregion;
+            p_newregion = SubpictureUpdaterSysRegionNew();
+            if( !p_newregion )
+            {
+                text_segment_ChainDelete( p_segments );
+                return;
+            }
+            /* Copy defaults */
+            p_newregion->align = p_region->align;
+            p_newregion->inner_align = p_region->inner_align;
+            p_newregion->flags = p_region->flags;
+            SubpictureUpdaterSysRegionAdd( p_region, p_newregion );
+            p_region = p_newregion;
         }
+
+        p_region->origin.y = (float) i / EIA608_SCREEN_ROWS;
+        p_region->flags |= UPDT_REGION_ORIGIN_Y_IS_RATIO;
+        p_region->p_segments = p_segments;
     }
 }
 
