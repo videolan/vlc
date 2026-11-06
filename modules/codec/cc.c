@@ -79,7 +79,6 @@ typedef enum
     EIA608_MODE_ROLLUP_3 = 2,
     EIA608_MODE_ROLLUP_4 = 3,
     EIA608_MODE_PAINTON = 4,
-    EIA608_MODE_TEXT = 5
 } eia608_mode_t;
 
 typedef enum
@@ -198,6 +197,7 @@ typedef struct
 
     /* */
     eia608_mode_t mode;
+    bool b_text; /* Text mode: the data channel carries text, not captions */
     eia608_color_t color;
     eia608_font_t font;
     int i_row_rollup;
@@ -668,9 +668,6 @@ static void Eia608Write( eia608_t *h, const uint8_t c )
     const int i_column = h->cursor.i_column;
     eia608_screen *screen;
 
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     screen = &h->screen[Eia608GetWritingScreenIndex( h )];
 
     screen->characters[i_row][i_column] = c;
@@ -685,8 +682,6 @@ static void Eia608Erase( eia608_t *h )
     const int i_column = h->cursor.i_column - 1;
     eia608_screen *screen;
 
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
     if( i_column < 0 )
         return;
 
@@ -698,9 +693,6 @@ static void Eia608Erase( eia608_t *h )
 }
 static void Eia608EraseToEndOfRow( eia608_t *h )
 {
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     Eia608ClearScreenRowX( h, Eia608GetWritingScreenIndex( h ), h->cursor.i_row, h->cursor.i_column );
 }
 
@@ -768,9 +760,6 @@ static void Eia608MoveRollUpWindow( eia608_t *h, int i_row )
 
 static void Eia608RollUp( eia608_t *h )
 {
-    if( h->mode == EIA608_MODE_TEXT )
-        return;
-
     const int i_screen = Eia608GetWritingScreenIndex( h );
     eia608_screen *screen = &h->screen[i_screen];
 
@@ -879,6 +868,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
     {
     case 0x20:  /* Resume caption loading */
         Debug(printf("[RCL]"));
+        h->b_text = false;
         h->mode = EIA608_MODE_POPUP;
         break;
     case 0x21:  /* Backspace */
@@ -899,6 +889,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
     case 0x26:  /* Rollup 3 */
     case 0x27:  /* Rollup 4 */
         Debug(printf("[RU%d]", d2 - 0x23));
+        h->b_text = false;
         if( h->mode == EIA608_MODE_POPUP || h->mode == EIA608_MODE_PAINTON )
         {
             Eia608EraseScreen( h, true );
@@ -931,16 +922,13 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
         break;
     case 0x29:  /* Resume direct captionning */
         Debug(printf("[RDC]"));
+        h->b_text = false;
         h->mode = EIA608_MODE_PAINTON;
         break;
     case 0x2a:  /* Text restart */
-        Debug(printf("[TR]"));
-        /* TODO */
-        break;
-
-    case 0x2b: /* Resume text display */
-        Debug(printf("[RTD]"));
-        h->mode = EIA608_MODE_TEXT;
+    case 0x2b:  /* Resume text display: the data channel carries text now */
+        Debug(printf(d2 == 0x2a ? "[TR]" : "[RTD]"));
+        h->b_text = true;
         break;
 
     case 0x2c: /* Erase displayed memory */
@@ -959,6 +947,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
         break;
     case 0x2f: /* End of caption: flip the memories, pop-on style follows */
         Debug(printf("[EOC]"));
+        h->b_text = false;
         h->i_screen = 1 - h->i_screen;
         h->mode = EIA608_MODE_POPUP;
         h->cursor.i_column = 0;
@@ -998,19 +987,16 @@ static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
         return EIA608_STATUS_DEFAULT;
 
     /* Row */
-    if( h->mode != EIA608_MODE_TEXT )
+    const int i_row = pi_row[i_row_index] - 1;
+    if( Eia608RollUpRows( h ) > 0 && i_row != h->cursor.i_row )
     {
-        const int i_row = pi_row[i_row_index] - 1;
-        if( Eia608RollUpRows( h ) > 0 && i_row != h->cursor.i_row )
-        {
-            /* The roll-up window follows its base row */
-            Eia608MoveRollUpWindow( h, i_row );
-            i_status = EIA608_STATUS_CHANGED;
-        }
-        else
-            h->cursor.i_row = i_row;
+        /* The roll-up window follows its base row */
+        Eia608MoveRollUpWindow( h, i_row );
+        i_status = EIA608_STATUS_CHANGED;
     }
-    h->i_row_rollup = pi_row[i_row_index] - 1;
+    else
+        h->cursor.i_row = i_row;
+    h->i_row_rollup = i_row;
     /* Column */
     if( d2 >= 0x60 )
         d2 -= 0x60;
@@ -1029,6 +1015,23 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
 
     if( d1 >= 0x18 && d1 <= 0x1f )
         d1 -= 8;
+
+    /* Text mode: the data channel addresses a text screen, which is not
+     * displayed; only the commands that choose a caption style concern the
+     * caption, whose memories and cursor wait as they are */
+    if( h->b_text )
+    {
+        if( d1 == 0x14 || d1 == 0x15 )
+            switch( d2 )
+            {
+            case 0x20: case 0x25: case 0x26: case 0x27:
+            case 0x29: case 0x2a: case 0x2b: case 0x2f:
+                return Eia608ParseCommand0x14( h, d2 );
+            default:
+                break;
+            }
+        return EIA608_STATUS_DEFAULT;
+    }
 
 #define ON( d2min, d2max, cmd ) do { if( d2 >= d2min && d2 <= d2max ) i_status = cmd; } while(0)
     switch( d1 )
