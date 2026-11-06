@@ -1324,18 +1324,11 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     char psz_text[(4 * EIA608_SCREEN_COLUMNS + 1) + 1];
     psz_text[0] = '\0';
 
-    /* Search the start */
+    /* The first and the last cell addressed: the indent before the text is
+     * not part of the caption, nor are the free cells after it */
     i_start = 0;
-
-    /* Convert leading spaces to non-breaking so that they don't get
-       stripped by the RenderHtml routine as regular whitespace */
-    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == ' ' ) {
-        Eia608TextUtf8( utf8, 0x89 );
-        CAT( utf8 );
+    while( i_start < EIA608_SCREEN_COLUMNS && p_char[i_start] == ' ' )
         i_start++;
-    }
-
-    /* Search the end */
     i_end = EIA608_SCREEN_COLUMNS-1;
     while( i_end > i_start && p_char[i_end] == ' ' )
         i_end--;
@@ -1357,11 +1350,21 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     /* Ensure we get a monospaced font (required for accurate positioning */
     p_segment->style->i_style_flags |= STYLE_MONOSPACED;
 
-    for( x = i_start; x <= i_end; x++ )
+    for( x = 0; x <= i_end; x++ )
     {
-        eia608_color_t color = p_color[x];
-        eia608_font_t font = p_font[x];
-        uint8_t background = p_background[x];
+        /* The indent is written as non-breaking spaces, so that the text
+         * keeps its place, over the video */
+        const bool b_indent = x < i_start;
+        eia608_color_t color = b_indent ? EIA608_COLOR_DEFAULT : p_color[x];
+        eia608_font_t font = b_indent ? EIA608_FONT_REGULAR : p_font[x];
+        uint8_t background = b_indent ? EIA608_BACKGROUND_TRANSPARENT : p_background[x];
+
+        /* A transparent space shows the video, unless a displayed character
+         * touches it and needs the box to stay legible */
+        if( !b_indent && p_char[x] == 0x89 &&
+            !( x > i_start && p_char[x-1] != 0x89 ) &&
+            !( x < i_end && p_char[x+1] != 0x89 ) )
+            background = EIA608_BACKGROUND_TRANSPARENT;
 
         if(font != prev_font || color != prev_color || background != prev_background)
         {
@@ -1422,7 +1425,7 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
             }
         }
 
-        Eia608TextUtf8( utf8, p_char[x] );
+        Eia608TextUtf8( utf8, b_indent ? 0x89 : p_char[x] );
         CAT( utf8 );
 
         /* */
