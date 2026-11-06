@@ -704,6 +704,68 @@ static void Eia608EraseToEndOfRow( eia608_t *h )
     Eia608ClearScreenRowX( h, Eia608GetWritingScreenIndex( h ), h->cursor.i_row, h->cursor.i_column );
 }
 
+/* The height of the roll-up window, 0 outside roll-up style */
+static int Eia608RollUpRows( const eia608_t *h )
+{
+    switch( h->mode )
+    {
+    case EIA608_MODE_ROLLUP_2: return 2;
+    case EIA608_MODE_ROLLUP_3: return 3;
+    case EIA608_MODE_ROLLUP_4: return 4;
+    default:                   return 0;
+    }
+}
+
+/* Erase the rows above the roll-up window: a smaller window turns its top
+ * rows off at once. Returns whether anything was displayed there. */
+static bool Eia608TrimRollUpWindow( eia608_t *h )
+{
+    const int i_rows = Eia608RollUpRows( h );
+    bool b_changed = false;
+
+    if( i_rows == 0 )
+        return false;
+
+    const int i_screen = Eia608GetWritingScreenIndex( h );
+    for( int i = 0; i <= h->cursor.i_row - i_rows; i++ )
+    {
+        if( h->screen[i_screen].row_used[i] )
+            b_changed = true;
+        Eia608ClearScreenRow( h, i_screen, i );
+    }
+    return b_changed;
+}
+
+/* A preamble address code naming another base row moves the whole roll-up
+ * window there, intact and without erasing; the rows that would land above
+ * the screen are lost */
+static void Eia608MoveRollUpWindow( eia608_t *h, int i_row )
+{
+    const int i_rows = Eia608RollUpRows( h );
+    const int i_screen = Eia608GetWritingScreenIndex( h );
+    eia608_screen *screen = &h->screen[i_screen];
+    const eia608_screen old = *screen;
+
+    for( int i = 0; i < i_rows; i++ )
+    {
+        const int i_from = h->cursor.i_row - i;
+        if( i_from >= 0 )
+            Eia608ClearScreenRow( h, i_screen, i_from );
+    }
+    for( int i = 0; i < i_rows; i++ )
+    {
+        const int i_from = h->cursor.i_row - i;
+        const int i_to = i_row - i;
+        if( i_from < 0 || i_to < 0 )
+            continue;
+        memcpy( screen->characters[i_to], old.characters[i_from], sizeof(screen->characters[0]) );
+        memcpy( screen->colors[i_to], old.colors[i_from], sizeof(screen->colors[0]) );
+        memcpy( screen->fonts[i_to], old.fonts[i_from], sizeof(screen->fonts[0]) );
+        screen->row_used[i_to] = old.row_used[i_from];
+    }
+    h->cursor.i_row = i_row;
+}
+
 static void Eia608RollUp( eia608_t *h )
 {
     if( h->mode == EIA608_MODE_TEXT )
@@ -712,16 +774,9 @@ static void Eia608RollUp( eia608_t *h )
     const int i_screen = Eia608GetWritingScreenIndex( h );
     eia608_screen *screen = &h->screen[i_screen];
 
-    int keep_lines;
-
     /* Window size */
-    if( h->mode == EIA608_MODE_ROLLUP_2 )
-        keep_lines = 2;
-    else if( h->mode == EIA608_MODE_ROLLUP_3 )
-        keep_lines = 3;
-    else if( h->mode == EIA608_MODE_ROLLUP_4 )
-        keep_lines = 4;
-    else
+    const int keep_lines = Eia608RollUpRows( h );
+    if( keep_lines == 0 )
         return;
 
     /* Reset the cursor */
@@ -864,6 +919,9 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
             h->cursor.i_column = 0;
             h->cursor.i_row = h->i_row_rollup;
         }
+        /* Fewer rows turn the top ones off at once */
+        if( Eia608TrimRollUpWindow( h ) )
+            i_status |= EIA608_STATUS_CHANGED;
         break;
     case 0x28:  /* Flash on: a spacing attribute, shown as a space */
         Debug(printf("[FON]"));
@@ -925,22 +983,33 @@ static bool Eia608ParseCommand0x17( eia608_t *h, uint8_t d2 )
     }
     return false;
 }
-static bool Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
+static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     static const int pi_row[] = {
         11, -1, 1, 2, 3, 4, 12, 13, 14, 15, 5, 6, 7, 8, 9, 10
     };
     const int i_row_index = ( (d1<<1) & 0x0e) | ( (d2>>5) & 0x01 );
+    eia608_status_t i_status = EIA608_STATUS_DEFAULT;
 
     Debug(printf("[PAC,%d]", i_row_index));
     assert( d2 >= 0x40 && d2 <= 0x7f );
 
     if( pi_row[i_row_index] <= 0 )
-        return false;
+        return EIA608_STATUS_DEFAULT;
 
     /* Row */
     if( h->mode != EIA608_MODE_TEXT )
-        h->cursor.i_row = pi_row[i_row_index] - 1;
+    {
+        const int i_row = pi_row[i_row_index] - 1;
+        if( Eia608RollUpRows( h ) > 0 && i_row != h->cursor.i_row )
+        {
+            /* The roll-up window follows its base row */
+            Eia608MoveRollUpWindow( h, i_row );
+            i_status = EIA608_STATUS_CHANGED;
+        }
+        else
+            h->cursor.i_row = i_row;
+    }
     h->i_row_rollup = pi_row[i_row_index] - 1;
     /* Column */
     if( d2 >= 0x60 )
@@ -951,7 +1020,7 @@ static bool Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
     h->color = pac2_attribs[d2].i_color;
     h->font  = pac2_attribs[d2].i_font;
 
-    return false;
+    return i_status;
 }
 
 static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
