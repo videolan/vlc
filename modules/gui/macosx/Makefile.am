@@ -486,6 +486,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/playqueue/VLCPlayQueueTableCellView.m \
 	gui/macosx/playqueue/VLCPlayQueueTableView.h \
 	gui/macosx/playqueue/VLCPlayQueueTableView.m \
+	gui/macosx/preferences/VLCPreferencesControlHelper.h \
+	gui/macosx/preferences/VLCPreferencesControlHelper.m \
 	gui/macosx/preferences/VLCHotkeyChangeWindow.h \
 	gui/macosx/preferences/VLCHotkeyChangeWindow.m \
 	gui/macosx/preferences/VLCHotkeyPreferencesController.h \
