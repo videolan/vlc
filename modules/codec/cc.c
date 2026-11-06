@@ -230,7 +230,6 @@ typedef struct
     eia608_color_t color;
     eia608_font_t font;
     uint8_t background; /* eia608_background_t */
-    int i_row_rollup;
 
     /* The control code acted upon in the previous pair: its copy in this
      * one is redundant */
@@ -984,10 +983,15 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
     case 0x27:  /* Rollup 4 */
         Debug(printf("[RU%d]", d2 - 0x23));
         h->b_text = false;
-        if( h->mode == EIA608_MODE_POPUP || h->mode == EIA608_MODE_PAINTON )
+        if( Eia608RollUpRows( h ) == 0 )
         {
+            /* A pop-on or paint-on caption is erased from both memories;
+             * the base row is row 15 until a preamble address code says
+             * otherwise */
             Eia608EraseScreen( h, true );
             Eia608EraseScreen( h, false );
+            h->cursor.i_column = 0;
+            h->cursor.i_row = EIA608_SCREEN_ROWS - 1;
             i_status = EIA608_STATUS_CHANGED | EIA608_STATUS_CAPTION_CLEARED;
         }
 
@@ -997,13 +1001,8 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
             proposed_mode = EIA608_MODE_ROLLUP_3;
         else
             proposed_mode = EIA608_MODE_ROLLUP_4;
+        h->mode = proposed_mode;
 
-        if ( proposed_mode != h->mode )
-        {
-            h->mode = proposed_mode;
-            h->cursor.i_column = 0;
-            h->cursor.i_row = h->i_row_rollup;
-        }
         /* Fewer rows turn the top ones off at once */
         if( Eia608TrimRollUpWindow( h ) )
             i_status |= EIA608_STATUS_CHANGED;
@@ -1091,7 +1090,6 @@ static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
     }
     else
         h->cursor.i_row = i_row;
-    h->i_row_rollup = i_row;
     /* Column */
     if( d2 >= 0x60 )
         d2 -= 0x60;
@@ -1507,7 +1505,6 @@ static void Eia608Init( eia608_t *h )
     h->mode = EIA608_MODE_POPUP;
     h->color = EIA608_COLOR_DEFAULT;
     h->font = EIA608_FONT_REGULAR;
-    h->i_row_rollup = EIA608_SCREEN_ROWS-1;
 }
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] )
 {
