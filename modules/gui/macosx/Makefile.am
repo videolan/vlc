@@ -490,6 +490,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/preferences/VLCAudioPreferencesController.m \
 	gui/macosx/preferences/VLCPreferencesControlHelper.h \
 	gui/macosx/preferences/VLCPreferencesControlHelper.m \
+	gui/macosx/preferences/VLCInterfacePreferencesController.h \
+	gui/macosx/preferences/VLCInterfacePreferencesController.m \
 	gui/macosx/preferences/VLCInputPreferencesController.h \
 	gui/macosx/preferences/VLCInputPreferencesController.m \
 	gui/macosx/preferences/VLCHotkeyChangeWindow.h \
