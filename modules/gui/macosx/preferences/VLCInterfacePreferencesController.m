@@ -145,9 +145,9 @@ static struct {
 
 #ifdef HAVE_SPARKLE
     [_updateCheckbox bind:@"value"
-                   toObject:VLCMain.sharedInstance.sparkleUpdaterController.updater
-                withKeyPath:@"automaticallyChecksForUpdates"
-                    options:nil];
+                 toObject:VLCMain.sharedInstance.sparkleUpdaterController.updater
+              withKeyPath:@"automaticallyChecksForUpdates"
+                  options:nil];
 #else
     [_updateCheckbox setState:NSControlStateValueOff];
     [_updateCheckbox setEnabled:NO];

@@ -22,8 +22,6 @@
 
 #import "VLCSimplePrefsWindow.h"
 
-#import "preferences/VLCSimplePrefsController.h"
-
 @implementation VLCSimplePrefsWindow
 
 - (BOOL)acceptsFirstResponder
@@ -31,10 +29,6 @@
     return YES;
 }
 
-- (void)changeFont:(id)sender
-{
-    [VLCMain.sharedInstance.simplePreferences changeFont: sender];
-}
 @end
 
 @implementation VLCSimplePrefsClipView
