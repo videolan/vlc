@@ -276,8 +276,11 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
 
         QColor toolButtonHover(sys->m_isDark ? Qt::white : Qt::black);
         toolButtonHover.setAlphaF(0.08);
+        QColor toolButtonNormal(toolButtonHover);
+        toolButtonNormal.setAlphaF(0.05);
         QColor toolButtonPressed(Qt::black);
         toolButtonPressed.setAlphaF(0.15);
+        setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_NORMAL, toolButtonNormal);
         setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_HOVERED, toolButtonHover);
         setQtColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_PRESSED, toolButtonPressed);
 

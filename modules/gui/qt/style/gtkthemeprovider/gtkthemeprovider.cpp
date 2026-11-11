@@ -286,6 +286,9 @@ static int updatePalette(vlc_qt_theme_provider_t* obj)
         GdkRGBA toolButtonHover = isDark ? GdkRGBA{1.0, 1.0, 1.0, 0.08}
                                          : GdkRGBA{0.0, 0.0, 0.0, 0.08};
         GdkRGBA toolButtonPressed{0.0, 0.0, 0.0, 0.15};
+        GdkRGBA toolButtonNormal = toolButtonHover;
+        toolButtonNormal.alpha = 0.05;
+        setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_NORMAL, toolButtonNormal);
         setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_HOVERED, toolButtonHover);
         setGtkColor(obj, CS, VQTC_SECTION_BG, VQTC_NAME_PRIMARY, VQTC_STATE_PRESSED, toolButtonPressed);
 
