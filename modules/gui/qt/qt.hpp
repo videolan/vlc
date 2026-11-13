@@ -123,7 +123,7 @@ public:
 };
 
 #define THEDP DialogsProvider::getInstance()
-#define THEMIM p_intf->p_mainPlayerController
+#define THEMIM MainPlayerController::getInstance()
 #define THEMPL vlc::playlist::MainPlaylistController::getInstance()
 
 #define qfu( i ) QString::fromUtf8( i )
