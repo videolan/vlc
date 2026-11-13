@@ -20,6 +20,7 @@
 
 #include <QObject>
 #include <QQuickAsyncImageProvider>
+#include <QQmlEngine>
 #include <QString>
 #include <QIODevice>
 
@@ -81,6 +82,8 @@ private:
 
 class VLCAccessImage : public QObject {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 public:
     VLCAccessImage(QObject* parent = nullptr);
 

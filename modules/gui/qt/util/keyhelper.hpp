@@ -18,6 +18,7 @@
 #ifndef KEYHELPER_HPP
 #define KEYHELPER_HPP
 
+#include <QQmlEngine>
 #include <QKeyEvent>
 
 class QJSEngine;
@@ -97,6 +98,8 @@ private:
 class QmlKeyHelper : public QObject
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(KeyHelper)
+    QML_SINGLETON
 public:
     QmlKeyHelper(QObject* parent = nullptr);
 

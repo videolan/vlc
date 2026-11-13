@@ -20,14 +20,19 @@
 #define UI_NOTIFIER_HPP
 
 #include <QObject>
+#include <QQmlEngine>
 
 class MainCtx;
 
 class UINotifier : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 public:
     UINotifier(MainCtx *ctx, QObject *parent = nullptr);
+
+    static UINotifier* create(QQmlEngine*, QJSEngine*);
 
     enum ID
     {
