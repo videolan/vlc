@@ -48,6 +48,8 @@
 
 #include <vlc_es.h>
 
+Q_MOC_INCLUDE(<QWindow>)
+
 #define TITLE_EXTENSIONS_MEDIA qtr( "Media Files" )
 #define TITLE_EXTENSIONS_VIDEO qtr( "Video Files" )
 #define TITLE_EXTENSIONS_AUDIO qtr( "Audio Files" )
@@ -70,6 +72,7 @@ enum {
 };
 
 class QEvent;
+class QWindow;
 class QSignalMapper;
 class VLCMenuBar;
 
@@ -90,11 +93,13 @@ class EpgDialog;
 class UpdateDialog;
 class PrefsDialog;
 
-class DialogsProvider : public QObject, public Singleton<DialogsProvider>
+class DialogsProvider : public QObject, public QMLSingleton<DialogsProvider>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
     friend class VLCMenuBar;
-    friend class Singleton<DialogsProvider>;
+    friend class QMLSingleton<DialogsProvider>;
 
 public:
     enum Mode
@@ -152,6 +157,7 @@ private:
     virtual ~DialogsProvider() override;
 
     void loadMediaFile( es_format_category_e category, int filter, const QString& dialogTitle );
+    void openFileGenericDialog( intf_dialog_args_t * );
 
     qt_intf_t *p_intf;
 
@@ -225,8 +231,6 @@ public slots:
     void epgDialog();
     void setPopupMenu();
     void destroyPopupMenu();
-
-    void openFileGenericDialog( intf_dialog_args_t * );
 
     void simpleOpenDialog( bool start = true );
 

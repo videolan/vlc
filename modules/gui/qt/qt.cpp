@@ -940,8 +940,11 @@ static void *Thread( void *obj )
             if (e->type() == QEvent::Quit)
             {
                 DialogsProvider* dp = DialogsProvider::getInstance();
-                if (!dp)
-                    return false;
+                if (!dp) {
+                    //dialog provider is already dead, quit
+                    libvlc_Quit( vlc_object_instance(m_intf) );
+                    return true;
+                }
                 dp->quit();
                 return true;
             }
