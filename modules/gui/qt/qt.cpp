@@ -939,7 +939,10 @@ static void *Thread( void *obj )
             (void)o;
             if (e->type() == QEvent::Quit)
             {
-             DialogsProvider::getInstance(m_intf)->quit();
+                DialogsProvider* dp = DialogsProvider::getInstance();
+                if (!dp)
+                    return false;
+                dp->quit();
                 return true;
             }
             return false;
@@ -1262,13 +1265,17 @@ static void *Thread( void *obj )
 
     app.setDesktopFileName( PACKAGE );
 
-    DialogErrorModel::getInstance( p_intf );
-    VLCDialogModel::getInstance( p_intf );
+    DialogErrorModel::createInstance( p_intf );
+    VLCDialogModel::createInstance( p_intf );
+    MediaSourceCache::createInstance();
 
     /* Initialize the Dialog Provider and the Main Input Manager */
-    DialogsProvider::getInstance( p_intf );
+    DialogsProvider::createInstance( p_intf );
     p_intf->p_mainPlayerController = new PlayerController(p_intf);
     p_intf->p_mainPlaylistController = new vlc::playlist::PlaylistController(p_intf->p_playlist);
+
+    /* extensions are loaded lazily by the manager */
+    ExtensionsManager::createInstance( p_intf );
 
     /* Create the normal interface in non-DP mode */
 #ifdef _WIN32

@@ -1925,9 +1925,7 @@ void PlayerController::updateTime(vlc_tick_t system_now, bool forceUpdate)
 
 void PlayerController::openVLsub()
 {
-    Q_D(PlayerController);
-
-    const auto extensionManager = ExtensionsManager::getInstance( d->p_intf );
+    const auto extensionManager = ExtensionsManager::getInstance();
     if ( !extensionManager->isLoaded() )
         extensionManager->loadExtensions();
 

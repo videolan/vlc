@@ -222,7 +222,7 @@ void appendMediaIntoPlaylist(vlc_medialibrary_t* ml, int64_t playlistId, const s
 
     QString name = playlist->getName();
 
-    static DialogsProvider * provider = DialogsProvider::getInstance();
+    DialogsProvider * provider = DialogsProvider::getInstance();
 
     bool ok = false;
 

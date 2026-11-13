@@ -379,7 +379,7 @@ void VLCMenuBar::InterfacesMenu( qt_intf_t *p_intf, QMenu *current )
 void VLCMenuBar::ExtensionsMenu( qt_intf_t *p_intf, QMenu *extMenu )
 {
     /* Get ExtensionsManager and load extensions if needed */
-    ExtensionsManager *extMgr = ExtensionsManager::getInstance( p_intf );
+    ExtensionsManager *extMgr = ExtensionsManager::getInstance();
 
     if( !var_InheritBool( p_intf, "qt-autoload-extensions")
         && !extMgr->isLoaded() )

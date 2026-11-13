@@ -354,7 +354,7 @@ void PrefsDialog::save()
     /* Save to file */
     if( config_SaveConfigFile( p_intf ) != 0 )
     {
-        DialogErrorModel::getInstance(p_intf)->pushError(
+        DialogErrorModel::getInstance()->pushError(
             qtr( "Cannot save Configuration" ),
             qtr("Preferences file could not be saved")
         );

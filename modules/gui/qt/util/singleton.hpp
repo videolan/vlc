@@ -23,31 +23,61 @@
 #ifndef VLC_QT_SINGLETON_HPP_
 #define VLC_QT_SINGLETON_HPP_
 
+#include <cassert>
 #include <utility>
 
 #include <QMutex>
 #include <QMutexLocker>
 
+/**
+ * Declare class T as a global instance
+ *
+ * The instance is created explicitly using `createInstance` and destroyed
+ * using `killInstance`; `getInstance` only retrieves it and returns nullptr
+ * when the instance doesn't exist.
+ *
+ * T needs to be declared as
+ * ```
+ *  class T : public Singleton<T> {
+ *    //friend may be required to access private constructor
+ *    friend class Singleton<T>;
+ *    ///...
+ *  };
+ * ```
+ */
 template <typename T>
 class Singleton
 {
 public:
-    template <bool create, class = typename std::enable_if<!create>::type>
+    /**
+     * @brief getInstance retrieve the instance
+     * @return the singleton instance, nullptr if it isn't created
+     */
     static T* getInstance( void )
     {
         QMutexLocker lock( &m_mutex );
         return m_instance;
     }
 
+    /**
+     * @brief createInstance instantiate the singleton
+     * this method must be called once before the instance is used
+     * @param args constructor arguments
+     * @return the singleton instance
+     */
     template <class T2 = T, typename... Args>
-    static T* getInstance( Args&&... args )
+    static T2* createInstance( Args&&... args )
     {
         QMutexLocker lock( &m_mutex );
-        if ( !m_instance )
-          m_instance = new T2( std::forward<Args>( args )... );
-        return m_instance;
+        assert( !m_instance );
+        T2* obj = new T2( std::forward<Args>( args )... );
+        m_instance = obj;
+        return obj;
     }
 
+    /**
+     * @brief killInstance destroys the singleton instance
+     */
     static void killInstance()
     {
         QMutexLocker lock( &m_mutex );
@@ -56,12 +86,10 @@ public:
     }
 
 protected:
-    Singleton(){}
-    virtual ~Singleton(){}
-    /* Not implemented since these methods should *NEVER* been called.
-    If they do, it probably won't compile :) */
-    Singleton(const Singleton<T>&);
-    Singleton<T>&   operator=(const Singleton<T>&);
+    Singleton() = default;
+    virtual ~Singleton() = default;
+    Singleton(const Singleton<T>&) = delete;
+    Singleton<T>& operator=(const Singleton<T>&) = delete;
 
 private:
     inline static T* m_instance = nullptr;

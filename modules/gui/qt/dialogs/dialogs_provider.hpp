@@ -123,16 +123,6 @@ public:
     Q_PROPERTY(bool updateDialogVisible READ updateDialogVisible NOTIFY updateDialogVisibleChanged FINAL)
 #endif
 
-    static DialogsProvider *getInstance()
-    {
-        const auto instance = Singleton<DialogsProvider>::getInstance<false>();
-        assert( instance );
-        return instance;
-    }
-    static DialogsProvider *getInstance( qt_intf_t *p_intf )
-    {
-        return Singleton<DialogsProvider>::getInstance( p_intf );
-    }
     QStringList showSimpleOpen( const QString& help = QString(),
                                 int filters = EXT_FILTER_MEDIA |
                                 EXT_FILTER_VIDEO | EXT_FILTER_AUDIO |

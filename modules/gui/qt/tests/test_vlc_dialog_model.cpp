@@ -49,7 +49,7 @@ private slots:
     }
 
     void init() {
-        VLCDialogModel::getInstance(m_intf);
+        VLCDialogModel::createInstance(m_intf);
         m_dialog = new VLCDialog();
         m_loginSpy = std::make_unique<QSignalSpy>(m_dialog, &VLCDialog::login);
         m_questionSpy = std::make_unique<QSignalSpy>(m_dialog, &VLCDialog::question);
@@ -64,7 +64,7 @@ private slots:
         m_progressSpy.reset();
         m_progressUpdatedSpy.reset();
         m_canceledSpy.reset();
-        VLCDialogModel* model = VLCDialogModel::getInstance<false>();
+        VLCDialogModel* model = VLCDialogModel::getInstance();
         if (model) {
             model->setProvider(nullptr);
             VLCDialogModel::killInstance();
@@ -112,7 +112,7 @@ private slots:
             }
         });
 
-        VLCDialogModel::getInstance<false>()->setProvider(m_dialog);
+        VLCDialogModel::getInstance()->setProvider(m_dialog);
 
         std::atomic<bool> replied = false;
         int reply = -1;
@@ -197,7 +197,7 @@ private slots:
             }
         });
 
-        VLCDialogModel::getInstance<false>()->setProvider(m_dialog);
+        VLCDialogModel::getInstance()->setProvider(m_dialog);
 
         std::atomic<bool> replied = false;
         int reply = -1;
@@ -241,7 +241,7 @@ private slots:
             QCOMPARE(text, "updated text");
         });
 
-        VLCDialogModel::getInstance<false>()->setProvider(m_dialog);
+        VLCDialogModel::getInstance()->setProvider(m_dialog);
 
         std::atomic<bool> replied = false;
         vlc_dialog_id* dialogId;
@@ -297,7 +297,7 @@ private slots:
         QTest::qWait(20);
 
         //set the dialog afterwards
-        VLCDialogModel::getInstance<false>()->setProvider(m_dialog);
+        VLCDialogModel::getInstance()->setProvider(m_dialog);
 
         QVERIFY(QTest::qWaitFor([&replied](){ return replied == true; }));
         //user replied with Action1
@@ -345,7 +345,7 @@ private slots:
                              const QString& , const QString& , const QString& ){
             m_dialog->post_action1(dialogId);
         });
-        VLCDialogModel::getInstance<false>()->setProvider(m_dialog);
+        VLCDialogModel::getInstance()->setProvider(m_dialog);
 
         int reply = vlc_dialog_wait_question(m_intf, VLC_DIALOG_QUESTION_WARNING,
                                              "cancel txt", "action1 txt",
