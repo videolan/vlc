@@ -128,15 +128,16 @@ private slots:
 
 
     void init() {
-        m_medialib = std::make_unique<MediaLib>(m_env->intf, nullptr);
+        m_medialib = MediaLib::createInstance(m_env->intf, nullptr);
         m_model = std::make_unique<MLTestModel>();
         m_model->classBegin();
-        m_model->setMl(m_medialib.get());
+        m_model->setMl(m_medialib);
     }
 
     void cleanup() {
         m_model.reset();
-        m_medialib.reset();
+        MediaLib::killInstance();
+        m_medialib = nullptr;
     }
 
     /**
@@ -209,7 +210,7 @@ private slots:
 
 private:
     std::unique_ptr<VLCTestingEnv> m_env;
-    std::unique_ptr<MediaLib> m_medialib;
+    MediaLib* m_medialib = nullptr;
     std::unique_ptr<MLTestModel> m_model;
 };
 

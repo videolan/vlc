@@ -24,6 +24,7 @@
 #ifndef QVLC_MAIN_INTERFACE_H_
 #define QVLC_MAIN_INTERFACE_H_
 
+#include "util/singleton.hpp"
 #include "qt.hpp"
 
 #include <QtQuick/QQuickView>
@@ -95,9 +96,11 @@ public:
 
 };
 
-class MainCtx : public QObject
+class MainCtx : public QObject, public QMLSingleton<MainCtx>
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
     Q_PROPERTY(double playerPlaylistWidth READ getPlayerPlaylistWidth WRITE setPlayerPlaylistWidth NOTIFY playerPlaylistWidthChanged FINAL)
     Q_PROPERTY(SidePanelCtx* playqueuePanel READ getPlayqueuePanel CONSTANT FINAL)
@@ -166,10 +169,13 @@ class MainCtx : public QObject
     Q_PROPERTY(UpdateModel* updateModel READ getUpdateModel CONSTANT FINAL)
 #endif
 
-public:
+protected:
     /* tors */
     MainCtx(qt_intf_t *);
     virtual ~MainCtx();
+    friend class QMLSingleton<MainCtx>;
+
+public:
 
     static const QEvent::Type ToolbarsNeedRebuild;
     static constexpr double MIN_INTF_USER_SCALE_FACTOR = 0.3;
