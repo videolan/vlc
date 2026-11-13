@@ -188,9 +188,9 @@ void VLCSystray::update()
 #endif
 
     VLCMenuBar::PopupMenuPlaylistEntries( m_menu.get(), m_intf );
-    VLCMenuBar::PopupMenuControlEntries( m_menu.get(), m_intf, false );
+    VLCMenuBar::PopupMenuControlEntries( m_menu.get(), false );
 
-    VLCMenuBar::VolumeEntries( m_intf, m_menu.get() );
+    VLCMenuBar::VolumeEntries( m_menu.get() );
     m_menu->addSeparator();
     m_menu->addAction(
         QIcon(":/menu/file.svg"), qtr( "&Open Media" ),

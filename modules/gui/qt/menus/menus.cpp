@@ -111,8 +111,7 @@ QAction *addDPStaticEntry( QMenu *menu,
  * @brief Add static entries to MIM in menus
  **/
 template<typename Fun>
-static QAction* addMIMStaticEntry( qt_intf_t *p_intf,
-                            QMenu *menu,
+static QAction* addMIMStaticEntry( QMenu *menu,
                             const QString& text,
                             const char *icon,
                             Fun member )
@@ -133,8 +132,7 @@ static QAction* addMIMStaticEntry( qt_intf_t *p_intf,
 }
 
 template<typename Fun>
-static QAction* addMPLStaticEntry( qt_intf_t *p_intf,
-                            QMenu *menu,
+static QAction* addMPLStaticEntry( QMenu *menu,
                             const QString& text,
                             const char *icon,
                             Fun member )
@@ -397,7 +395,7 @@ void VLCMenuBar::ExtensionsMenu( qt_intf_t *p_intf, QMenu *extMenu )
     extMgr->menu( extMenu );
 }
 
-void VLCMenuBar::VolumeEntries( qt_intf_t *p_intf, QMenu *current )
+void VLCMenuBar::VolumeEntries( QMenu *current )
 {
     current->addSeparator();
 
@@ -409,7 +407,7 @@ void VLCMenuBar::VolumeEntries( qt_intf_t *p_intf, QMenu *current )
 /**
  * Main Audio Menu
  **/
-void VLCMenuBar::AudioMenu( qt_intf_t *p_intf, QMenu * current )
+void VLCMenuBar::AudioMenu( QMenu * current )
 {
     if( current->isEmpty() )
     {
@@ -425,12 +423,12 @@ void VLCMenuBar::AudioMenu( qt_intf_t *p_intf, QMenu * current )
         current->addSeparator();
 
         current->addMenu( new CheckableListMenu(qtr( "&Visualizations" ), THEMIM->getAudioVisualizations(), QActionGroup::ExclusionPolicy::Exclusive, current) );
-        VolumeEntries( p_intf, current );
+        VolumeEntries( current );
     }
 }
 
 /* Subtitles */
-void VLCMenuBar::SubtitleMenu( qt_intf_t *p_intf, QMenu *current, bool b_popup )
+void VLCMenuBar::SubtitleMenu( QMenu *current, bool b_popup )
 {
     if( current->isEmpty() || b_popup )
     {
@@ -445,7 +443,7 @@ void VLCMenuBar::SubtitleMenu( qt_intf_t *p_intf, QMenu *current, bool b_popup )
  * Main Video Menu
  * Subtitles are part of Video.
  **/
-void VLCMenuBar::VideoMenu( qt_intf_t *p_intf, QMenu *current )
+void VLCMenuBar::VideoMenu( QMenu *current )
 {
     if( current->isEmpty() )
     {
@@ -522,7 +520,7 @@ void VLCMenuBar::NavigMenu( qt_intf_t *p_intf, QMenu *menu )
     menu->addSeparator();
 
 
-    PopupMenuControlEntries( menu, p_intf );
+    PopupMenuControlEntries( menu );
 
     RebuildNavigMenu( p_intf, menu );
 }
@@ -594,34 +592,34 @@ void VLCMenuBar::PopupMenuPlaylistEntries( QMenu *menu, qt_intf_t *p_intf )
     }
     else
     {
-        action = addMPLStaticEntry( p_intf, menu, qtr( "Pause" ),
+        action = addMPLStaticEntry( menu, qtr( "Pause" ),
                 ":/menu/ic_pause_filled.svg", &PlaylistController::togglePlayPause );
     }
 
     /* Stop */
-    action = addMPLStaticEntry( p_intf, menu, qtr( "&Stop" ),
+    action = addMPLStaticEntry( menu, qtr( "&Stop" ),
             ":/menu/ic_fluent_stop.svg", &PlaylistController::stop );
     if( !hasInput )
         action->setEnabled( false );
 
     /* Next / Previous */
     bool bPlaylistEmpty = THEMPL->isEmpty();
-    QAction* previousAction = addMPLStaticEntry( p_intf, menu, qtr( "Pre&vious" ),
+    QAction* previousAction = addMPLStaticEntry( menu, qtr( "Pre&vious" ),
             ":/menu/ic_fluent_previous.svg", &PlaylistController::prev );
     previousAction->setEnabled( !bPlaylistEmpty );
     connect( THEMPL, &PlaylistController::isEmptyChanged, previousAction, &QAction::setDisabled);
 
-    QAction* nextAction = addMPLStaticEntry( p_intf, menu, qtr( "Ne&xt" ),
+    QAction* nextAction = addMPLStaticEntry( menu, qtr( "Ne&xt" ),
             ":/menu/ic_fluent_next.svg", &PlaylistController::next );
     nextAction->setEnabled( !bPlaylistEmpty );
     connect( THEMPL, &PlaylistController::isEmptyChanged, nextAction, &QAction::setDisabled);
-    action = addMIMStaticEntry( p_intf, menu, qtr( "Record" ), ":/menu/ic_fluent_record.svg", &PlayerController::toggleRecord );
+    action = addMIMStaticEntry( menu, qtr( "Record" ), ":/menu/ic_fluent_record.svg", &PlayerController::toggleRecord );
     if( !hasInput )
         action->setEnabled( false );
     menu->addSeparator();
 }
 
-void VLCMenuBar::PopupMenuControlEntries( QMenu *menu, qt_intf_t *p_intf,
+void VLCMenuBar::PopupMenuControlEntries( QMenu *menu,
                                         bool b_normal )
 {
     QAction *action;
@@ -705,7 +703,7 @@ void VLCMenuBar::PopupMenuStaticEntries( QMenu *menu )
 QMenu* VLCMenuBar::VideoPopupMenu( qt_intf_t *p_intf, bool show )
 {
     QMenu* menu = new VLCMenu(p_intf);
-    VideoMenu(p_intf, menu);
+    VideoMenu( menu );
     if( show )
         menu->popup( QCursor::pos() );
     return menu;
@@ -715,7 +713,7 @@ QMenu* VLCMenuBar::VideoPopupMenu( qt_intf_t *p_intf, bool show )
 QMenu* VLCMenuBar::AudioPopupMenu( qt_intf_t *p_intf, bool show )
 {
     QMenu* menu = new VLCMenu(p_intf);
-    AudioMenu(p_intf, menu);
+    AudioMenu( menu );
     if( show )
         menu->popup( QCursor::pos() );
     return menu;
@@ -730,7 +728,7 @@ QMenu* VLCMenuBar::MiscPopupMenu( qt_intf_t *p_intf, bool show )
     PopupMenuPlaylistEntries( menu, p_intf );
 
     menu->addSeparator();
-    PopupMenuControlEntries( menu, p_intf );
+    PopupMenuControlEntries( menu );
 
     menu->addSeparator();
     PopupMenuStaticEntries( menu );
@@ -768,7 +766,7 @@ QMenu* VLCMenuBar::PopupMenu( qt_intf_t *p_intf, bool show )
 
         /* Audio menu */
         submenu = new QMenu( menu );
-        AudioMenu( p_intf, submenu );
+        AudioMenu( submenu );
         action = menu->addMenu( submenu );
         action->setText( qtr( "&Audio" ) );
         if( action->menu()->isEmpty() )
@@ -776,7 +774,7 @@ QMenu* VLCMenuBar::PopupMenu( qt_intf_t *p_intf, bool show )
 
         /* Video menu */
         submenu = new QMenu( menu );
-        VideoMenu( p_intf, submenu );
+        VideoMenu( submenu );
         action = menu->addMenu( submenu );
         action->setText( qtr( "&Video" ) );
         if( action->menu()->isEmpty() )
@@ -784,7 +782,7 @@ QMenu* VLCMenuBar::PopupMenu( qt_intf_t *p_intf, bool show )
 
         /* Subtitles menu */
         submenu = new QMenu( menu );
-        SubtitleMenu( p_intf, submenu, true );
+        SubtitleMenu( submenu, true );
         action = menu->addMenu( submenu );
         action->setText( qtr( "Subti&tle") );
 

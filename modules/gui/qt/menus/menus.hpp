@@ -88,11 +88,11 @@ public:
 
     static void RebuildNavigMenu(qt_intf_t *, QMenu *);
 
-    static void VideoMenu( qt_intf_t *, QMenu * );
+    static void VideoMenu( QMenu * );
 
-    static void SubtitleMenu( qt_intf_t *, QMenu *current, bool b_popup = false );
+    static void SubtitleMenu( QMenu *current, bool b_popup = false );
 
-    static void AudioMenu( qt_intf_t *, QMenu * );
+    static void AudioMenu( QMenu * );
 
     static void HelpMenu( qt_intf_t *, QMenu *menu );
 
@@ -100,9 +100,9 @@ public:
     static void PopupMenuStaticEntries( QMenu *menu );
     static void PopupMenuPlaylistEntries( QMenu *menu, qt_intf_t *p_intf );
     static void PopupMenuPlaylistControlEntries( QMenu *menu, qt_intf_t *p_intf );
-    static void PopupMenuControlEntries( QMenu *menu, qt_intf_t *p_intf, bool b = true );
+    static void PopupMenuControlEntries( QMenu *menu, bool b = true );
 
-    static void VolumeEntries( qt_intf_t *p_intf, QMenu *current );
+    static void VolumeEntries( QMenu *current );
 
     static RendererMenu *rendererMenu;
 };

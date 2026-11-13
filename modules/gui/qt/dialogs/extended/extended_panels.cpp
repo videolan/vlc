@@ -304,7 +304,7 @@ void ExtVideo::clean()
     ui.cropRightPx->setValue( 0 );
 }
 
-static QString ChangeFiltersString( qt_intf_t *p_intf, const char *psz_filter_type, const char *psz_name, bool b_add )
+static QString ChangeFiltersString( const char *psz_filter_type, const char *psz_name, bool b_add )
 {
     char *psz_chain = nullptr;
     if (const auto vout = THEMIM->getVout(); vout != nullptr)
@@ -323,8 +323,7 @@ static QString ChangeFiltersString( qt_intf_t *p_intf, const char *psz_filter_ty
     return list.join( ":" );
 }
 
-static void UpdateVFiltersString( qt_intf_t *p_intf,
-                                  const char *psz_filter_type, const char *value )
+static void UpdateVFiltersString( const char *psz_filter_type, const char *value )
 {
     /* Try to set non splitter filters on the fly */
     if( strcmp( psz_filter_type, "video-splitter" ) )
@@ -341,11 +340,11 @@ void ExtVideo::changeVFiltersString( const char *psz_name, bool b_add )
     if( psz_filter_type == NULL )
         return;
 
-    QString result = ChangeFiltersString( p_intf, psz_filter_type, psz_name, b_add );
+    QString result = ChangeFiltersString( psz_filter_type, psz_name, b_add );
 
     emit configChanged( qfu( psz_filter_type ), result );
 
-    UpdateVFiltersString( p_intf, psz_filter_type, qtu( result ) );
+    UpdateVFiltersString( psz_filter_type, qtu( result ) );
 }
 
 void ExtVideo::updateFilters()
@@ -985,7 +984,7 @@ void AudioFilterControlWidget::enable( bool b_enable )
         return;
     }
 
-    QString result = ChangeFiltersString( p_intf, "audio-filter", qtu(name),
+    QString result = ChangeFiltersString( "audio-filter", qtu(name),
                                           b_enable );
     emit configChanged( qfu("audio-filter"), result );
     vlc_player_aout_EnableFilter( p_intf->p_player, qtu(name), b_enable );
@@ -1700,9 +1699,9 @@ void SyncControls::changeVFiltersString( const char *psz_name, bool b_add )
     if( psz_filter_type == NULL )
         return;
 
-    QString result = ChangeFiltersString( p_intf, psz_filter_type, psz_name, b_add );
+    QString result = ChangeFiltersString( psz_filter_type, psz_name, b_add );
 
-    UpdateVFiltersString( p_intf, psz_filter_type, qtu( result ) );
+    UpdateVFiltersString( psz_filter_type, qtu( result ) );
 }
 
 
