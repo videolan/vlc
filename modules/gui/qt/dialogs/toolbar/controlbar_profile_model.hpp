@@ -34,6 +34,9 @@ class ControlbarProfileModel : public QAbstractListModel
 
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged FINAL)
 
+    //list of the available player identifiers (see PlayerControlbarModel::PlayerIdentifier)
+    Q_PROPERTY(QVariantList availableModels READ availableModels CONSTANT FINAL)
+
 public:
     explicit ControlbarProfileModel(QSettings* settings, QObject *parent = nullptr);
 
@@ -90,6 +93,8 @@ public:
 
     // ControlbarProfileModel takes the ownership:
     void insertProfile(std::unique_ptr<ControlbarProfile> profile, bool select);
+
+    static QVariantList availableModels();
 
 public slots:
     void save(bool clearDirty = true) const;

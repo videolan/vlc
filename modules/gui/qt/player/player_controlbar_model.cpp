@@ -19,7 +19,6 @@
 #include "player_controlbar_model.hpp"
 
 #include <QMetaEnum>
-#include <QJSEngine>
 
 #include "qt.hpp"
 #include "control_list_model.hpp"
@@ -31,40 +30,24 @@ decltype (PlayerControlbarModel::playerIdentifierDictionary)
         {Miniplayer,  N_("Mini player")}
     };
 
-QJSValue PlayerControlbarModel::getPlaylistIdentifierListModel(QQmlEngine *engine, QJSEngine *scriptEngine)
+QVariantList PlayerControlbarModel::availablePlayerIdentifiers()
 {
-    Q_UNUSED(engine)
-
     static const QMetaEnum metaEnum = QMetaEnum::fromType<PlayerIdentifier>();
 
-    QJSValue array = scriptEngine->newArray();
-
+    QVariantList list;
     for (int i = 0; i < metaEnum.keyCount(); ++i)
     {
-       QJSValue obj = scriptEngine->newObject();
+        const auto identifier = static_cast<PlayerIdentifier>(metaEnum.value(i));
 
-       const int val = metaEnum.value(i);
-       obj.setProperty("identifier", val);
-
-       QString key;
-       if ( playerIdentifierDictionary.contains(static_cast<PlayerControlbarModel::PlayerIdentifier>(i)) )
-       {
-           key = qfut( playerIdentifierDictionary[static_cast<PlayerControlbarModel::PlayerIdentifier>(i)] );
-       }
-       else
-       {
-           key = metaEnum.key(i);
-       }
-
-       obj.setProperty("name", key);
-
-       array.setProperty(i, obj);
+        QVariantMap obj;
+        obj["identifier"] = static_cast<int>(identifier);
+        if ( playerIdentifierDictionary.contains(identifier) )
+            obj["name"] = qfut( playerIdentifierDictionary[identifier] );
+        else
+            obj["name"] = QString::fromLatin1(metaEnum.key(i));
+        list.push_back(obj);
     }
-
-    QJSValue value = scriptEngine->newObject();
-    value.setProperty("model", array);
-
-    return value;
+    return list;
 }
 
 PlayerControlbarModel::PlayerControlbarModel(QObject *parent) : QObject(parent)

@@ -20,7 +20,7 @@
 #define PLAYERCONTROLBARMODEL_HPP
 
 #include <QObject>
-#include <QJSValue>
+#include <QVariantList>
 #include <QMap>
 
 #include <array>
@@ -64,8 +64,11 @@ public:
 
     static const QMap<PlayerIdentifier, const char*> playerIdentifierDictionary;
 
-    static QJSValue getPlaylistIdentifierListModel(class QQmlEngine *engine,
-                                                   class QJSEngine *scriptEngine);
+    /**
+     * list of the available player identifiers, each item has the properties:
+     * "identifier" (PlayerIdentifier) and "name" (displayable name)
+     */
+    static QVariantList availablePlayerIdentifiers();
 
     explicit PlayerControlbarModel(QObject *parent = nullptr);
     ~PlayerControlbarModel();

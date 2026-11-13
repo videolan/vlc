@@ -59,7 +59,7 @@ Item {
             readonly property int currentIdentifier: currentItem.identifier
 
             Repeater {
-                model: PlayerListModel.model
+                model: MainCtx.controlbarProfileModel.availableModels
 
                 delegate: EditorTabButton {
                     readonly property int identifier: modelData.identifier
@@ -107,7 +107,7 @@ Item {
             }
 
             Repeater {
-                model: PlayerListModel.model
+                model: MainCtx.controlbarProfileModel.availableModels
 
                 delegate: RowLayout {
                     id: layout

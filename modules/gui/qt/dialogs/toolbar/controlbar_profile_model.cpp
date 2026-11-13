@@ -1025,3 +1025,8 @@ ControlbarProfile *ControlbarProfileModel::generateProfileFromStyle(const Style 
     // Style does not exist
     return nullptr;
 }
+
+QVariantList ControlbarProfileModel::availableModels()
+{
+    return PlayerControlbarModel::availablePlayerIdentifiers();
+}
