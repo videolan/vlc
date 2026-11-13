@@ -1272,7 +1272,7 @@ static void *Thread( void *obj )
     /* Initialize the Dialog Provider and the Main Input Manager */
     DialogsProvider::createInstance( p_intf );
     p_intf->p_mainPlayerController = new PlayerController(p_intf);
-    p_intf->p_mainPlaylistController = new vlc::playlist::PlaylistController(p_intf->p_playlist);
+    p_intf->p_mainPlaylistController = vlc::playlist::MainPlaylistController::createInstance(p_intf->p_playlist);
 
     /* extensions are loaded lazily by the manager */
     ExtensionsManager::createInstance( p_intf );
@@ -1505,11 +1505,8 @@ static void *ThreadCleanup( qt_intf_t *p_intf, CleanupReason cleanupReason )
     }
 
     /* Destroy the main playlist controller */
-    if (p_intf->p_mainPlaylistController)
-    {
-        delete p_intf->p_mainPlaylistController;
-        p_intf->p_mainPlaylistController = nullptr;
-    }
+    vlc::playlist::MainPlaylistController::killInstance();
+    p_intf->p_mainPlaylistController = nullptr;
 
     /* Destroy the main InputManager */
     if (p_intf->p_mainPlayerController)

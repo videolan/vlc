@@ -354,10 +354,11 @@ void MainUI::registerQMLTypes()
         // @uri VLC.Playlist
         qmlRegisterUncreatableType<PlaylistItem>(uri, versionMajor, versionMinor, "playlistItem", "");
         qmlRegisterType<PlaylistListModel>( uri, versionMajor, versionMinor, "PlaylistListModel" );
-        qmlRegisterType<PlaylistController>( uri, versionMajor, versionMinor, "PlaylistController" );
         qmlRegisterType<PlaylistContextMenu>( uri, versionMajor, versionMinor, "PlaylistContextMenu" );
-        assert(m_intf->p_mainPlaylistController);
-        qmlRegisterSingletonInstance<PlaylistController>(uri, versionMajor, versionMinor, "MainPlaylistController", m_intf->p_mainPlaylistController);
+
+        assert(MainPlaylistController::getInstance());
+        qmlRegisterTypesAndRevisions<PlaylistController>(uri, versionMajor);
+        qmlRegisterTypesAndRevisions<MainPlaylistController>(uri, versionMajor);
 
         qmlRegisterModule(uri, versionMajor, versionMinor);
         qmlProtectModule(uri, versionMajor);
