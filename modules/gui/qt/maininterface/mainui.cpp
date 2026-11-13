@@ -271,7 +271,7 @@ void MainUI::registerQMLTypes()
         qmlRegisterType<VLCDialog>( uri, versionMajor, versionMinor, "VLCDialog" );
         assert(VLCDialogModel::getInstance());
         qmlRegisterTypesAndRevisions<VLCDialogModel>(uri, versionMajor);
-        qmlRegisterUncreatableType<DialogId>( uri, versionMajor, versionMinor, "dialogId", "");
+        qmlRegisterTypesAndRevisions<DialogId>( uri, versionMajor );
         assert(DialogsProvider::getInstance());
         qmlRegisterTypesAndRevisions<DialogsProvider>(uri, versionMajor);
         assert(DialogErrorModel::getInstance());
@@ -351,7 +351,7 @@ void MainUI::registerQMLTypes()
         const int versionMinor = 0;
 
         // @uri VLC.Playlist
-        qmlRegisterUncreatableType<PlaylistItem>(uri, versionMajor, versionMinor, "playlistItem", "");
+        qmlRegisterTypesAndRevisions<PlaylistItem>( uri, versionMajor );
         qmlRegisterType<PlaylistListModel>( uri, versionMajor, versionMinor, "PlaylistListModel" );
         qmlRegisterType<PlaylistContextMenu>( uri, versionMajor, versionMinor, "PlaylistContextMenu" );
 
@@ -391,7 +391,7 @@ void MainUI::registerQMLTypes()
         // @uri VLC.Style
         qmlRegisterUncreatableType<ColorSchemeModel>(uri, versionMajor, versionMinor, "ColorSchemeModel", "");
         qmlRegisterType<ColorContext>(uri, versionMajor, versionMinor, "ColorContext");
-        qmlRegisterUncreatableType<ColorProperty>(uri, versionMajor, versionMinor, "colorProperty", "");
+        qmlRegisterTypesAndRevisions<ColorProperty>( uri, versionMajor );
         qmlRegisterType<SystemPalette>(uri, versionMajor, versionMinor, "SystemPalette");
         qmlRegisterTypesAndRevisions<VLCIcons>( uri, versionMajor );
 
@@ -467,7 +467,7 @@ void MainUI::registerQMLTypes()
         assert(MediaLib::getInstance());
         qmlRegisterTypesAndRevisions<MediaLib>(uri, versionMajor);
 
-        qmlRegisterUncreatableType<MLItemId>( uri, versionMajor, versionMinor, "mediaId", "");
+        qmlRegisterTypesAndRevisions<MLItemId>( uri, versionMajor );
         qmlRegisterUncreatableType<MLBaseModel>( uri, versionMajor, versionMinor, "MLBaseModel", "ML Base Model is uncreatable." );
         qmlRegisterType<MLAlbumModel>( uri, versionMajor, versionMinor, "MLAlbumModel" );
         qmlRegisterType<MLArtistModel>( uri, versionMajor, versionMinor, "MLArtistModel" );
