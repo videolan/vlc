@@ -36,6 +36,8 @@ QPair<QByteArray, QColor> colorizeSvg(const QString& filename, const QList<QPair
 class SVGColorImageImageProvider: public QQuickAsyncImageProvider
 {
 public:
+    static inline const QString providerId = QStringLiteral("svgcolor");
+
     QQuickImageResponse* requestImageResponse(const QString &id, const QSize &requestedSize) override;
 };
 

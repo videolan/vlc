@@ -174,7 +174,8 @@ QString VLCAccessImageProvider::wrapUri(QString path)
 {
     QUrlQuery query;
     query.addQueryItem(PATH_KEY, path);
-    return QStringLiteral("image://vlcaccess/?") + query.toString(QUrl::FullyEncoded);
+    return QStringLiteral("image://%1/?%2")
+        .arg(VLCAccessImageProvider::providerId, query.toString(QUrl::FullyEncoded));
 }
 
 QQuickImageResponse* VLCAccessImageProvider::requestImageResponseUnWrapped(const QUrl url, const QSize &requestedSize, VLCAccessImageProvider::ImagePostProcessCb cb)

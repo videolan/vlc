@@ -156,10 +156,9 @@ bool MainUI::setup(QQmlEngine* engine)
         engine->addImageProvider(MLCustomCover::providerId, new MLCustomCover(m_mainCtx->getMediaLibrary()));
     }
 
-    if (!EffectsImageProvider::instance(engine, engine))
-        new EffectsImageProvider(engine);
-    engine->addImageProvider(QStringLiteral("svgcolor"), new SVGColorImageImageProvider());
-    engine->addImageProvider(QStringLiteral("vlcaccess"), new VLCAccessImageProvider());
+    engine->addImageProvider(EffectsImageProvider::providerId, new EffectsImageProvider());
+    engine->addImageProvider(SVGColorImageImageProvider::providerId, new SVGColorImageImageProvider());
+    engine->addImageProvider(VLCAccessImageProvider::providerId, new VLCAccessImageProvider());
 
     m_component  = new QQmlComponent(engine, QStringLiteral("qrc:/qt/qml/VLC/MainInterface/MainInterface.qml"), QQmlComponent::PreferSynchronous, engine);
     if (m_component->isLoading())
@@ -408,7 +407,7 @@ void MainUI::registerQMLTypes()
 
         // @uri VLC.Util
         qmlRegisterTypesAndRevisions<QmlKeyHelper>(uri, versionMajor);
-        qmlRegisterSingletonType<EffectsImageProvider>(uri, versionMajor, versionMinor, "Effects", EffectsImageProvider::instance);
+        qmlRegisterTypesAndRevisions<Effects>(uri, versionMajor);
         qmlRegisterUncreatableType<SVGColorImageBuilder>(uri, versionMajor, versionMinor, "SVGColorImageBuilder", "");
         qmlRegisterTypesAndRevisions<SVGColorImage>(uri, versionMajor);
         qmlRegisterTypesAndRevisions<VLCAccessImage>(uri, versionMajor);

@@ -23,12 +23,30 @@
 #include <QUrl>
 #include <QSize>
 #include <QQuickImageProvider>
+#include <QQmlEngine>
 
 class EffectsImageProvider : public QQuickImageProvider
 {
-    Q_OBJECT
-
+public:
     static inline const QString providerId = QStringLiteral("effects");
+
+    explicit EffectsImageProvider()
+        : QQuickImageProvider(QQuickImageProvider::ImageType::Image,
+                              QQmlImageProviderBase::ForceAsynchronousImageLoading)
+    {
+    }
+
+    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
+};
+
+/**
+ * helper to craft urls for the EffectsImageProvider from QML
+ */
+class Effects : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
 
 public:
     enum Effect
@@ -40,20 +58,7 @@ public:
     };
     Q_ENUM(Effect)
 
-    explicit EffectsImageProvider(QQmlEngine *engine)
-        : QQuickImageProvider(QQuickImageProvider::ImageType::Image,
-                              QQmlImageProviderBase::ForceAsynchronousImageLoading)
-    {
-        assert(engine);
-
-        // Engine will take the ownership; no need to set parent in constructor
-        engine->addImageProvider(providerId, this);
-    }
-
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
-
-    static QObject* instance(class QQmlEngine *engine,
-                             class QJSEngine *scriptEngine);
+    using QObject::QObject;
 
     Q_INVOKABLE static QUrl url(Effect effect, const QVariantMap& properties);
 };

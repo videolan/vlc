@@ -66,6 +66,8 @@ private:
 class VLCAccessImageProvider: public QQuickAsyncImageProvider
 {
 public:
+    static inline const QString providerId = QStringLiteral("vlcaccess");
+
     typedef std::function<QImage (QImage&, const QSize &)> ImagePostProcessCb;
 
     VLCAccessImageProvider(ImagePostProcessCb cb = nullptr);

@@ -260,7 +260,8 @@ SVGColorImageBuilder::SVGColorImageBuilder(const QString &path, QObject* parent)
 QString SVGColorImageBuilder::uri() const
 {
 
-    const QString ret = QStringLiteral("image://svgcolor/?") + m_query.toString(QUrl::FullyEncoded);
+    const QString ret = QStringLiteral("image://%1/?%2")
+        .arg(SVGColorImageImageProvider::providerId, m_query.toString(QUrl::FullyEncoded));
     return ret;
 }
 
