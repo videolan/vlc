@@ -26,10 +26,12 @@
 #include "mlbasemodel.hpp"
 #include "mlalbum.hpp"
 #include "medialib.hpp"
+#include <QQmlEngine>
 
 class MLAlbumModel : public MLBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Roles

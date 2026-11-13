@@ -21,10 +21,13 @@
 
 #include <QAbstractListModel>
 #include <QVector>
+#include <QQmlEngine>
 
 class ControlListModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ControlListModel is not creatable from QML")
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged FINAL)
 
 public:

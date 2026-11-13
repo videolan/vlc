@@ -511,6 +511,7 @@ private:
 class PlayerHighResolutionTimeUpdater : public QObject, public QQmlPropertyValueSource
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(HighResolutionTimeUpdater)
     Q_INTERFACES(QQmlPropertyValueSource)
 
     Q_PROPERTY(PlayerController* playerController MEMBER m_playerController NOTIFY playerControllerChanged FINAL)

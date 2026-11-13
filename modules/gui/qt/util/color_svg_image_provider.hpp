@@ -45,6 +45,8 @@ public:
 class SVGColorImageBuilder : public QObject
 {
     Q_OBJECT
+    QML_ANONYMOUS
+
 public:
     SVGColorImageBuilder(const QString &path, QObject* parent = nullptr);
 

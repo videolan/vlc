@@ -21,6 +21,7 @@
 
 // MediaLibrary includes
 #include "mlbasemodel.hpp"
+#include <QQmlEngine>
 
 // Forward declarations
 struct vlc_medialibrary_t;
@@ -29,6 +30,7 @@ class MLPlaylist;
 class MLPlaylistListModel : public MLBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Roles

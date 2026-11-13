@@ -21,6 +21,7 @@
 
 #include <QAbstractListModel>
 #include <QUrl>
+#include <QQmlEngine>
 
 #include "vlcmediasourcewrapper.hpp"
 #include "util/shared_input_item.hpp"
@@ -111,6 +112,7 @@ class NetworkMediaModelPrivate;
 class NetworkMediaModel : public NetworkBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Role {

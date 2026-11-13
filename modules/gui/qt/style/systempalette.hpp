@@ -25,6 +25,7 @@
 #include <QQuickItem>
 #include <QPointer>
 #include <QtQml/QQmlParserStatus>
+#include <QQmlEngine>
 
 #include "qt.hpp"
 #include "util/color_scheme_model.hpp"
@@ -102,6 +103,7 @@ private: \
 class SystemPalette : public QObject, public QQmlParserStatus
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_INTERFACES(QQmlParserStatus)
 public:
     Q_PROPERTY(MainCtx* ctx READ getCtx WRITE setCtx NOTIFY ctxChanged FINAL)

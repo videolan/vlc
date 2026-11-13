@@ -70,6 +70,7 @@ Q_DECLARE_METATYPE(ColorProperty)
 
 class ColorContext : public QObject, public QQmlParserStatus {
     Q_OBJECT
+    QML_ELEMENT
     Q_INTERFACES(QQmlParserStatus)
 
 public:

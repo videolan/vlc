@@ -27,10 +27,12 @@
 #include "mlmedia.hpp"
 #include "mlvideo.hpp"
 #include "mlaudio.hpp"
+#include <QQmlEngine>
 
 class MLMediaModel : public MLBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 public:
     enum Roles
     {

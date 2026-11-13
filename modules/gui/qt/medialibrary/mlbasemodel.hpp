@@ -36,6 +36,7 @@
 #include "util/base_model.hpp"
 
 #include "util/listcacheloader.hpp"
+#include <QQmlEngine>
 
 // Fordward declarations
 class MediaLib;
@@ -49,6 +50,8 @@ class MLBaseModelPrivate;
 class MLBaseModel : public BaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("ML Base Model is uncreatable.")
     Q_PROPERTY(MLItemId parentId READ parentId WRITE setParentId NOTIFY parentIdChanged
                RESET unsetParentId FINAL)
 

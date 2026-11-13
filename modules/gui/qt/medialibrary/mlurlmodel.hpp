@@ -27,6 +27,7 @@
 
 #include "mlhelper.hpp"
 #include "mlqmltypes.hpp"
+#include <QQmlEngine>
 
 class MLUrl : public MLItem {
 public:
@@ -45,6 +46,7 @@ private:
 class MLUrlModel : public MLBaseModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Roles {

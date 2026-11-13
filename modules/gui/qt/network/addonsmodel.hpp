@@ -21,11 +21,13 @@
 
 #include "util/base_model.hpp"
 #include "maininterface/mainctx.hpp"
+#include <QQmlEngine>
 
 class AddonsModelPrivate;
 class AddonsModel : public BaseModel
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(ServicesDiscoveryModel)
 
 public:
 

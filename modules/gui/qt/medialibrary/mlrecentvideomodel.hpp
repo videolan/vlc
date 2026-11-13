@@ -24,10 +24,12 @@
 #endif
 
 #include "mlvideomodel.hpp"
+#include <QQmlEngine>
 
 class MLRecentVideoModel : public MLVideoModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     explicit MLRecentVideoModel(QObject * parent = nullptr);

@@ -23,15 +23,20 @@
 
 #include <QObject>
 #include <QRect>
+#include <QQmlEngine>
 #include <memory>
 
 Q_MOC_INCLUDE("maininterface/mainctx.hpp")
+Q_MOC_INCLUDE(<QQuickItem>)
 
+class MainCtx;
 class QQuickItem;
 
 class CSDButton : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("CSDButton is not creatable from QML")
     Q_PROPERTY(ButtonType type READ type CONSTANT)
     Q_PROPERTY(bool showHovered READ showHovered WRITE setShowHovered NOTIFY showHoveredChanged)
     Q_PROPERTY(QRect rect READ rect WRITE setRect NOTIFY rectChanged)
@@ -107,12 +112,12 @@ private:
     QList<QQuickItem *> m_items;
 };
 
-class MainCtx;
-
 
 class CSDButtonModel : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("has CSD buttons and provides for communicating CSD events between UI and backend")
     Q_PROPERTY(QList<CSDButton *> windowCSDButtons READ windowCSDButtons CONSTANT)
 
 public:

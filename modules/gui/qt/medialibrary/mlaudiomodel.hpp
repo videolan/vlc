@@ -24,10 +24,12 @@
 #endif
 
 #include "mlmediamodel.hpp"
+#include <QQmlEngine>
 
 class MLAudioModel : public MLMediaModel
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum Roles

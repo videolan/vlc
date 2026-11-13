@@ -22,6 +22,7 @@
 #include <QObject>
 #include <QVariantList>
 #include <QMap>
+#include <QQmlEngine>
 
 #include <array>
 
@@ -32,6 +33,8 @@ class ControlListModel;
 class PlayerControlbarModel : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("PlayerControlbarModel is not creatable from QML")
 
     Q_PROPERTY(bool dirty READ dirty WRITE setDirty NOTIFY dirtyChanged FINAL)
     Q_PROPERTY(bool empty READ empty NOTIFY emptyChanged FINAL)

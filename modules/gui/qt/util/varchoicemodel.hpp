@@ -25,6 +25,7 @@
 
 #include "qt.hpp"
 #include <QAbstractListModel>
+#include <QQmlEngine>
 #include <vlc_cxx_helpers.hpp>
 #include "varcommon_p.hpp"
 
@@ -42,6 +43,8 @@ int VLCVarChoiceModel_on_variable_list_callback( vlc_object_t * object, char con
 class VLCVarChoiceModel : public QAbstractListModel
 {
     Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("generic variable with choice model")
 public:
     Q_PROPERTY(bool hasCurrent READ hasCurrent NOTIFY hasCurrentChanged FINAL)
 

@@ -133,6 +133,7 @@ private: // Variables
 class VLCDialog: public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum QuestionType {

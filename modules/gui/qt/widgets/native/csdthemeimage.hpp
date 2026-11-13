@@ -2,11 +2,13 @@
 #define CSDTHEMEIMAGE_H
 
 #include <QQuickItem>
+#include <QQmlEngine>
 #include "style/systempalette.hpp"
 
 class CSDThemeImage : public QQuickItem
 {
     Q_OBJECT
+    QML_ELEMENT
 
 public:
     enum ButtonType {

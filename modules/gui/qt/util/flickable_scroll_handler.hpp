@@ -23,6 +23,7 @@
 #include <QPointer>
 #include <QQuickItem>
 #include <QQmlParserStatus>
+#include <QQmlEngine>
 
 class DummyFlickableScrollHandler : public QObject
 {
@@ -50,6 +51,7 @@ protected:
 class FlickableScrollHandler : public DummyFlickableScrollHandler, public QQmlParserStatus
 {
     Q_OBJECT
+    QML_NAMED_ELEMENT(VLCFlickableScrollHandler)
 
     Q_PROPERTY(QObject* parent READ parent NOTIFY initialized FINAL)
 

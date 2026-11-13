@@ -23,6 +23,7 @@
 #include <QPointer>
 #include <QSize>
 #include <QQuickItem>
+#include <QQmlEngine>
 
 class QSGTextureProvider;
 
@@ -31,6 +32,7 @@ class QSGTextureProvider;
 class TextureProviderObserver : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
 
     // NOTE: source must be a texture provider item.
     // NOTE: If source's texture provider changes, it is required to re-set the property.
