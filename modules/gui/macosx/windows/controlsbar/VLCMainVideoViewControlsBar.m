@@ -21,6 +21,7 @@
  *****************************************************************************/
 
 #import "VLCMainVideoViewControlsBar.h"
+#import "VLCAudioPopoverController.h"
 
 #import "extensions/NSString+Helpers.h"
 
@@ -44,6 +45,7 @@
 {
     VLCPlayQueueController *_playQueueController;
     VLCPlayerController *_playerController;
+    NSPopover *_audioPopover;
 }
 
 @property (readonly) NSImageSymbolConfiguration *mainButtonsSymbolConfig API_AVAILABLE(macos(26.0));
@@ -294,10 +296,29 @@
 
 - (IBAction)openAudioMenu:(id)sender
 {
-    NSMenu * const menu = VLCMain.sharedInstance.mainMenu.audioMenu;
-    [menu popUpMenuPositioningItem:nil
-                        atLocation:_audioButton.frame.origin
-                            inView:((NSView *)sender).superview];
+    if (_audioPopover.shown) {
+        [_audioPopover performClose:sender];
+        return;
+    }
+    NSButton * const button = self.audioButton;
+    if (button.window == nil) {
+        return;
+    }
+
+    if (_audioPopover == nil) {
+        _audioPopover = [[NSPopover alloc] init];
+        _audioPopover.behavior = NSPopoverBehaviorTransient;
+        _audioPopover.contentViewController =
+            [[VLCAudioPopoverController alloc] initWithPlayerController:_playerController];
+    }
+    _audioPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+    VLCAudioPopoverController * const controller = (VLCAudioPopoverController *)_audioPopover.contentViewController;
+    [controller showPopover:_audioPopover relativeToView:button];
+}
+
+- (BOOL)audioPopoverShown
+{
+    return _audioPopover.shown;
 }
 
 - (IBAction)openVideoMenu:(id)sender

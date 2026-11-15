@@ -33,6 +33,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readwrite, weak) IBOutlet NSButton *lyricsButton;
 @property (readwrite, weak) IBOutlet NSButton *floatOnTopButton;
 @property (readwrite, weak) IBOutlet NSButton *playbackRateButton;
+@property (readonly) BOOL audioPopoverShown;
 
 - (IBAction)openPlaybackRate:(id)sender;
 - (IBAction)openBookmarks:(id)sender;

@@ -595,6 +595,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/logging/VLCLogMessage.m \
 	gui/macosx/windows/logging/VLCLogWindowController.h \
 	gui/macosx/windows/logging/VLCLogWindowController.m \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCControlsBarCommon.h \
 	gui/macosx/windows/controlsbar/VLCControlsBarCommon.m \
 	gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.h \

@@ -144,6 +144,8 @@ extern NSString * const VLCLibraryCollectionViewItemAdjustmentKey;
 @property (class, readonly) const CGFloat mediumPlaybackControlButtonSize;
 @property (class, readonly) const CGFloat smallPlaybackControlButtonSize;
 
+@property (class, readonly) const CGFloat playbackSettingsPopoverControlColumnWidth;
+
 @property (class, readonly) const CGFloat sliderTickThickness;
 
 + (const NSSize)adjustedCollectionViewItemSizeForCollectionView:(NSCollectionView *)collectionView
