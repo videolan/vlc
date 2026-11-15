@@ -31,6 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCProgramMetaData;
 @class VLCInputItem;
 @class VLCMediaLibraryMediaItem;
+@class VLCAudioOption;
 
 extern NSString *VLCPlayerElementaryStreamID;
 extern NSString *VLCTick;
@@ -909,6 +910,12 @@ extern const CGFloat VLCVolumeDefault;
  */
 @property (readonly, nullable) audio_output_t *mainAudioOutput;
 
+@property (readonly) NSArray<VLCAudioOption *> *audioOutputDevices;
+@property (readonly) NSArray<VLCAudioOption *> *stereoModes;
+
+- (void)selectAudioOutputDevice:(VLCAudioOption *)device;
+- (void)selectStereoMode:(VLCAudioOption *)mode;
+
 - (int)enableAudioFilterWithName:(NSString *)name state:(BOOL)state;
 
 /**
@@ -967,6 +974,16 @@ extern const CGFloat VLCVolumeDefault;
 
 @property (readonly) vlc_es_id_t *esID;
 @property (readonly) NSString *name;
+@property (readonly) BOOL selected;
+
+@end
+
+@interface VLCAudioOption : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+@property (readonly) NSString *title;
 @property (readonly) BOOL selected;
 
 @end

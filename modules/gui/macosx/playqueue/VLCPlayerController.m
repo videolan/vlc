@@ -90,6 +90,16 @@ NSString * const VLCPlayerShowLyricsKey = @"VLCPlayerShowLyricsKey";
 const CGFloat VLCVolumeMaximum = 2.;
 const CGFloat VLCVolumeDefault = 1.;
 
+@interface VLCAudioOption ()
+
+@property (readonly) id<NSCopying> identifier;
+
+- (instancetype)initWithTitle:(NSString *)title
+                   identifier:(id<NSCopying>)identifier
+                     selected:(BOOL)selected;
+
+@end
+
 @interface VLCPlayerController ()
 {
     vlc_player_t *_p_player;
@@ -2019,6 +2029,126 @@ static int BossCallback(vlc_object_t *p_this,
     return vlc_player_aout_Hold(_p_player);
 }
 
+- (NSArray<VLCAudioOption *> *)audioOutputDevicesForOutput:(audio_output_t *)aout
+{
+    char **ids;
+    char **names;
+    const int count = aout_DevicesList(aout, &ids, &names);
+    if (count < 0) {
+        return @[];
+    }
+
+    char * const currentDevice = aout_DeviceGet(aout);
+    // The system sound output device is ID 0 in Core Audio.
+    const char * const selectedID = currentDevice != NULL ? currentDevice : "0";
+    NSMutableArray<VLCAudioOption *> * const devices = [NSMutableArray arrayWithCapacity:count];
+    for (int i = 0; i < count; ++i) {
+        NSString * const identifier = toNSStr(ids[i]);
+        if (identifier != nil) {
+            NSString * const name = toNSStr(names[i]);
+            NSString * const title = name.length > 0 ? name : identifier;
+            const BOOL selected = strcmp(ids[i], selectedID) == 0;
+            VLCAudioOption * const option = [[VLCAudioOption alloc] initWithTitle:title
+                                                                       identifier:identifier
+                                                                         selected:selected];
+            [devices addObject:option];
+        }
+        free(ids[i]);
+        free(names[i]);
+    }
+    free(currentDevice);
+    free(ids);
+    free(names);
+    return [devices copy];
+}
+
+- (NSArray<VLCAudioOption *> *)audioOutputDevices
+{
+    audio_output_t * const aout = self.mainAudioOutput;
+    if (aout == NULL) {
+        return @[];
+    }
+
+    NSArray<VLCAudioOption *> * const devices = [self audioOutputDevicesForOutput:aout];
+    aout_Release(aout);
+    return devices;
+}
+
+- (void)selectAudioOutputDevice:(VLCAudioOption *)device
+{
+    audio_output_t * const aout = self.mainAudioOutput;
+    if (aout == NULL) {
+        return;
+    }
+
+    for (VLCAudioOption * const option in [self audioOutputDevicesForOutput:aout]) {
+        NSString * const identifier = (NSString *)option.identifier;
+        if ([identifier isEqual:device.identifier]) {
+            if (aout_DeviceSet(aout, identifier.UTF8String) != VLC_SUCCESS) {
+                msg_Warn(getIntf(), "failed to set audio device %s", identifier.UTF8String);
+            }
+            break;
+        }
+    }
+    aout_Release(aout);
+}
+
+- (NSArray<VLCAudioOption *> *)stereoModesForOutput:(audio_output_t *)aout
+{
+    size_t count;
+    vlc_value_t *values;
+    char **names;
+    if (var_Change(aout, "stereo-mode", VLC_VAR_GETCHOICES, &count, &values, &names) != VLC_SUCCESS) {
+        return @[];
+    }
+
+    const int64_t currentMode = var_GetInteger(aout, "stereo-mode");
+    NSMutableArray<VLCAudioOption *> * const modes = [NSMutableArray arrayWithCapacity:count];
+    for (size_t i = 0; i < count; ++i) {
+        NSNumber * const identifier = @(values[i].i_int);
+        NSString * const name = toNSStr(names[i]);
+        NSString * const title = name.length > 0 ? name : identifier.stringValue;
+        const BOOL selected = values[i].i_int == currentMode;
+        VLCAudioOption * const option = [[VLCAudioOption alloc] initWithTitle:title
+                                                                   identifier:identifier
+                                                                     selected:selected];
+        [modes addObject:option];
+        free(names[i]);
+    }
+    free(values);
+    free(names);
+    return [modes copy];
+}
+
+- (NSArray<VLCAudioOption *> *)stereoModes
+{
+    audio_output_t * const aout = self.mainAudioOutput;
+    if (aout == NULL) {
+        return @[];
+    }
+
+    NSArray<VLCAudioOption *> * const modes = [self stereoModesForOutput:aout];
+    aout_Release(aout);
+    return modes;
+}
+
+- (void)selectStereoMode:(VLCAudioOption *)mode
+{
+    audio_output_t * const aout = self.mainAudioOutput;
+    if (aout == NULL) {
+        return;
+    }
+
+    for (VLCAudioOption * const option in [self stereoModesForOutput:aout]) {
+        NSNumber * const identifier = (NSNumber *)option.identifier;
+        if ([identifier isEqual:mode.identifier]) {
+            var_SetInteger(aout, "stereo-mode", identifier.longLongValue);
+            break;
+        }
+    }
+    aout_Release(aout);
+}
+
 - (int)enableAudioFilterWithName:(NSString *)name state:(BOOL)state
 {
     if (name == nil || name.length == 0) {
@@ -2187,6 +2317,23 @@ static int BossCallback(vlc_object_t *p_this,
 - (NSString *)description
 {
     return [NSString stringWithFormat:@"%@: name: %@, selected: %i", [VLCTrackMetaData className], self.name, self.selected];
+}
+
+@end
+
+@implementation VLCAudioOption
+
+- (instancetype)initWithTitle:(NSString *)title
+                   identifier:(id<NSCopying>)identifier
+                     selected:(BOOL)selected
+{
+    self = [super init];
+    if (self) {
+        _title = [title copy];
+        _identifier = [identifier copyWithZone:nil];
+        _selected = selected;
+    }
+    return self;
 }
 
 @end
