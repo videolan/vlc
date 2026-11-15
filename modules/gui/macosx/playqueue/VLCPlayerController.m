@@ -82,6 +82,7 @@ NSString *VLCPlayerWallpaperModeChanged = @"VLCPlayerWallpaperModeChanged";
 NSString *VLCPlayerListOfVideoOutputThreadsChanged = @"VLCPlayerListOfVideoOutputThreadsChanged";
 NSString *VLCPlayerVolumeChanged = @"VLCPlayerVolumeChanged";
 NSString *VLCPlayerMuteChanged = @"VLCPlayerMuteChanged";
+NSString * const VLCPlayerAudioOutputDeviceChanged = @"VLCPlayerAudioOutputDeviceChanged";
 NSString * const VLCPlayerLyricsAvailableChanged = @"VLCPlayerLyricsAvailableChanged";
 NSString * const VLCPlayerShowLyricsChanged = @"VLCPlayerShowLyricsChanged";
 
@@ -172,6 +173,7 @@ const CGFloat VLCVolumeDefault = 1.;
 /* audio */
 - (void)volumeChanged:(float)volume;
 - (void)muteChanged:(BOOL)mute;
+- (void)audioOutputDeviceChanged;
 @end
 
 #pragma mark - player callback implementations
@@ -623,10 +625,21 @@ static void cb_player_aout_mute_changed(audio_output_t *aout, bool muted, void *
     });
 }
 
+static void cb_player_aout_device_changed(audio_output_t *aout, const char *device, void *p_data)
+{
+    VLC_UNUSED(aout);
+    VLC_UNUSED(device);
+    dispatch_async(dispatch_get_main_queue(),
+                   ^{
+        VLCPlayerController *playerController = (__bridge VLCPlayerController *)p_data;
+        [playerController audioOutputDeviceChanged];
+    });
+}
+
 static const struct vlc_player_aout_cbs player_aout_callbacks = {
-    cb_player_aout_volume_changed,
-    cb_player_aout_mute_changed,
-    NULL,
+    .on_volume_changed = cb_player_aout_volume_changed,
+    .on_mute_changed = cb_player_aout_mute_changed,
+    .on_device_changed = cb_player_aout_device_changed,
 };
 
 static int BossCallback(vlc_object_t *p_this,
@@ -2037,6 +2050,11 @@ static int BossCallback(vlc_object_t *p_this,
 - (audio_output_t *)mainAudioOutput
 {
     return vlc_player_aout_Hold(_p_player);
+}
+
+- (void)audioOutputDeviceChanged
+{
+    [_defaultNotificationCenter postNotificationName:VLCPlayerAudioOutputDeviceChanged object:self];
 }
 
 - (NSArray<VLCAudioOption *> *)audioOutputDevicesForOutput:(audio_output_t *)aout

@@ -244,6 +244,11 @@ extern NSString *VLCPlayerVolumeChanged;
 extern NSString *VLCPlayerMuteChanged;
 
 /**
+ * Posted when the selected audio output device changes. The notification object is the player.
+ */
+extern NSString * const VLCPlayerAudioOutputDeviceChanged;
+
+/**
  * Listen to VLCPlayerLyricsAvailableChanged to be notified if the current media has synchronized lyrics available
  * @note the affected player object will be the object of the notification
  */
