@@ -1638,9 +1638,18 @@ static int BossCallback(vlc_object_t *p_this,
 
 - (void)selectTrack:(VLCTrackMetaData *)track exclusively:(BOOL)exclusiveSelection
 {
+    vlc_es_id_t * const esID = track.esID;
+    if (esID == NULL) {
+        return;
+    }
+
     vlc_player_Lock(_p_player);
-    const enum es_format_category_e formatCategory = vlc_es_id_GetCat(track.esID);
-    vlc_player_SelectEsId(_p_player, track.esID, (formatCategory == AUDIO_ES || exclusiveSelection) ? VLC_PLAYER_SELECT_EXCLUSIVE : VLC_PLAYER_SELECT_SIMULTANEOUS);
+    if (vlc_player_GetTrack(_p_player, esID) != NULL) {
+        const enum es_format_category_e category = vlc_es_id_GetCat(esID);
+        const enum vlc_player_select_policy policy = (category == AUDIO_ES || exclusiveSelection)
+            ? VLC_PLAYER_SELECT_EXCLUSIVE : VLC_PLAYER_SELECT_SIMULTANEOUS;
+        vlc_player_SelectEsId(_p_player, esID, policy);
+    }
     vlc_player_Unlock(_p_player);
 }
 
@@ -1715,8 +1724,9 @@ static int BossCallback(vlc_object_t *p_this,
     vlc_player_Lock(_p_player);
     const struct vlc_player_track * const p_track =
         vlc_player_GetSelectedTrack(_p_player, category);
+    VLCTrackMetaData * const metadata = [[VLCTrackMetaData alloc] initWithTrackStructure:p_track];
     vlc_player_Unlock(_p_player);
-    return [[VLCTrackMetaData alloc] initWithTrackStructure:p_track];
+    return metadata;
 }
 
 - (BOOL)videoTracksEnabled
@@ -2307,11 +2317,19 @@ static int BossCallback(vlc_object_t *p_this,
 {
     self = [super init];
     if (self && p_track != NULL) {
-        _esID = p_track->es_id;
+        _esID = vlc_es_id_Hold(p_track->es_id);
         _name = toNSStr(p_track->name);
+        _codec = p_track->fmt.i_codec;
         _selected = p_track->selected;
     }
     return self;
+}
+
+- (void)dealloc
+{
+    if (_esID != NULL) {
+        vlc_es_id_Release(_esID);
+    }
 }
 
 - (NSString *)description

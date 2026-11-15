@@ -974,6 +974,7 @@ extern const CGFloat VLCVolumeDefault;
 
 @property (readonly) vlc_es_id_t *esID;
 @property (readonly) NSString *name;
+@property (readonly) vlc_fourcc_t codec;
 @property (readonly) BOOL selected;
 
 @end
