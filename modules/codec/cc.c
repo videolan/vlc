@@ -785,8 +785,7 @@ static bool Eia608TrimRollUpWindow( eia608_t *h )
 }
 
 /* A preamble address code naming another base row moves the whole roll-up
- * window there, intact and without erasing; the rows that would land above
- * the screen are lost */
+ * window there, intact and without erasing */
 static void Eia608MoveRollUpWindow( eia608_t *h, int i_row )
 {
     const int i_rows = Eia608RollUpRows( h );
@@ -1091,8 +1090,14 @@ static eia608_status_t Eia608ParsePac( eia608_t *h, uint8_t d1, uint8_t d2 )
         return EIA608_STATUS_DEFAULT;
 
     /* Row */
-    const int i_row = pi_row[i_row_index] - 1;
-    if( Eia608RollUpRows( h ) > 0 && i_row != h->cursor.i_row )
+    int i_row = pi_row[i_row_index] - 1;
+    const int i_rows = Eia608RollUpRows( h );
+    /* The caption depth has precedence over the base row: a window that
+     * does not fit above the row addressed moves down until it does, so
+     * that no row of the caption is lost */
+    if( i_rows > 0 && i_row < i_rows - 1 )
+        i_row = i_rows - 1;
+    if( i_rows > 0 && i_row != h->cursor.i_row )
     {
         /* The roll-up window follows its base row */
         Eia608MoveRollUpWindow( h, i_row );
