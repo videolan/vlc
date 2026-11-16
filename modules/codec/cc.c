@@ -924,10 +924,10 @@ static eia608_status_t Eia608ParseForeground( eia608_t *h, uint8_t d2 )
         h->background |= EIA608_BACKGROUND_TRANSPARENT;
     else
     {
+        /* A foreground attribute code turns italics and flash off, like a
+         * mid-row code, and its least significant bit sets the underline */
         h->color = EIA608_COLOR_BLACK;
-        h->font &= ~EIA608_FONT_UNDERLINE;
-        if( d2 == 0x2f )
-            h->font |= EIA608_FONT_UNDERLINE;
+        h->font = ( d2 == 0x2f ) ? EIA608_FONT_UNDERLINE : EIA608_FONT_REGULAR;
     }
     Eia608RestyleSpaceBefore( h );
     return EIA608_STATUS_CHANGED;
