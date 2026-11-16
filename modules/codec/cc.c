@@ -1548,17 +1548,20 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
     const uint8_t d2 = data[1] & 0x7f;
     eia608_status_t i_screen_status = EIA608_STATUS_DEFAULT;
 
+    /* Ignore padding (parity check are sometimes invalid on them); an
+     * encoder inserts null pairs to align a two-byte control code with the
+     * frame, so padding may stand between the two copies of a code */
+    if( d1 == 0 && d2 == 0 )
+        return EIA608_STATUS_DEFAULT;
+
     /* A control code is acted upon at once and the copy that follows in the
-     * next frame is ignored. Whatever else comes in between, a null pair, a
-     * dropped pair, characters or a pair of the other data channel, ends the
+     * next frame is ignored. Whatever else comes in between, a dropped
+     * pair, characters or a pair of the other data channel, ends the
      * expectation: the same code after that is a new command */
     const uint8_t last_d1 = h->last.d1;
     const uint8_t last_d2 = h->last.d2;
     h->last.d1 = 0x00;
     h->last.d2 = 0x00;
-
-    if( d1 == 0 && d2 == 0 )
-        return EIA608_STATUS_DEFAULT;   /* Ignore padding (parity check are sometimes invalid on them) */
 
     if( !Eia608ParseChannel( h, data ) )
         return EIA608_STATUS_DEFAULT;
