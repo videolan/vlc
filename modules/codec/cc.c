@@ -124,6 +124,14 @@ typedef enum
 
 #define EIA608_MARGIN  0.10f
 #define EIA608_VISIBLE (1.0f - EIA608_MARGIN * 2)
+
+/* The automatic erasure of a displayed caption, this long after the stream
+ * stops carrying data for its channel. The decoder pushes that stop back
+ * while data keeps arriving, by queueing the screen again within the
+ * renewal margin of it. CTA-608-E Annex C.9 asks for no less than sixteen
+ * seconds, longer than the most enduring caption of a service. */
+#define EIA608_EXPIRY        VLC_TICK_FROM_SEC(16)
+#define EIA608_EXPIRY_RENEW  VLC_TICK_FROM_SEC(8)
 #define FONT_TO_LINE_HEIGHT_RATIO 1.06
 
 struct eia608_screen // A CC buffer
@@ -142,6 +150,7 @@ typedef enum
     EIA608_STATUS_CHANGED         = 0x01, /* current screen has been altered */
     EIA608_STATUS_CAPTION_ENDED   = 0x02, /* screen flip */
     EIA608_STATUS_CAPTION_CLEARED = 0x04, /* active screen erased */
+    EIA608_STATUS_DATA            = 0x08, /* the pair carried data of the channel */
     EIA608_STATUS_DISPLAY         = EIA608_STATUS_CAPTION_CLEARED | EIA608_STATUS_CAPTION_ENDED,
 } eia608_status_t;
 
@@ -243,6 +252,7 @@ typedef struct
 static void         Eia608Init( eia608_t * );
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] );
 static void         Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h );
+static bool         Eia608IsDisplayed( const eia608_t *h );
 
 /* It will be enough up to 63 B frames, which is far too high for
  * broadcast environment */
@@ -262,6 +272,10 @@ typedef struct
     cea708_t *p_cea708;
     eia608_t *p_eia608;
     bool b_opaque;
+
+    /* The stop of the subpicture queued last, which the automatic erasure
+     * of the displayed caption is due at */
+    vlc_tick_t i_expiry;
 } decoder_sys_t;
 
 static int Decode( decoder_t *, block_t * );
@@ -340,6 +354,7 @@ static int Open( vlc_object_t *p_this )
     }
 
     p_sys->b_opaque = var_InheritBool( p_dec, "cc-opaque" );
+    p_sys->i_expiry = VLC_TICK_INVALID;
     p_sys->i_reorder_depth = p_dec->fmt_in->subs.cc.i_reorder_depth;
 
     p_dec->fmt_out.i_codec = VLC_CODEC_TEXT;
@@ -367,6 +382,7 @@ static void Flush( decoder_t *p_dec )
     block_ChainRelease( p_sys->p_queue );
     p_sys->p_queue = NULL;
     p_sys->i_queue = 0;
+    p_sys->i_expiry = VLC_TICK_INVALID;
 }
 
 /****************************************************************************
@@ -404,6 +420,7 @@ static int Decode( decoder_t *p_dec, block_t *p_block )
             if( p_sys->p_eia608 )
             {
                 Eia608Init( p_sys->p_eia608 );
+                p_sys->i_expiry = VLC_TICK_INVALID;
             }
             else
             {
@@ -533,9 +550,11 @@ static subpicture_t *Subtitle( decoder_t *p_dec, eia608_t *h, vlc_tick_t i_pts )
         return NULL;
 
     p_spu->i_start    = i_pts;
-    /* A caption stays until the stream erases or replaces it: no stop
-     * time, the next subpicture ends this one */
-    p_spu->i_stop     = VLC_TICK_INVALID;
+    /* A caption stays until the stream erases or replaces it, or until the
+     * automatic erasure that the loss of data calls for: the next
+     * subpicture ends this one, and the decoder pushes that stop back
+     * while the stream keeps carrying data */
+    p_spu->i_stop     = i_pts + EIA608_EXPIRY;
     p_spu->b_ephemer  = true;
 
     subtext_updater_sys_t *p_spu_sys = p_spu->updater.sys;
@@ -594,12 +613,22 @@ static void Convert( decoder_t *p_dec, vlc_tick_t i_pts,
                  * Batch decoding might be incorrect if those in
                  * large number of commands (mp4, ...) then.
                  * see CEAv1.2zero.trp tests */
-                if( i_status & (EIA608_STATUS_DISPLAY | EIA608_STATUS_CHANGED) )
+                /* and the screen is queued again as its stop comes close,
+                 * while the stream carries data for the channel, so that
+                 * the automatic erasure only follows the loss of data */
+                if( (i_status & (EIA608_STATUS_DISPLAY | EIA608_STATUS_CHANGED)) ||
+                    ( (i_status & EIA608_STATUS_DATA) &&
+                      p_sys->i_expiry != VLC_TICK_INVALID &&
+                      i_spupts + EIA608_EXPIRY_RENEW >= p_sys->i_expiry &&
+                      Eia608IsDisplayed( p_sys->p_eia608 ) ) )
                 {
                     Debug(printf("\n"));
                     subpicture_t *p_spu = Subtitle( p_dec, p_sys->p_eia608, i_spupts );
                     if( p_spu )
+                    {
+                        p_sys->i_expiry = p_spu->i_stop;
                         decoder_QueueSub( p_dec, p_spu );
+                    }
                 }
             }
             else if( p_sys->p_cea708 && (p_buffer[0] & 0x03) >= 2 )
@@ -1485,6 +1514,17 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     return p_segments_head;
 }
 
+/* Whether the displayed screen holds a caption */
+static bool Eia608IsDisplayed( const eia608_t *h )
+{
+    for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
+    {
+        if( h->screen[h->i_screen].row_used[i] )
+            return true;
+    }
+    return false;
+}
+
 static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h )
 {
     struct eia608_screen *screen = &h->screen[h->i_screen];
@@ -1589,5 +1629,7 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
     {
         /* XDS block / End of XDS block */
     }
-    return i_screen_status;
+    /* The pair belonged to the channel, whatever it did: the stream still
+     * carries data for it */
+    return i_screen_status | EIA608_STATUS_DATA;
 }
