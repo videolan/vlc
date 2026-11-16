@@ -740,23 +740,16 @@ static void Eia608Write( eia608_t *h, const uint8_t c )
     Eia608Cursor( h, 1 );
 }
 
-/* The optional attribute codes are non-spacing and follow a standard
- * space: that space takes the new attributes too, so the result looks like
- * the cell of a mid-row code */
-static void Eia608RestyleSpaceBefore( eia608_t *h )
+/* The optional attribute codes are non-spacing and carry an automatic
+ * backspace: the decoder steps over the standard space that the service
+ * is expected to send before the code, and writes a space of its own,
+ * which takes the new attributes. The row then holds a single space in
+ * either case, and the code shows like the cell of a mid-row code. */
+static void Eia608AttributeSpace( eia608_t *h )
 {
-    const int i_row = h->cursor.i_row;
-    const int i_column = h->cursor.i_column - 1;
-    eia608_screen *screen;
-
-    if( i_column < 0 )
-        return;
-    screen = &h->screen[Eia608GetWritingScreenIndex( h )];
-    if( screen->characters[i_row][i_column] != ' ' )
-        return;
-    screen->colors[i_row][i_column] = h->color;
-    screen->fonts[i_row][i_column] = h->font;
-    screen->backgrounds[i_row][i_column] = h->background;
+    if( h->cursor.i_column > 0 )
+        Eia608Cursor( h, -1 );
+    Eia608Write( h, ' ' );
 }
 static void Eia608Erase( eia608_t *h )
 {
@@ -937,7 +930,7 @@ static eia608_status_t Eia608ParseBackground( eia608_t *h, uint8_t d2 )
     Debug(printf("[BG %d]", d2 - 0x20));
     h->background = pi_background[(d2 - 0x20) >> 1] |
                     ((d2 & 1) ? EIA608_BACKGROUND_SEMI : 0);
-    Eia608RestyleSpaceBefore( h );
+    Eia608AttributeSpace( h );
     return EIA608_STATUS_CHANGED;
 }
 
@@ -957,7 +950,7 @@ static eia608_status_t Eia608ParseForeground( eia608_t *h, uint8_t d2 )
         h->color = EIA608_COLOR_BLACK;
         h->font = ( d2 == 0x2f ) ? EIA608_FONT_UNDERLINE : EIA608_FONT_REGULAR;
     }
-    Eia608RestyleSpaceBefore( h );
+    Eia608AttributeSpace( h );
     return EIA608_STATUS_CHANGED;
 }
 
