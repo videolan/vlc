@@ -1121,15 +1121,18 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
         d1 -= 8;
 
     /* Text mode: the data channel addresses a text screen, which is not
-     * displayed; only the commands that choose a caption style concern the
-     * caption, whose memories and cursor wait as they are */
+     * displayed. The commands that choose a caption style concern the
+     * caption, and so do the two erasures, which act on its memories
+     * without ending the stream of text; its cursor and its attributes
+     * wait as they are */
     if( h->b_text )
     {
         if( d1 == 0x14 || d1 == 0x15 )
             switch( d2 )
             {
             case 0x20: case 0x25: case 0x26: case 0x27:
-            case 0x29: case 0x2a: case 0x2b: case 0x2f:
+            case 0x29: case 0x2a: case 0x2b: case 0x2c:
+            case 0x2e: case 0x2f:
                 return Eia608ParseCommand0x14( h, d2 );
             default:
                 break;
