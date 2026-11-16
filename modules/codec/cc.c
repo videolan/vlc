@@ -828,6 +828,13 @@ static void Eia608RollUp( eia608_t *h )
     /* Reset the cursor */
     h->cursor.i_column = 0;
 
+    /* The row the carriage return creates carries no attribute of the row
+     * that rolled up: a preamble address code sets them, or they are the
+     * default ones */
+    h->color = EIA608_COLOR_DEFAULT;
+    h->font = EIA608_FONT_REGULAR;
+    h->background = EIA608_BACKGROUND_DEFAULT;
+
     /* Erase lines above our window */
     for( int i = 0; i < h->cursor.i_row - keep_lines; i++ )
         Eia608ClearScreenRow( h, i_screen, i );
