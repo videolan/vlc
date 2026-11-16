@@ -877,8 +877,9 @@ static void Eia608RollUp( eia608_t *h )
     Eia608ClearScreenRow( h, i_screen, h->cursor.i_row );
 }
 /* Check the odd parity of the pair and follow the data channel of the
- * control codes. A pair with a parity error is dropped; the pairs that
- * follow still belong to the current channel. */
+ * control codes. A pair with a parity error is dropped: the pairs that
+ * follow a lost character still belong to the current channel, while a
+ * lost control or XDS code leaves the channel unknown. */
 static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
 {
     static const int p4[16] = {
@@ -886,7 +887,16 @@ static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
     };
     if( p4[d[0] & 0xf] == p4[d[0] >> 4] ||
         p4[d[1] & 0xf] == p4[ d[1] >> 4] )
+    {
+        /* A solid block stands for the lost character and the row goes on
+         * (47 CFR 15.119 (j)(1)). A control code of the XDS data channel
+         * is sent once (CTA-608-E 8.6.2), so a lost one is not followed by
+         * a copy that would name the channel again: the characters of its
+         * packet must not be written into the caption. */
+        if( (d[0] & 0x7f) < 0x20 )
+            h->i_channel = -1;
         return false;
+    }
 
     /* */
     const int d1 = d[0] & 0x7f;
