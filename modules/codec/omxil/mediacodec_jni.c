@@ -336,34 +336,34 @@ char* MediaCodec_GetName(vlc_object_t *p_obj, vlc_fourcc_t codec,
             {
                 if (!b_hardware_only || is_hardware_accelerated == 1)
                 {
-                /* The mime type is matching for this component. We
-                   now check if the capabilities of the codec is
-                   matching the video format. */
-                if (profile > 0)
-                {
-                    /* This decoder doesn't expose its profiles and is high
-                     * profile capable */
-                    if (!strncmp(name_ptr, "OMX.LUMEVideoDecoder", __MIN(20, name_len)))
-                        found = true;
-
-                    for (int i = 0; i < profile_levels_len && !found; ++i)
+                    /* The mime type is matching for this component. We
+                    now check if the capabilities of the codec is
+                    matching the video format. */
+                    if (profile > 0)
                     {
-                        jobject profile_level = (*env)->GetObjectArrayElement(env, profile_levels, i);
+                        /* This decoder doesn't expose its profiles and is high
+                        * profile capable */
+                        if (!strncmp(name_ptr, "OMX.LUMEVideoDecoder", __MIN(20, name_len)))
+                            found = true;
 
-                        int omx_profile = (*env)->GetIntField(env, profile_level, jfields.profile_field);
-                        (*env)->DeleteLocalRef(env, profile_level);
+                        for (int i = 0; i < profile_levels_len && !found; ++i)
+                        {
+                            jobject profile_level = (*env)->GetObjectArrayElement(env, profile_levels, i);
 
-                        int codec_profile =
-                            convert_omx_to_profile_idc(codec, omx_profile);
-                        if (codec_profile != profile)
-                            continue;
-                        /* Some encoders set the level too high, thus we ignore it for the moment.
-                           We could try to guess the actual profile based on the resolution. */
-                        found = true;
+                            int omx_profile = (*env)->GetIntField(env, profile_level, jfields.profile_field);
+                            (*env)->DeleteLocalRef(env, profile_level);
+
+                            int codec_profile =
+                                convert_omx_to_profile_idc(codec, omx_profile);
+                            if (codec_profile != profile)
+                                continue;
+                            /* Some encoders set the level too high, thus we ignore it for the moment.
+                            We could try to guess the actual profile based on the resolution. */
+                            found = true;
+                        }
                     }
-                }
-                else
-                    found = true;
+                    else
+                        found = true;
                 }
             }
             (*env)->DeleteLocalRef(env, type);
