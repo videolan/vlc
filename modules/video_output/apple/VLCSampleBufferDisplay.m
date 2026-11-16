@@ -540,6 +540,55 @@ static bool IsPixelFormatCompositable(OSType pixelFormat)
     }
 }
 
+static CGRect AlignRectToChromaBlocks(CGRect rect, CGSize size)
+{
+    CGFloat minX = MAX(floor(CGRectGetMinX(rect) / 2.f) * 2.f, 0.f);
+    CGFloat minY = MAX(floor(CGRectGetMinY(rect) / 2.f) * 2.f, 0.f);
+    CGFloat maxX = MIN(ceil(CGRectGetMaxX(rect) / 2.f) * 2.f, size.width);
+    CGFloat maxY = MIN(ceil(CGRectGetMaxY(rect) / 2.f) * 2.f, size.height);
+    return CGRectMake(minX, minY, maxX - minX, maxY - minY);
+}
+
+static void CopyPlaneRows(const uint8_t *source, size_t sourceBytesPerRow,
+                          uint8_t *destination, size_t destinationBytesPerRow,
+                          size_t height)
+{
+    size_t rowLength = MIN(sourceBytesPerRow, destinationBytesPerRow);
+    for (size_t row = 0; row < height; row++)
+        memcpy(destination + row * destinationBytesPerRow,
+               source + row * sourceBytesPerRow, rowLength);
+}
+
+static bool CopyPixelBufferContents(CVPixelBufferRef source, CVPixelBufferRef destination)
+{
+    if (CVPixelBufferLockBaseAddress(source, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess)
+        return false;
+    if (CVPixelBufferLockBaseAddress(destination, 0) != kCVReturnSuccess) {
+        CVPixelBufferUnlockBaseAddress(source, kCVPixelBufferLock_ReadOnly);
+        return false;
+    }
+
+    size_t planeCount = CVPixelBufferGetPlaneCount(source);
+    if (planeCount == 0) {
+        CopyPlaneRows(CVPixelBufferGetBaseAddress(source),
+                      CVPixelBufferGetBytesPerRow(source),
+                      CVPixelBufferGetBaseAddress(destination),
+                      CVPixelBufferGetBytesPerRow(destination),
+                      CVPixelBufferGetHeight(source));
+    } else {
+        for (size_t planeIndex = 0; planeIndex < planeCount; planeIndex++)
+            CopyPlaneRows(CVPixelBufferGetBaseAddressOfPlane(source, planeIndex),
+                          CVPixelBufferGetBytesPerRowOfPlane(source, planeIndex),
+                          CVPixelBufferGetBaseAddressOfPlane(destination, planeIndex),
+                          CVPixelBufferGetBytesPerRowOfPlane(destination, planeIndex),
+                          CVPixelBufferGetHeightOfPlane(source, planeIndex));
+    }
+
+    CVPixelBufferUnlockBaseAddress(destination, 0);
+    CVPixelBufferUnlockBaseAddress(source, kCVPixelBufferLock_ReadOnly);
+    return true;
+}
+
 static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 {
     CFTypeRef transferFunction;
@@ -664,7 +713,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     const CGFloat placeBottom = displaySize.height - place->y - place->height;
     const CGFloat referenceWhiteSignal = ReferenceWhiteSignalForBuffer(pixelBuffer);
 
-    BOOL hasCompositedRegion = NO;
+    NSMutableArray<CIVector *> *renderBounds = [NSMutableArray array];
     VLCSampleBufferSubpictureRegion *region;
     for (region in subpicture.regions) {
         CGRect backingFrame = region.backingFrame;
@@ -686,10 +735,11 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
             continue;
 
         composition = [regionImage imageByCompositingOverImage:composition];
-        hasCompositedRegion = YES;
+        CGRect regionBounds = AlignRectToChromaBlocks(regionImage.extent, bufferSize);
+        [renderBounds addObject:[CIVector vectorWithCGRect:regionBounds]];
     }
 
-    if (!hasCompositedRegion)
+    if (renderBounds.count == 0)
         return NULL;
 
     if (!_bufferProvider)
@@ -702,7 +752,16 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     if (!composited)
         return NULL;
 
-    [_compositingContext render:composition toCVPixelBuffer:composited];
+    if (!CopyPixelBufferContents(pixelBuffer, composited)) {
+        CVPixelBufferRelease(composited);
+        return NULL;
+    }
+
+    for (CIVector *bounds in renderBounds)
+        [_compositingContext render:composition
+                    toCVPixelBuffer:composited
+                             bounds:bounds.CGRectValue
+                         colorSpace:NULL];
 
     return composited;
 }
