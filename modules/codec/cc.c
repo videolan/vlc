@@ -253,6 +253,7 @@ static void         Eia608Init( eia608_t * );
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] );
 static void         Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h );
 static bool         Eia608IsDisplayed( const eia608_t *h );
+static void         Eia608Expire( eia608_t *h );
 
 /* It will be enough up to 63 B frames, which is far too high for
  * broadcast environment */
@@ -603,6 +604,17 @@ static void Convert( decoder_t *p_dec, vlc_tick_t i_pts,
             if ( p_sys->p_eia608 &&
                 (p_buffer[0] & 0x03) == p_sys->i_field )
             {
+                /* The caption left the screen at its stop: erase it before
+                 * the pair is parsed, so that a later pair of its channel
+                 * does not show it again. An End of Caption arriving now
+                 * still shows the caption it ends */
+                if( p_sys->i_expiry != VLC_TICK_INVALID &&
+                    i_spupts >= p_sys->i_expiry )
+                {
+                    Eia608Expire( p_sys->p_eia608 );
+                    p_sys->i_expiry = VLC_TICK_INVALID;
+                }
+
                 eia608_status_t i_status = Eia608Parse( p_sys->p_eia608,
                                                         p_sys->i_channel, &p_buffer[1] );
 
@@ -1518,6 +1530,13 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
 }
 
 /* Whether the displayed screen holds a caption */
+/* The automatic erasure of the caption on screen, once its stop has passed.
+ * CTA-608-E Annex C.9 prefers that only the displayed memory be erased, so
+ * the caption that the service is loading lives through it */
+static void Eia608Expire( eia608_t *h )
+{
+    Eia608EraseScreen( h, true );
+}
 static bool Eia608IsDisplayed( const eia608_t *h )
 {
     for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
