@@ -1311,11 +1311,11 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
         ON( 0x20, 0x3f, Eia608ParseExtended( h, d1, d2 ) );
         break;
     case EIA608_CTRL_MISC: case EIA608_CTRL_MISC_ALT:
-        ON( 0x20, 0x2f, Eia608ParseMisc( h, d2 ) );
+        ON( EIA608_MISC_RCL, EIA608_MISC_EOC, Eia608ParseMisc( h, d2 ) );
         break;
     case EIA608_CTRL_TAB:
-        ON( 0x21, 0x23, Eia608ParseTab( h, d2 ) );
-        ON( 0x2d, 0x2f, Eia608ParseForeground( h, d2 ) );
+        ON( EIA608_TAB_TO1, EIA608_TAB_TO3, Eia608ParseTab( h, d2 ) );
+        ON( EIA608_ATTR_BT, EIA608_ATTR_FAU, Eia608ParseForeground( h, d2 ) );
         break;
     }
     if( d1 == EIA608_CTRL_BACKGROUND )
