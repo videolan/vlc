@@ -125,13 +125,16 @@ typedef enum
 #define EIA608_MARGIN  0.10f
 #define EIA608_VISIBLE (1.0f - EIA608_MARGIN * 2)
 
-/* The automatic erasure of a displayed caption, this long after the stream
- * stops carrying data for its channel. The decoder pushes that stop back
- * while data keeps arriving, by queueing the screen again within the
- * renewal margin of it. CTA-608-E Annex C.9 asks for no less than sixteen
- * seconds, longer than the most enduring caption of a service. */
-#define EIA608_EXPIRY        VLC_TICK_FROM_SEC(16)
-#define EIA608_EXPIRY_RENEW  VLC_TICK_FROM_SEC(8)
+/* The automatic erasure of a displayed caption. The decoder gives the
+ * caption a stop this far ahead, and pushes that stop back while data keeps
+ * arriving, by queueing the screen again once the stop is nearer than the
+ * renewal margin. The caption therefore lives from the margin to the whole
+ * span after the last pair of its channel, and the screen is queued again
+ * at most once per the difference of the two. CTA-608-E Annex C.9 asks for
+ * no less than sixteen seconds, longer than the most enduring caption of a
+ * service. */
+#define EIA608_EXPIRY        VLC_TICK_FROM_SEC(24)
+#define EIA608_EXPIRY_RENEW  VLC_TICK_FROM_SEC(16)
 #define FONT_TO_LINE_HEIGHT_RATIO 1.06
 
 struct eia608_screen // A CC buffer
