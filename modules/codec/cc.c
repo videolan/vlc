@@ -226,6 +226,10 @@ typedef struct
     /* Current channel (used to reject packet without channel information) */
     int i_channel;
 
+    /* The field the data channel travels in: 0 for field 1, which doubles
+     * its control codes, 1 for field 2, which does not */
+    int i_field;
+
     /* */
     int           i_screen; /* Displayed screen */
     eia608_screen screen[2];
@@ -252,7 +256,7 @@ typedef struct
     } last;
 } eia608_t;
 
-static void         Eia608Init( eia608_t * );
+static void         Eia608Init( eia608_t *, int i_field );
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] );
 static void         Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t *h );
 static bool         Eia608IsDisplayed( const eia608_t *h );
@@ -335,7 +339,7 @@ static int Open( vlc_object_t *p_this )
             free( p_sys );
             return VLC_ENOMEM;
         }
-        Eia608Init( p_sys->p_eia608 );
+        Eia608Init( p_sys->p_eia608, p_sys->i_field );
     }
     else
     {
@@ -375,7 +379,7 @@ static void Flush( decoder_t *p_dec )
 
     if( p_sys->p_eia608 )
     {
-        Eia608Init( p_sys->p_eia608 );
+        Eia608Init( p_sys->p_eia608, p_sys->i_field );
     }
     else
     {
@@ -423,7 +427,7 @@ static int Decode( decoder_t *p_dec, block_t *p_block )
             for( ; DoDecode( p_dec, true ) ; );
             if( p_sys->p_eia608 )
             {
-                Eia608Init( p_sys->p_eia608 );
+                Eia608Init( p_sys->p_eia608, p_sys->i_field );
                 p_sys->i_expiry = VLC_TICK_INVALID;
             }
             else
@@ -894,8 +898,11 @@ static void Eia608RollUp( eia608_t *h )
 /* Check the odd parity of the pair and follow the data channel of the
  * control codes. A pair with a parity error is dropped: the pairs that
  * follow a lost character still belong to the current channel, while a
- * lost control or XDS code leaves the channel unknown. */
-static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
+ * lost control or XDS code leaves the channel unknown. b_copy_expected
+ * says that the pair before this one was a control code that was acted
+ * on, so this one stands where its copy belongs. */
+static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2],
+                                bool b_copy_expected )
 {
     static const int p4[16] = {
         0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0
@@ -903,12 +910,20 @@ static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2] )
     if( p4[d[0] & 0xf] == p4[d[0] >> 4] ||
         p4[d[1] & 0xf] == p4[ d[1] >> 4] )
     {
-        /* A solid block stands for the lost character and the row goes on
-         * (47 CFR 15.119 (j)(1)). A control code of the XDS data channel
-         * is sent once (CTA-608-E 8.6.2), so a lost one is not followed by
-         * a copy that would name the channel again: the characters of its
-         * packet must not be written into the caption. */
-        if( (d[0] & 0x7f) < 0x20 )
+        /* The pair is dropped and the row goes on. 47 CFR 15.119 (j)(1)
+         * would rather a solid block (7Fh) took the place of a lost
+         * character, which asks for the parity of each byte on its own.
+         *
+         * A control code of the XDS data channel is sent once (CTA-608-E
+         * 8.6.2), so a lost one is not followed by a copy that would name
+         * the channel again: the characters of its packet must not be
+         * written into the caption. Field 1 carries no XDS and doubles its
+         * control codes (CTA-608-E D.2), so a pair lost where the copy of
+         * a code belongs is that copy and the channel stands. Field 2
+         * sends its codes once, and a lost XDS Start can directly follow
+         * one of them. */
+        if( (d[0] & 0x7f) < 0x20 &&
+            !( h->i_field == 0 && b_copy_expected ) )
             h->i_channel = -1;
         return false;
     }
@@ -1591,12 +1606,13 @@ static void Eia608FillUpdaterRegions( subtext_updater_sys_t *p_updater, eia608_t
 }
 
 /* */
-static void Eia608Init( eia608_t *h )
+static void Eia608Init( eia608_t *h, int i_field )
 {
     memset( h, 0, sizeof(*h) );
 
     /* */
     h->i_channel = -1;
+    h->i_field = i_field;
 
     h->i_screen = 0;
     Eia608ClearScreen( h, 0 );
@@ -1633,7 +1649,7 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
     h->last.d1 = 0x00;
     h->last.d2 = 0x00;
 
-    if( !Eia608ParseChannel( h, data ) )
+    if( !Eia608ParseChannel( h, data, last_d1 != 0x00 ) )
         return EIA608_STATUS_DEFAULT;
     if( h->i_channel != i_channel_selected )
         return EIA608_STATUS_DEFAULT;
