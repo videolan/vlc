@@ -161,6 +161,17 @@ typedef enum
  * channel, a control code, or a displayable character (CTA-608-E 6.1) */
 #define EIA608_CHAR_FIRST 0x20
 
+/* The decoder keeps the special and the extended characters in the room
+ * above the standard set, so that one byte names any character a service
+ * can send. The transparent space is the tenth special character. */
+#define EIA608_CHAR_SPECIAL     0x80 /* 11h 30h to 3Fh, sixteen of them */
+#define EIA608_CHAR_TRANSPARENT 0x89
+#define EIA608_CHAR_EXTENDED_1  0x90 /* 12h 20h to 3Fh, thirty-two */
+#define EIA608_CHAR_EXTENDED_2  0xb0 /* 13h 20h to 3Fh, thirty-two */
+
+/* Bit 7 of a byte carries the odd parity, the rest the data */
+#define EIA608_DATA_BITS 0x7f
+
 /* An XDS packet opens with a class code and closes with End All. XDS
  * travels in field 2 only (CTA-608-E 8.6) */
 enum eia608_xds_code
@@ -992,14 +1003,14 @@ static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2],
          * a code belongs is that copy and the channel stands. Field 2
          * sends its codes once, and a lost XDS Start can directly follow
          * one of them. */
-        if( (d[0] & 0x7f) < EIA608_CHAR_FIRST &&
+        if( (d[0] & EIA608_DATA_BITS) < EIA608_CHAR_FIRST &&
             !( h->i_field == 0 && b_copy_expected ) )
             h->i_channel = -1;
         return false;
     }
 
     /* */
-    const int d1 = d[0] & 0x7f;
+    const int d1 = d[0] & EIA608_DATA_BITS;
     if( d1 >= EIA608_CTRL_FIRST &&
         d1 <= (EIA608_CTRL_LAST | EIA608_CTRL_CHANNEL2) )
         h->i_channel = 1 + ((d1 & EIA608_CTRL_CHANNEL2) != 0);
@@ -1076,8 +1087,8 @@ static eia608_status_t Eia608ParseSingle( eia608_t *h, const uint8_t dx )
 static eia608_status_t Eia608ParseDouble( eia608_t *h, uint8_t d2 )
 {
     assert( d2 >= 0x30 && d2 <= 0x3f );
-    Debug(printf("\033[0;33m%s\033[0m", d2 + 0x50));
-    Eia608Write( h, d2 + 0x50 ); /* We use characters 0x80...0x8f */
+    Debug(printf("\033[0;33m%s\033[0m", d2 - 0x30 + EIA608_CHAR_SPECIAL));
+    Eia608Write( h, d2 - 0x30 + EIA608_CHAR_SPECIAL );
     return EIA608_STATUS_CHANGED;
 }
 static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 )
@@ -1085,9 +1096,9 @@ static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 
     assert( d2 >= 0x20 && d2 <= 0x3f );
     assert( d1 == EIA608_CTRL_EXTENDED_1 || d1 == EIA608_CTRL_EXTENDED_2 );
     if( d1 == EIA608_CTRL_EXTENDED_1 )
-        d2 += 0x70; /* We use characters 0x90-0xaf */
+        d2 += EIA608_CHAR_EXTENDED_1 - EIA608_CHAR_FIRST;
     else
-        d2 += 0x90; /* We use characters 0xb0-0xcf */
+        d2 += EIA608_CHAR_EXTENDED_2 - EIA608_CHAR_FIRST;
 
     Debug(printf("[EXT %x->'%c']", d2, d2));
     /* The extended characters replace the previous one with a more
@@ -1096,7 +1107,7 @@ static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 
     Eia608Write( h, d2 );
     return EIA608_STATUS_CHANGED;
 }
-static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
+static eia608_status_t Eia608ParseMisc( eia608_t *h, uint8_t d2 )
 {
     eia608_status_t i_status = EIA608_STATUS_DEFAULT;
     eia608_mode_t proposed_mode;
@@ -1197,7 +1208,7 @@ static eia608_status_t Eia608ParseCommand0x14( eia608_t *h, uint8_t d2 )
     }
     return i_status;
 }
-static bool Eia608ParseCommand0x17( eia608_t *h, uint8_t d2 )
+static bool Eia608ParseTab( eia608_t *h, uint8_t d2 )
 {
     switch( d2 )
     {
@@ -1279,7 +1290,7 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
             case EIA608_MISC_RU4: case EIA608_MISC_TR:
             case EIA608_MISC_RTD: case EIA608_MISC_EDM:
             case EIA608_MISC_ENM: case EIA608_MISC_EOC:
-                return Eia608ParseCommand0x14( h, d2 );
+                return Eia608ParseMisc( h, d2 );
             default:
                 break;
             }
@@ -1300,10 +1311,10 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
         ON( 0x20, 0x3f, Eia608ParseExtended( h, d1, d2 ) );
         break;
     case EIA608_CTRL_MISC: case EIA608_CTRL_MISC_ALT:
-        ON( 0x20, 0x2f, Eia608ParseCommand0x14( h, d2 ) );
+        ON( 0x20, 0x2f, Eia608ParseMisc( h, d2 ) );
         break;
     case EIA608_CTRL_TAB:
-        ON( 0x21, 0x23, Eia608ParseCommand0x17( h, d2 ) );
+        ON( 0x21, 0x23, Eia608ParseTab( h, d2 ) );
         ON( 0x2d, 0x2f, Eia608ParseForeground( h, d2 ) );
         break;
     }
@@ -1450,7 +1461,7 @@ static void Eia608TextUtf8( char *psz_utf8, uint8_t c ) // Returns number of byt
             return;
         }
 
-    psz_utf8[0] = c < 0x80 ? c : '?';   /* Normal : Unsupported */
+    psz_utf8[0] = c < EIA608_CHAR_SPECIAL ? c : '?'; /* Normal : Unsupported */
     psz_utf8[1] = '\0';
 }
 
@@ -1537,17 +1548,19 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
         eia608_color_t color = b_empty ? EIA608_COLOR_DEFAULT : p_color[x];
         eia608_font_t font = b_empty ? EIA608_FONT_REGULAR : p_font[x];
         uint8_t background = b_empty ? EIA608_BACKGROUND_TRANSPARENT : p_background[x];
-        uint8_t c = b_empty ? 0x89 : p_char[x];
+        uint8_t c = b_empty ? EIA608_CHAR_TRANSPARENT : p_char[x];
 
         /* A transparent space shows the video, unless a displayed character
          * touches it and needs the box to stay legible */
-        if( c == 0x89 && !b_empty &&
-            !( x > 0 && p_char[x-1] != 0 && p_char[x-1] != 0x89 ) &&
-            !( x < i_end && p_char[x+1] != 0 && p_char[x+1] != 0x89 ) )
+        if( c == EIA608_CHAR_TRANSPARENT && !b_empty &&
+            !( x > 0 && p_char[x-1] != 0 &&
+               p_char[x-1] != EIA608_CHAR_TRANSPARENT ) &&
+            !( x < i_end && p_char[x+1] != 0 &&
+               p_char[x+1] != EIA608_CHAR_TRANSPARENT ) )
             background = EIA608_BACKGROUND_TRANSPARENT;
 
         if( c == ' ' && ( !b_char_before[x] || !b_char_after[x] ) )
-            c = 0x89;
+            c = EIA608_CHAR_TRANSPARENT;
 
         if(font != prev_font || color != prev_color || background != prev_background)
         {
@@ -1717,8 +1730,8 @@ static void Eia608Init( eia608_t *h, int i_field )
 }
 static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const uint8_t data[2] )
 {
-    const uint8_t d1 = data[0] & 0x7f; /* Removed parity bit */
-    const uint8_t d2 = data[1] & 0x7f;
+    const uint8_t d1 = data[0] & EIA608_DATA_BITS;
+    const uint8_t d2 = data[1] & EIA608_DATA_BITS;
     eia608_status_t i_screen_status = EIA608_STATUS_DEFAULT;
 
     /* Ignore padding (parity check are sometimes invalid on them); an
