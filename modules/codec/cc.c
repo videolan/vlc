@@ -1431,7 +1431,10 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     /* Whether a displayed character other than a space stands before, or
      * after, a cell within its element: the spaces at the ends of an element
      * stay in the box as non-breaking ones, which the renderer does not
-     * strip, the ones between characters are regular spaces */
+     * strip, the ones between characters are regular spaces. Such a space
+     * keeps the background of its box only once the renderer lets a
+     * non-breaking space hold its place; until then it shows the video,
+     * the coloured space of a background code among them */
     bool b_char_before[EIA608_SCREEN_COLUMNS], b_char_after[EIA608_SCREEN_COLUMNS];
     for( x = 0, b_char_before[0] = false; x < EIA608_SCREEN_COLUMNS; x++ )
     {
@@ -1503,6 +1506,11 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
             }
             if(font & EIA608_FONT_FLASH)
             {
+                /* The updater turns the foreground alpha over at each
+                 * phase without declaring it, and freetype takes an alpha
+                 * from a segment only when the segment declares one: the
+                 * text stands steady until the renderer declares the alpha
+                 * of the off phase */
                 p_segment->style->i_style_flags |= STYLE_BLINK_FOREGROUND;
                 p_segment->style->i_features |= STYLE_HAS_FLAGS;
             }
