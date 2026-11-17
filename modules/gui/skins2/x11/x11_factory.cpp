@@ -330,10 +330,12 @@ void X11Factory::getDefaultGeometry( int* p_width, int* p_height ) const
 }
 
 
-SkinsRect X11Factory::getWorkArea() const
+SkinsRect X11Factory::getWorkArea( const GenericWindow &rWindow ) const
 {
-    // query Work Area if available from Window Manager
-    // otherwise, default to the whole screen
+    int monX = 0, monY = 0;
+    int monW = getScreenWidth(), monH = getScreenHeight();
+    getMonitorInfo( rWindow.getOSWindow(), &monX, &monY, &monW, &monH );
+
     int x = 0, y = 0;
     int w = getScreenWidth(), h = getScreenHeight();
     if( m_pDisplay->m_net_workarea != None )
@@ -359,8 +361,21 @@ SkinsRect X11Factory::getWorkArea() const
             }
         }
     }
-    msg_Dbg( getIntf(),"WorkArea: %ix%i at +%i+%i", w, h, x, y );
-    return SkinsRect( x, y, x + w, y + h );
+
+    int left = x > monX ? x : monX;
+    int top = y > monY ? y : monY;
+    int right = (x + w) < (monX + monW) ? (x + w) : (monX + monW);
+    int bottom = (y + h) < (monY + monH) ? (y + h) : (monY + monH);
+
+    if( left >= right || top >= bottom )
+    {
+        left = monX;
+        top = monY;
+        right = monX + monW;
+        bottom = monY + monH;
+    }
+
+    return SkinsRect( left, top, right, bottom );
 }
 
 

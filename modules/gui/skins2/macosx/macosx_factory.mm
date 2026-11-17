@@ -130,7 +130,7 @@ void MacOSXFactory::destroyOSLoop()
 void MacOSXFactory::minimize()
 {
     dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
+    @autoreleasepool {
             for( NSWindow *window in [NSApp windows] )
             {
                 if( [window isVisible] && ![window isMiniaturized] )
@@ -146,7 +146,7 @@ void MacOSXFactory::minimize()
 void MacOSXFactory::restore()
 {
     dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
+    @autoreleasepool {
             for( NSWindow *window in [NSApp windows] )
             {
                 if( [window isMiniaturized] )
@@ -276,8 +276,9 @@ void MacOSXFactory::getMonitorInfo( int numScreen,
 }
 
 
-SkinsRect MacOSXFactory::getWorkArea() const
+SkinsRect MacOSXFactory::getWorkArea( const GenericWindow &rWindow ) const
 {
+    (void)rWindow;
     @autoreleasepool {
         NSScreen *mainScreen = [NSScreen mainScreen];
         NSRect visibleFrame = [mainScreen visibleFrame];
