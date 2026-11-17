@@ -2012,7 +2012,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                     sf_tag_to_fourcc( &subFormat,  &p_fmt->i_codec, NULL);
                     /* FIXME should we use Samples */
 
-                    if( i_channels > 2 &&
+                    if( i_channels != 0 &&
                         ( p_fmt->i_codec != VLC_CODEC_UNKNOWN ) )
                     {
                         vlc_channel_mask i_channel_mask = 0;
@@ -2074,6 +2074,12 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                 AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
                                 AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };
 
+                            if ( i_channels == 1 )
+                                // the channel may not be mapped according to
+                                // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible#remarks
+                                // but we map it as a mono track for backward compatibility
+                                i_channel_mask = AOUT_CHAN_CENTER;
+                            else
                             for( unsigned i = 0; i < i_channels &&
                                  i < ARRAY_SIZE(pi_default_channels);
                                  i++ )
