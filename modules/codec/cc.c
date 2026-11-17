@@ -157,6 +157,37 @@ typedef enum
     EIA608_STATUS_DISPLAY         = EIA608_STATUS_CAPTION_CLEARED | EIA608_STATUS_CAPTION_ENDED,
 } eia608_status_t;
 
+/* The first byte of a pair tells what it carries: a code of the XDS data
+ * channel, a control code, or a displayable character (CTA-608-E 6.1) */
+#define EIA608_CHAR_FIRST 0x20
+
+/* An XDS packet opens with a class code and closes with End All. XDS
+ * travels in field 2 only (CTA-608-E 8.6) */
+enum eia608_xds_code
+{
+    EIA608_XDS_CLASS_FIRST = 0x01,
+    EIA608_XDS_CLASS_LAST  = 0x0e,
+    EIA608_XDS_END         = 0x0f, /* End All */
+};
+
+/* The first byte of a control code pair, for the first data channel; the
+ * second channel sets EIA608_CTRL_CHANNEL2 on it. The specification gives
+ * these no abbreviation, so each is named after what its second byte
+ * carries. 16h carries nothing. */
+enum eia608_control_byte
+{
+    EIA608_CTRL_FIRST      = 0x10,
+    EIA608_CTRL_BACKGROUND = 0x10, /* background attributes, and row 11 PACs */
+    EIA608_CTRL_MIDROW     = 0x11, /* mid-row codes and the special characters */
+    EIA608_CTRL_EXTENDED_1 = 0x12, /* the extended set of Tables 5 to 7 */
+    EIA608_CTRL_EXTENDED_2 = 0x13, /* the extended set of Tables 8 to 10 */
+    EIA608_CTRL_MISC       = 0x14, /* the miscellaneous control codes */
+    EIA608_CTRL_MISC_ALT   = 0x15, /* the same, under the other first byte */
+    EIA608_CTRL_TAB        = 0x17, /* the tab offsets and the attribute codes */
+    EIA608_CTRL_LAST       = 0x17,
+    EIA608_CTRL_CHANNEL2   = 0x08, /* the bit that names the second channel */
+};
+
 /* The miscellaneous control codes, the second byte of a 14h or 15h pair
  * (CTA-608-E 6.4) */
 enum eia608_misc_code
@@ -961,7 +992,7 @@ static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2],
          * a code belongs is that copy and the channel stands. Field 2
          * sends its codes once, and a lost XDS Start can directly follow
          * one of them. */
-        if( (d[0] & 0x7f) < 0x20 &&
+        if( (d[0] & 0x7f) < EIA608_CHAR_FIRST &&
             !( h->i_field == 0 && b_copy_expected ) )
             h->i_channel = -1;
         return false;
@@ -969,10 +1000,11 @@ static bool Eia608ParseChannel( eia608_t *h, const uint8_t d[2],
 
     /* */
     const int d1 = d[0] & 0x7f;
-    if( d1 >= 0x10 && d1 <= 0x1f )
-        h->i_channel = 1 + ((d1 & 0x08) != 0);
-    else if( d1 < 0x10 )
-        h->i_channel = 3;
+    if( d1 >= EIA608_CTRL_FIRST &&
+        d1 <= (EIA608_CTRL_LAST | EIA608_CTRL_CHANNEL2) )
+        h->i_channel = 1 + ((d1 & EIA608_CTRL_CHANNEL2) != 0);
+    else if( d1 < EIA608_CTRL_FIRST )
+        h->i_channel = 3; /* the XDS data channel */
     return true;
 }
 static eia608_status_t Eia608ParseTextAttribute( eia608_t *h, uint8_t d2 )
@@ -1051,8 +1083,8 @@ static eia608_status_t Eia608ParseDouble( eia608_t *h, uint8_t d2 )
 static eia608_status_t Eia608ParseExtended( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     assert( d2 >= 0x20 && d2 <= 0x3f );
-    assert( d1 == 0x12 || d1 == 0x13 );
-    if( d1 == 0x12 )
+    assert( d1 == EIA608_CTRL_EXTENDED_1 || d1 == EIA608_CTRL_EXTENDED_2 );
+    if( d1 == EIA608_CTRL_EXTENDED_1 )
         d2 += 0x70; /* We use characters 0x90-0xaf */
     else
         d2 += 0x90; /* We use characters 0xb0-0xcf */
@@ -1228,8 +1260,9 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
 {
     eia608_status_t i_status = EIA608_STATUS_DEFAULT;
 
-    if( d1 >= 0x18 && d1 <= 0x1f )
-        d1 -= 8;
+    if( d1 >= (EIA608_CTRL_FIRST | EIA608_CTRL_CHANNEL2) &&
+        d1 <= (EIA608_CTRL_LAST | EIA608_CTRL_CHANNEL2) )
+        d1 -= EIA608_CTRL_CHANNEL2;
 
     /* Text mode: the data channel addresses a text screen, which is not
      * displayed. The commands that choose a caption style concern the
@@ -1238,7 +1271,7 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
      * wait as they are */
     if( h->b_text )
     {
-        if( d1 == 0x14 || d1 == 0x15 )
+        if( d1 == EIA608_CTRL_MISC || d1 == EIA608_CTRL_MISC_ALT )
             switch( d2 )
             {
             case EIA608_MISC_RCL: case EIA608_MISC_RDC:
@@ -1256,34 +1289,34 @@ static eia608_status_t Eia608ParseData( eia608_t *h, uint8_t d1, uint8_t d2 )
 #define ON( d2min, d2max, cmd ) do { if( d2 >= d2min && d2 <= d2max ) i_status = cmd; } while(0)
     switch( d1 )
     {
-    case 0x10:
+    case EIA608_CTRL_BACKGROUND:
         ON( 0x20, 0x2f, Eia608ParseBackground( h, d2 ) );
         break;
-    case 0x11:
+    case EIA608_CTRL_MIDROW:
         ON( 0x20, 0x2f, Eia608ParseTextAttribute( h, d2 ) );
         ON( 0x30, 0x3f, Eia608ParseDouble( h, d2 ) );
         break;
-    case 0x12: case 0x13:
+    case EIA608_CTRL_EXTENDED_1: case EIA608_CTRL_EXTENDED_2:
         ON( 0x20, 0x3f, Eia608ParseExtended( h, d1, d2 ) );
         break;
-    case 0x14: case 0x15:
+    case EIA608_CTRL_MISC: case EIA608_CTRL_MISC_ALT:
         ON( 0x20, 0x2f, Eia608ParseCommand0x14( h, d2 ) );
         break;
-    case 0x17:
+    case EIA608_CTRL_TAB:
         ON( 0x21, 0x23, Eia608ParseCommand0x17( h, d2 ) );
         ON( 0x2d, 0x2f, Eia608ParseForeground( h, d2 ) );
         break;
     }
-    if( d1 == 0x10 )
+    if( d1 == EIA608_CTRL_BACKGROUND )
         ON( 0x40, 0x5f, Eia608ParsePac( h, d1, d2 ) );
-    else if( d1 >= 0x11 && d1 <= 0x17 )
+    else if( d1 > EIA608_CTRL_FIRST && d1 <= EIA608_CTRL_LAST )
         ON( 0x40, 0x7f, Eia608ParsePac( h, d1, d2 ) );
 #undef ON
-    if( d1 >= 0x20 )
+    if( d1 >= EIA608_CHAR_FIRST )
     {
         Debug(printf("\033[0;33m%c", d1));
         i_status = Eia608ParseSingle( h, d1 );
-        if( d2 >= 0x20 )
+        if( d2 >= EIA608_CHAR_FIRST )
         {
             Debug(printf("%c", d2));
             i_status |= Eia608ParseSingle( h, d2 );
@@ -1709,9 +1742,9 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
         return EIA608_STATUS_DEFAULT;
     //fprintf( stderr, "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC %x %x\n", data[0], data[1] );
 
-    if( d1 >= 0x20 )
+    if( d1 >= EIA608_CHAR_FIRST )
         i_screen_status = Eia608ParseData( h, d1,d2 );
-    else if( d1 >= 0x10 )
+    else if( d1 >= EIA608_CTRL_FIRST )
     {
         if( d1 != last_d1 || d2 != last_d2 )
         {
@@ -1720,7 +1753,8 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
             h->last.d2 = d2;
         }
     }
-    else if( ( d1 >= 0x01 && d1 <= 0x0E ) || d1 == 0x0F )
+    else if( ( d1 >= EIA608_XDS_CLASS_FIRST && d1 <= EIA608_XDS_CLASS_LAST ) ||
+             d1 == EIA608_XDS_END )
     {
         /* XDS block / End of XDS block */
     }
