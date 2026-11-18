@@ -940,68 +940,66 @@ static int BdHeader( decoder_sys_t *p_sys,
 {
     const uint32_t h = GetDWBE( p_header );
     const uint32_t *pi_channels_in = NULL;
-    switch( ( h & 0xf000) >> 12 )
+
+    static const vlc_channel_mask bd_chans_map[1 + 11] = {
+        0, // unused
+        AOUT_CHAN_CENTER,
+        0, // unsupported
+        AOUT_CHANS_2_0,
+        AOUT_CHANS_3_0,
+        AOUT_CHANS_FRONT | AOUT_CHAN_REARCENTER,
+        AOUT_CHANS_4_CENTER_REAR,
+        AOUT_CHANS_4_0,
+        AOUT_CHANS_5_0,
+        AOUT_CHANS_5_1,
+        AOUT_CHANS_7_0,
+        AOUT_CHANS_7_1,
+    };
+
+    const unsigned h_channels = ( h & 0xf000) >> 12;
+    switch( h_channels )
     {
     case 1:
         *pi_channels = 1;
-        *pi_original_channels = AOUT_CHAN_CENTER;
         break;
     case 3:
         *pi_channels = 2;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT;
         break;
     case 4:
         *pi_channels = 3;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER;
         pi_channels_in = pi_3channels_in;
         break;
     case 5:
         *pi_channels = 3;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER;
         break;
     case 6:
         *pi_channels = 4;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                                AOUT_CHAN_REARCENTER;
         break;
     case 7:
         *pi_channels = 4;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-                                AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT;
         pi_channels_in = pi_4channels_in;
         break;
     case 8:
         *pi_channels = 5;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                                AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT;
         pi_channels_in = pi_5channels_in;
         break;
     case 9:
         *pi_channels = 6;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                                AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-                                AOUT_CHAN_LFE;
         pi_channels_in = pi_6channels_in;
         break;
     case 10:
         *pi_channels = 7;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                                AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-                                AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT;
         pi_channels_in = pi_7channels_in;
         break;
     case 11:
         *pi_channels = 8;
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                                AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-                                AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT |
-                                AOUT_CHAN_LFE;
         pi_channels_in = pi_8channels_in;
         break;
 
     default:
         return -1;
     }
+    *pi_original_channels = bd_chans_map[ h_channels ];
     *pi_channels_padding = *pi_channels & 1;
 
     switch( (h >> 6) & 0x03 )
@@ -1275,4 +1273,3 @@ static void BdExtract( block_t *p_aout_buffer, block_t *p_block,
 #endif
     }
 }
-
