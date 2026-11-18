@@ -468,7 +468,6 @@ static int LOASParse(decoder_t *p_dec, uint8_t *p_buffer, int i_buffer)
         p_sys->i_frame_length = st->cfg.i_frame_length;
         p_sys->i_aac_profile = AOTtoAACProfile(st->cfg.i_object_type);
 
-        if (p_sys->i_channels && p_sys->i_rate && p_sys->i_frame_length > 0)
         {
             if(p_dec->fmt_out.i_extra != st->i_extra ||
                (p_dec->fmt_out.i_extra > 0 &&
