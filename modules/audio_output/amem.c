@@ -293,38 +293,19 @@ static int Start (audio_output_t *aout, audio_sample_format_t * restrict fmt)
     }
 
     /* channel mapping */
-    switch (channels)
+    static const vlc_channel_mask chan_maps[1 + AMEM_CHAN_MAX] =
     {
-        case 1:
-            fmt->i_physical_channels = AOUT_CHAN_CENTER;
-            break;
-        case 2:
-            fmt->i_physical_channels = AOUT_CHANS_2_0;
-            break;
-        case 3:
-            fmt->i_physical_channels = AOUT_CHANS_2_1;
-            break;
-        case 4:
-            fmt->i_physical_channels = AOUT_CHANS_4_0;
-            break;
-        case 5:
-            fmt->i_physical_channels = AOUT_CHANS_5_0;
-            break;
-        case 6:
-            fmt->i_physical_channels = AOUT_CHANS_5_1;
-            break;
-        case 7:
-            fmt->i_physical_channels =
-                AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER |
-                AOUT_CHAN_REARCENTER | AOUT_CHAN_MIDDLELEFT |
-                AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE;
-            break;
-        case 8:
-            fmt->i_physical_channels = AOUT_CHANS_7_1;
-            break;
-        default:
-            vlc_assert_unreachable();
-    }
+        0,
+        AOUT_CHAN_CENTER,
+        AOUT_CHANS_2_0,
+        AOUT_CHANS_2_1,
+        AOUT_CHANS_4_0,
+        AOUT_CHANS_5_0,
+        AOUT_CHANS_5_1,
+        AOUT_CHANS_6_1_MIDDLE,
+        AOUT_CHANS_7_1,
+    };
+    fmt->i_physical_channels = chan_maps[ channels ];
 
     fmt->channel_type = AUDIO_CHANNEL_TYPE_BITMAP;
     return VLC_SUCCESS;
