@@ -713,46 +713,20 @@ static int VobHeader( unsigned *pi_rate,
     }
 
     *pi_channels = (i_header & 0x7) + 1;
-    switch( *pi_channels - 1 )
+    static const vlc_channel_mask lpcm_chans_map[ 1 + 8 ] =
     {
-    case 0:
-        *pi_original_channels = AOUT_CHAN_CENTER;
-        break;
-    case 1:
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT;
-        break;
-    case 2:
-        /* This is unsure. */
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_LFE;
-        break;
-    case 3:
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                               | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT;
-        break;
-    case 4:
-        /* This is unsure. */
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                               | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT
-                               | AOUT_CHAN_LFE;
-        break;
-    case 5:
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                               | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT
-                               | AOUT_CHAN_CENTER | AOUT_CHAN_LFE;
-        break;
-    case 6:
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                               | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT
-                               | AOUT_CHAN_CENTER | AOUT_CHAN_MIDDLELEFT
-                               | AOUT_CHAN_MIDDLERIGHT;
-        break;
-    case 7:
-        *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                               | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT
-                               | AOUT_CHAN_CENTER | AOUT_CHAN_MIDDLELEFT
-                               | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE;
-        break;
-    }
+        0,
+        AOUT_CHAN_CENTER,
+        AOUT_CHANS_2_0,
+        AOUT_CHANS_2_1, /* This is unsure. */
+        AOUT_CHANS_4_0,
+        AOUT_CHANS_4_1, /* This is unsure. */
+        AOUT_CHANS_5_1,
+        AOUT_CHANS_7_0,
+        AOUT_CHANS_7_1
+    };
+
+    *pi_original_channels = lpcm_chans_map[ *pi_channels ];
 
     switch( (i_header >> 6) & 0x3 )
     {
