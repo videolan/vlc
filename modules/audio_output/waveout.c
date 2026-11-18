@@ -246,42 +246,19 @@ static int Start( audio_output_t *p_aout, audio_sample_format_t *restrict fmt )
         i_channels = ( i_channels < max_chan )? i_channels: max_chan;
         do
         {
-            switch(i_channels)
-            {
-                case 9:
-                    fmt->i_physical_channels = AOUT_CHANS_8_1;
-                    break;
-                case 8:
-                    fmt->i_physical_channels = AOUT_CHANS_7_1;
-                    break;
-                case 7:
-                    fmt->i_physical_channels = AOUT_CHANS_7_0;
-                    break;
-                case 6:
-                    fmt->i_physical_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                        | AOUT_CHAN_CENTER | AOUT_CHAN_REARLEFT
-                        | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE;
-                    break;
-                case 5:
-                    fmt->i_physical_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                        | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT
-                        | AOUT_CHAN_LFE;
-                    break;
-                case 4:
-                    fmt->i_physical_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                        | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT;
-                    break;
-                case 3:
-                    fmt->i_physical_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-                        | AOUT_CHAN_LFE;
-                    break;
-                case 2:
-                    fmt->i_physical_channels = AOUT_CHANS_STEREO;
-                    break;
-                case 1:
-                default:
-                    fmt->i_physical_channels = AOUT_CHAN_CENTER;
-            }
+            static const vlc_channel_mask wav_chans_map[1 + 9] = {
+                AOUT_CHAN_CENTER,
+                AOUT_CHAN_CENTER,
+                AOUT_CHANS_STEREO,
+                AOUT_CHANS_2_1,
+                AOUT_CHANS_4_0,
+                AOUT_CHANS_4_1,
+                AOUT_CHANS_5_1,
+                AOUT_CHANS_7_0,
+                AOUT_CHANS_7_1,
+                AOUT_CHANS_8_1,
+            };
+            fmt->i_physical_channels = wav_chans_map[i_channels];
             msg_Dbg( p_aout, "Trying %d channels", i_channels );
         }
         while( ( OpenWaveOutPCM( p_aout, devid, &fmt->i_format,
