@@ -604,7 +604,7 @@ static OMX_ERRORTYPE GetPortDefinition(decoder_t *p_dec, OmxPort *p_port,
         CHECK_ERROR(omx_error, "GetAudioParameters failed (%x : %s)",
                     omx_error, ErrorToString(omx_error));
 
-        if(p_fmt->audio.i_channels < 9)
+        if(p_fmt->audio.i_channels < ARRAY_SIZE(vlc_chan_maps))
             p_fmt->audio.i_physical_channels =
                 vlc_chan_maps[p_fmt->audio.i_channels];
 
