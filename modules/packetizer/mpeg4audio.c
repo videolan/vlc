@@ -111,13 +111,28 @@ enum {
     TYPE_LOAS
 };
 
-static int ChannelConfigurationToVLC(uint8_t i_channel)
+static unsigned ChannelConfigurationToVLC(uint8_t i_channel)
 {
-    if (i_channel == 7)
-        return 8; // 7.1
-    if (i_channel >= 8)
-        return -1;
-    return i_channel;
+    assert(i_channel < 16); // read on 4 bits / 14496-3 1.6.2.1
+    static const unsigned aac_channels[16] = { // 14496-3 table 1.23
+        0,
+        1,  // AOUT_CHAN_CENTER
+        2,  // AOUT_CHANS_2_0
+        3,  // AOUT_CHANS_3_0
+        4,  // AOUT_CHANS_4_CENTER_REAR
+        5,  // AOUT_CHANS_5_0
+        6,  // AOUT_CHANS_5_1
+        8,  // 7.1 Front
+        0,
+        0,
+        0,
+        7,  // 6.1
+        8,  // 7.1 Back
+        24, // 22.2
+        8,  // 7.1 Top
+        0,
+    };
+    return aac_channels[i_channel];
 }
 
 static int AOTtoAACProfile(uint8_t i_object_type)
