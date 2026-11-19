@@ -421,14 +421,14 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         dwChannelMask = GetDWLE( &p_wf_ext->dwChannelMask );
         if( dwChannelMask )
         {
-            int i_match = 0;
+            unsigned i_match = 0;
             i_channel_mask = getChannelMask( &dwChannelMask, p_sys->fmt.audio.i_channels, &i_match );
             if( dwChannelMask )
                 msg_Warn( p_demux, "Some channels are unrecognized or uselessly specified (0x%x)", dwChannelMask );
             if( i_match < p_sys->fmt.audio.i_channels )
             {
-                int i_missing = p_sys->fmt.audio.i_channels - i_match;
-                msg_Warn( p_demux, "Trying to fill up unspecified position for %d channels", p_sys->fmt.audio.i_channels - i_match );
+                unsigned i_missing = p_sys->fmt.audio.i_channels - i_match;
+                msg_Warn( p_demux, "Trying to fill up unspecified position for %u channels", i_missing );
 
                 static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
                                                     AOUT_CHAN_MIDDLELEFT|AOUT_CHAN_MIDDLERIGHT,
@@ -448,7 +448,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                     }
                 }
                 /* Well fill up with what we can */
-                for( unsigned i = 0; pi_channels_aout[i] && i_missing > 0; i++ )
+                for( unsigned i = 0; pi_channels_aout[i] && i_missing != 0; i++ )
                 {
                     if( !( i_channel_mask & pi_channels_aout[i] ) )
                     {
@@ -457,7 +457,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                     }
                 }
 
-                if( i_missing > 0 )
+                if( i_missing != 0 )
                 {
                     msg_Err( p_demux, "Invalid/unsupported channel mask" );
                     i_channel_mask = 0;

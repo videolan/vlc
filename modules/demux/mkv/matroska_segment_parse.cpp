@@ -2018,15 +2018,15 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                         uint32_t wfextcm = GetDWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEXTENSIBLE, dwChannelMask) );
                         if (wfextcm)
                         {
-                            int match;
+                            unsigned match;
                             i_channel_mask = getChannelMask( &wfextcm,
                                                              p_tk->fmt.audio.i_channels,
                                                              &match );
 
                             if( match < p_fmt->audio.i_channels )
                             {
-                                int i_missing = p_fmt->audio.i_channels - match;
-                                msg_Warn( vars.p_demuxer, "Trying to fill up unspecified position for %d channels", p_fmt->audio.i_channels - match );
+                                unsigned i_missing = p_fmt->audio.i_channels - match;
+                                msg_Warn( vars.p_demuxer, "Trying to fill up unspecified position for %u channels", i_missing );
 
                                 static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
                                                                     AOUT_CHAN_MIDDLELEFT|AOUT_CHAN_MIDDLERIGHT,
@@ -2042,7 +2042,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                     }
                                 }
                                 /* Well fill up with what we can */
-                                for( unsigned i = 0; pi_channels_aout[i] && i_missing > 0; i++ )
+                                for( unsigned i = 0; pi_channels_aout[i] && i_missing != 0; i++ )
                                 {
                                     if( !( i_channel_mask & pi_channels_aout[i] ) )
                                     {
@@ -2051,7 +2051,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                     }
                                 }
 
-                                if( i_missing > 0 )
+                                if( i_missing != 0 )
                                 {
                                     msg_Err( vars.p_demuxer, "Invalid/unsupported channel mask" );
                                     i_channel_mask = 0;
