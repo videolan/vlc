@@ -1983,7 +1983,8 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
             {
                 ONLY_FMT(AUDIO);
 
-                p_fmt->audio.i_channels      = GetWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEX, nChannels) );
+                const unsigned i_channels    = GetWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEX, nChannels) );
+                p_fmt->audio.i_channels      = i_channels;
                 p_fmt->audio.i_rate          = GetDWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEX, nSamplesPerSec) );
                 p_fmt->i_bitrate             = GetDWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEX, nAvgBytesPerSec) ) * 8;
                 p_fmt->audio.i_blockalign    = GetWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEX, nBlockAlign) );
@@ -2011,7 +2012,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                     sf_tag_to_fourcc( &subFormat,  &p_fmt->i_codec, NULL);
                     /* FIXME should we use Samples */
 
-                    if( p_fmt->audio.i_channels > 2 &&
+                    if( i_channels > 2 &&
                         ( p_fmt->i_codec != VLC_CODEC_UNKNOWN ) )
                     {
                         vlc_channel_mask i_channel_mask = 0;
@@ -2020,12 +2021,12 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                         {
                             unsigned match;
                             i_channel_mask = getChannelMask( &wfextcm,
-                                                             p_fmt->audio.i_channels,
+                                                             i_channels,
                                                              &match );
 
-                            if( match < p_fmt->audio.i_channels )
+                            if( match < i_channels )
                             {
-                                unsigned i_missing = p_fmt->audio.i_channels - match;
+                                unsigned i_missing = i_channels - match;
                                 msg_Warn( vars.p_demuxer, "Trying to fill up unspecified position for %u channels", i_missing );
 
                                 static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
@@ -2059,7 +2060,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                             }
                         }
 
-                        if( i_channel_mask == 0 && p_fmt->audio.i_channels <= AOUT_CHAN_MAX )
+                        if( i_channel_mask == 0 && i_channels <= AOUT_CHAN_MAX )
                         {
                             /* A dwChannelMask of 0 tells the audio device to render the first
                              * channel to the first port on the device, the second channel to the
@@ -2073,7 +2074,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                 AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
                                 AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };
 
-                            for( unsigned i = 0; i < p_fmt->audio.i_channels &&
+                            for( unsigned i = 0; i < i_channels &&
                                  i < ARRAY_SIZE(pi_default_channels);
                                  i++ )
                                 i_channel_mask |= pi_default_channels[i];
