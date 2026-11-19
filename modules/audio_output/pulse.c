@@ -1031,7 +1031,7 @@ static int Start(audio_output_t *aout, audio_sample_format_t *restrict fmt)
     }
     else
     {
-        /* Channel mapping (order defined in vlc_aout.h) */
+        /* Channel mapping must follow the order of pi_vlc_chan_order_wg4 */
         struct pa_channel_map map;
         map.channels = 0;
 
@@ -1049,6 +1049,10 @@ static int Start(audio_output_t *aout, audio_sample_format_t *restrict fmt)
             map.map[map.channels++] = PA_CHANNEL_POSITION_REAR_RIGHT;
         if (fmt->i_physical_channels & AOUT_CHAN_REARCENTER)
             map.map[map.channels++] = PA_CHANNEL_POSITION_REAR_CENTER;
+        if (fmt->i_physical_channels & AOUT_CHAN_FRONT_LEFT_CENTER)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_FRONT_LEFT_OF_CENTER;
+        if (fmt->i_physical_channels & AOUT_CHAN_FRONT_RIGHT_CENTER)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_FRONT_RIGHT_OF_CENTER;
         if (fmt->i_physical_channels & AOUT_CHAN_CENTER)
         {
             if (ss.channels == 1)
@@ -1058,8 +1062,16 @@ static int Start(audio_output_t *aout, audio_sample_format_t *restrict fmt)
         }
         if (fmt->i_physical_channels & AOUT_CHAN_LFE)
             map.map[map.channels++] = PA_CHANNEL_POSITION_LFE;
+        if (fmt->i_physical_channels & AOUT_CHAN_TOP_CENTER)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_TOP_CENTER;
+        if (fmt->i_physical_channels & AOUT_CHAN_TOP_FRONT_CENTER)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_TOP_FRONT_CENTER;
+        if (fmt->i_physical_channels & AOUT_CHAN_TOP_FRONT_LEFT)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_TOP_FRONT_LEFT;
+        if (fmt->i_physical_channels & AOUT_CHAN_TOP_FRONT_RIGHT)
+            map.map[map.channels++] = PA_CHANNEL_POSITION_TOP_FRONT_RIGHT;
 
-        static_assert(AOUT_CHAN_MAX == 9, "Missing channels");
+        static_assert(AOUT_CHAN_MAX == 15, "Missing channels");
 
         for (unsigned i = 0; map.channels < ss.channels; i++) {
             map.map[map.channels++] = PA_CHANNEL_POSITION_AUX0 + i;

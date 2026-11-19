@@ -621,8 +621,19 @@ static const vlc_channel_mask vlc_chans[] = {
     [SND_CHMAP_SL]   = AOUT_CHAN_MIDDLELEFT,
     [SND_CHMAP_SR]   = AOUT_CHAN_MIDDLERIGHT,
     [SND_CHMAP_RC]   = AOUT_CHAN_REARCENTER,
+    [SND_CHMAP_FLC]  = AOUT_CHAN_FRONT_LEFT_CENTER,
+    [SND_CHMAP_FRC]  = AOUT_CHAN_FRONT_RIGHT_CENTER,
+    [SND_CHMAP_FLH]  = AOUT_CHAN_TOP_FRONT_LEFT,   // same as SND_CHMAP_TFL
+    [SND_CHMAP_FCH]  = AOUT_CHAN_TOP_FRONT_CENTER, // same as SND_CHMAP_TFC
+    [SND_CHMAP_FRH]  = AOUT_CHAN_TOP_FRONT_RIGHT,  // same as SND_CHMAP_TFR
+    [SND_CHMAP_TC]   = AOUT_CHAN_TOP_CENTER,
+#ifdef SND_CHMAP_API_VERSION
+    [SND_CHMAP_TFL]  = AOUT_CHAN_TOP_FRONT_LEFT,   // same as SND_CHMAP_FLH
+    [SND_CHMAP_TFR]  = AOUT_CHAN_TOP_FRONT_RIGHT,  // same as SND_CHMAP_FRH
+    [SND_CHMAP_TFC]  = AOUT_CHAN_TOP_FRONT_CENTER, // same as SND_CHMAP_FCH
+#endif // SND_CHMAP_API_VERSION
 };
-static_assert(AOUT_CHAN_MAX == 9, "Missing channel entries");
+static_assert(AOUT_CHAN_MAX == 15, "Missing channel entries");
 
 static vlc_channel_mask Map2Mask (vlc_object_t *obj, const snd_pcm_chmap_t *restrict map)
 {

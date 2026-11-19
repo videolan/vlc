@@ -528,8 +528,8 @@ static struct vlc_pw_stream *vlc_pw_stream_create(audio_output_t *aout,
             return NULL;
         }
 
-        // NOTE: MUST match VLC (WG4) order
-        static const unsigned char map[] = {
+        // NOTE: MUST follow the order of pi_vlc_chan_order_wg4
+        static const enum spa_audio_channel map[] = {
             SPA_AUDIO_CHANNEL_FL,
             SPA_AUDIO_CHANNEL_FR,
             SPA_AUDIO_CHANNEL_SL,
@@ -537,8 +537,14 @@ static struct vlc_pw_stream *vlc_pw_stream_create(audio_output_t *aout,
             SPA_AUDIO_CHANNEL_RL,
             SPA_AUDIO_CHANNEL_RR,
             SPA_AUDIO_CHANNEL_RC,
+            SPA_AUDIO_CHANNEL_FLC,
+            SPA_AUDIO_CHANNEL_FRC,
             SPA_AUDIO_CHANNEL_FC,
             SPA_AUDIO_CHANNEL_LFE,
+            SPA_AUDIO_CHANNEL_TC,
+            SPA_AUDIO_CHANNEL_TFC,
+            SPA_AUDIO_CHANNEL_TFL,
+            SPA_AUDIO_CHANNEL_TFR,
         };
 
         static_assert (ARRAY_SIZE(map) <= ARRAY_SIZE(pi_vlc_chan_order_wg4),

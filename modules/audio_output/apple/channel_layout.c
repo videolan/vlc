@@ -44,6 +44,12 @@ static const struct
     { AOUT_CHAN_MIDDLELEFT,                kAudioChannelLabel_RearSurroundLeft },
     { AOUT_CHAN_MIDDLERIGHT,               kAudioChannelLabel_RearSurroundRight },
     { AOUT_CHAN_REARCENTER,                kAudioChannelLabel_CenterSurround },
+    { AOUT_CHAN_FRONT_LEFT_CENTER,         kAudioChannelLabel_LeftCenter },
+    { AOUT_CHAN_FRONT_RIGHT_CENTER,        kAudioChannelLabel_RightCenter },
+    { AOUT_CHAN_TOP_CENTER,                kAudioChannelLabel_TopCenterSurround },
+    { AOUT_CHAN_TOP_FRONT_CENTER,          kAudioChannelLabel_VerticalHeightCenter },
+    { AOUT_CHAN_TOP_FRONT_LEFT,            kAudioChannelLabel_VerticalHeightLeft },
+    { AOUT_CHAN_TOP_FRONT_RIGHT,           kAudioChannelLabel_VerticalHeightRight },
     // duplicate/bogus mapping
     { AOUT_CHAN_MIDDLELEFT,                kAudioChannelLabel_LeftSurroundDirect },
     { AOUT_CHAN_MIDDLERIGHT,               kAudioChannelLabel_RightSurroundDirect },

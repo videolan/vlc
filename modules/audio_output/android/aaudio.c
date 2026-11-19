@@ -549,6 +549,18 @@ VLCMaskToAaudio(vlc_channel_mask vlc_mask)
         mask |= AAUDIO_CHANNEL_SIDE_RIGHT;
     if (vlc_mask & AOUT_CHAN_LFE)
         mask |= AAUDIO_CHANNEL_LOW_FREQUENCY;
+    if (vlc_mask & AOUT_CHAN_FRONT_LEFT_CENTER)
+        mask |= AAUDIO_CHANNEL_FRONT_LEFT_OF_CENTER;
+    if (vlc_mask & AOUT_CHAN_FRONT_RIGHT_CENTER)
+        mask |= AAUDIO_CHANNEL_FRONT_RIGHT_OF_CENTER;
+    if (vlc_mask & AOUT_CHAN_TOP_CENTER)
+        mask |= AAUDIO_CHANNEL_TOP_CENTER;
+    if (vlc_mask & AOUT_CHAN_TOP_FRONT_LEFT)
+        mask |= AAUDIO_CHANNEL_TOP_FRONT_LEFT;
+    if (vlc_mask & AOUT_CHAN_TOP_FRONT_CENTER)
+        mask |= AAUDIO_CHANNEL_TOP_FRONT_CENTER;
+    if (vlc_mask & AOUT_CHAN_TOP_FRONT_RIGHT)
+        mask |= AAUDIO_CHANNEL_TOP_FRONT_RIGHT;
     return mask;
 }
 
