@@ -466,7 +466,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
             }
         }
     }
-    if( i_channel_mask == 0 && i_channels > 2 && i_channels <= AOUT_CHAN_MAX )
+    if( i_channel_mask == 0 && i_channels != 0 && i_channels <= AOUT_CHAN_MAX )
     {
         /* A dwChannelMask of 0 tells the audio device to render the first
          * channel to the first port on the device, the second channel to the
@@ -480,6 +480,12 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
             AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
             AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };
 
+        if( i_channels == 1 )
+            // the channel may not be mapped according to
+            // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible#remarks
+            // but we map it as a mono track for backward compatibility
+            i_channel_mask = AOUT_CHAN_CENTER;
+        else
         for( unsigned i = 0; i < i_channels &&
              i < ARRAY_SIZE(pi_default_channels);
              i++ )
