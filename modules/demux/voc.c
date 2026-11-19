@@ -349,6 +349,17 @@ static int ReadBlockHeader( demux_t *p_demux )
              ||  vlc_stream_Read( p_demux->s, NULL, 4 ) != 4 )
                 goto corrupt;
 
+            if( buf[5] == 0 )
+            {
+                msg_Err( p_demux, "0 channels detected" );
+                return VLC_EGENERIC;
+            }
+            if ( buf[5] > INPUT_CHAN_MAX )
+            {
+                msg_Err( p_demux, "too many channels detected %" PRIu8, buf[5] );
+                return VLC_EGENERIC;
+            }
+
             new_fmt.audio.i_rate = GetDWLE( buf );
             if( new_fmt.audio.i_rate == 0 || new_fmt.audio.i_rate > 768000 )
                 goto corrupt;
@@ -396,17 +407,6 @@ static int ReadBlockHeader( demux_t *p_demux )
                 default:
                     msg_Err( p_demux, "unsupported compression" );
                     return VLC_EGENERIC;
-            }
-
-            if( new_fmt.audio.i_channels == 0 )
-            {
-                msg_Err( p_demux, "0 channels detected" );
-                return VLC_EGENERIC;
-            }
-            if ( new_fmt.audio.i_channels > INPUT_CHAN_MAX )
-            {
-                msg_Err( p_demux, "too many channels detected %" PRIu8, new_fmt.audio.i_channels );
-                return VLC_EGENERIC;
             }
 
             new_fmt.audio.i_bytes_per_frame = new_fmt.audio.i_channels
