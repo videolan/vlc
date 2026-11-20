@@ -81,36 +81,26 @@ enum
     AAC_PROFILE_MPEG2_HE = AAC_PROFILE_HE + 128,
 };
 
+// partial values from 14496-3 table 1.23
 static const vlc_channel_mask MPEG4_asc_channelsbyindex[] =
 {
-    [0] = 0, /* Set later */
+    0, /* Set later */
 
-    [1] = AOUT_CHAN_CENTER, // Mono
+    AOUT_CHAN_CENTER, // Mono
 
-    [2] = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT, // Stereo
+    AOUT_CHANS_2_0, // Stereo
 
-    [3] = AOUT_CHAN_CENTER | AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT, // 2.1ch 3.0
+    AOUT_CHANS_3_0, // 2.1ch 3.0
 
-    [4] = AOUT_CHAN_CENTER | // 4ch 3.1
-          AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-          AOUT_CHAN_REARCENTER,
+    AOUT_CHANS_4_CENTER_REAR, // 4ch 3.1
 
-    [5] = AOUT_CHAN_CENTER | // 5ch 3.2
-          AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-          AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT,
+    AOUT_CHANS_5_0, // 5ch 3.2
 
-    [6] = AOUT_CHAN_CENTER | // 5.1ch 3.2.1
-          AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-          AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-          AOUT_CHAN_LFE,
+    AOUT_CHANS_5_1, // 5.1ch 3.2.1
 
-    [7] = AOUT_CHAN_CENTER | // 7.1ch 5.2.1
-          AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-          AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT |
-          AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-          AOUT_CHAN_LFE,
+    AOUT_CHANS_7_1, // 7.1ch 5.2.1
 
-    [8] = 0,
+    0,
 };
 
 #define MPEG4_ASC_MAX_INDEXEDPOS ARRAY_SIZE(MPEG4_asc_channelsbyindex)
