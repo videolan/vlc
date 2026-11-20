@@ -4285,6 +4285,7 @@ have_qt_gtk="no"
 have_qt_qtest="no"
 have_qt_quick_test="no"
 have_qt_gui_private="no"
+have_qt_quick_private="no"
 have_qt_zstd="no"
 have_fxc="no"
 have_qt_xcb="no"
@@ -4550,6 +4551,17 @@ AS_IF([test "${enable_qt}" != "no"], [
             ;;
       esac
 
+      AC_MSG_CHECKING([for Qt Quick private])
+      case $QT_CFLAGS in
+        *-DQT_QUICK_PRIVATE\ *)
+            AC_MSG_RESULT([yes])
+            have_qt_quick_private="yes"
+            ;;
+        *)
+            AC_MSG_RESULT([no])
+            ;;
+      esac
+
       dnl gtk theme provider
       PKG_CHECK_MODULES([GTK3], [gtk+-3.0 >= 3.20], [
         have_qt_gtk="yes"
@@ -4591,6 +4603,7 @@ AM_CONDITIONAL([HAVE_QT_GTK], [test "${have_qt_gtk}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_QTEST], [test "${have_qt_qtest}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_QUICK_TEST], [test "${have_qt_quick_test}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_GUI_PRIVATE], [test "${have_qt_gui_private}" = "yes"])
+AM_CONDITIONAL([HAVE_QT_QUICK_PRIVATE], [test "${have_qt_quick_private}" = "yes"])
 AM_CONDITIONAL([HAVE_FXC], [test "${have_fxc}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_ZSTD], [test "${have_qt_zstd}" = "yes"])
 AM_CONDITIONAL([HAVE_QT_XCB], [test "${have_qt_xcb}" = "yes"])

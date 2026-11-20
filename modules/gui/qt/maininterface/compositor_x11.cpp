@@ -32,11 +32,6 @@
 #include "mainui.hpp"
 #include "compositor_accessibility.hpp"
 
-#ifdef QT_DECLARATIVE_PRIVATE
-#include <private/qquickitem_p.h>
-#include <private/qquickwindow_p.h>
-#endif
-
 #ifndef X_DISPLAY_MISSING
 #include <X11/Xlib.h>
 #endif

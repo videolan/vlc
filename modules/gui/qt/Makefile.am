@@ -386,6 +386,10 @@ libqt_plugin_la_SOURCES = \
 	widgets/native/roundedcornermask.cpp widgets/native/roundedcornermask.hpp \
 	widgets/native/fadingedgemask.cpp widgets/native/fadingedgemask.hpp
 
+if HAVE_QT_QUICK_PRIVATE
+libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
+endif
+
 # Meta-object compilation
 
 moc_verbose = $(moc_verbose_$(V))

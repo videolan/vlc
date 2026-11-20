@@ -35,7 +35,7 @@ DEFINES += QT_GUI_PRIVATE
 
 qtHaveModule(quick-private) {
 QT += quick-private
-DEFINES += QT_DECLARATIVE_PRIVATE
+DEFINES += QT_QUICK_PRIVATE
 }
 
 #Get default include paths for moc

@@ -20,7 +20,7 @@
 #include <QGuiApplication>
 #include <QQuickItem>
 
-#if !defined(QT_NO_ACCESSIBILITY) && defined(QT_DECLARATIVE_PRIVATE)
+#if !defined(QT_NO_ACCESSIBILITY) && defined(QT_QUICK_PRIVATE)
 
 #include <QAccessibleObject>
 
