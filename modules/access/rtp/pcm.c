@@ -42,7 +42,7 @@
 
 struct rtp_pcm {
     vlc_fourcc_t fourcc;
-    uint16_t channel_mask;
+    vlc_channel_mask channel_mask;
     uint8_t sample_bits;
     uint8_t channel_count;
     bool channel_reorder;
@@ -180,7 +180,7 @@ static const struct vlc_rtp_pt_operations rtp_g726_ops = {
 };
 
 
-static const uint32_t channel_masks[] = {
+static const vlc_channel_mask channel_masks[] = {
     /* By default, there is only one channel. */
     AOUT_CHAN_CENTER,
     /*

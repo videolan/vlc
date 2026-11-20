@@ -276,8 +276,8 @@ static int OpenFilter( vlc_object_t *p_this )
         aout_FormatNbChannels( &p_filter->fmt_in.audio) < 2 )
         return VLC_EGENERIC;
 
-    uint32_t input = p_filter->fmt_in.audio.i_physical_channels;
-    uint32_t output = p_filter->fmt_out.audio.i_physical_channels;
+    vlc_channel_mask input = p_filter->fmt_in.audio.i_physical_channels;
+    vlc_channel_mask output = p_filter->fmt_out.audio.i_physical_channels;
 
     /* Short circuit the common case of not remixing */
     if( input == output )

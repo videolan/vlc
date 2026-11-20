@@ -196,7 +196,7 @@ static vlc_tick_t Ogg_GetDecoderPreroll( logical_stream_t *p_stream )
 
 static void fill_channels_info(audio_format_t *audio)
 {
-    static const int pi_channels_map[9] =
+    static const vlc_channel_mask pi_channels_map[9] =
     {
         0,
         AOUT_CHAN_CENTER,

@@ -201,7 +201,7 @@ static void psmf_atrac_DeleteState(psmf_atrac_es_t *state)
 static const struct
 {
     uint8_t channels;
-    uint16_t physical_channels;
+    vlc_channel_mask physical_channels;
 } atrac3p_channel_layouts[8] = {
     [0] = { 0 }, /* invalid */
     [1] = { 1, AOUT_CHAN_CENTER },

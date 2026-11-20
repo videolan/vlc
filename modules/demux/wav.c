@@ -394,7 +394,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         p_sys->fmt.i_extra = __MIN( GetWLE( &p_wf->cbSize ), i_size - sizeof(WAVEFORMATEX) );
     i_extended = 0;
 
-    unsigned i_channel_mask = 0;
+    vlc_channel_mask i_channel_mask = 0;
     /* Handle new WAVE_FORMAT_EXTENSIBLE wav files */
     /* see the following link for more information:
      * http://www.microsoft.com/whdc/device/audio/multichaud.mspx#EFAA */
@@ -430,7 +430,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                 int i_missing = p_sys->fmt.audio.i_channels - i_match;
                 msg_Warn( p_demux, "Trying to fill up unspecified position for %d channels", p_sys->fmt.audio.i_channels - i_match );
 
-                static const uint32_t pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
+                static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
                                                     AOUT_CHAN_MIDDLELEFT|AOUT_CHAN_MIDDLERIGHT,
                                                     AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT };
                 /* FIXME: Unused yet
@@ -475,7 +475,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
          * SL/SR in that case. See "Default Channel Ordering" and "Details
          * about dwChannelMask" from msdn */
 
-        static const uint32_t pi_default_channels[] = {
+        static const vlc_channel_mask pi_default_channels[] = {
             AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER,
             AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
             AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };

@@ -100,7 +100,7 @@ typedef struct
     date_t end_date;
 } decoder_sys_t;
 
-static const int pi_channels_maps[9] =
+static const vlc_channel_mask pi_channels_maps[9] =
 {
     0,
     AOUT_CHAN_CENTER,

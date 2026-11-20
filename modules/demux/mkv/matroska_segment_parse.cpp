@@ -2014,7 +2014,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                     if( p_tk->fmt.audio.i_channels > 2 &&
                         ( p_tk->fmt.i_codec != VLC_CODEC_UNKNOWN ) )
                     {
-                        unsigned i_channel_mask = 0;
+                        vlc_channel_mask i_channel_mask = 0;
                         uint32_t wfextcm = GetDWLE( p_tk->p_extra_data + offsetof(WAVEFORMATEXTENSIBLE, dwChannelMask) );
                         if (wfextcm)
                         {
@@ -2028,7 +2028,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                 int i_missing = p_fmt->audio.i_channels - match;
                                 msg_Warn( vars.p_demuxer, "Trying to fill up unspecified position for %d channels", p_fmt->audio.i_channels - match );
 
-                                static const uint32_t pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
+                                static const vlc_channel_mask pi_pair[] = { AOUT_CHAN_REARLEFT|AOUT_CHAN_REARRIGHT,
                                                                     AOUT_CHAN_MIDDLELEFT|AOUT_CHAN_MIDDLERIGHT,
                                                                     AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT };
 
@@ -2068,7 +2068,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                              * SL/SR in that case. See "Default Channel Ordering" and "Details
                              * about dwChannelMask" from msdn */
 
-                            static const uint32_t pi_default_channels[] = {
+                            static const vlc_channel_mask pi_default_channels[] = {
                                 AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER,
                                 AOUT_CHAN_LFE, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT,
                                 AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, AOUT_CHAN_REARCENTER };

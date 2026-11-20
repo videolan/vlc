@@ -528,7 +528,7 @@ CloseAAudioStream(aout_stream_t *stream)
 }
 
 static aaudio_channel_mask_t
-VLCMaskToAaudio(uint16_t vlc_mask)
+VLCMaskToAaudio(vlc_channel_mask vlc_mask)
 {
     aaudio_channel_mask_t mask = 0;
     if (vlc_mask & AOUT_CHAN_CENTER)

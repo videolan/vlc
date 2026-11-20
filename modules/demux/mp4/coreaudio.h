@@ -249,7 +249,7 @@ static const uint32_t pi_vlc_chan_order_CoreAudio[] =
 static const struct
 {
     uint32_t i_bitmap;
-    uint32_t i_vlc_bitmap;
+    vlc_channel_mask i_vlc_bitmap;
 } CoreAudio_Bitmap_mapping[] = {
     { CoreAudio_Bitmap_LEFT,         AOUT_CHAN_LEFT },
     { CoreAudio_Bitmap_RIGHT,        AOUT_CHAN_RIGHT },
@@ -281,7 +281,7 @@ static const struct
 };
 
 static inline int CoreAudio_Bitmap_to_vlc_bitmap( const struct CoreAudio_layout_s *c,
-                                                  uint16_t *pi_mapping,
+                                                  vlc_channel_mask *pi_mapping,
                                                   uint8_t *pi_channels,
                                                   const uint32_t **pp_chans_order )
 {
@@ -370,7 +370,7 @@ static const struct CoreAudioTableEntry
 {
     enum CoreAudio_Layout layout;
     const uint32_t *p_chans_order;
-    uint16_t i_vlc_bitmap;
+    vlc_channel_mask i_vlc_bitmap;
 } CoreAudio_Layout_mapping[] = {
     { CoreAudio_Layout_Mono,                                    NULL, AOUT_CHAN_CENTER },
     { CoreAudio_Layout_Stereo,                                  NULL, AOUT_CHANS_STEREO },
@@ -484,7 +484,7 @@ static const struct CoreAudioTableEntry
 };
 
 static inline int CoreAudio_Layout_to_vlc( const struct CoreAudio_layout_s *c,
-                                           uint16_t *pi_bitmap,
+                                           vlc_channel_mask *pi_bitmap,
                                            uint8_t *pi_channels,
                                            const uint32_t **pp_chans_order )
 {

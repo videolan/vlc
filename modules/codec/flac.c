@@ -76,7 +76,7 @@ typedef struct
     bool b_stream_info;
 } decoder_sys_t;
 
-static const int pi_channels_maps[FLAC__MAX_CHANNELS + 1] =
+static const vlc_channel_mask pi_channels_maps[FLAC__MAX_CHANNELS + 1] =
 {
     0,
     AOUT_CHAN_CENTER,
@@ -105,7 +105,10 @@ static const uint8_t ppi_reorder[1+FLAC__MAX_CHANNELS][FLAC__MAX_CHANNELS] =
 
 /* Flac uses same order as waveformatex */
 #define MAPPED_WFX_CHANNELS 9
-static const uint32_t wfx_remapping[MAPPED_WFX_CHANNELS][2] =
+static const struct {
+    uint32_t         wav_channel;
+    vlc_channel_mask vlc_channel;
+} wfx_remapping[MAPPED_WFX_CHANNELS] =
 {
     { WAVE_SPEAKER_FRONT_LEFT,              AOUT_CHAN_LEFT },
     { WAVE_SPEAKER_FRONT_RIGHT,             AOUT_CHAN_RIGHT },
@@ -336,15 +339,15 @@ static void DecoderMetadataCallback( const FLAC__StreamDecoder *decoder,
                     if( i_wfxchannels > 0 && i_wfxchannels <= AOUT_CHAN_MAX )
                     {
                         /* Create the vlc bitmap from wfx channels */
-                        uint32_t i_vlcmask = 0;
+                        vlc_channel_mask i_vlcmask = 0;
                         for( uint32_t i_chan = 1; i_chan && i_chan <= i_wfxmask; i_chan <<= 1 )
                         {
                             if( (i_chan & i_wfxmask) == 0 )
                                 continue;
                             for( size_t j=0; j<MAPPED_WFX_CHANNELS; j++ )
                             {
-                                if( wfx_remapping[j][0] == i_chan )
-                                    i_vlcmask |= wfx_remapping[j][1];
+                                if( wfx_remapping[j].wav_channel == i_chan )
+                                    i_vlcmask |= wfx_remapping[j].vlc_channel;
                             }
                         }
                         /* Check if we have the 1 to 1 mapping */

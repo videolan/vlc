@@ -1270,7 +1270,7 @@ int SetupAudioES( demux_t *p_demux, const mp4_track_t *p_track,
     const MP4_Box_t *p_chan = MP4_BoxGet( p_sample, "chan" );
     if ( p_chan )
     {
-        uint16_t i_vlc_mapping = 0;
+        vlc_channel_mask i_vlc_mapping = 0;
         uint8_t i_channels = 0;
         const uint32_t *p_rg_chans_order = NULL;
 

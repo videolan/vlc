@@ -150,7 +150,10 @@ typedef struct
 
 
 /* Taken from audio.c*/
-static const uint64_t pi_channels_map[][2] =
+static const struct {
+    uint64_t         lavc_channel;
+    vlc_channel_mask vlc_channel;
+} pi_channels_map[] =
 {
     { AV_CH_FRONT_LEFT,        AOUT_CHAN_LEFT },
     { AV_CH_FRONT_RIGHT,       AOUT_CHAN_RIGHT },
@@ -802,7 +805,7 @@ int InitVideoEnc( vlc_object_t *p_this )
          * Copied from audio.c
          */
         uint32_t pi_order_dst[AOUT_CHAN_MAX + 1] = { 0 };
-        uint32_t order_mask = 0;
+        vlc_channel_mask order_mask = 0;
         int i_channels_src = 0;
 
         msg_Dbg( p_enc, "Creating channel order for reordering");
@@ -816,11 +819,11 @@ int InitVideoEnc( vlc_object_t *p_this )
 #endif
         for( unsigned i = 0; i < ARRAY_SIZE(pi_channels_map); i++ )
         {
-            if( channel_mask & pi_channels_map[i][0] )
+            if( channel_mask & pi_channels_map[i].lavc_channel )
             {
-                msg_Dbg( p_enc, "%d %"PRIx64" mapped to %"PRIx64"", i_channels_src, pi_channels_map[i][0], pi_channels_map[i][1]);
-                pi_order_dst[i_channels_src++] = pi_channels_map[i][1];
-                order_mask |= pi_channels_map[i][1];
+                msg_Dbg( p_enc, "%d %"PRIx64" mapped to %u", i_channels_src, pi_channels_map[i].lavc_channel, pi_channels_map[i].vlc_channel);
+                pi_order_dst[i_channels_src++] = pi_channels_map[i].vlc_channel;
+                order_mask |= pi_channels_map[i].vlc_channel;
             }
         }
         if( i_channels_src != p_enc->fmt_out.audio.i_channels )

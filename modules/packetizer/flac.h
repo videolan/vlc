@@ -38,7 +38,7 @@ struct flac_header_info
 {
     vlc_tick_t i_pts;
     unsigned i_rate;
-    uint16_t channel_mask;
+    vlc_channel_mask channel_mask;
     unsigned i_bits_per_sample;
     unsigned i_frame_length;
 };
@@ -209,7 +209,7 @@ static inline int FLAC_ParseSyncInfo(const uint8_t *p_buf, unsigned i_buf,
 
     /* Find channels */
     unsigned channels = p_buf[3] >> 4;
-    static const uint16_t flac_channel_mask[16] = { // RFC9639 9.1.3
+    static const vlc_channel_mask flac_channel_mask[16] = { // RFC9639 9.1.3
         AOUT_CHAN_CENTER, // mono
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,

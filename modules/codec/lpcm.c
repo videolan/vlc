@@ -181,13 +181,13 @@ static void Flush( decoder_t * );
 
 /* */
 static int VobHeader( unsigned *pi_rate,
-                      unsigned *pi_channels, unsigned *pi_original_channels,
+                      unsigned *pi_channels, vlc_channel_mask *pi_original_channels,
                       unsigned *pi_bits,
                       const uint8_t *p_header );
 static void VobExtract( block_t *, block_t *, unsigned i_bits );
 /* */
 static int AobHeader( unsigned *pi_rate,
-                      unsigned *pi_channels, unsigned *pi_layout,
+                      unsigned *pi_channels, vlc_channel_mask *pi_layout,
                       unsigned *pi_bits,
                       unsigned *pi_padding,
                       aob_group_t g[2],
@@ -198,13 +198,13 @@ static int BdHeader( decoder_sys_t *p_sys,
                      unsigned *pi_rate,
                      unsigned *pi_channels,
                      unsigned *pi_channels_padding,
-                     unsigned *pi_original_channels,
+                     vlc_channel_mask *pi_original_channels,
                      unsigned *pi_bits,
                      const uint8_t *p_header );
 static void BdExtract( block_t *, block_t *, unsigned, unsigned, unsigned, unsigned );
 /* */
 static int WidiHeader( unsigned *pi_rate,
-                       unsigned *pi_channels, unsigned *pi_original_channels,
+                       unsigned *pi_channels, vlc_channel_mask *pi_original_channels,
                        unsigned *pi_bits,
                        const uint8_t *p_header );
 
@@ -329,7 +329,8 @@ static block_t *Packetize( decoder_t *p_dec, block_t **pp_block )
 {
     decoder_sys_t *p_sys = p_dec->p_sys;
     block_t       *p_block;
-    unsigned int  i_rate = 0, i_original_channels = 0, i_channels = 0, i_bits = 0;
+    unsigned int  i_rate = 0, i_channels = 0, i_bits = 0;
+    vlc_channel_mask i_original_channels = 0;
     int           i_frame_length;
 
     if( !pp_block || !*pp_block ) return NULL;
@@ -689,7 +690,7 @@ static block_t *EncodeFrames( encoder_t *p_enc, block_t *p_aout_buf )
  *
  *****************************************************************************/
 static int VobHeader( unsigned *pi_rate,
-                      unsigned *pi_channels, unsigned *pi_original_channels,
+                      unsigned *pi_channels, vlc_channel_mask *pi_original_channels,
                       unsigned *pi_bits,
                       const uint8_t *p_header )
 {
@@ -773,7 +774,7 @@ static int VobHeader( unsigned *pi_rate,
     return 0;
 }
 
-static const unsigned p_aob_group1[21][6] = {
+static const vlc_channel_mask p_aob_group1[21][6] = {
     { AOUT_CHAN_CENTER, 0 },
     { AOUT_CHAN_LEFT,   AOUT_CHAN_RIGHT, 0 },
     { AOUT_CHAN_LEFT,   AOUT_CHAN_RIGHT, 0 },
@@ -796,7 +797,7 @@ static const unsigned p_aob_group1[21][6] = {
     { AOUT_CHAN_LEFT,   AOUT_CHAN_RIGHT, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, 0  },
     { AOUT_CHAN_LEFT,   AOUT_CHAN_RIGHT, AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, 0  },
 };
-static const unsigned p_aob_group2[21][6] = {
+static const vlc_channel_mask p_aob_group2[21][6] = {
     { 0 },
     { 0 },
     { AOUT_CHAN_REARCENTER, 0 },
@@ -821,7 +822,7 @@ static const unsigned p_aob_group2[21][6] = {
 };
 
 static int AobHeader( unsigned *pi_rate,
-                      unsigned *pi_channels, unsigned *pi_layout,
+                      unsigned *pi_channels, vlc_channel_mask *pi_layout,
                       unsigned *pi_bits,
                       unsigned *pi_padding,
                       aob_group_t g[2],
@@ -879,7 +880,7 @@ static int AobHeader( unsigned *pi_rate,
 
     /* Group1 */
     unsigned i_channels1 = 0;
-    unsigned i_layout1 = 0;
+    vlc_channel_mask i_layout1 = 0;
     for( int i = 0; p_aob_group1[i_assignment][i] != 0; i++ )
     {
         i_channels1++;
@@ -887,7 +888,7 @@ static int AobHeader( unsigned *pi_rate,
     }
     /* Group2 */
     unsigned i_channels2 = 0;
-    unsigned i_layout2 = 0;
+    vlc_channel_mask i_layout2 = 0;
     if( i_index_size_g2 != 0x0f && i_index_rate_g2 != 0x0f )
     {
         for( int i = 0; p_aob_group2[i_assignment][i] != 0; i++ )
@@ -905,7 +906,7 @@ static int AobHeader( unsigned *pi_rate,
     /* */
     for( unsigned i = 0; i < 2; i++ )
     {
-        const unsigned *p_aob = i == 0 ? p_aob_group1[i_assignment] :
+        const vlc_channel_mask *p_aob = i == 0 ? p_aob_group1[i_assignment] :
                                          p_aob_group2[i_assignment];
         g[i].i_channels = i == 0 ? i_channels1 :
                                    i_channels2;
@@ -917,7 +918,7 @@ static int AobHeader( unsigned *pi_rate,
             g[i].pi_position[j] = 0;
             for( int k = 0; pi_vlc_chan_order_wg4[k] != 0; k++ )
             {
-                const unsigned i_channel = pi_vlc_chan_order_wg4[k];
+                const vlc_channel_mask i_channel = pi_vlc_chan_order_wg4[k];
                 if( i_channel == p_aob[j] )
                     break;
                 if( (*pi_layout) & i_channel )
@@ -959,7 +960,7 @@ static int BdHeader( decoder_sys_t *p_sys,
                      unsigned *pi_rate,
                      unsigned *pi_channels,
                      unsigned *pi_channels_padding,
-                     unsigned *pi_original_channels,
+                     vlc_channel_mask *pi_original_channels,
                      unsigned *pi_bits,
                      const uint8_t *p_header )
 {
@@ -1068,7 +1069,7 @@ static int BdHeader( decoder_sys_t *p_sys,
 }
 
 static int WidiHeader( unsigned *pi_rate,
-                       unsigned *pi_channels, unsigned *pi_original_channels,
+                       unsigned *pi_channels, vlc_channel_mask *pi_original_channels,
                        unsigned *pi_bits,
                        const uint8_t *p_header )
 {

@@ -813,7 +813,7 @@ static int
 AudioTrack_Create( JNIEnv *env, aout_stream_t *stream,
                    unsigned int i_rate,
                    int i_format,
-                   uint16_t i_physical_channels )
+                   vlc_channel_mask i_physical_channels )
 {
     aout_sys_t *p_sys = stream->sys;
     int i_size, i_min_buffer_size, i_channel_config;

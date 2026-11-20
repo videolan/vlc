@@ -65,7 +65,7 @@ static const char *const channel_desc[] =
     N_( "Side left" ), N_( "Side right" ), N_( "Low-frequency effects" )
 };
 
-static const int channel_flag[] =
+static const vlc_channel_mask channel_flag[] =
 {
     AOUT_CHAN_LEFT, AOUT_CHAN_CENTER, AOUT_CHAN_RIGHT,
     AOUT_CHAN_REARLEFT, AOUT_CHAN_REARCENTER, AOUT_CHAN_REARRIGHT,
@@ -114,7 +114,7 @@ typedef struct
     bool b_normalize;
 } filter_sys_t;
 
-static const uint32_t valid_channels[] = {
+static const vlc_channel_mask valid_channels[] = {
 /* list taken from aout_FormatPrintChannels */
     AOUT_CHAN_LEFT,
     AOUT_CHAN_RIGHT,
@@ -155,7 +155,7 @@ static const uint32_t valid_channels[] = {
           | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE,
 };
 
-static inline uint32_t CanonicaliseChannels( uint32_t i_physical_channels )
+static inline vlc_channel_mask CanonicaliseChannels( uint32_t i_physical_channels )
 {
     for( unsigned i = 0; i < sizeof( valid_channels )/sizeof( valid_channels[0] ); i++ )
         if( (i_physical_channels & ~valid_channels[i]) == 0 )
@@ -288,7 +288,7 @@ static int OpenFilter( vlc_object_t *p_this )
     config_ChainParse(p_filter, REMAP_CFG, options, p_filter->p_cfg);
 
     /* get number of and layout of input channels */
-    uint32_t i_output_physical = 0;
+    vlc_channel_mask i_output_physical = 0;
     int8_t pi_map_ch[ AOUT_CHAN_MAX ] = { 0 }; /* which out channel each in channel is mapped to */
     p_sys->b_normalize = var_InheritBool( p_this, REMAP_CFG "normalize" );
 

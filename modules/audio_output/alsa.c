@@ -610,7 +610,7 @@ static void Stop (audio_output_t *aout)
 }
 
 #if (SND_LIB_VERSION >= 0x01001B)
-static const uint16_t vlc_chans[] = {
+static const vlc_channel_mask vlc_chans[] = {
     [SND_CHMAP_MONO] = AOUT_CHAN_CENTER,
     [SND_CHMAP_FL]   = AOUT_CHAN_LEFT,
     [SND_CHMAP_FR]   = AOUT_CHAN_RIGHT,
@@ -624,26 +624,26 @@ static const uint16_t vlc_chans[] = {
 };
 static_assert(AOUT_CHAN_MAX == 9, "Missing channel entries");
 
-static int Map2Mask (vlc_object_t *obj, const snd_pcm_chmap_t *restrict map)
+static vlc_channel_mask Map2Mask (vlc_object_t *obj, const snd_pcm_chmap_t *restrict map)
 {
-    uint16_t mask = 0;
+    vlc_channel_mask mask = 0;
 
     for (unsigned i = 0; i < map->channels; i++)
     {
         const unsigned pos = map->pos[i];
-        uint_fast16_t vlc_chan = 0;
+        vlc_channel_mask vlc_chan = 0;
 
         if (pos < ARRAY_SIZE(vlc_chans))
             vlc_chan = vlc_chans[pos];
         if (vlc_chan == 0)
         {
             msg_Dbg (obj, " %s channel %u position %u", "unsupported", i, pos);
-            return -1;
+            return (vlc_channel_mask)-1;
         }
         if (mask & vlc_chan)
         {
             msg_Dbg (obj, " %s channel %u position %u", "duplicate", i, pos);
-            return -1;
+            return (vlc_channel_mask)-1;
         }
         mask |= vlc_chan;
     }
@@ -654,14 +654,14 @@ static int Map2Mask (vlc_object_t *obj, const snd_pcm_chmap_t *restrict map)
  * Compares a fixed ALSA channels map with the VLC channels order.
  */
 static unsigned SetupChannelsFixed(const snd_pcm_chmap_t *restrict map,
-                               uint16_t *restrict maskp, uint8_t *restrict tab)
+                               vlc_channel_mask *restrict maskp, uint8_t *restrict tab)
 {
     uint32_t chans_out[AOUT_CHAN_MAX + 1] = {0};
-    uint16_t mask = 0;
+    vlc_channel_mask mask = 0;
 
     for (unsigned i = 0; i < map->channels; i++)
     {
-        uint_fast16_t vlc_chan = vlc_chans[map->pos[i]];
+        vlc_channel_mask vlc_chan = vlc_chans[map->pos[i]];
 
         chans_out[i] = vlc_chan;
         mask |= vlc_chan;
@@ -675,7 +675,7 @@ static unsigned SetupChannelsFixed(const snd_pcm_chmap_t *restrict map,
  * Negotiate channels mapping.
  */
 static unsigned SetupChannels (vlc_object_t *obj, snd_pcm_t *pcm,
-                               uint16_t *restrict mask, uint8_t *restrict tab)
+                               vlc_channel_mask *restrict mask, uint8_t *restrict tab)
 {
     snd_pcm_chmap_query_t **maps = snd_pcm_query_chmaps (pcm);
     if (maps == NULL)
@@ -702,12 +702,12 @@ static unsigned SetupChannels (vlc_object_t *obj, snd_pcm_t *pcm,
                 continue;
         }
 
-        int chans = Map2Mask (obj, &map->map);
-        if (chans == -1)
+        vlc_channel_mask chans = Map2Mask (obj, &map->map);
+        if (chans == (vlc_channel_mask)-1)
             continue;
 
-        unsigned score = (stdc_count_ones((uint16_t)(chans & *mask)) << 8)
-                       | (255 - stdc_count_ones((uint16_t)chans));
+        unsigned score = (stdc_count_ones((vlc_channel_mask)(chans & *mask)) << 8)
+                       | (255 - stdc_count_ones(chans));
         if (score > best_score)
         {
             best_offset = p - maps;
@@ -948,7 +948,7 @@ static int Start (audio_output_t *aout, audio_sample_format_t *restrict fmt)
     /* Set channels count */
     if (passthrough == PASSTHROUGH_NONE)
     {
-        uint16_t map = var_InheritInteger (aout, "alsa-audio-channels");
+        vlc_channel_mask map = var_InheritInteger (aout, "alsa-audio-channels");
 
         sys->chans_to_reorder = SetupChannels (VLC_OBJECT(aout), pcm, &map,
                                                sys->chans_table);

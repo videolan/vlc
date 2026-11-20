@@ -226,8 +226,8 @@ static int Create( vlc_object_t *p_this )
     }
 
     /* Setup channel order */
-    uint16_t i_in_physical_channels = infmt->i_physical_channels;
-    uint16_t i_out_physical_channels = outfmt->i_physical_channels;
+    vlc_channel_mask i_in_physical_channels = infmt->i_physical_channels;
+    vlc_channel_mask i_out_physical_channels = outfmt->i_physical_channels;
 
     /* Fill src_chans: contains a sorted index of all presents in channels */
     int i_src_idx = 0;
@@ -240,7 +240,7 @@ static int Create( vlc_object_t *p_this )
     int channel_map[AOUT_CHAN_MAX];
     for( unsigned i = 0; i < AOUT_CHAN_MAX; ++i )
     {
-        const uint32_t i_chan = pi_vlc_chan_order_wg4[i];
+        const vlc_channel_mask i_chan = pi_vlc_chan_order_wg4[i];
         if( !( i_chan & i_out_physical_channels ) )
             continue; /* Output channel not present */
 

@@ -290,7 +290,7 @@ static int Open( decoder_t *p_dec, bool b_packetizer )
     return VLC_SUCCESS;
 }
 
-static const unsigned int pi_original_channels[4] = {
+static const vlc_channel_mask pi_original_channels[4] = {
     AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT,
     AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
         AOUT_CHAN_CENTER | AOUT_CHAN_LFE,

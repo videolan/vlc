@@ -33,7 +33,7 @@ enum android_audio_device_type
 #define ANDROID_AUDIO_DEVICE_MAX_CHANNELS 8
 
 static inline void
-AndroidDevice_GetChanOrder( uint16_t i_physical_channels, uint32_t p_chans_out[],
+AndroidDevice_GetChanOrder( vlc_channel_mask i_physical_channels, uint32_t p_chans_out[],
                             size_t chan_out_max )
 {
     assert( chan_out_max >= AOUT_CHAN_MAX);

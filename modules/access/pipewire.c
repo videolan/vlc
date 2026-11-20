@@ -6,7 +6,7 @@
  *
  * Authors: Ayush Dey <deyayush6@gmail.com>
  *          Thomas Guillem <tguillem@videolan.org>
- * 
+ *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation; either version 2.1 of the License, or
@@ -124,7 +124,7 @@ static vlc_fourcc_t spa_video_format_to_fourcc(enum spa_video_format spa_format)
 }
 
 /** PipeWire to VLC channel mapping */
-static const uint16_t vlc_chans[] = {
+static const vlc_channel_mask vlc_chans[] = {
     [SPA_AUDIO_CHANNEL_MONO] = AOUT_CHAN_CENTER,
     [SPA_AUDIO_CHANNEL_FL]   = AOUT_CHAN_LEFT,
     [SPA_AUDIO_CHANNEL_FR]   = AOUT_CHAN_RIGHT,
@@ -156,7 +156,7 @@ static int initialize_audio_format(struct vlc_pw_stream *s, es_format_t *fmt, vl
     uint32_t chans_in[AOUT_CHAN_MAX + 1] = {0};
     for (uint32_t i = 0; i < channels && i < AOUT_CHAN_MAX; i++)
     {
-        uint16_t vlc_chan = 0;
+        vlc_channel_mask vlc_chan = 0;
         uint32_t pos = s->audio_format.info.raw.position[i];
         if (pos < ARRAY_SIZE(vlc_chans))
             vlc_chan = vlc_chans[pos];
@@ -394,13 +394,13 @@ static int Control(demux_t *demux, int query, va_list ap)
 {
     struct demux_sys_t *sys = demux->p_sys;
     struct vlc_pw_stream *s = sys->stream;
-    
+
     switch (query)
     {
         case DEMUX_GET_TIME:
         {
             struct pw_time ts;
-            
+
             if (pw_stream_get_time_n(s->stream, &ts, sizeof(ts)) < 0)
                 return VLC_EGENERIC;
             *(va_arg(ap, vlc_tick_t *)) = VLC_TICK_FROM_NS(ts.now);
@@ -455,7 +455,7 @@ static void registry_global(void *data, uint32_t id, uint32_t perms,
         const char *class = spa_dict_lookup(props, PW_KEY_MEDIA_CLASS);
         if (class == NULL)
             return;
-    
+
         if (strstr(class, "Source") == NULL)
             return;
 

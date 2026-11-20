@@ -58,7 +58,7 @@ typedef struct
     int i_type;
     unsigned i_rate;
     unsigned i_channels;
-    int i_channels_conf;
+    vlc_channel_mask i_channels_conf;
     unsigned i_samples;
 
     bool b_vbr;

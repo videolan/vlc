@@ -93,7 +93,7 @@ typedef struct
     uint8_t pi_chan_table[AOUT_CHAN_MAX];
 } decoder_sys_t;
 
-static const int pi_channels_maps[9] =
+static const vlc_channel_mask pi_channels_maps[9] =
 {
     0,
     AOUT_CHAN_CENTER,
@@ -160,7 +160,7 @@ static block_t *SendPacket( decoder_t *, ogg_packet *, block_t * );
 
 static void ParseVorbisComments( decoder_t * );
 
-static void ConfigureChannelOrder(uint8_t *, int, uint32_t );
+static void ConfigureChannelOrder(uint8_t *, int, vlc_channel_mask );
 
 #ifdef HAVE_VORBIS_ENCODER
 static int OpenEncoder   ( vlc_object_t * );
@@ -671,7 +671,7 @@ static void ParseVorbisComments( decoder_t *p_dec )
  *
  *****************************************************************************/
 static void ConfigureChannelOrder(uint8_t *pi_chan_table, int i_channels,
-                                  uint32_t i_channel_mask)
+                                  vlc_channel_mask i_channel_mask)
 {
     const uint32_t *pi_channels_in;
     switch( i_channels )

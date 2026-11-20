@@ -73,7 +73,7 @@ typedef struct
     WAVEFORMATEXTENSIBLE waveformat;
     uint32_t waveheader2[2];
 
-    uint32_t i_channel_mask;
+    vlc_channel_mask i_channel_mask;
     uint8_t i_chans_to_reorder;            /* do we need channel reordering */
     uint8_t pi_chan_table[AOUT_CHAN_MAX];
 } sout_mux_sys_t;

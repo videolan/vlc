@@ -31,7 +31,7 @@ struct mpga_frameheader_s
 {
     uint8_t i_layer;
     uint8_t i_channels;
-    uint16_t i_channels_conf;
+    vlc_channel_mask i_channels_conf;
     uint16_t i_chan_mode;
     uint16_t i_bit_rate;
     uint16_t i_sample_rate;

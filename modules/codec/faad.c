@@ -92,7 +92,7 @@ typedef struct
 static_assert (MPEG4_ASC_MAX_INDEXEDPOS == LFE_CHANNEL, "Mismatch");
 
 #define FAAD_CHANNEL_ID_COUNT (LFE_CHANNEL + 1)
-static const uint32_t pi_tovlcmapping[FAAD_CHANNEL_ID_COUNT] =
+static const vlc_channel_mask pi_tovlcmapping[FAAD_CHANNEL_ID_COUNT] =
 {
     [UNKNOWN_CHANNEL]      = 0,
     [FRONT_CHANNEL_CENTER] = AOUT_CHAN_CENTER,

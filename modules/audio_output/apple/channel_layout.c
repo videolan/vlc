@@ -30,7 +30,7 @@
 #include <CoreAudio/CoreAudioTypes.h>
 
 static AudioChannelLabel
-VlcChanToAudioChannelLabel(unsigned chan, bool swap_rear_surround)
+VlcChanToAudioChannelLabel(vlc_channel_mask chan, bool swap_rear_surround)
 {
     switch (chan)
     {
@@ -109,7 +109,7 @@ channel_layout_MapFromVLC(audio_output_t *p_aout, const audio_sample_format_t *f
     unsigned chan_idx = 0;
     for (unsigned i = 0; i < AOUT_CHAN_MAX; ++i)
     {
-        unsigned vlcchan = pi_vlc_chan_order_wg4[i];
+        vlc_channel_mask vlcchan = pi_vlc_chan_order_wg4[i];
         if ((vlcchan & fmt->i_physical_channels) == 0)
             continue;
 

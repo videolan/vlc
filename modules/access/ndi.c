@@ -75,7 +75,7 @@ static vlc_tick_t timecode_to_pts( uint64_t *p_base, uint64_t i_timecode )
     return VLC_TICK_0 + (vlc_tick_t)( i_timecode - *p_base ) / 10;
 }
 
-static uint32_t get_physical_channels( unsigned channels )
+static vlc_channel_mask get_physical_channels( unsigned channels )
 {
     switch ( channels )
     {

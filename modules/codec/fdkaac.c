@@ -198,7 +198,7 @@ static int OpenEncoder(vlc_object_t *p_this)
             return VLC_EGENERIC;
         }
 
-    uint16_t channel_config;
+    vlc_channel_mask channel_config;
     CHANNEL_MODE mode;
     switch (p_enc->fmt_in.audio.i_channels) {
     case 1: mode = MODE_1; channel_config = AOUT_CHAN_CENTER; break;

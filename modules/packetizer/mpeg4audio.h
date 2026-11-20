@@ -81,7 +81,7 @@ enum
     AAC_PROFILE_MPEG2_HE = AAC_PROFILE_HE + 128,
 };
 
-static const uint32_t MPEG4_asc_channelsbyindex[] =
+static const vlc_channel_mask MPEG4_asc_channelsbyindex[] =
 {
     [0] = 0, /* Set later */
 

@@ -180,13 +180,14 @@ static int Start (audio_output_t *aout, audio_sample_format_t *restrict fmt)
         goto error;
     }
 
+    vlc_channel_mask channel_mask;
     switch (channels)
     {
-        case 1: channels = AOUT_CHAN_CENTER;  break;
-        case 2: channels = AOUT_CHANS_STEREO; break;
-        case 4: channels = AOUT_CHANS_4_0;    break;
-        case 6: channels = AOUT_CHANS_5_1;    break;
-        case 8: channels = AOUT_CHANS_7_1;    break;
+        case 1: channel_mask = AOUT_CHAN_CENTER;  break;
+        case 2: channel_mask = AOUT_CHANS_STEREO; break;
+        case 4: channel_mask = AOUT_CHANS_4_0;    break;
+        case 6: channel_mask = AOUT_CHANS_5_1;    break;
+        case 8: channel_mask = AOUT_CHANS_7_1;    break;
         default:
             msg_Err (aout, "unsupported channels count %d", channels);
             goto error;
@@ -214,7 +215,7 @@ static int Start (audio_output_t *aout, audio_sample_format_t *restrict fmt)
     else
     {
         fmt->i_rate = rate;
-        fmt->i_physical_channels = channels;
+        fmt->i_physical_channels = channel_mask;
     }
     fmt->channel_type = AUDIO_CHANNEL_TYPE_BITMAP;
     aout_FormatPrepare (fmt);

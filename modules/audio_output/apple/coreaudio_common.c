@@ -534,7 +534,7 @@ GetLayoutDescription(audio_output_t *p_aout,
     return reslayout;
 }
 
-static unsigned
+static vlc_channel_mask
 AudioChannelLabelToVlcChan(AudioChannelLabel chan, bool swap_rear_surround)
 {
     /* maps auhal channels to vlc ones */
@@ -641,7 +641,7 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
 #ifndef NDEBUG
             msg_Dbg(p_aout, "this is channel: %d", (int) chan);
 #endif
-            unsigned mapped_chan =
+            vlc_channel_mask mapped_chan =
                 AudioChannelLabelToVlcChan(chan, swap_rear_surround == 2);
             if (mapped_chan != 0)
             {

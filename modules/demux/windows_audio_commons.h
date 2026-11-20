@@ -41,9 +41,9 @@ static const uint32_t pi_channels_aout[] = {
     0
 };
 
-static inline unsigned getChannelMask( uint32_t * wvfextChannelMask, int i_channels, int * i_match )
+static inline vlc_channel_mask getChannelMask( uint32_t * wvfextChannelMask, int i_channels, int * i_match )
 {
-    unsigned i_channel_mask = 0;
+    vlc_channel_mask i_channel_mask = 0;
     *i_match = 0;
     for( unsigned i = 0;
          pi_channels_src[i] &&
