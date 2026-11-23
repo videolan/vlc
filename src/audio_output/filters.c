@@ -515,7 +515,7 @@ static int AppendRemapFilter(vlc_object_t *obj, aout_filters_t *restrict filters
     {
         if (wg4_remap[i] != i)
             needed = true;
-        remap[i] = wg4_remap[i] >= 0 ? wg4_to_remap[wg4_remap[i]] : -1;
+        remap[i] = (wg4_remap[i] >= 0 && (size_t)wg4_remap[i] < ARRAY_SIZE(wg4_to_remap)) ? wg4_to_remap[wg4_remap[i]] : -1;
     }
     if (!needed)
         return 0;
