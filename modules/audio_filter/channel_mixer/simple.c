@@ -33,6 +33,8 @@
 #include <vlc_filter.h>
 #include <vlc_block.h>
 
+#include <stdbit.h>
+
 /*****************************************************************************
  * Module descriptor
  *****************************************************************************/
@@ -173,14 +175,14 @@ static void DoWork_3_x_to_1_0( filter_t * p_filter,  block_t * p_in_buf, block_t
 }
 
 static void DoWork_2_x_to_1_0( filter_t * p_filter,  block_t * p_in_buf, block_t * p_out_buf ) {
-    VLC_UNUSED(p_filter);
+    const size_t input_stride = stdc_count_ones( p_filter->fmt_in.audio.i_physical_channels );
     float *p_dest = (float *)p_out_buf->p_buffer;
     const float *p_src = (const float *)p_in_buf->p_buffer;
     for( int i = p_in_buf->i_nb_samples; i--; )
     {
         *p_dest++ = p_src[0] / 2 + p_src[1] / 2;
 
-        p_src += 2;
+        p_src += input_stride;
     }
 }
 
@@ -308,7 +310,7 @@ static int OpenFilter( vlc_object_t *p_this )
             do_work = GET_WORK(4_0,1_0);
         else if( b_input_3_x )
             do_work = GET_WORK(3_x,1_0);
-        else
+        else if( stdc_count_ones( input ) == 2 )
             do_work = GET_WORK(2_x,1_0);
     }
     else if( output == AOUT_CHANS_2_0 )
