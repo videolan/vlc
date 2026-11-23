@@ -1043,7 +1043,7 @@ ConfigureAudioTrack(demux_t *demux,
     const bool rate_ok = options->rate > 0 && options->rate != UINT_MAX;
     const bool format_ok = aout_BitsPerSample(options->format) != 0;
     const bool channels_ok = options->channels > 0 &&
-                             options->channels <= AOUT_CHAN_MAX;
+                             options->channels < ARRAY_SIZE(vlc_chan_maps);
 
     if (!rate_ok || !format_ok || !channels_ok)
     {
@@ -1064,26 +1064,10 @@ ConfigureAudioTrack(demux_t *demux,
         return VLC_EGENERIC;
     }
 
-
-    vlc_channel_mask physical_channels = 0;
-    switch (options->channels)
-    {
-        case 1: physical_channels = AOUT_CHANS_MONO; break;
-        case 2: physical_channels = AOUT_CHANS_2_0; break;
-        case 3: physical_channels = AOUT_CHANS_2_1; break;
-        case 4: physical_channels = AOUT_CHANS_4_0; break;
-        case 5: physical_channels = AOUT_CHANS_4_1; break;
-        case 6: physical_channels = AOUT_CHANS_6_0; break;
-        case 7: physical_channels = AOUT_CHANS_7_0; break;
-        case 8: physical_channels = AOUT_CHANS_7_1; break;
-        case 9: physical_channels = AOUT_CHANS_8_1; break;
-        default: vlc_assert_unreachable();
-    }
-
     fmt->i_codec = options->format;
     fmt->audio.i_format = options->format;
     fmt->audio.i_rate = options->rate;
-    fmt->audio.i_physical_channels = physical_channels;
+    fmt->audio.i_physical_channels = vlc_chan_maps[options->channels];
     aout_FormatPrepare(&fmt->audio);
 
     fmt->b_packetized = options->packetized;
