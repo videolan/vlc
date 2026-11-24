@@ -1982,6 +1982,12 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
         }
         S_CASE("V_PRORES") {
             vars.p_fmt->i_codec = VLC_CODEC_PRORES;
+            if( vars.p_tk->i_extra_data >= 4 )
+            {
+                vlc_fourcc_t fcc = GetFOURCC( vars.p_tk->p_extra_data );
+                if( vlc_fourcc_GetCodec( VIDEO_ES, fcc ) == VLC_CODEC_PRORES )
+                    vars.p_fmt->i_original_fourcc = fcc;
+            }
             fill_extra_data( vars.p_tk, 0 );
         }
         S_CASE("A_MS/ACM") {
