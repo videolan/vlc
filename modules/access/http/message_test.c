@@ -228,6 +228,7 @@ int main(void)
     assert(check_realm("Basic realm=\"kingdom\"", "kingdom"));
     assert(check_realm("BaSiC REALM= \"kingdom\"", "kingdom"));
     assert(check_realm("basic Realm\t=\"kingdom\"", "kingdom"));
+    assert(check_realm("Digest realm=\"kingdom", NULL) == NULL);
     assert(check_realm("Basic charset=\"utf-8\", realm=\"kingdom\"",
                        "kingdom"));
     assert(check_realm("Basic realm=\"Realm is \\\"Hello world!\\\"\"",

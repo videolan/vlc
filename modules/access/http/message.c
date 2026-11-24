@@ -645,7 +645,10 @@ const char *vlc_http_next_token(const char *value)
     if (!*value)
         return NULL;
 
-    value += vlc_http_quoted_length(value);
+    size_t len = vlc_http_quoted_length(value);
+    if (len == 0 && *value == '"')
+        len = strlen(value);
+    value += len;
     return value + strspn(value, "\t ,");
 }
 
