@@ -165,17 +165,8 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
 
     const WAVEFORMATEXTENSIBLE *wfe = container_of(wf, WAVEFORMATEXTENSIBLE, Format);
 
-    fmt->i_physical_channels = 0;
-    if (wfe->dwChannelMask & SPEAKER_FRONT_LEFT)
-        fmt->i_physical_channels |= AOUT_CHAN_LEFT;
-    if (wfe->dwChannelMask & SPEAKER_FRONT_RIGHT)
-        fmt->i_physical_channels |= AOUT_CHAN_RIGHT;
-    if (wfe->dwChannelMask & SPEAKER_FRONT_CENTER)
-        fmt->i_physical_channels |= AOUT_CHAN_CENTER;
-    if (wfe->dwChannelMask & SPEAKER_LOW_FREQUENCY)
-        fmt->i_physical_channels |= AOUT_CHAN_LFE;
-
     assert(stdc_count_ones(wfe->dwChannelMask) == wf->nChannels);
+    fmt->i_physical_channels = windowsSpeakersToVLC(wfe->dwChannelMask);
 
     *chans_to_reorder = aout_CheckChannelReorder(vlc_wave_channel_order, NULL,
                     fmt->i_physical_channels, chans_table);
