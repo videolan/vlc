@@ -72,8 +72,7 @@ static inline vlc_channel_mask getChannelMask( uint32_t * wvfextChannelMask, uns
     {
         if( *wvfextChannelMask & wfx_remapping[i].wav_channel )
         {
-            if( !( i_channel_mask & wfx_remapping[i].vlc_channel ) )
-                 *i_match += 1;
+            *i_match += 1;
 
             *wvfextChannelMask &= ~wfx_remapping[i].wav_channel;
             i_channel_mask |= wfx_remapping[i].vlc_channel;
