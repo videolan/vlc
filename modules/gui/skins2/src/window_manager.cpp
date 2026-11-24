@@ -487,7 +487,7 @@ void WindowManager::checkAnchors( TopWindow *pWindow,
     (void)pWindow;
 
     // Check magnetism with screen edges first (actually it is the work area)
-    SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( *pWindow );
+
     // Iterate through the moving windows
     for( auto *moving : m_movingWindows )
     {
@@ -496,6 +496,9 @@ void WindowManager::checkAnchors( TopWindow *pWindow,
         {
             continue;
         }
+
+        // Check magnetism with screen edges using the work area of each moving window
+        SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( *moving );
 
         int newLeft = moving->getLeft() + xOffset;
         int newTop = moving->getTop() + yOffset;
