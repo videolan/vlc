@@ -488,41 +488,45 @@ void WindowManager::checkAnchors( TopWindow *pWindow,
 
     // Check magnetism with screen edges first (actually it is the work area)
 
-    // Iterate through the moving windows
-    for( auto *moving : m_movingWindows )
+    // Check magnetism with screen edges if magnet is non-zero
+    if( m_magnet > 0 )
     {
-        // Skip the invisible windows
-        if( !moving->getVisibleVar().get() )
+        // Iterate through the moving windows
+        for( auto *moving : m_movingWindows )
         {
-            continue;
-        }
+            // Skip the invisible windows
+            if( !moving->getVisibleVar().get() )
+            {
+                continue;
+            }
 
-        // Check magnetism with screen edges using the work area of each moving window
-        SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( *moving );
+            // Check magnetism with screen edges using the work area of each moving window
+            SkinsRect workArea = OSFactory::instance( getIntf() )->getWorkArea( *moving );
 
-        int newLeft = moving->getLeft() + xOffset;
-        int newTop = moving->getTop() + yOffset;
-        if( newLeft > workArea.getLeft() - m_magnet &&
-            newLeft < workArea.getLeft() + m_magnet )
-        {
-            xOffset = workArea.getLeft() - moving->getLeft();
-        }
-        if( newTop > workArea.getTop() - m_magnet &&
-            newTop < workArea.getTop() + m_magnet )
-        {
-            yOffset = workArea.getTop() - moving->getTop();
-        }
-        int right = workArea.getLeft() + workArea.getWidth();
-        if( newLeft + moving->getWidth() > right - m_magnet &&
-            newLeft + moving->getWidth() < right + m_magnet )
-        {
-            xOffset = right - moving->getLeft() - moving->getWidth();
-        }
-        int bottom = workArea.getTop() + workArea.getHeight();
-        if( newTop + moving->getHeight() > bottom - m_magnet &&
-            newTop + moving->getHeight() <  bottom + m_magnet )
-        {
-            yOffset =  bottom - moving->getTop() - moving->getHeight();
+            int newLeft = moving->getLeft() + xOffset;
+            int newTop = moving->getTop() + yOffset;
+            if( newLeft > workArea.getLeft() - m_magnet &&
+                newLeft < workArea.getLeft() + m_magnet )
+            {
+                xOffset = workArea.getLeft() - moving->getLeft();
+            }
+            if( newTop > workArea.getTop() - m_magnet &&
+                newTop < workArea.getTop() + m_magnet )
+            {
+                yOffset = workArea.getTop() - moving->getTop();
+            }
+            int right = workArea.getLeft() + workArea.getWidth();
+            if( newLeft + moving->getWidth() > right - m_magnet &&
+                newLeft + moving->getWidth() < right + m_magnet )
+            {
+                xOffset = right - moving->getLeft() - moving->getWidth();
+            }
+            int bottom = workArea.getTop() + workArea.getHeight();
+            if( newTop + moving->getHeight() > bottom - m_magnet &&
+                newTop + moving->getHeight() <  bottom + m_magnet )
+            {
+                yOffset =  bottom - moving->getTop() - moving->getHeight();
+            }
         }
     }
 
