@@ -605,31 +605,6 @@ vlc_fourcc_t GetVlcAudioFormat( int fmt )
     return VLC_CODEC_S16N;
 }
 
-static const uint64_t pi_channels_map[][2] =
-{
-    { AV_CH_FRONT_LEFT,        AOUT_CHAN_LEFT },
-    { AV_CH_FRONT_RIGHT,       AOUT_CHAN_RIGHT },
-    { AV_CH_FRONT_CENTER,      AOUT_CHAN_CENTER },
-    { AV_CH_LOW_FREQUENCY,     AOUT_CHAN_LFE },
-    { AV_CH_BACK_LEFT,         AOUT_CHAN_REARLEFT },
-    { AV_CH_BACK_RIGHT,        AOUT_CHAN_REARRIGHT },
-    { AV_CH_FRONT_LEFT_OF_CENTER, 0 },
-    { AV_CH_FRONT_RIGHT_OF_CENTER, 0 },
-    { AV_CH_BACK_CENTER,       AOUT_CHAN_REARCENTER },
-    { AV_CH_SIDE_LEFT,         AOUT_CHAN_MIDDLELEFT },
-    { AV_CH_SIDE_RIGHT,        AOUT_CHAN_MIDDLERIGHT },
-    { AV_CH_TOP_CENTER,        0 },
-    { AV_CH_TOP_FRONT_LEFT,    0 },
-    { AV_CH_TOP_FRONT_CENTER,  0 },
-    { AV_CH_TOP_FRONT_RIGHT,   0 },
-    { AV_CH_TOP_BACK_LEFT,     0 },
-    { AV_CH_TOP_BACK_CENTER,   0 },
-    { AV_CH_TOP_BACK_RIGHT,    0 },
-    { AV_CH_STEREO_LEFT,       0 },
-    { AV_CH_STEREO_RIGHT,      0 },
-    { 0, 0 },
-};
-
 static void SetupOutputFormat( decoder_t *p_dec, bool b_trust )
 {
     decoder_sys_t *p_sys = p_dec->p_sys;
@@ -687,11 +662,11 @@ static void SetupOutputFormat( decoder_t *p_dec, bool b_trust )
 
         assert(stdc_count_ones(channel_layout_mask) == (unsigned)channel_count);
 
-        for( unsigned i = 0; pi_channels_map[i][0]
+        for( unsigned i = 0; i < ARRAY_SIZE(pi_channels_map)
          && i_channels_src < channel_count; i++ )
         {
-            if( channel_layout_mask & pi_channels_map[i][0] )
-                pi_order_src[i_channels_src++] = pi_channels_map[i][1];
+            if( channel_layout_mask & pi_channels_map[i].lavc_channel )
+                pi_order_src[i_channels_src++] = pi_channels_map[i].vlc_channel;
         }
 
         if( i_channels_src != channel_count && b_trust )
