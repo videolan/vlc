@@ -140,8 +140,7 @@ if HAVE_SNDIO
 aout_PLUGINS += libsndio_plugin.la
 endif
 
-libwaveout_plugin_la_SOURCES = audio_output/waveout.c \
-	audio_output/windows_audio_common.h
+libwaveout_plugin_la_SOURCES = audio_output/waveout.c
 libwaveout_plugin_la_LIBADD = -lwinmm
 if HAVE_WIN32_DESKTOP
 aout_PLUGINS += libwaveout_plugin.la

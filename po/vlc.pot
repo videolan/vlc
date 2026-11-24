@@ -9916,6 +9916,16 @@ msgstr ""
 msgid "Windows Audio Session API output"
 msgstr ""
 
+#: modules/audio_output/waveout.c:79
+msgid "Use float32 output"
+msgstr ""
+
+#: modules/audio_output/waveout.c:80
+msgid ""
+"The option allows you to enable or disable the high-quality float32 audio "
+"output mode (which is not well supported by some soundcards)."
+msgstr ""
+
 #: modules/audio_output/waveout.c:135
 msgid "Select Audio Device"
 msgstr ""
@@ -9932,16 +9942,6 @@ msgstr ""
 
 #: modules/audio_output/waveout.c:710
 msgid "Microsoft Soundmapper"
-msgstr ""
-
-#: modules/audio_output/windows_audio_common.h:122
-msgid "Use float32 output"
-msgstr ""
-
-#: modules/audio_output/windows_audio_common.h:124
-msgid ""
-"The option allows you to enable or disable the high-quality float32 audio "
-"output mode (which is not well supported by some soundcards)."
 msgstr ""
 
 #: modules/codec/a52.c:70
