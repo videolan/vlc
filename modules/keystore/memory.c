@@ -133,6 +133,10 @@ Remove(vlc_keystore *p_keystore, const char *const ppsz_values[KEY_MAX])
     while ((p_entry = ks_list_find_entry(p_list, ppsz_values, &i_index)))
     {
         vlc_keystore_release_entry(p_entry);
+        memmove(p_entry, p_entry + 1,
+                (p_list->i_count - i_index) * sizeof(*p_entry));
+        p_list->i_count--;
+        i_index--;
         i_count++;
     }
     vlc_mutex_unlock(&p_sys->lock);
