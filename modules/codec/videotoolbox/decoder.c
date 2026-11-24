@@ -154,6 +154,7 @@ typedef struct decoder_sys_t
 
     OSType                      i_cvpx_format;
     bool                        b_cvpx_format_forced;
+    bool                        b_cvpx_format_fallback;
 
     date_t                      pts;
 
@@ -1452,6 +1453,11 @@ static bool ConfigureVoutProRes(decoder_t *p_dec)
         fmt->i_visible_width = fmt->i_width = hdr->width;
         fmt->i_visible_height = fmt->i_height = hdr->height;
     }
+
+    if (!p_sys->b_cvpx_format_forced)
+        p_sys->i_cvpx_format = hdr->chroma_format == PRORES_CHROMA_444
+            ? kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange
+            : kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange;
 
     return true;
 }
@@ -2877,13 +2883,25 @@ static int UpdateVideoFormat(decoder_t *p_dec, CVPixelBufferRef imageBuffer)
             case VLC_CODEC_CVPX_NV24:
             case VLC_CODEC_CVPX_P210:
             case VLC_CODEC_CVPX_P410:
+                if (p_sys->i_cvpx_format != 0 && !p_sys->b_cvpx_format_forced)
+                {
+                    msg_Warn(p_dec, "vout can't handle the %4.4s chroma, "
+                             "restarting with a fallback chroma",
+                             (const char *)&p_dec->fmt_out.i_codec);
+                    p_sys->i_cvpx_format = GetBestChroma(1, 10, 10);
+                    p_sys->b_cvpx_format_forced = true;
+                    p_sys->b_cvpx_format_fallback = true;
+                    p_sys->vtsession_status = VTSESSION_STATUS_RESTART;
+                    break;
+                }
                 msg_Warn(p_dec, "vout can't handle the %4.4s chroma, "
                          "falling back to software decoding",
                          (const char *)&p_dec->fmt_out.i_codec);
                 p_sys->vtsession_status = VTSESSION_STATUS_ABORT;
                 break;
             default:
-                p_sys->vtsession_status = VTSESSION_STATUS_VOUT_FAILURE;
+                p_sys->vtsession_status = p_sys->b_cvpx_format_fallback
+                    ? VTSESSION_STATUS_ABORT : VTSESSION_STATUS_VOUT_FAILURE;
                 break;
         }
         return -1;
@@ -2944,6 +2962,8 @@ static void DecoderCallback(void *decompressionOutputRefCon,
         goto end;
 
     if (unlikely(!p_sys->b_format_propagated)) {
+        if (p_sys->vtsession_status == VTSESSION_STATUS_RESTART)
+            goto end;
         p_sys->b_format_propagated =
             UpdateVideoFormat(p_dec, imageBuffer) == VLC_SUCCESS;
 
