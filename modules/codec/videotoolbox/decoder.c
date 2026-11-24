@@ -1618,34 +1618,50 @@ static CMVideoCodecType CodecPrecheck(decoder_t *p_dec)
             }
             return kCMVideoCodecType_AV1;
 
-#if !TARGET_OS_IPHONE
-        case VLC_CODEC_H263:
-            return kCMVideoCodecType_H263;
-
-            /* there are no DV or ProRes decoders on iOS, so bailout early */
         case VLC_CODEC_PRORES:
+        {
+            CMVideoCodecType codec;
             /* the VT decoder can't differentiate between the ProRes flavors, so we do it */
             switch (p_dec->fmt_in->i_original_fourcc) {
                 case VLC_FOURCC( 'a','p','4','c' ):
                 case VLC_FOURCC( 'a','p','4','h' ):
-                    return kCMVideoCodecType_AppleProRes4444;
+                    codec = kCMVideoCodecType_AppleProRes4444;
+                    break;
 
                 case VLC_FOURCC( 'a','p','4','x' ):
-                    return kCMVideoCodecType_AppleProRes4444XQ;
+                    codec = kCMVideoCodecType_AppleProRes4444XQ;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','h' ):
-                    return kCMVideoCodecType_AppleProRes422HQ;
+                    codec = kCMVideoCodecType_AppleProRes422HQ;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','s' ):
-                    return kCMVideoCodecType_AppleProRes422LT;
+                    codec = kCMVideoCodecType_AppleProRes422LT;
+                    break;
 
                 case VLC_FOURCC( 'a','p','c','o' ):
-                    return kCMVideoCodecType_AppleProRes422Proxy;
+                    codec = kCMVideoCodecType_AppleProRes422Proxy;
+                    break;
 
                 default:
-                    return kCMVideoCodecType_AppleProRes422;
+                    codec = kCMVideoCodecType_AppleProRes422;
+                    break;
             }
+            if (var_InheritBool(p_dec, "videotoolbox-hw-decoder-only") &&
+                !deviceSupportsHardwareDecode(codec))
+            {
+                msg_Warn(p_dec, "device doesn't support ProRes");
+                return 0;
+            }
+            return codec;
+        }
 
+#if !TARGET_OS_IPHONE
+        case VLC_CODEC_H263:
+            return kCMVideoCodecType_H263;
+
+            /* there are no DV decoders on iOS, so bailout early */
         case VLC_CODEC_DV:
             /* the VT decoder can't differentiate between PAL and NTSC, so we need to do it */
             switch (p_dec->fmt_in->i_original_fourcc) {
