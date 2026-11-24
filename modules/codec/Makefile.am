@@ -352,6 +352,8 @@ libvideotoolbox_plugin_la_SOURCES = codec/videotoolbox/decoder.c \
                                     codec/videotoolbox/vp9_repack.h \
                                     packetizer/vp9_frame.c \
                                     packetizer/vp9_frame.h \
+                                    packetizer/prores_frame.c \
+                                    packetizer/prores_frame.h \
                                     packetizer/av1_obu.c \
                                     packetizer/av1_obu.h
 libvideotoolbox_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) # Trigger MODULE_NAME declaration
