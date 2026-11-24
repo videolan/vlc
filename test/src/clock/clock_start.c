@@ -405,6 +405,30 @@ static void test_clock_input_reset_twice_restart(struct vlc_logger *logger)
     destroy_fixture_simple(&f);
 }
 
+static void test_clock_monotonic_start_paused(struct vlc_logger *logger)
+{
+    fprintf(stderr, "%s:\n", __func__);
+    struct clock_fixture_simple f = init_fixture_simple(logger, false, 0, 0);
+    vlc_clock_main_Lock(f.main);
+
+    const vlc_tick_t pause_date = VLC_TICK_FROM_SEC(10);
+    const vlc_tick_t resume_date = pause_date + VLC_TICK_FROM_SEC(5);
+    const vlc_tick_t ts = VLC_TICK_FROM_SEC(100);
+
+    vlc_clock_main_ChangePause(f.main, pause_date, true);
+    vlc_clock_main_SetFirstPcr(f.main, pause_date, ts);
+    vlc_clock_ConvertToSystem(f.slave, pause_date + VLC_TICK_FROM_SEC(2), ts, 1., NULL);
+    vlc_clock_main_ChangePause(f.main, resume_date, false);
+
+    vlc_tick_t result =
+        vlc_clock_ConvertToSystem(f.slave, resume_date, ts, 1., NULL);
+    fprintf(stderr, "%" PRId64 " = %" PRId64 "\n", result, resume_date);
+    assert(result == resume_date);
+    vlc_clock_main_Unlock(f.main);
+
+    destroy_fixture_simple(&f);
+}
+
 static void start_clock_context(struct clock_fixture_simple *f,
                                 bool clock_start,
                                 vlc_tick_t system, vlc_tick_t ts)
@@ -554,6 +578,7 @@ int main(void)
     test_clock_start_reset(logger);
     test_clock_slave_only(logger);
     test_clock_input_reset_twice_restart(logger);
+    test_clock_monotonic_start_paused(logger);
     test_clock_prev_context_paused(logger, false, false);
     test_clock_prev_context_paused(logger, false, true);
     test_clock_prev_context_paused(logger, true, false);
