@@ -2033,7 +2033,8 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                             i_channel_mask = getChannelMask( &wfextcm,
                                                              i_channels,
                                                              &match );
-
+                            if( wfextcm )
+                                msg_Warn( vars.p_demuxer, "Some channels are unrecognized or uselessly specified (0x%x)", wfextcm );
                             if( match < i_channels )
                             {
                                 unsigned i_missing = i_channels - match;
