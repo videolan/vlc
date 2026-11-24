@@ -82,4 +82,15 @@ static inline vlc_channel_mask getChannelMask( uint32_t * wvfextChannelMask, uns
     return i_channel_mask;
 }
 
+static inline vlc_channel_mask windowsSpeakersToVLC(/*DWORD*/ uint32_t dwChannelMask)
+{
+    vlc_channel_mask i_physical_channels = 0;
+    for (size_t i=0; i<ARRAY_SIZE(wfx_remapping); i++)
+    {
+        if (dwChannelMask & wfx_remapping[i].wav_channel)
+            i_physical_channels |= wfx_remapping[i].vlc_channel;
+    }
+    return i_physical_channels;
+}
+
 #endif /*DMX_WINDOWS_AUDIO_COMMONS_H*/
