@@ -40,6 +40,7 @@
 #import "../../packetizer/hxxx_sei.h"
 #import "../../packetizer/mpeg4video.h"
 #import "../../packetizer/vp9_frame.h"
+#import "../../packetizer/prores_frame.h"
 #import "../../packetizer/av1_obu.h"
 #import "vp9_repack.h"
 #import "pacer.h"
@@ -1362,6 +1363,99 @@ static bool ConfigureVoutAV1(decoder_t *dec)
     return true;
 }
 
+/** ProRes Specific */
+
+static bool InitProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct prores_frame_header *hdr = calloc(1, sizeof(*hdr));
+    if (!hdr)
+        return false;
+    p_sys->p_codec_context = hdr;
+    return true;
+}
+
+static bool LateStartProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+    return hdr->width == 0;
+}
+
+static block_t *ProcessBlockProRes(decoder_t *p_dec, block_t *p_block,
+                                   bool *pb_config_changed)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct prores_frame_header *prev = p_sys->p_codec_context;
+
+    struct prores_frame_header hdr;
+    if (!prores_parse_frame_header(p_block->p_buffer, p_block->i_buffer, &hdr))
+    {
+        block_Release(p_block);
+        return NULL;
+    }
+
+    *pb_config_changed = hdr.width != prev->width ||
+                         hdr.height != prev->height ||
+                         hdr.chroma_format != prev->chroma_format;
+    *prev = hdr;
+    return p_block;
+}
+
+static bool VideoToolboxNeedsToRestartProRes(decoder_t *p_dec,
+                                             VTDecompressionSessionRef session)
+{
+    VLC_UNUSED(p_dec);
+    VLC_UNUSED(session);
+    return true;
+}
+
+static bool FillReorderInfoProRes(decoder_t *p_dec, const block_t *p_block,
+                                  frame_info_t *p_info)
+{
+    VLC_UNUSED(p_block);
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+
+    p_info->b_keyframe = true;
+    p_info->b_flush = true;
+    p_info->b_field = false;
+    p_info->b_progressive = hdr->interlace_mode == PRORES_PROGRESSIVE;
+    p_info->b_top_field_first = hdr->interlace_mode == PRORES_INTERLACED_TFF;
+    p_info->i_num_ts = 2;
+    return true;
+}
+
+static bool ConfigureVoutProRes(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    const struct prores_frame_header *hdr = p_sys->p_codec_context;
+    const video_format_t *in = &p_dec->fmt_in->video;
+    video_format_t *fmt = &p_dec->fmt_out.video;
+
+    video_color_primaries_t primaries;
+    video_transfer_func_t transfer;
+    video_color_space_t space;
+    video_color_range_t range;
+    prores_get_colorimetry(hdr, &primaries, &transfer, &space, &range);
+    if (in->primaries == COLOR_PRIMARIES_UNDEF)
+        fmt->primaries = primaries;
+    if (in->transfer == TRANSFER_FUNC_UNDEF)
+        fmt->transfer = transfer;
+    if (in->space == COLOR_SPACE_UNDEF)
+        fmt->space = space;
+    if (in->color_range == COLOR_RANGE_UNDEF)
+        fmt->color_range = range;
+
+    if (!in->i_visible_width || !in->i_visible_height)
+    {
+        fmt->i_visible_width = fmt->i_width = hdr->width;
+        fmt->i_visible_height = fmt->i_height = hdr->height;
+    }
+
+    return true;
+}
+
 /* !Codec Specific */
 
 static void DrainDPBLocked(decoder_t *p_dec, bool flush)
@@ -2039,6 +2133,24 @@ static int OpenDecoder(vlc_object_t *p_this)
             p_sys->dpb.b_strict_reorder = true;
             p_sys->dpb.b_poc_based_reorder = false;
             p_sys->start_sync_state = STATE_BITSTREAM_WAITING_RAP;
+            break;
+
+        case kCMVideoCodecType_AppleProRes422Proxy:
+        case kCMVideoCodecType_AppleProRes422LT:
+        case kCMVideoCodecType_AppleProRes422:
+        case kCMVideoCodecType_AppleProRes422HQ:
+        case kCMVideoCodecType_AppleProRes4444:
+        case kCMVideoCodecType_AppleProRes4444XQ:
+            p_sys->pf_codec_init = InitProRes;
+            p_sys->pf_codec_clean = free;
+            p_sys->pf_late_start = LateStartProRes;
+            p_sys->pf_process_block = ProcessBlockProRes;
+            p_sys->pf_need_restart = VideoToolboxNeedsToRestartProRes;
+            p_sys->pf_configure_vout = ConfigureVoutProRes;
+            p_sys->pf_fill_reorder_info = FillReorderInfoProRes;
+            p_sys->dpb.b_strict_reorder = true;
+            p_sys->dpb.b_poc_based_reorder = false;
+            p_sys->start_sync_state = STATE_BITSTREAM_SYNCED;
             break;
 
         default:
