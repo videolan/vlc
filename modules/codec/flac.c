@@ -309,17 +309,7 @@ static void DecoderMetadataCallback( const FLAC__StreamDecoder *decoder,
                     if( i_wfxchannels > 0 && i_wfxchannels <= AOUT_CHAN_MAX )
                     {
                         /* Create the vlc bitmap from wfx channels */
-                        vlc_channel_mask i_vlcmask = 0;
-                        for( uint32_t i_chan = 1; i_chan && i_chan <= i_wfxmask; i_chan <<= 1 )
-                        {
-                            if( (i_chan & i_wfxmask) == 0 )
-                                continue;
-                            for( size_t j=0; j<ARRAY_SIZE(wfx_remapping); j++ )
-                            {
-                                if( wfx_remapping[j].wav_channel == i_chan )
-                                    i_vlcmask |= wfx_remapping[j].vlc_channel;
-                            }
-                        }
+                        vlc_channel_mask i_vlcmask = windowsSpeakersToVLC( i_wfxmask );
                         /* Check if we have the 1 to 1 mapping */
                         if( stdc_count_ones(i_vlcmask) != i_wfxchannels )
                         {
