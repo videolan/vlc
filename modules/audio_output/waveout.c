@@ -40,6 +40,7 @@
 #include <vlc_aout.h>
 #include <vlc_charset.h>              /* FromWide() */
 
+#include "../demux/windows_audio_commons.h"
 #include "windows_audio_common.h"
 
 #define FRAME_SIZE 4096              /* The size is in samples, not in bytes */
@@ -473,7 +474,7 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
                  waveformat.Samples.wValidBitsPerSample);
         msg_Dbg( p_aout,"waveformat.Samples.wSamplesPerBlock = %d",
                  waveformat.Samples.wSamplesPerBlock);
-        msg_Dbg( p_aout,"waveformat.dwChannelMask          = %lu",
+        msg_Dbg( p_aout,"waveformat.dwChannelMask          = %" PRIu32,
                  waveformat.dwChannelMask);
     }
 
