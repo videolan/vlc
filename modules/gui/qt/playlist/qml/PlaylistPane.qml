@@ -77,6 +77,7 @@ T.Pane {
     Widgets.DragItem {
         id: dragItem
 
+        parent: root // We don't want this to be part of the layout content item
         view: root.listView
 
         onRequestData: (indexes, resolve, reject) => {
