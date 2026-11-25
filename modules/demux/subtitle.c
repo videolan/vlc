@@ -1118,6 +1118,7 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
     struct vlc_memstream ms;
     if( vlc_memstream_open( &ms ) )
         return VLC_EGENERIC;
+    bool b_first_line = true;
     for( ;; )
     {
         const char *s = TextGetLine( txt );
@@ -1149,8 +1150,17 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
             return VLC_SUCCESS;
         }
 
+        /* join lines (and kept blank lines) with line breaks instead of
+         * ending every line with one */
         for( ; i_blank > 0; i_blank-- )
+        {
+            if( !b_first_line )
+                vlc_memstream_putc( &ms, '\n' );
+            b_first_line = false;
+        }
+        if( !b_first_line )
             vlc_memstream_putc( &ms, '\n' );
+        b_first_line = false;
 
         /* append the line, replacing [br] with line breaks */
         if( b_replace_br )
@@ -1165,7 +1175,6 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
             }
         }
         vlc_memstream_puts( &ms, s );
-        vlc_memstream_putc( &ms, '\n' );
     }
 }
 
