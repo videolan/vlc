@@ -55,10 +55,10 @@ AndroidDevice_GetChanOrder( vlc_channel_mask i_physical_channels, uint32_t p_cha
 #define HAS_CHAN( x ) ( ( i_physical_channels & (x) ) == (x) )
     int i = 0;
 
-    for(; i < ARRAY_SIZE(android_channel_order); i++)
+    for(size_t j = 0; j < ARRAY_SIZE(android_channel_order); j++)
     {
-        if( HAS_CHAN( android_channel_order[i] ) )
-            p_chans_out[i++] = android_channel_order[i];
+        if( HAS_CHAN( android_channel_order[j] ) )
+            p_chans_out[i++] = android_channel_order[j];
     }
 
     assert( i <= AOUT_CHAN_MAX );
