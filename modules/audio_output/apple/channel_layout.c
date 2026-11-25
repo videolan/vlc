@@ -29,36 +29,47 @@
 #include <stdckdint.h>
 #include <CoreAudio/CoreAudioTypes.h>
 
+static const struct
+{
+    vlc_channel_mask   vlc_channel;
+    AudioChannelLabel  apple_channel;
+} coreaudio_vlc_channels[] =
+{
+    { AOUT_CHAN_LEFT,                      kAudioChannelLabel_Left },
+    { AOUT_CHAN_RIGHT,                     kAudioChannelLabel_Right },
+    { AOUT_CHAN_CENTER,                    kAudioChannelLabel_Center },
+    { AOUT_CHAN_LFE,                       kAudioChannelLabel_LFEScreen },
+    { AOUT_CHAN_REARLEFT,                  kAudioChannelLabel_LeftSurround },
+    { AOUT_CHAN_REARRIGHT,                 kAudioChannelLabel_RightSurround },
+    { AOUT_CHAN_MIDDLELEFT,                kAudioChannelLabel_RearSurroundLeft },
+    { AOUT_CHAN_MIDDLERIGHT,               kAudioChannelLabel_RearSurroundRight },
+    { AOUT_CHAN_REARCENTER,                kAudioChannelLabel_CenterSurround },
+};
+
+static vlc_channel_mask VLCSwapRearChannel(vlc_channel_mask chan)
+{
+    switch(chan)
+    {
+        case AOUT_CHAN_MIDDLELEFT:  return AOUT_CHAN_REARLEFT;
+        case AOUT_CHAN_MIDDLERIGHT: return AOUT_CHAN_REARRIGHT;
+        case AOUT_CHAN_REARLEFT:    return AOUT_CHAN_MIDDLELEFT;
+        case AOUT_CHAN_REARRIGHT:   return AOUT_CHAN_MIDDLERIGHT;
+        default:                    return chan;
+    }
+}
+
 static AudioChannelLabel
 VlcChanToAudioChannelLabel(vlc_channel_mask chan, bool swap_rear_surround)
 {
-    switch (chan)
+    if (swap_rear_surround)
+        chan = VLCSwapRearChannel(chan);
+
+    for (size_t i = 0; i < ARRAY_SIZE(coreaudio_vlc_channels); i++)
     {
-        case AOUT_CHAN_LEFT:
-            return kAudioChannelLabel_Left;
-        case AOUT_CHAN_RIGHT:
-            return kAudioChannelLabel_Right;
-        case AOUT_CHAN_CENTER:
-            return kAudioChannelLabel_Center;
-        case AOUT_CHAN_LFE:
-            return kAudioChannelLabel_LFEScreen;
-        case AOUT_CHAN_REARLEFT:
-            return swap_rear_surround ? kAudioChannelLabel_RearSurroundLeft
-                                      : kAudioChannelLabel_LeftSurround;
-        case AOUT_CHAN_REARRIGHT:
-            return swap_rear_surround ? kAudioChannelLabel_RearSurroundRight
-                                      : kAudioChannelLabel_RightSurround;
-        case AOUT_CHAN_MIDDLELEFT:
-            return swap_rear_surround ? kAudioChannelLabel_LeftSurround
-                                      : kAudioChannelLabel_RearSurroundLeft;
-        case AOUT_CHAN_MIDDLERIGHT:
-            return swap_rear_surround ? kAudioChannelLabel_RightSurround
-                                      : kAudioChannelLabel_RearSurroundRight;
-        case AOUT_CHAN_REARCENTER:
-            return kAudioChannelLabel_CenterSurround;
-        default:
-            vlc_assert_unreachable();
+        if (chan == coreaudio_vlc_channels[i].vlc_channel)
+            return coreaudio_vlc_channels[i].apple_channel;
     }
+    vlc_assert_unreachable();
 }
 
 int
