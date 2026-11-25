@@ -32,7 +32,6 @@ enum android_audio_device_type
 };
 #define ANDROID_AUDIO_DEVICE_MAX_CHANNELS 8
 
-/* samples will be in the following order: FL FR FC LFE BL BR BC SL SR */
 // the order depends on the bit order: https://developer.android.com/reference/android/media/AudioFormat#channelIndexMask
 static const uint32_t android_channel_order[] = {
     AOUT_CHAN_LEFT,
@@ -41,9 +40,15 @@ static const uint32_t android_channel_order[] = {
     AOUT_CHAN_LFE,
     AOUT_CHAN_REARLEFT,
     AOUT_CHAN_REARRIGHT,
+    AOUT_CHAN_FRONT_LEFT_CENTER,
+    AOUT_CHAN_FRONT_RIGHT_CENTER,
     AOUT_CHAN_REARCENTER,
     AOUT_CHAN_MIDDLELEFT,
     AOUT_CHAN_MIDDLERIGHT,
+    AOUT_CHAN_TOP_CENTER,
+    AOUT_CHAN_TOP_FRONT_LEFT,
+    AOUT_CHAN_TOP_FRONT_CENTER,
+    AOUT_CHAN_TOP_FRONT_RIGHT,
     0
 };
 
