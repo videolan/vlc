@@ -1803,12 +1803,23 @@ static int Video_ProcessOutput(decoder_t *p_dec, mc_api_out *p_out,
     }
 }
 
-/* samples will be in the following order: FL FR FC LFE BL BR BC SL SR */
-static uint32_t pi_audio_order_src[] =
-{
-    AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER, AOUT_CHAN_LFE,
-    AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT,
+// the order depends on the bit order: https://developer.android.com/reference/android/media/AudioFormat#channelIndexMask
+static const uint32_t pi_audio_order_src[] = {
+    AOUT_CHAN_LEFT,
+    AOUT_CHAN_RIGHT,
+    AOUT_CHAN_CENTER,
+    AOUT_CHAN_LFE,
+    AOUT_CHAN_REARLEFT,
+    AOUT_CHAN_REARRIGHT,
+    AOUT_CHAN_FRONT_LEFT_CENTER,
+    AOUT_CHAN_FRONT_RIGHT_CENTER,
+    AOUT_CHAN_REARCENTER,
+    AOUT_CHAN_MIDDLELEFT,
+    AOUT_CHAN_MIDDLERIGHT,
+    AOUT_CHAN_TOP_CENTER,
+    AOUT_CHAN_TOP_FRONT_LEFT,
+    AOUT_CHAN_TOP_FRONT_CENTER,
+    AOUT_CHAN_TOP_FRONT_RIGHT,
 };
 
 static int Audio_ProcessOutput(decoder_t *p_dec, mc_api_out *p_out,
