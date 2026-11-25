@@ -43,6 +43,7 @@
 
 #include <vlc_demux.h>
 #include <vlc_charset.h>
+#include <vlc_memstream.h>
 
 /*****************************************************************************
  * Module descriptor
@@ -1098,7 +1099,6 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
 {
     VLC_UNUSED(p_obj);
     VLC_UNUSED(p_props);
-    char    *psz_text;
 
     for( ;; )
     {
@@ -1115,8 +1115,9 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
     }
 
     /* Now read text until an empty line separating this cue from the next */
-    size_t i_old = 0;
-    psz_text = NULL;
+    struct vlc_memstream ms;
+    if( vlc_memstream_open( &ms ) )
+        return VLC_EGENERIC;
     for( ;; )
     {
         const char *s = TextGetLine( txt );
@@ -1136,38 +1137,35 @@ static int ParseSubRipSubViewer( vlc_object_t *p_obj, subs_properties_t *p_props
         {
             if( s != NULL )
                 TextPreviousLine( txt );
-            p_subtitle->psz_text = psz_text;
+            if( vlc_memstream_close( &ms ) )
+                return VLC_ENOMEM;
+            if( ms.length == 0 ) /* keep empty cues allocation-free */
+            {
+                free( ms.ptr );
+                p_subtitle->psz_text = NULL;
+            }
+            else
+                p_subtitle->psz_text = ms.ptr;
             return VLC_SUCCESS;
         }
 
-        size_t i_len = strlen( s );
-        void *r_text = realloc( psz_text, i_old + i_blank + i_len + 1 + 1 );
-        if( unlikely( r_text == NULL ) )
-        {
-            free( psz_text );
-            return VLC_ENOMEM;
-        }
-        psz_text = r_text;
+        for( ; i_blank > 0; i_blank-- )
+            vlc_memstream_putc( &ms, '\n' );
 
-        memset( &psz_text[i_old], '\n', i_blank );
-        i_old += i_blank;
-        memcpy( &psz_text[i_old], s, i_len );
-        psz_text[i_old + i_len + 0] = '\n';
-        psz_text[i_old + i_len + 1] = '\0';
-        i_old += i_len + 1;
-
-        /* replace [br] by \n */
+        /* append the line, replacing [br] with line breaks */
         if( b_replace_br )
         {
-            char *p;
+            const char *p;
 
-            while( ( p = strstr( psz_text, "[br]" ) ) )
+            while( ( p = strstr( s, "[br]" ) ) != NULL )
             {
-                *p++ = '\n';
-                memmove( p, &p[3], strlen(&p[3])+1 );
-                i_old -= 3;
+                vlc_memstream_write( &ms, s, p - s );
+                vlc_memstream_putc( &ms, '\n' );
+                s = p + 4;
             }
         }
+        vlc_memstream_puts( &ms, s );
+        vlc_memstream_putc( &ms, '\n' );
     }
 }
 
