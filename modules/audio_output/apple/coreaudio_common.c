@@ -23,8 +23,8 @@
  *****************************************************************************/
 
 #include "coreaudio_common.h"
-#include "channel_layout.h"
 #include <CoreAudio/CoreAudioTypes.h>
+#include "channel_layout.h"
 
 #define TIMING_REPORT_DELAY_TICKS VLC_TICK_FROM_MS(1000)
 
@@ -532,43 +532,6 @@ GetLayoutDescription(audio_output_t *p_aout,
     }
 
     return reslayout;
-}
-
-static vlc_channel_mask
-AudioChannelLabelToVlcChan(AudioChannelLabel chan, bool swap_rear_surround)
-{
-    /* maps auhal channels to vlc ones */
-    switch (chan)
-    {
-        case kAudioChannelLabel_Left:
-            return AOUT_CHAN_LEFT;
-        case kAudioChannelLabel_Right:
-            return AOUT_CHAN_RIGHT;
-        case kAudioChannelLabel_Center:
-            return AOUT_CHAN_CENTER;
-        case kAudioChannelLabel_LFEScreen:
-            return AOUT_CHAN_LFE;
-        case kAudioChannelLabel_LeftSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLELEFT
-                                      : AOUT_CHAN_REARLEFT;
-        case kAudioChannelLabel_RightSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLERIGHT
-                                      : AOUT_CHAN_REARRIGHT;
-        case kAudioChannelLabel_RearSurroundLeft:
-            return swap_rear_surround ? AOUT_CHAN_REARLEFT
-                                      : AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RearSurroundRight:
-            return swap_rear_surround ? AOUT_CHAN_REARRIGHT
-                                      : AOUT_CHAN_MIDDLERIGHT;
-        case kAudioChannelLabel_CenterSurround:
-            return AOUT_CHAN_REARCENTER;
-        case kAudioChannelLabel_LeftSurroundDirect:
-            return AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RightSurroundDirect:
-            return AOUT_CHAN_MIDDLERIGHT;
-        default:
-            return 0;
-    }
 }
 
 static int

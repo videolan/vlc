@@ -23,3 +23,6 @@ typedef struct AudioChannelLayout AudioChannelLayout;
 int
 channel_layout_MapFromVLC(audio_output_t *p_aout, const audio_sample_format_t *fmt,
                           AudioChannelLayout **inlayoutp, size_t *inlayout_size);
+
+vlc_channel_mask
+AudioChannelLabelToVlcChan(AudioChannelLabel chan, bool swap_rear_surround);
