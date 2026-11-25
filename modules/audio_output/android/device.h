@@ -32,6 +32,20 @@ enum android_audio_device_type
 };
 #define ANDROID_AUDIO_DEVICE_MAX_CHANNELS 8
 
+/* samples will be in the following order: FL FR FC LFE BL BR BC SL SR */
+// the order depends on the bit order: https://developer.android.com/reference/android/media/AudioFormat#channelIndexMask
+static const vlc_channel_mask android_channel_order[] = {
+    AOUT_CHAN_LEFT,
+    AOUT_CHAN_RIGHT,
+    AOUT_CHAN_CENTER,
+    AOUT_CHAN_LFE,
+    AOUT_CHAN_REARLEFT,
+    AOUT_CHAN_REARRIGHT,
+    AOUT_CHAN_REARCENTER,
+    AOUT_CHAN_MIDDLELEFT,
+    AOUT_CHAN_MIDDLERIGHT,
+};
+
 static inline void
 AndroidDevice_GetChanOrder( vlc_channel_mask i_physical_channels, uint32_t p_chans_out[],
                             size_t chan_out_max )
@@ -39,32 +53,13 @@ AndroidDevice_GetChanOrder( vlc_channel_mask i_physical_channels, uint32_t p_cha
     assert( chan_out_max >= AOUT_CHAN_MAX);
 
 #define HAS_CHAN( x ) ( ( i_physical_channels & (x) ) == (x) )
-    /* samples will be in the following order: FL FR FC LFE BL BR BC SL SR */
     int i = 0;
 
-    if( HAS_CHAN( AOUT_CHAN_LEFT ) )
-        p_chans_out[i++] = AOUT_CHAN_LEFT;
-    if( HAS_CHAN( AOUT_CHAN_RIGHT ) )
-        p_chans_out[i++] = AOUT_CHAN_RIGHT;
-
-    if( HAS_CHAN( AOUT_CHAN_CENTER ) )
-        p_chans_out[i++] = AOUT_CHAN_CENTER;
-
-    if( HAS_CHAN( AOUT_CHAN_LFE ) )
-        p_chans_out[i++] = AOUT_CHAN_LFE;
-
-    if( HAS_CHAN( AOUT_CHAN_REARLEFT ) )
-        p_chans_out[i++] = AOUT_CHAN_REARLEFT;
-    if( HAS_CHAN( AOUT_CHAN_REARRIGHT ) )
-        p_chans_out[i++] = AOUT_CHAN_REARRIGHT;
-
-    if( HAS_CHAN( AOUT_CHAN_REARCENTER ) )
-        p_chans_out[i++] = AOUT_CHAN_REARCENTER;
-
-    if( HAS_CHAN( AOUT_CHAN_MIDDLELEFT ) )
-        p_chans_out[i++] = AOUT_CHAN_MIDDLELEFT;
-    if( HAS_CHAN( AOUT_CHAN_MIDDLERIGHT ) )
-        p_chans_out[i++] = AOUT_CHAN_MIDDLERIGHT;
+    for(; i < ARRAY_SIZE(android_channel_order); i++)
+    {
+        if( HAS_CHAN( android_channel_order[i] ) )
+            p_chans_out[i++] = android_channel_order[i];
+    }
 
     assert( i <= AOUT_CHAN_MAX );
 #undef HAS_CHAN
