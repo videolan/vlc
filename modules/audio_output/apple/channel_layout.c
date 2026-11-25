@@ -44,6 +44,9 @@ static const struct
     { AOUT_CHAN_MIDDLELEFT,                kAudioChannelLabel_RearSurroundLeft },
     { AOUT_CHAN_MIDDLERIGHT,               kAudioChannelLabel_RearSurroundRight },
     { AOUT_CHAN_REARCENTER,                kAudioChannelLabel_CenterSurround },
+    // duplicate/bogus mapping
+    { AOUT_CHAN_MIDDLELEFT,                kAudioChannelLabel_LeftSurroundDirect },
+    { AOUT_CHAN_MIDDLERIGHT,               kAudioChannelLabel_RightSurroundDirect },
 };
 
 static vlc_channel_mask VLCSwapRearChannel(vlc_channel_mask chan)
@@ -75,38 +78,17 @@ VlcChanToAudioChannelLabel(vlc_channel_mask chan, bool swap_rear_surround)
 vlc_channel_mask
 AudioChannelLabelToVlcChan(AudioChannelLabel chan, bool swap_rear_surround)
 {
-    /* maps auhal channels to vlc ones */
-    switch (chan)
+    for (size_t i = 0; i < ARRAY_SIZE(coreaudio_vlc_channels); i++)
     {
-        case kAudioChannelLabel_Left:
-            return AOUT_CHAN_LEFT;
-        case kAudioChannelLabel_Right:
-            return AOUT_CHAN_RIGHT;
-        case kAudioChannelLabel_Center:
-            return AOUT_CHAN_CENTER;
-        case kAudioChannelLabel_LFEScreen:
-            return AOUT_CHAN_LFE;
-        case kAudioChannelLabel_LeftSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLELEFT
-                                      : AOUT_CHAN_REARLEFT;
-        case kAudioChannelLabel_RightSurround:
-            return swap_rear_surround ? AOUT_CHAN_MIDDLERIGHT
-                                      : AOUT_CHAN_REARRIGHT;
-        case kAudioChannelLabel_RearSurroundLeft:
-            return swap_rear_surround ? AOUT_CHAN_REARLEFT
-                                      : AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RearSurroundRight:
-            return swap_rear_surround ? AOUT_CHAN_REARRIGHT
-                                      : AOUT_CHAN_MIDDLERIGHT;
-        case kAudioChannelLabel_CenterSurround:
-            return AOUT_CHAN_REARCENTER;
-        case kAudioChannelLabel_LeftSurroundDirect:
-            return AOUT_CHAN_MIDDLELEFT;
-        case kAudioChannelLabel_RightSurroundDirect:
-            return AOUT_CHAN_MIDDLERIGHT;
-        default:
-            return 0;
+        if (chan == coreaudio_vlc_channels[i].apple_channel)
+        {
+            vlc_channel_mask vlc = coreaudio_vlc_channels[i].vlc_channel;
+            if (swap_rear_surround)
+                return VLCSwapRearChannel(vlc);
+            return vlc;
+        }
     }
+    return 0;
 }
 
 int
