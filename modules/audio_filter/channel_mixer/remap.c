@@ -304,7 +304,12 @@ static int OpenFilter( vlc_object_t *p_this )
             msg_Err( p_filter, "unsupported channel mask" );
             return VLC_EGENERIC;
         }
-        unsigned channel_wg4idx_len = sizeof( channel_wg4idx )/sizeof( channel_wg4idx[0] );
+        const size_t channel_wg4idx_len = ARRAY_SIZE( channel_wg4idx );
+        if ( wg4_i >= channel_wg4idx_len )
+        {
+            msg_Err( p_filter, "Channel mask cannot be remapped %" PRIx16, audio_in->i_physical_channels );
+            return VLC_EGENERIC;
+        }
         const uint8_t *pi_chnidx = memchr( channel_wg4idx, wg4_i, channel_wg4idx_len );
         assert( pi_chnidx != NULL );
         uint8_t chnidx = pi_chnidx - channel_wg4idx;
