@@ -258,6 +258,14 @@ cvpx_map_vlc_chroma_to_cv_pixel_format(vlc_fourcc_t chroma)
             return kCVPixelFormatType_32BGRA;
         case VLC_CODEC_CVPX_P010:
             return 'x420'; /* kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange */
+        case VLC_CODEC_CVPX_NV16:
+            return kCVPixelFormatType_422YpCbCr8BiPlanarVideoRange;
+        case VLC_CODEC_CVPX_NV24:
+            return kCVPixelFormatType_444YpCbCr8BiPlanarVideoRange;
+        case VLC_CODEC_CVPX_P210:
+            return kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange;
+        case VLC_CODEC_CVPX_P410:
+            return kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange;
         default:
             return 0;
     }
