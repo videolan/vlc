@@ -92,6 +92,10 @@ static void ProbeChroma(vlc_chroma_conv_vec *vec)
     vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_UYVY, VLC_CODEC_UYVY, true);
     vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_I420, VLC_CODEC_I420, true);
     vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_BGRA, VLC_CODEC_BGRA, true);
+    vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_NV16, VLC_CODEC_I422, true);
+    vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_NV24, VLC_CODEC_I444, true);
+    vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_P210, VLC_CODEC_I422_10L, true);
+    vlc_chroma_conv_add(vec, 1.1, VLC_CODEC_CVPX_P410, VLC_CODEC_I444_10L, true);
 }
 
 vlc_module_begin ()
@@ -169,6 +173,38 @@ static void Copy(filter_t *p_filter, picture_t *dst, picture_t *src,
         case VLC_CODEC_I420_10L:
             assert(outfcc == VLC_CODEC_P010);
             DO_S(Copy420_16_P_to_SP, -6);
+            break;
+        case VLC_CODEC_NV16:
+            assert(outfcc == VLC_CODEC_I422);
+            DO(Copy422_444_SP_to_P);
+            break;
+        case VLC_CODEC_NV24:
+            assert(outfcc == VLC_CODEC_I444);
+            DO(Copy422_444_SP_to_P);
+            break;
+        case VLC_CODEC_P210:
+            assert(outfcc == VLC_CODEC_I422_10L);
+            DO_S(Copy422_444_16_SP_to_P, 6);
+            break;
+        case VLC_CODEC_P410:
+            assert(outfcc == VLC_CODEC_I444_10L);
+            DO_S(Copy422_444_16_SP_to_P, 6);
+            break;
+        case VLC_CODEC_I422:
+            assert(outfcc == VLC_CODEC_NV16);
+            DO(Copy422_444_P_to_SP);
+            break;
+        case VLC_CODEC_I444:
+            assert(outfcc == VLC_CODEC_NV24);
+            DO(Copy422_444_P_to_SP);
+            break;
+        case VLC_CODEC_I422_10L:
+            assert(outfcc == VLC_CODEC_P210);
+            DO_S(Copy422_444_16_P_to_SP, -6);
+            break;
+        case VLC_CODEC_I444_10L:
+            assert(outfcc == VLC_CODEC_P410);
+            DO_S(Copy422_444_16_P_to_SP, -6);
             break;
         case VLC_CODEC_UYVY:
             assert(outfcc == VLC_CODEC_UYVY);
@@ -314,6 +350,25 @@ static int Open(filter_t *p_filter)
         } else return VLC_EGENERIC; \
         b_need_pool = true;
 
+/* Only the conversion to planar is supported for these chromas */
+#define CASE_CVPX_INPUT_TO_PLANAR(x, planar_fcc) \
+    case VLC_CODEC_CVPX_##x: \
+        if (p_filter->fmt_out.video.i_chroma != planar_fcc) \
+            return VLC_EGENERIC; \
+        sw_fmt = p_filter->fmt_out.video; \
+        sw_fmt.i_chroma = VLC_CODEC_##x; \
+        p_filter->ops = &CVPX_TO_SW_ops;
+
+/* Only the conversion from planar is supported for these chromas */
+#define CASE_CVPX_OUTPUT_FROM_PLANAR(x, planar_fcc) \
+    case VLC_CODEC_CVPX_##x: \
+        if (p_filter->fmt_in.video.i_chroma != planar_fcc) \
+            return VLC_EGENERIC; \
+        sw_fmt = p_filter->fmt_in.video; \
+        sw_fmt.i_chroma = VLC_CODEC_##x; \
+        p_filter->ops = &SW_TO_CVPX_ops; \
+        b_need_pool = true;
+
     bool b_need_pool = false;
     unsigned i_cache_pixel_bytes = 1;
     switch (p_filter->fmt_in.video.i_chroma)
@@ -329,6 +384,16 @@ static int Open(filter_t *p_filter)
             break;
         CASE_CVPX_INPUT(BGRA, 0)
             break;
+        CASE_CVPX_INPUT_TO_PLANAR(NV16, VLC_CODEC_I422)
+            break;
+        CASE_CVPX_INPUT_TO_PLANAR(NV24, VLC_CODEC_I444)
+            break;
+        CASE_CVPX_INPUT_TO_PLANAR(P210, VLC_CODEC_I422_10L)
+            i_cache_pixel_bytes = 2;
+            break;
+        CASE_CVPX_INPUT_TO_PLANAR(P410, VLC_CODEC_I444_10L)
+            i_cache_pixel_bytes = 2;
+            break;
         default:
             switch (p_filter->fmt_out.video.i_chroma)
             {
@@ -342,6 +407,16 @@ static int Open(filter_t *p_filter)
                 CASE_CVPX_OUTPUT(I420, 0)
                     break;
                 CASE_CVPX_OUTPUT(BGRA, 0)
+                    break;
+                CASE_CVPX_OUTPUT_FROM_PLANAR(NV16, VLC_CODEC_I422)
+                    break;
+                CASE_CVPX_OUTPUT_FROM_PLANAR(NV24, VLC_CODEC_I444)
+                    break;
+                CASE_CVPX_OUTPUT_FROM_PLANAR(P210, VLC_CODEC_I422_10L)
+                    i_cache_pixel_bytes = 2;
+                    break;
+                CASE_CVPX_OUTPUT_FROM_PLANAR(P410, VLC_CODEC_I444_10L)
+                    i_cache_pixel_bytes = 2;
                     break;
                 default:
                     return VLC_EGENERIC;
@@ -413,6 +488,8 @@ error:
 
 #undef CASE_CVPX_INPUT
 #undef CASE_CVPX_OUTPUT
+#undef CASE_CVPX_INPUT_TO_PLANAR
+#undef CASE_CVPX_OUTPUT_FROM_PLANAR
 }
 
 /***************************

@@ -169,7 +169,11 @@ cvpxpic_create_mapped(const video_format_t *fmt, CVPixelBufferRef cvpx,
         case VLC_CODEC_BGRA:
         case VLC_CODEC_UYVY: planes_count = 0; break;
         case VLC_CODEC_NV12:
-        case VLC_CODEC_P010: planes_count = 2; break;
+        case VLC_CODEC_P010:
+        case VLC_CODEC_NV16:
+        case VLC_CODEC_NV24:
+        case VLC_CODEC_P210:
+        case VLC_CODEC_P410: planes_count = 2; break;
         case VLC_CODEC_I420: planes_count = 3; break;
         default: return NULL;
     }
@@ -278,6 +282,27 @@ cvpxpool_create(const video_format_t *fmt, unsigned count)
         cvpx_map_vlc_chroma_to_cv_pixel_format(fmt->i_chroma);
     if (cvpx_format == 0)
         return NULL;
+
+    /* Keep the full range of software 4:2:2 and 4:4:4 pictures copied into
+     * the buffers: the mapping above returns video range formats. */
+    if (fmt->color_range == COLOR_RANGE_FULL)
+    {
+        switch (cvpx_format)
+        {
+            case kCVPixelFormatType_422YpCbCr8BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_422YpCbCr8BiPlanarFullRange;
+                break;
+            case kCVPixelFormatType_444YpCbCr8BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_444YpCbCr8BiPlanarFullRange;
+                break;
+            case kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_422YpCbCr10BiPlanarFullRange;
+                break;
+            case kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_444YpCbCr10BiPlanarFullRange;
+                break;
+        }
+    }
 
     /* destination pixel buffer attributes */
     CFMutableDictionaryRef cvpx_attrs_dict = cfdict_create(5);
