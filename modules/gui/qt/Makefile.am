@@ -386,10 +386,6 @@ libqt_plugin_la_SOURCES = \
 	widgets/native/roundedcornermask.cpp widgets/native/roundedcornermask.hpp \
 	widgets/native/fadingedgemask.cpp widgets/native/fadingedgemask.hpp
 
-if HAVE_QT_QUICK_PRIVATE
-libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
-endif
-
 # Meta-object compilation
 
 moc_verbose = $(moc_verbose_$(V))
@@ -560,6 +556,16 @@ if HAVE_QMLTYPEREGISTRAR
 if HAVE_QMLCACHEGEN
 CLEANFILES += $(nodist_libqt_plugin_la_SOURCES:.moc.cpp=.moc.cpp.json)
 endif
+endif
+
+if HAVE_QT_QUICK_PRIVATE
+libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
+
+libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.hpp
+
+nodist_libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.moc.cpp
 endif
 
 nodist_libqt_plugin_la_SOURCES += \

@@ -1133,6 +1133,9 @@ if qt6_dep.found()
     if cpp.has_header('private/qquickitem_p.h', dependencies: qt6_dep) \
       and cpp.has_header('private/qquickwindow_p.h', dependencies: qt6_dep)
         qt_extra_flags += '-DQT_QUICK_PRIVATE'
+
+        qt_plugin_sources += files('widgets/native/shadereffectext.hpp')
+        moc_headers += files('widgets/native/shadereffectext.hpp')
     endif
 
     if cpp.has_header('qpa/qplatformnativeinterface.h', dependencies: qt6_dep)
