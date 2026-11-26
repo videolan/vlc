@@ -198,19 +198,16 @@ static void psmf_atrac_DeleteState(psmf_atrac_es_t *state)
     free(state);
 }
 
-static const struct
-{
-    uint8_t channels;
-    vlc_channel_mask physical_channels;
-} atrac3p_channel_layouts[8] = {
-    [0] = { 0 }, /* invalid */
-    [1] = { 1, AOUT_CHAN_CENTER },
-    [2] = { 2, AOUT_CHANS_STEREO },
-    [3] = { 3, AOUT_CHANS_3_0 },
-    [4] = { 4, AOUT_CHANS_4_CENTER_REAR },
-    [5] = { 6, AOUT_CHANS_5_1 },
-    [6] = { 7, AOUT_CHANS_5_1 | AOUT_CHAN_REARCENTER },
-    [7] = { 8, AOUT_CHANS_7_1 },
+static const vlc_channel_mask atrac3p_channel_layouts[] = {
+    0, /* invalid */
+    AOUT_CHAN_CENTER,
+    AOUT_CHANS_STEREO,
+    AOUT_CHANS_3_0,
+    AOUT_CHANS_4_CENTER_REAR,
+    0,
+    AOUT_CHANS_5_1,
+    AOUT_CHANS_5_1 | AOUT_CHAN_REARCENTER,
+    AOUT_CHANS_7_1,
 };
 
 static int psmf_atrac_UpdateFormat(psmf_esout_priv_t *priv, psmf_atrac_es_t *state,
@@ -227,10 +224,9 @@ static int psmf_atrac_UpdateFormat(psmf_esout_priv_t *priv, psmf_atrac_es_t *sta
 
     state->fmt.i_bitrate = header->bitrate;
     state->fmt.audio.i_rate = header->rate;
-    state->fmt.audio.i_channels =
-            atrac3p_channel_layouts[header->channel_id & 7].channels;
+    state->fmt.audio.i_channels = header->channel_id;
     state->fmt.audio.i_physical_channels =
-            atrac3p_channel_layouts[header->channel_id & 7].physical_channels;
+            atrac3p_channel_layouts[state->fmt.audio.i_channels];
     state->fmt.audio.i_blockalign = header->frame_size;
     state->fmt.audio.i_bytes_per_frame = header->frame_size;
 
