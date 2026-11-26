@@ -1,7 +1,7 @@
 /*****************************************************************************
  * upnp-wrapper.hpp :  UPnP Instance Wrapper class header
  *****************************************************************************
- * Copyright © 2004-2018 VLC authors and VideoLAN
+ * Copyright © 2004-2026 VLC authors and VideoLAN
  *
  * Authors: Rémi Denis-Courmont (original plugin)
  *          Christian Henz <henz # c-lab.de>
@@ -250,6 +250,7 @@ inline char *getPreferedAdapter()
 }
 
 #else /* iOS and tvOS */
+#include <netinet/in.h>
 
 inline bool necessaryFlagsSetOnInterface(struct ifaddrs *anInterface)
 {
@@ -260,10 +261,30 @@ inline bool necessaryFlagsSetOnInterface(struct ifaddrs *anInterface)
     return false;
 }
 
+inline bool routableAddressSetOnInterface(struct ifaddrs *anInterface)
+{
+    const struct sockaddr *address = anInterface->ifa_addr;
+    if (address == NULL)
+        return false;
+
+    if (address->sa_family == AF_INET) {
+        const struct sockaddr_in *address4 = (const struct sockaddr_in *)address;
+        return !IN_LINKLOCAL(ntohl(address4->sin_addr.s_addr));
+    }
+#if defined( UPNP_ENABLE_IPV6 )
+    if (address->sa_family == AF_INET6) {
+        const struct sockaddr_in6 *address6 = (const struct sockaddr_in6 *)address;
+        return !IN6_IS_ADDR_LINKLOCAL(&address6->sin6_addr);
+    }
+#endif
+    return false;
+}
+
 inline char *getPreferedAdapter()
 {
     struct ifaddrs *listOfInterfaces;
     struct ifaddrs *anInterface;
+    struct ifaddrs *candidate = NULL;
     int ret = getifaddrs(&listOfInterfaces);
     char *adapterName = NULL;
 
@@ -273,14 +294,19 @@ inline char *getPreferedAdapter()
 
     anInterface = listOfInterfaces;
     while (anInterface != NULL) {
-        bool ret = necessaryFlagsSetOnInterface(anInterface);
-        if (ret) {
-            adapterName = strdup(anInterface->ifa_name);
-            break;
+        if (necessaryFlagsSetOnInterface(anInterface)) {
+            if (candidate == NULL)
+                candidate = anInterface;
+            if (routableAddressSetOnInterface(anInterface)) {
+                candidate = anInterface;
+                break;
+            }
         }
 
         anInterface = anInterface->ifa_next;
     }
+    if (candidate != NULL)
+        adapterName = strdup(candidate->ifa_name);
     freeifaddrs(listOfInterfaces);
 
     return adapterName;
