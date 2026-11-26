@@ -189,6 +189,10 @@ static OSType GetBestChroma(uint8_t i_chroma_format, uint8_t i_depth_luma,
             return kCVPixelFormatType_32BGRA;
         }
     }
+    /* For 4:2:2 and 4:4:4, don't force any chroma and let VT pick the output
+     * format: depending on the device, it can be BGRA or a bi-planar format,
+     * both handled by UpdateVideoFormat(). Forcing another chroma can fail
+     * with kVTPixelTransferNotSupportedErr. */
     return 0;
 }
 
@@ -2652,6 +2656,26 @@ static int UpdateVideoFormat(decoder_t *p_dec, CVPixelBufferRef imageBuffer)
             p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_UYVY;
             assert(CVPixelBufferIsPlanar(imageBuffer) == false);
             break;
+        case kCVPixelFormatType_422YpCbCr8BiPlanarVideoRange:
+        case kCVPixelFormatType_422YpCbCr8BiPlanarFullRange:
+            p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_NV16;
+            assert(CVPixelBufferIsPlanar(imageBuffer) == true);
+            break;
+        case kCVPixelFormatType_444YpCbCr8BiPlanarVideoRange:
+        case kCVPixelFormatType_444YpCbCr8BiPlanarFullRange:
+            p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_NV24;
+            assert(CVPixelBufferIsPlanar(imageBuffer) == true);
+            break;
+        case kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange:
+        case kCVPixelFormatType_422YpCbCr10BiPlanarFullRange:
+            p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_P210;
+            assert(CVPixelBufferIsPlanar(imageBuffer) == true);
+            break;
+        case kCVPixelFormatType_444YpCbCr10BiPlanarVideoRange:
+        case kCVPixelFormatType_444YpCbCr10BiPlanarFullRange:
+            p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_P410;
+            assert(CVPixelBufferIsPlanar(imageBuffer) == true);
+            break;
         case kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange:
         case kCVPixelFormatType_420YpCbCr8BiPlanarFullRange:
             p_dec->fmt_out.i_codec = VLC_CODEC_CVPX_NV12;
@@ -2677,7 +2701,21 @@ static int UpdateVideoFormat(decoder_t *p_dec, CVPixelBufferRef imageBuffer)
 
     if (decoder_UpdateVideoOutput(p_dec, p_sys->vctx) != 0)
     {
-        p_sys->vtsession_status = VTSESSION_STATUS_VOUT_FAILURE;
+        switch (p_dec->fmt_out.i_codec)
+        {
+            case VLC_CODEC_CVPX_NV16:
+            case VLC_CODEC_CVPX_NV24:
+            case VLC_CODEC_CVPX_P210:
+            case VLC_CODEC_CVPX_P410:
+                msg_Warn(p_dec, "vout can't handle the %4.4s chroma, "
+                         "falling back to software decoding",
+                         (const char *)&p_dec->fmt_out.i_codec);
+                p_sys->vtsession_status = VTSESSION_STATUS_ABORT;
+                break;
+            default:
+                p_sys->vtsession_status = VTSESSION_STATUS_VOUT_FAILURE;
+                break;
+        }
         return -1;
     }
     return 0;
