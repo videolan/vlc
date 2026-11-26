@@ -140,6 +140,7 @@ struct audio_format_t
 /* Maximum number of unmapped channels */
 #define INPUT_CHAN_MAX              64
 
+/* Default VLC channel layout for a given channel count */
 static const vlc_channel_mask vlc_chan_maps[] =
 {
     0,
