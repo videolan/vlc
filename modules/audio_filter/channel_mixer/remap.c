@@ -210,7 +210,7 @@ DEFINE_REMAP( FL64, double   )
 
 #undef DEFINE_REMAP
 
-static inline remap_fun_t GetRemapFun( audio_format_t *p_format, bool b_add )
+static inline remap_fun_t GetRemapFun( const audio_format_t *p_format, bool b_add )
 {
     if( b_add )
     {
@@ -257,7 +257,7 @@ static int OpenFilter( vlc_object_t *p_this )
     filter_t *p_filter = (filter_t *)p_this;
     filter_sys_t *p_sys;
 
-    audio_format_t *audio_in  = &p_filter->fmt_in.audio;
+    const audio_format_t *audio_in  = &p_filter->fmt_in.audio;
     audio_format_t *audio_out = &p_filter->fmt_out.audio;
 
     /* Allocate the memory needed to store the module's structure */
