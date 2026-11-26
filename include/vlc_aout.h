@@ -382,6 +382,7 @@ static const uint32_t pi_vlc_chan_order_wg4[] =
     AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
     AOUT_CHAN_CENTER, AOUT_CHAN_LFE, 0
 };
+static_assert(ARRAY_SIZE(pi_vlc_chan_order_wg4) == AOUT_CHAN_MAX + 1, "missing channels in pi_vlc_chan_order_wg4");
 
 /**
  * This function computes the reordering needed to go from pi_chan_order_in to
