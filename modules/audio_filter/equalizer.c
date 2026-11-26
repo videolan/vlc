@@ -113,12 +113,12 @@ typedef struct
     bool b_2eqz;
 
     /* Filter state */
-    float x[32][2];
-    float y[32][128][2];
+    float x[AOUT_CHAN_MAX][2];
+    float y[AOUT_CHAN_MAX][128][2];
 
     /* Second filter state */
-    float x2[32][2];
-    float y2[32][128][2];
+    float x2[AOUT_CHAN_MAX][2];
+    float y2[AOUT_CHAN_MAX][128][2];
 
     vlc_mutex_t lock;
 } filter_sys_t;
@@ -316,7 +316,7 @@ static int EqzInit( filter_t *p_filter, int i_rate )
     }
 
     /* Filter state */
-    for( ch = 0; ch < 32; ch++ )
+    for( ch = 0; ch < AOUT_CHAN_MAX; ch++ )
     {
         p_sys->x[ch][0]  =
         p_sys->x[ch][1]  =
