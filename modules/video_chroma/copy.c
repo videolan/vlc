@@ -776,6 +776,35 @@ void Copy420_16_SP_to_P(picture_t *dst, const uint8_t *src[static 2],
                   src[1], src_pitch[1], (height+1)/2, bitshift);
 }
 
+void Copy422_444_SP_to_P(picture_t *dst, const uint8_t *src[static 2],
+                         const size_t src_pitch[static 2], unsigned height,
+                         const copy_cache_t *cache)
+{
+    ASSERT_2PLANES;
+    VLC_UNUSED(cache);
+
+    CopyPlane(dst->p[0].p_pixels, dst->p[0].i_pitch,
+              src[0], src_pitch[0], height, 0);
+    SplitPlanes(dst->p[1].p_pixels, dst->p[1].i_pitch,
+                dst->p[2].p_pixels, dst->p[2].i_pitch,
+                src[1], src_pitch[1], height);
+}
+
+void Copy422_444_16_SP_to_P(picture_t *dst, const uint8_t *src[static 2],
+                            const size_t src_pitch[static 2], unsigned height,
+                            int bitshift, const copy_cache_t *cache)
+{
+    ASSERT_2PLANES;
+    assert(bitshift >= -6 && bitshift <= 6 && (bitshift % 2 == 0));
+    VLC_UNUSED(cache);
+
+    CopyPlane(dst->p[0].p_pixels, dst->p[0].i_pitch,
+              src[0], src_pitch[0], height, bitshift);
+    SplitPlanes16(dst->p[1].p_pixels, dst->p[1].i_pitch,
+                  dst->p[2].p_pixels, dst->p[2].i_pitch,
+                  src[1], src_pitch[1], height, bitshift);
+}
+
 #define INTERLEAVE_UV() do { \
     for ( unsigned int line = 0; line < copy_lines; line++ ) { \
         for ( unsigned int col = 0; col < copy_pitch; col++ ) { \
@@ -860,6 +889,63 @@ void Copy420_16_P_to_SP(picture_t *dst, const uint8_t *src[static 3],
 
     const unsigned copy_lines = (height+1) / 2;
     const unsigned copy_pitch = src_pitch[1] / 2;
+
+    const int i_extra_pitch_uv = dst->p[1].i_pitch / 2 - 2 * copy_pitch;
+    const int i_extra_pitch_u  = src_pitch[U_PLANE] / 2 - copy_pitch;
+    const int i_extra_pitch_v  = src_pitch[V_PLANE] / 2 - copy_pitch;
+
+    uint16_t *dstUV = (void*) dst->p[1].p_pixels;
+    const uint16_t *srcU  = (const uint16_t *) src[U_PLANE];
+    const uint16_t *srcV  = (const uint16_t *) src[V_PLANE];
+
+    if (bitshift == 0)
+        INTERLEAVE_UV();
+    else if (bitshift > 0)
+        INTERLEAVE_UV_SHIFTR(bitshift & 0xf);
+    else
+        INTERLEAVE_UV_SHIFTL((-bitshift) & 0xf);
+}
+
+void Copy422_444_P_to_SP(picture_t *dst, const uint8_t *src[static 3],
+                         const size_t src_pitch[static 3], unsigned height,
+                         const copy_cache_t *cache)
+{
+    ASSERT_3PLANES;
+    VLC_UNUSED(cache);
+
+    CopyPlane(dst->p[0].p_pixels, dst->p[0].i_pitch,
+              src[0], src_pitch[0], height, 0);
+
+    const unsigned copy_lines = height;
+    unsigned copy_pitch = src_pitch[1];
+    if (copy_pitch > (size_t)dst->p[1].i_pitch / 2)
+        copy_pitch = dst->p[1].i_pitch / 2;
+
+    const int i_extra_pitch_uv = dst->p[1].i_pitch - 2 * copy_pitch;
+    const int i_extra_pitch_u  = src_pitch[U_PLANE] - copy_pitch;
+    const int i_extra_pitch_v  = src_pitch[V_PLANE] - copy_pitch;
+
+    uint8_t *dstUV = dst->p[1].p_pixels;
+    const uint8_t *srcU  = src[U_PLANE];
+    const uint8_t *srcV  = src[V_PLANE];
+    INTERLEAVE_UV();
+}
+
+void Copy422_444_16_P_to_SP(picture_t *dst, const uint8_t *src[static 3],
+                            const size_t src_pitch[static 3], unsigned height,
+                            int bitshift, const copy_cache_t *cache)
+{
+    ASSERT_3PLANES;
+    assert(bitshift >= -6 && bitshift <= 6 && (bitshift % 2 == 0));
+    VLC_UNUSED(cache);
+
+    CopyPlane(dst->p[0].p_pixels, dst->p[0].i_pitch,
+              src[0], src_pitch[0], height, bitshift);
+
+    const unsigned copy_lines = height;
+    unsigned copy_pitch = src_pitch[1] / 2;
+    if (copy_pitch > (size_t)dst->p[1].i_pitch / 4)
+        copy_pitch = dst->p[1].i_pitch / 4;
 
     const int i_extra_pitch_uv = dst->p[1].i_pitch / 2 - 2 * copy_pitch;
     const int i_extra_pitch_u  = src_pitch[U_PLANE] / 2 - copy_pitch;
@@ -980,6 +1066,30 @@ static const struct test_conv convs[] = {
     { .src_chroma = VLC_CODEC_I420_10L,
       .dsts = { { VLC_CODEC_P010, -6, .conv16 = Copy420_16_P_to_SP } },
     },
+    { .src_chroma = VLC_CODEC_NV16,
+      .dsts = { { VLC_CODEC_I422, 0, .conv = Copy422_444_SP_to_P } },
+    },
+    { .src_chroma = VLC_CODEC_NV24,
+      .dsts = { { VLC_CODEC_I444, 0, .conv = Copy422_444_SP_to_P } },
+    },
+    { .src_chroma = VLC_CODEC_I422,
+      .dsts = { { VLC_CODEC_NV16, 0, .conv = Copy422_444_P_to_SP } },
+    },
+    { .src_chroma = VLC_CODEC_I444,
+      .dsts = { { VLC_CODEC_NV24, 0, .conv = Copy422_444_P_to_SP } },
+    },
+    { .src_chroma = VLC_CODEC_P210,
+      .dsts = { { VLC_CODEC_I422_10L, 6, .conv16 = Copy422_444_16_SP_to_P } },
+    },
+    { .src_chroma = VLC_CODEC_P410,
+      .dsts = { { VLC_CODEC_I444_10L, 6, .conv16 = Copy422_444_16_SP_to_P } },
+    },
+    { .src_chroma = VLC_CODEC_I422_10L,
+      .dsts = { { VLC_CODEC_P210, -6, .conv16 = Copy422_444_16_P_to_SP } },
+    },
+    { .src_chroma = VLC_CODEC_I444_10L,
+      .dsts = { { VLC_CODEC_P410, -6, .conv16 = Copy422_444_16_P_to_SP } },
+    },
 };
 #define NB_CONVS ARRAY_SIZE(convs)
 
@@ -1057,10 +1167,14 @@ static void piccheck(picture_t *pic, const vlc_chroma_description_t *dsc,
         switch (pic->format.i_chroma)
         {
             case VLC_CODEC_P010:
+            case VLC_CODEC_P210:
+            case VLC_CODEC_P410:
                 for (size_t i = 0; i < 3; ++i)
                     colors_16_P[i] <<= 6;
                 break;
             case VLC_CODEC_I420_10L:
+            case VLC_CODEC_I422_10L:
+            case VLC_CODEC_I444_10L:
                 break;
             default:
                 vlc_assert_unreachable();
