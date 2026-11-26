@@ -215,6 +215,8 @@ static int Init( vlc_object_t *p_this, filter_sys_t * p_data,
         }
     }
 
+    // other channels are ignored and not processed
+    i_nb_channels = __MAX(i_nb_channels, 9);
     /* Number of elementary operations */
     p_data->i_nb_atomic_operations = i_nb_channels * 2;
     if( i_physical_channels & AOUT_CHAN_CENTER )
