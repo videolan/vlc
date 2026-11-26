@@ -298,7 +298,11 @@ static int OpenFilter( vlc_object_t *p_this )
         while( ( audio_in->i_physical_channels & pi_vlc_chan_order_wg4[ wg4_i ] ) == 0 )
         {
             wg4_i++;
-            assert( wg4_i < sizeof( pi_vlc_chan_order_wg4 )/sizeof( pi_vlc_chan_order_wg4[0] ) );
+        }
+        if ( wg4_i == ARRAY_SIZE( pi_vlc_chan_order_wg4 ) )
+        {
+            msg_Err( p_filter, "unsupported channel mask" );
+            return VLC_EGENERIC;
         }
         unsigned channel_wg4idx_len = sizeof( channel_wg4idx )/sizeof( channel_wg4idx[0] );
         const uint8_t *pi_chnidx = memchr( channel_wg4idx, wg4_i, channel_wg4idx_len );
