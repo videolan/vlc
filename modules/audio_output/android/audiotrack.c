@@ -1721,7 +1721,7 @@ StartPCM( JNIEnv *env, aout_stream_t *stream, unsigned i_max_channels )
     if( i_ret != VLC_SUCCESS )
         return i_ret;
 
-    uint32_t p_chans_out[AOUT_CHAN_MAX];
+    uint32_t p_chans_out[AOUT_CHAN_MAX + 1] = {0};
     AndroidDevice_GetChanOrder( p_sys->fmt.i_physical_channels, p_chans_out,
                                 AOUT_CHAN_MAX );
     p_sys->i_chans_to_reorder =

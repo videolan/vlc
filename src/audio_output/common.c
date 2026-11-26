@@ -252,9 +252,9 @@ void aout_FormatsPrint( vlc_object_t *obj, const char * psz_text,
  *****************************************************************************/
 unsigned aout_CheckChannelReorder( const uint32_t *chans_in,
                                    const uint32_t *chans_out,
-                                   uint32_t mask, uint8_t *restrict table )
+                                   uint32_t mask_in_out, uint8_t *restrict table )
 {
-    static_assert(AOUT_CHAN_MAX <= (sizeof (mask) * CHAR_BIT), "Missing bits");
+    static_assert(AOUT_CHAN_MAX <= (sizeof (mask_in_out) * CHAR_BIT), "Missing bits");
 
     unsigned channels = 0;
 
@@ -266,21 +266,26 @@ unsigned aout_CheckChannelReorder( const uint32_t *chans_in,
     for( unsigned i = 0; chans_in[i]; i++ )
     {
         const uint32_t chan = chans_in[i];
-        if( !(mask & chan) )
+        if( !(mask_in_out & chan) )
             continue;
 
-        unsigned index = 0;
+        uint8_t index_out = 0;
         for( unsigned j = 0; chan != chans_out[j]; j++ )
-            if( mask & chans_out[j] )
-                index++;
+        {
+            if (chans_out[j] == 0)
+                // end of output channels reached, the input channel is not found
+                return 0;
+            if( mask_in_out & chans_out[j] )
+                index_out++; // previously handled channels
+        }
 
-        table[channels++] = index;
+        table[channels++] = index_out;
     }
 
     for( unsigned i = 0; i < channels; i++ )
         if( table[i] != i )
             return channels;
-    return 0;
+    return 0; // no reordering needed, all input index match the output index
 }
 
 void aout_ChannelReorder( void *ptr, size_t bytes, uint8_t channels,

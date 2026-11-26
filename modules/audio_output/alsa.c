@@ -656,7 +656,7 @@ static int Map2Mask (vlc_object_t *obj, const snd_pcm_chmap_t *restrict map)
 static unsigned SetupChannelsFixed(const snd_pcm_chmap_t *restrict map,
                                uint16_t *restrict maskp, uint8_t *restrict tab)
 {
-    uint32_t chans_out[AOUT_CHAN_MAX];
+    uint32_t chans_out[AOUT_CHAN_MAX + 1] = {0};
     uint16_t mask = 0;
 
     for (unsigned i = 0; i < map->channels; i++)

@@ -801,7 +801,7 @@ int InitVideoEnc( vlc_object_t *p_this )
         /* Create channel layout for avcodec
          * Copied from audio.c
          */
-        uint32_t pi_order_dst[AOUT_CHAN_MAX] = { 0 };
+        uint32_t pi_order_dst[AOUT_CHAN_MAX + 1] = { 0 };
         uint32_t order_mask = 0;
         int i_channels_src = 0;
 

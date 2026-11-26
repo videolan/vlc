@@ -611,7 +611,7 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
 
         msg_Dbg(p_aout, "output layout of AUHAL has %d channels",
                 (int) outlayout->mNumberChannelDescriptions);
-        uint32_t chans_out[AOUT_CHAN_MAX];
+        uint32_t chans_out[AOUT_CHAN_MAX + 1] = {0};
 
         /* For 7.1, AOUT_CHAN_MIDDLELEFT/RIGHT needs to be swapped with
          * AOUT_CHAN_REARLEFT/RIGHT. Auhal
