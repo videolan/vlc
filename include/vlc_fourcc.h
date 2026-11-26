@@ -299,6 +299,10 @@
 #define VLC_CODEC_P012            VLC_FOURCC('P','0','1','2')
 /* 2 planes Y/UV 4:2:0 16-bit, little endian */
 #define VLC_CODEC_P016            VLC_FOURCC('P','0','1','6')
+/* 2 planes Y/UV 4:2:2 10-bit MSB, little endian */
+#define VLC_CODEC_P210            VLC_FOURCC('P','2','1','0')
+/* 2 planes Y/UV 4:4:4 10-bit MSB, little endian */
+#define VLC_CODEC_P410            VLC_FOURCC('P','4','1','0')
 
 /* Packed YUV */
 
@@ -500,6 +504,10 @@
 #define VLC_CODEC_CVPX_I420       VLC_FOURCC('C','V','P','I')
 #define VLC_CODEC_CVPX_BGRA       VLC_FOURCC('C','V','P','B')
 #define VLC_CODEC_CVPX_P010       VLC_FOURCC('C','V','P','P')
+#define VLC_CODEC_CVPX_NV16       VLC_FOURCC('C','V','1','6')
+#define VLC_CODEC_CVPX_NV24       VLC_FOURCC('C','V','2','4')
+#define VLC_CODEC_CVPX_P210       VLC_FOURCC('C','V','2','P')
+#define VLC_CODEC_CVPX_P410       VLC_FOURCC('C','V','4','P')
 
 /* GStreamer Memory opaque buffer type */
 #define VLC_CODEC_GST_MEM_OPAQUE  VLC_FOURCC('G','S','T','M')

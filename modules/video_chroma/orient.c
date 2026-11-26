@@ -329,6 +329,8 @@ static int Open(filter_t *filter)
         case VLC_CODEC_NV42:
         case VLC_CODEC_P010:
         case VLC_CODEC_P016:
+        case VLC_CODEC_P210:
+        case VLC_CODEC_P410:
             /* Double-size samples on second plane */
             sys->plane_size_order[1]++;
             break;
