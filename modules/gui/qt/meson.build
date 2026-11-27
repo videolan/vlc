@@ -864,11 +864,27 @@ qml_modules += {
     ),
 }
 
+qml_widgets_extra_files = files()
+
+if qt6_dep.found()
+    #check private headers
+    if cpp.has_header('private/qquickitem_p.h', dependencies: qt6_dep) \
+      and cpp.has_header('private/qquickwindow_p.h', dependencies: qt6_dep)
+        qt_extra_flags += '-DQT_QUICK_PRIVATE'
+
+        qt_plugin_sources += files('widgets/native/shadereffectext.hpp')
+        moc_headers += files('widgets/native/shadereffectext.hpp')
+    else
+        qml_widgets_extra_files += files('widgets/qml/ShaderEffectExt.qml')
+    endif
+endif
+
 qml_modules += {
     'name' : 'VLC.Widgets',
     'target' : 'widgets',
     'outdir' : 'VLC/Widgets',
     'sources': files(
+        qml_widgets_extra_files,
         'widgets/qml/LabelExt.qml',
         'widgets/qml/ActionButtonOverlay.qml',
         'widgets/qml/ActionButtonPrimary.qml',
@@ -958,6 +974,7 @@ qml_modules += {
         'widgets/qml/DualKawaseBlur.qml',
         'widgets/qml/CheckBoxExt.qml',
         'widgets/qml/ProgressBarExt.qml',
+        'widgets/qml/DefaultShaderEffect.qml',
     ),
 }
 
@@ -1127,15 +1144,6 @@ if qt6_dep.found()
 
     if get_option('qt_qml_debug')
         qt_extra_flags += '-DQT_QML_DEBUG'
-    endif
-
-    #check private headers
-    if cpp.has_header('private/qquickitem_p.h', dependencies: qt6_dep) \
-      and cpp.has_header('private/qquickwindow_p.h', dependencies: qt6_dep)
-        qt_extra_flags += '-DQT_QUICK_PRIVATE'
-
-        qt_plugin_sources += files('widgets/native/shadereffectext.hpp')
-        moc_headers += files('widgets/native/shadereffectext.hpp')
     endif
 
     if cpp.has_header('qpa/qplatformnativeinterface.h', dependencies: qt6_dep)

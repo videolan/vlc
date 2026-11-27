@@ -18,7 +18,9 @@
 import QtQuick
 import QtQuick.Window
 
-ShaderEffect {
+import VLC.Widgets
+
+DefaultShaderEffect {
     id: effect
 
     readonly property size windowSize: {

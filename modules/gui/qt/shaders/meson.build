@@ -5,6 +5,7 @@ env = environment()
 env.append('PATH', contrib_dir + '/bin')
 
 shader_sources = [
+    'TexturedPoint2D.vert',
     'FadingEdge.frag',
     'FadingEdgeX.vert',
     'FadingEdgeY.vert',

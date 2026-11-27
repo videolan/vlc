@@ -17,11 +17,13 @@
  *****************************************************************************/
 import QtQuick
 
+import VLC.Widgets
+
 // Premultiplied color allows making use of various blending modes (with restrictions)
 // without adjusting the pipeline state. This is not magic, but simple mathematics.
 // For this to work, the graphics pipeline blend mode is assumed to be source-over
 // which is the default mode of Qt Scene Graph.
-ShaderEffect {
+DefaultShaderEffect {
     id: root
 
     enum Mode {

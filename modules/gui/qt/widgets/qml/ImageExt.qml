@@ -17,6 +17,8 @@
  *****************************************************************************/
 import QtQuick
 
+import VLC.Widgets
+
 // NOTE: ImageExt behaves exactly like Image, except when at least one of these features are used:
 //       - `PreserveAspectCrop` fill mode without requiring a clip node.
 //       - Rounded rectangular shaping.
@@ -149,7 +151,7 @@ Item {
     //       on the other hand breaks batching, uses video memory
     //       to store the texture of the source item that are
     //       (re)rendered in a framebuffer or offscreen surface.
-    ShaderEffect {
+    DefaultShaderEffect {
         id: shaderEffect
 
         anchors.alignWhenCentered: true

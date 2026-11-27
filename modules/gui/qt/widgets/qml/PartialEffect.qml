@@ -21,6 +21,7 @@ import QtQuick.Window
 
 import VLC.MainInterface
 import VLC.Util
+import VLC.Widgets
 
 // This item can be used as a layer effect.
 // The purpose of this item is to apply an effect to a partial
@@ -160,7 +161,7 @@ Item {
 
     // This item displays the item with the rect denoted by effectRect
     // being transparent (only when blending is set):
-    ShaderEffect {
+    DefaultShaderEffect {
         id: sourceProxy
 
         x: root.sourceVisualRect.x

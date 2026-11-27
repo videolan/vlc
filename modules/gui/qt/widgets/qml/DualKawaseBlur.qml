@@ -20,6 +20,7 @@ import QtQuick.Window
 
 import VLC.MainInterface
 import VLC.Util
+import VLC.Widgets as Widgets
 
 // This item provides the novel "Dual Kawase" effect [1], which offers a very ideal
 // balance of quality and performance. It has been used by many applications since
@@ -237,7 +238,7 @@ Item {
         }
     }
 
-    component DefaultShaderEffect : ShaderEffect {
+    component DefaultShaderEffect : Widgets.DefaultShaderEffect {
         id: shaderEffect
 
         required property Item source
@@ -250,8 +251,10 @@ Item {
         // cullMode: ShaderEffect.BackFaceCulling // QTBUG-136611 (Layering breaks culling with OpenGL)
 
         // Maybe we should have vertex shader unconditionally, and calculate the half pixel there instead of fragment shader?
-        vertexShader: (subRect.width > 0.0 && subRect.height > 0.0) ? "qrc:///shaders/SubTexture.vert.qsb"
-                                                                    : ""
+        Binding on vertexShader {
+            when: (subRect.width > 0.0 && subRect.height > 0.0)
+            value: "qrc:///shaders/SubTexture.vert.qsb"
+        }
 
         supportsAtlasTextures: true
 

@@ -558,16 +558,6 @@ CLEANFILES += $(nodist_libqt_plugin_la_SOURCES:.moc.cpp=.moc.cpp.json)
 endif
 endif
 
-if HAVE_QT_QUICK_PRIVATE
-libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
-
-libqt_plugin_la_SOURCES += \
-	widgets/native/shadereffectext.hpp
-
-nodist_libqt_plugin_la_SOURCES += \
-	widgets/native/shadereffectext.moc.cpp
-endif
-
 nodist_libqt_plugin_la_SOURCES += \
 	dialogs/extended/ui_equalizer.h \
 	dialogs/extended/ui_video_effects.h \
@@ -1422,7 +1412,20 @@ libqml_module_widgets_a_QML = \
 	widgets/qml/VoronoiSnow.qml \
 	widgets/qml/DualKawaseBlur.qml \
 	widgets/qml/CheckBoxExt.qml \
-	widgets/qml/ProgressBarExt.qml
+	widgets/qml/ProgressBarExt.qml \
+	widgets/qml/DefaultShaderEffect.qml
+
+if HAVE_QT_QUICK_PRIVATE
+libqt_plugin_la_CXXFLAGS += -DQT_QUICK_PRIVATE
+
+libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.hpp
+nodist_libqt_plugin_la_SOURCES += \
+	widgets/native/shadereffectext.moc.cpp
+else
+libqml_module_widgets_a_QML += widgets/qml/ShaderEffectExt.qml
+endif
+
 libqml_module_widgets_a_Singleton_QML =
 libqml_module_widgets_a_SOURCES = $(QML_MODULE_widgets_SRC)
 nodist_libqml_module_widgets_a_SOURCES = widgets/qmlassets.cpp $(QML_MODULE_widgets_NODIST_EXTRA)
@@ -1511,7 +1514,8 @@ libqt_plugin_la_SHADER_FRAG = shaders/FadingEdge.frag \
                               shaders/Arc.frag \
                               shaders/FadingEdgeMask.frag
 
-libqt_plugin_la_SHADER_VERT = shaders/FadingEdgeX.vert \
+libqt_plugin_la_SHADER_VERT = shaders/TexturedPoint2D.vert \
+                              shaders/FadingEdgeX.vert \
                               shaders/FadingEdgeY.vert \
                               shaders/SubTexture.vert \
                               shaders/BackdropBlend.vert
