@@ -718,9 +718,9 @@ static int VobHeader( unsigned *pi_rate,
         0,
         AOUT_CHAN_CENTER,
         AOUT_CHANS_2_0,
-        AOUT_CHANS_2_1, /* This is unsure. */
+        AOUT_CHANS_3_0, /* matches From MediaInfoLib / libavutil */
         AOUT_CHANS_4_0,
-        AOUT_CHANS_4_1, /* This is unsure. */
+        AOUT_CHANS_5_0, /* matches From MediaInfoLib / libavutil */
         AOUT_CHANS_5_1,
         AOUT_CHANS_7_0,
         AOUT_CHANS_7_1
