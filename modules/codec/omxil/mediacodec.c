@@ -1830,7 +1830,7 @@ static int Audio_ProcessOutput(decoder_t *p_dec, mc_api_out *p_out,
         assert(p_out->type == MC_OUT_TYPE_CONF);
 
         if (p_out->conf.audio.channel_count <= 0
-         || p_out->conf.audio.channel_count > 8
+         || p_out->conf.audio.channel_count > ARRAY_SIZE(pi_audio_order_src)
          || p_out->conf.audio.sample_rate <= 0)
         {
             msg_Warn(p_dec, "invalid audio properties channels count %d, sample rate %d",
