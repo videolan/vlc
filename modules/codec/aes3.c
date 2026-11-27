@@ -291,16 +291,10 @@ static int Open( decoder_t *p_dec, bool b_packetizer )
 }
 
 static const vlc_channel_mask pi_original_channels[4] = {
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-        AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-        AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-        AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
-    AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT |
-        AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT |
-        AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT |
-        AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
+    AOUT_CHANS_2_0,
+    AOUT_CHANS_3_1,
+    AOUT_CHANS_5_1,
+    AOUT_CHANS_7_1,
 };
 
 static block_t * Parse( decoder_t *p_dec, int *pi_frame_length, int *pi_bits,
