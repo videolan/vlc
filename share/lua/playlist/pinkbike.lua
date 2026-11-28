@@ -22,7 +22,7 @@
 -- Probe function.
 function probe()
     local path = vlc.path:gsub("^www%.", "")
-    return vlc.access == "http"
+    return vlc.access == "https"
         and string.match( path, "^pinkbike%.com/video/%d+" )
 end
 
@@ -35,24 +35,28 @@ function parse()
 			line = vlc.readline()
 			if not line then break end
 			-- Try to find video id
-			if string.match( line, "video_src.+swf.id=(.*)\"") then
-				_,_,videoid = string.find( line, "video_src.+swf.id=(.*)\"")
-				catalog = math.floor( tonumber( videoid ) / 10000 )
-			end
+			if string.match(line, "<source") then
+
+        _, _, video_url = string.find(
+            line,
+            'src="(https://[^"]+)"'
+        )
+
+    end
+
 			-- Try to find the video's title
 			if string.match( line, "<title>(.*)</title>" ) then
 				_,_,name = string.find (line, "<title>(.*)</title>")
 			end
-			-- Try to find server which has our video
-			if string.match( line, "<link rel=\"videothumbnail\" href=\"http://(.*)/vt/svt-") then
-				_,_,server = string.find (line, '<link rel="videothumbnail" href="http://(.*)/vt/svt-' )
-			end
-			if string.match( line, "<link rel=\"videothumbnail\" href=\"(.*)\" type=\"image/jpeg\"") then
-				_,_,arturl = string.find (line, '<link rel="videothumbnail" href="(.*)" type="image/jpeg"')
-			end
+	
+	
 		end
 
 	end
-	table.insert( p, { path = "http://" .. server .. "/vf/" .. catalog .. "/pbvid-" .. videoid .. ".flv"; name = name; arturl = arturl } )
+	if video_url then
+	table.insert( p, { path = video_url,name = name or "Pinkbike Video",arturl = arturl	 } )
+	else
+		vlc.msg.err("Pinkbike video not supported")
+	end
 	return p
 end
