@@ -43,6 +43,15 @@
 #import "windows/video/VLCMainVideoViewController.h"
 #import "windows/video/VLCVideoWindowCommon.h"
 
+static enum vlc_vout_order SelectedTrackVoutOrder(vlc_player_t *player, const struct vlc_player_track *track)
+{
+    enum vlc_vout_order order = VLC_VOUT_ORDER_NONE;
+    if (track != NULL && track->selected) {
+        vlc_player_GetEsIdVout(player, track->es_id, &order);
+    }
+    return order;
+}
+
 NSString *VLCPlayerElementaryStreamID = @"VLCPlayerElementaryStreamID";
 NSString *VLCTick = @"VLCTick";
 NSString *VLCPlayerCurrentMediaItemChanged = @"VLCPlayerCurrentMediaItemChanged";
@@ -101,6 +110,12 @@ const CGFloat VLCVolumeDefault = 1.;
 
 @end
 
+@interface VLCTrackMetaData ()
+
+@property (readwrite) enum vlc_vout_order voutOrder;
+
+@end
+
 @interface VLCPlayerController ()
 {
     vlc_player_t *_p_player;
@@ -153,7 +168,7 @@ const CGFloat VLCVolumeDefault = 1.;
 - (void)teletextTransparencyChanged:(BOOL)isTransparent;
 - (void)audioDelayChanged:(vlc_tick_t)audioDelay;
 - (void)rendererChanged:(vlc_renderer_item_t *)newRendererItem;
-- (void)subtitlesDelayChanged:(vlc_tick_t)subtitlesDelay;
+- (void)subtitlesDelayChanged;
 - (void)delayChanged:(vlc_tick_t)trackDelay forTrack:(vlc_es_id_t *)esID;
 - (void)subtitlesFPSChanged:(float)subtitlesFPS;
 - (void)recordingChanged:(BOOL)recording;
@@ -313,7 +328,7 @@ static void cb_player_category_delay_changed(vlc_player_t *p_player, enum es_for
                 [playerController audioDelayChanged:newDelay];
                 break;
             case SPU_ES:
-                [playerController subtitlesDelayChanged:newDelay];
+                [playerController subtitlesDelayChanged];
                 break;
             default:
                 vlc_assert_unreachable();
@@ -1506,18 +1521,22 @@ static int BossCallback(vlc_object_t *p_this,
     vlc_player_Unlock(_p_player);
 }
 
-- (void)subtitlesDelayChanged:(vlc_tick_t)subtitlesDelay
+- (void)subtitlesDelayChanged
 {
-    _subtitlesDelay = subtitlesDelay;
     [_defaultNotificationCenter postNotificationName:VLCPlayerSubtitlesDelayChanged
                                               object:self];
 }
 
+- (vlc_tick_t)subtitlesDelay
+{
+    vlc_player_Lock(_p_player);
+    const vlc_tick_t delay = vlc_player_GetSubtitleDelay(_p_player);
+    vlc_player_Unlock(_p_player);
+    return delay;
+}
+
 - (void)setSubtitlesDelay:(vlc_tick_t)subtitlesDelay
 {
-    // Set the ivar first and then we will receive whatever has been enabled via subtitlesDelayChanged
-    [self subtitlesDelayChanged:subtitlesDelay];
-
     vlc_player_Lock(_p_player);
     vlc_player_SetSubtitleDelay(_p_player, subtitlesDelay, VLC_PLAYER_WHENCE_ABSOLUTE);
     vlc_player_Unlock(_p_player);
@@ -1666,6 +1685,53 @@ static int BossCallback(vlc_object_t *p_this,
     vlc_player_Unlock(_p_player);
 }
 
+- (void)selectSubtitleTrack:(VLCTrackMetaData *)track secondary:(BOOL)secondary
+{
+    if (track == nil && !secondary) {
+        [self unselectTracksFromCategory:SPU_ES];
+        return;
+    }
+
+    vlc_player_Lock(_p_player);
+
+    vlc_es_id_t * const requestedID = track.esID;
+    if (track != nil) {
+        const struct vlc_player_track * const requestedTrack =
+            requestedID != NULL ? vlc_player_GetTrack(_p_player, requestedID) : NULL;
+        if (requestedTrack == NULL || requestedTrack->fmt.i_cat != SPU_ES) {
+            vlc_player_Unlock(_p_player);
+            return;
+        }
+    }
+
+    vlc_es_id_t *ids[] = { NULL, NULL, NULL };
+    const size_t trackCount = vlc_player_GetSubtitleTrackCount(_p_player);
+    for (size_t index = 0; index < trackCount; ++index) {
+        const struct vlc_player_track * const candidate = vlc_player_GetSubtitleTrackAt(_p_player, index);
+        const enum vlc_vout_order order = SelectedTrackVoutOrder(_p_player, candidate);
+        if (order == VLC_VOUT_ORDER_PRIMARY) {
+            ids[0] = candidate->es_id;
+        } else if (order == VLC_VOUT_ORDER_SECONDARY) {
+            ids[1] = candidate->es_id;
+        }
+    }
+
+    const size_t index = secondary ? 1 : 0;
+    const BOOL canSelect = !secondary || ids[0] != NULL;
+    if (track == nil) {
+        if (ids[1] != NULL) {
+            vlc_player_UnselectEsId(_p_player, ids[1]);
+        }
+    } else if (requestedID != ids[index] &&
+               requestedID != ids[1 - index] &&
+               canSelect) {
+        ids[index] = requestedID;
+        vlc_player_SelectEsIdList(_p_player, SPU_ES, ids);
+    }
+
+    vlc_player_Unlock(_p_player);
+}
+
 - (void)unselectTrack:(VLCTrackMetaData *)track
 {
     vlc_player_Lock(_p_player);
@@ -1710,6 +1776,7 @@ static int BossCallback(vlc_object_t *p_this,
     for (size_t x = 0; x < numberOfTracks; x++) {
         const struct vlc_player_track *p_track = vlc_player_GetTrackAt(_p_player, category, x);
         VLCTrackMetaData *trackMetadata = [[VLCTrackMetaData alloc] initWithTrackStructure:p_track];
+        trackMetadata.voutOrder = SelectedTrackVoutOrder(_p_player, p_track);
         [tracks addObject:trackMetadata];
     }
     vlc_player_Unlock(_p_player);
@@ -1738,6 +1805,7 @@ static int BossCallback(vlc_object_t *p_this,
     const struct vlc_player_track * const p_track =
         vlc_player_GetSelectedTrack(_p_player, category);
     VLCTrackMetaData * const metadata = [[VLCTrackMetaData alloc] initWithTrackStructure:p_track];
+    metadata.voutOrder = SelectedTrackVoutOrder(_p_player, p_track);
     vlc_player_Unlock(_p_player);
     return metadata;
 }

@@ -760,6 +760,8 @@ extern const CGFloat VLCVolumeDefault;
  */
 - (void)selectTrack:(VLCTrackMetaData *)track exclusively:(BOOL)exclusiveSelection;
 
+- (void)selectSubtitleTrack:(nullable VLCTrackMetaData *)track secondary:(BOOL)secondary;
+
 /**
  * unselect a track
  * @note since tracks are unique, you do not need to specify the type
@@ -981,6 +983,7 @@ extern const CGFloat VLCVolumeDefault;
 @property (readonly) NSString *name;
 @property (readonly) vlc_fourcc_t codec;
 @property (readonly) BOOL selected;
+@property (readonly) enum vlc_vout_order voutOrder;
 
 @end
 
