@@ -30,8 +30,6 @@
 
 #import "main/VLCMain.h"
 
-#import "menus/VLCMainMenu.h"
-
 #import "panels/VLCBookmarksWindowController.h"
 
 #import "playqueue/VLCPlayQueueController.h"
@@ -332,10 +330,7 @@
 
 - (IBAction)openVideoMenu:(id)sender
 {
-    NSMenu * const menu = VLCMain.sharedInstance.mainMenu.videoMenu;
-    [menu popUpMenuPositioningItem:nil
-                        atLocation:self.videoButton.frame.origin
-                            inView:((NSView *)sender).superview];
+    [self togglePlaybackSettingsForButton:self.videoButton controllerClass:VLCVideoPopoverController.class];
 }
 
 - (IBAction)toggleFloatOnTop:(id)sender

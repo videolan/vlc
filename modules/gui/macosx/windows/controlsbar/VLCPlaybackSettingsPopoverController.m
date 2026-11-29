@@ -180,7 +180,6 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
 
 @interface VLCPlaybackSettingsPopoverController ()
 {
-    enum es_format_category_e _delayCategory;
     VLCPlaybackAdjustmentControl *_delayControl;
 }
 
@@ -196,9 +195,9 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
 {
     self = [super initWithNibName:nil bundle:nil];
     if (self) {
-        const BOOL audio = [self isKindOfClass:VLCAudioPopoverController.class];
+        const enum es_format_category_e delayCategory = self.delayCategory;
+        const BOOL audio = delayCategory == AUDIO_ES;
         _playerController = playerController;
-        _delayCategory = audio ? AUDIO_ES : SPU_ES;
         NSNotificationCenter * const center = NSNotificationCenter.defaultCenter;
         NSArray<NSNotificationName> * const notifications = @[
             VLCPlayerTrackListChanged,
@@ -213,12 +212,19 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
                            name:name
                          object:playerController];
         }
-        [center addObserver:self
-                   selector:@selector(delayChanged:)
-                       name:audio ? VLCPlayerAudioDelayChanged : VLCPlayerSubtitlesDelayChanged
-                     object:playerController];
+        if (delayCategory != UNKNOWN_ES) {
+            [center addObserver:self
+                       selector:@selector(delayChanged:)
+                           name:audio ? VLCPlayerAudioDelayChanged : VLCPlayerSubtitlesDelayChanged
+                         object:playerController];
+        }
     }
     return self;
+}
+
+- (enum es_format_category_e)delayCategory
+{
+    return UNKNOWN_ES;
 }
 
 - (NSPopUpButton *)popUpWithLabel:(NSTextField *)label action:(SEL)action
@@ -247,7 +253,7 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
 
 - (void)applyDelay:(vlc_tick_t)delay
 {
-    if (_delayCategory == AUDIO_ES) {
+    if (self.delayCategory == AUDIO_ES) {
         if (delay != _playerController.audioDelay) {
             _playerController.audioDelay = delay;
         }
@@ -256,7 +262,7 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
     }
 }
 
-- (void)setUpRows:(NSArray<NSArray<NSView *> *> *)rows footerButton:(NSButton *)footerButton
+- (NSGridView *)setUpRows:(NSArray<NSArray<NSView *> *> *)rows footerButton:(NSButton *)footerButton
 {
     NSGridView * const grid = [NSGridView gridViewWithViews:rows];
     [grid columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
@@ -299,6 +305,7 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
         [content.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:inset],
         [content.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-inset],
     ]];
+    return grid;
 }
 
 - (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor
@@ -322,6 +329,19 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
     }
 }
 
+- (vout_thread_t *)videoOutput
+{
+    NSWindow * const window = self.anchor.window;
+    if ([window isKindOfClass:VLCVideoWindowCommon.class]) {
+        VLCVideoWindowCommon * const videoWindow = (VLCVideoWindowCommon *)window;
+        vout_thread_t * const vout = videoWindow.videoViewController.voutView.voutThread;
+        if (vout != NULL) {
+            return vout;
+        }
+    }
+    return self.playerController.mainVideoOutputThread;
+}
+
 - (void)refresh
 {
     [self delayChanged:nil];
@@ -329,7 +349,10 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
 
 - (void)delayChanged:(NSNotification *)notification
 {
-    const BOOL audio = _delayCategory == AUDIO_ES;
+    if (_delayControl == nil) {
+        return;
+    }
+    const BOOL audio = self.delayCategory == AUDIO_ES;
     const vlc_tick_t delay = audio ? _playerController.audioDelay : _playerController.subtitlesDelay;
     const BOOL enabled = _playerController.currentMedia != nil && (audio || _playerController.activeVideoPlayback);
     [_delayControl updateValue:(double)delay / VLC_TICK_FROM_MS(1)
@@ -344,6 +367,11 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
     NSPopUpButton *_trackPopup;
     NSPopUpButton *_outputPopup;
     NSPopUpButton *_stereoPopup;
+}
+
+- (enum es_format_category_e)delayCategory
+{
+    return AUDIO_ES;
 }
 
 - (void)loadView
@@ -457,6 +485,11 @@ static const double SubtitlePositionLimitPixels = 1024.;
     NSButton *_addFileButton;
 }
 
+- (enum es_format_category_e)delayCategory
+{
+    return SPU_ES;
+}
+
 - (void)loadView
 {
     NSTextField * const trackLabel = [NSTextField labelWithString:_NS("Subtitles")];
@@ -561,22 +594,9 @@ static const double SubtitlePositionLimitPixels = 1024.;
     _addFileButton.enabled = hasVideo;
 }
 
-- (vout_thread_t *)subtitleVideoOutput
-{
-    NSWindow * const window = self.anchor.window;
-    if ([window isKindOfClass:VLCVideoWindowCommon.class]) {
-        VLCVideoWindowCommon * const videoWindow = (VLCVideoWindowCommon *)window;
-        vout_thread_t * const vout = videoWindow.videoViewController.voutView.voutThread;
-        if (vout != NULL) {
-            return vout;
-        }
-    }
-    return self.playerController.mainVideoOutputThread;
-}
-
 - (void)updatePositionPreservingEdit:(BOOL)preservingEdit
 {
-    vout_thread_t * const vout = [self subtitleVideoOutput];
+    vout_thread_t * const vout = [self videoOutput];
     const BOOL enabled = vout != NULL && self.playerController.activeVideoPlayback;
     const int64_t position = enabled ? var_GetInteger(vout, "sub-margin") : 0;
     [_positionControl updateValue:position enabled:enabled preservingEdit:preservingEdit];
@@ -587,7 +607,7 @@ static const double SubtitlePositionLimitPixels = 1024.;
 
 - (void)setPosition:(long)position
 {
-    vout_thread_t * const vout = [self subtitleVideoOutput];
+    vout_thread_t * const vout = [self videoOutput];
     if (vout != NULL) {
         if (self.playerController.activeVideoPlayback) {
             var_SetInteger(vout, "sub-margin", position);
@@ -627,6 +647,298 @@ static const double SubtitlePositionLimitPixels = 1024.;
     }
     [self.popover close];
     [VLCMain.sharedInstance.mainMenu addSubtitleFile:sender];
+}
+
+@end
+
+static const float WindowSizeScales[] = { 0.5, 1., 2. };
+static const NSInteger WindowSizeFitSegment = ARRAY_SIZE(WindowSizeScales);
+
+@implementation VLCVideoPopoverController
+{
+    NSPopUpButton *_trackPopup;
+    NSSegmentedControl *_windowSize;
+    NSPopUpButton *_aspectRatio;
+    NSPopUpButton *_crop;
+    NSButton *_advanced;
+    NSButton *_lockAspectRatio;
+    NSPopUpButton *_deinterlace;
+    NSPopUpButton *_deinterlaceMode;
+    NSPopUpButton *_postProcessing;
+    NSPopUpButton *_fullscreenDisplay;
+    NSButton *_snapshot;
+    NSGridView *_grid;
+    NSInteger _advancedRow;
+}
+
+- (void)loadView
+{
+    NSTextField * const trackLabel = [NSTextField labelWithString:_NS("Video Track")];
+    NSTextField * const sizeLabel = [NSTextField labelWithString:_NS("Window Size")];
+    NSTextField * const aspectLabel = [NSTextField labelWithString:_NS("Aspect Ratio")];
+    NSTextField * const cropLabel = [NSTextField labelWithString:_NS("Crop")];
+    NSTextField * const advancedLabel = [NSTextField labelWithString:_NS("Advanced Options")];
+    NSTextField * const deinterlaceLabel = [NSTextField labelWithString:_NS("Deinterlace")];
+    NSTextField * const modeLabel = [NSTextField labelWithString:_NS("Deinterlace Mode")];
+    NSTextField * const processingLabel = [NSTextField labelWithString:_NS("Post-Processing")];
+    NSTextField * const displayLabel = [NSTextField labelWithString:_NS("Fullscreen Display")];
+
+    _trackPopup = [self popUpWithLabel:trackLabel action:@selector(selectTrack:)];
+    NSArray<NSString *> * const sizes = @[
+        _NS("Half"),
+        _NS("Normal"),
+        _NS("Double"),
+        _NS("Fit"),
+    ];
+    _windowSize = [NSSegmentedControl segmentedControlWithLabels:sizes
+                                                    trackingMode:NSSegmentSwitchTrackingMomentary
+                                                          target:self
+                                                          action:@selector(resizeWindow:)];
+    _windowSize.accessibilityLabel = sizeLabel.stringValue;
+    _windowSize.segmentDistribution = NSSegmentDistributionFillEqually;
+    [_windowSize setToolTip:_NS("Fit to Screen") forSegment:WindowSizeFitSegment];
+
+    _aspectRatio = [self popUpWithLabel:aspectLabel action:@selector(selectGeometry:)];
+    _crop = [self popUpWithLabel:cropLabel action:@selector(selectGeometry:)];
+
+    _advanced = [NSButton buttonWithTitle:@"" target:self action:@selector(toggleAdvanced:)];
+    _advanced.bezelStyle = NSBezelStyleDisclosure;
+    [_advanced setButtonType:NSButtonTypeOnOff];
+    _advanced.accessibilityLabel = advancedLabel.stringValue;
+    NSStackView * const disclosure = [NSStackView stackViewWithViews:@[_advanced, advancedLabel]];
+    disclosure.alignment = NSLayoutAttributeCenterY;
+    disclosure.spacing = VLCUIUnits.smallSpacing;
+
+    _lockAspectRatio = [NSButton checkboxWithTitle:_NS("Lock Aspect Ratio") target:self action:@selector(lockAspectRatio:)];
+    _deinterlace = [self popUpWithLabel:deinterlaceLabel action:@selector(selectOption:)];
+    _deinterlaceMode = [self popUpWithLabel:modeLabel action:@selector(selectOption:)];
+    _postProcessing = [self popUpWithLabel:processingLabel action:@selector(selectOption:)];
+    _fullscreenDisplay = [self popUpWithLabel:displayLabel action:@selector(selectOption:)];
+    _snapshot = [NSButton buttonWithTitle:_NS("Take Snapshot") target:self action:@selector(takeSnapshot:)];
+
+    NSArray<NSArray<NSView *> *> * const rows = @[
+        @[trackLabel, _trackPopup],
+        @[sizeLabel, _windowSize],
+        @[aspectLabel, _aspectRatio],
+        @[cropLabel, _crop],
+        @[disclosure, NSGridCell.emptyContentView],
+        @[NSGridCell.emptyContentView, _lockAspectRatio],
+        @[deinterlaceLabel, _deinterlace],
+        @[modeLabel, _deinterlaceMode],
+        @[processingLabel, _postProcessing],
+        @[displayLabel, _fullscreenDisplay],
+    ];
+    _grid = [self setUpRows:rows footerButton:_snapshot];
+    CGFloat labelWidth = 0.;
+    for (NSArray<NSView *> *row in rows) {
+        NSView * const label = row.firstObject;
+        if ([label isKindOfClass:NSTextField.class]) {
+            labelWidth = MAX(labelWidth, label.fittingSize.width);
+        }
+    }
+    [_grid columnAtIndex:0].width = labelWidth;
+    _advancedRow = [_grid indexOfRow:[_grid cellForView:disclosure].row];
+    [[_grid rowAtIndex:_advancedRow] mergeCellsInRange:NSMakeRange(0, _grid.numberOfColumns)];
+    [_grid cellForView:disclosure].xPlacement = NSGridCellPlacementLeading;
+    [_grid cellForView:_lockAspectRatio].xPlacement = NSGridCellPlacementLeading;
+    [self updateAdvancedRows];
+}
+
+- (void)viewDidDisappear
+{
+    [super viewDidDisappear];
+    // Video option items retain their video output.
+    NSArray<NSPopUpButton *> * const options = @[
+        _aspectRatio,
+        _crop,
+        _deinterlace,
+        _deinterlaceMode,
+    ];
+    for (NSPopUpButton *popup in options) {
+        [popup removeAllItems];
+    }
+}
+
+- (BOOL)canChooseFullscreenDisplay
+{
+    return !var_InheritBool(getIntf(), "macosx-nativefullscreenmode");
+}
+
+- (void)updateAdvancedRows
+{
+    const BOOL expanded = _advanced.state == NSControlStateValueOn;
+    for (NSInteger index = _advancedRow + 1; index < _grid.numberOfRows; ++index) {
+        [_grid rowAtIndex:index].hidden = !expanded;
+    }
+    if (expanded && !self.canChooseFullscreenDisplay) {
+        [_grid cellForView:_fullscreenDisplay].row.hidden = YES;
+    }
+    _advanced.accessibilityExpanded = expanded;
+}
+
+- (void)toggleAdvanced:(NSButton *)sender
+{
+    [self updateAdvancedRows];
+    self.popover.contentSize = self.view.fittingSize;
+}
+
+- (void)refreshVideoTracksWithVideo:(BOOL)hasVideo
+{
+    NSArray<VLCTrackMetaData *> * const tracks = self.playerController.videoTracks;
+    [_trackPopup removeAllItems];
+    _trackPopup.enabled = hasVideo && tracks.count > 0;
+    if (tracks.count == 0) {
+        [_trackPopup addItemWithTitle:_NS("No video tracks")];
+        return;
+    }
+
+    NSMenuItem * const off = AddPopUpItem(_trackPopup, _NS("Off"), nil);
+    NSMenuItem *selected = off;
+    for (VLCTrackMetaData *track in tracks) {
+        NSMenuItem * const item = AddTrackPopUpItem(_trackPopup, track, VIDEO_ES);
+        if (track.selected && selected == off) {
+            selected = item;
+        }
+    }
+    [_trackPopup selectItem:selected];
+}
+
+- (void)refreshOptions:(NSArray<NSMenuItem *> *)options
+                 popUp:(NSPopUpButton *)popup
+          currentTitle:(NSString *)currentTitle
+                custom:(BOOL)custom
+{
+    [popup removeAllItems];
+    popup.enabled = options.count > 0;
+
+    NSMenuItem *selected = nil;
+    for (NSMenuItem *option in options) {
+        NSMenuItem * const item = AddPopUpItem(popup, option.title, option);
+        item.enabled = option.enabled;
+        if (option.state == NSControlStateValueOn) {
+            selected = item;
+        }
+    }
+    if (custom && popup.enabled) {
+        [popup.menu addItem:NSMenuItem.separatorItem];
+        AddPopUpItem(popup, _NS("Custom…"), nil);
+    }
+    if (selected == nil) {
+        selected = AddPopUpItem(popup, currentTitle ?: _NS("Unavailable"), nil);
+        selected.hidden = popup.enabled;
+    }
+    [popup selectItem:selected];
+}
+
+- (void)refreshVideoOptions:(NSPopUpButton *)popup
+                   variable:(const char *)variable
+                     output:(vout_thread_t *)vout
+                     custom:(BOOL)custom
+{
+    VLCMainMenu * const menu = VLCMain.sharedInstance.mainMenu;
+    NSArray<NSMenuItem *> * const options = vout != NULL ? [menu choicesForVideoOutput:vout variable:variable] : nil;
+    char * const value = vout != NULL && custom ? var_GetNonEmptyString(vout, variable) : NULL;
+    NSString * const title = value != NULL ? toNSStr(value) : nil;
+    free(value);
+    [self refreshOptions:options popUp:popup currentTitle:title custom:custom];
+}
+
+- (void)refresh
+{
+    VLCMainMenu * const menu = VLCMain.sharedInstance.mainMenu;
+    vout_thread_t * const vout = [self videoOutput];
+    const BOOL active = self.playerController.currentMedia != nil && self.playerController.activeVideoPlayback;
+    vout_thread_t * const activeVout = active ? vout : NULL;
+    const BOOL enabled = activeVout != NULL;
+
+    [self refreshVideoTracksWithVideo:enabled];
+    _windowSize.enabled = enabled;
+    _lockAspectRatio.enabled = enabled;
+    _lockAspectRatio.state = self.playerController.aspectRatioIsLocked ? NSControlStateValueOn : NSControlStateValueOff;
+    _snapshot.enabled = enabled;
+
+    [self refreshVideoOptions:_aspectRatio variable:"aspect-ratio" output:activeVout custom:YES];
+    [self refreshVideoOptions:_crop variable:"crop" output:activeVout custom:YES];
+    [self refreshVideoOptions:_deinterlace variable:"deinterlace" output:activeVout custom:NO];
+    [self refreshVideoOptions:_deinterlaceMode variable:"deinterlace-mode" output:activeVout custom:NO];
+    [self refreshOptions:enabled ? menu.postprocessingMenu.itemArray : nil
+                   popUp:_postProcessing
+            currentTitle:nil
+                  custom:NO];
+    [self refreshOptions:enabled && self.canChooseFullscreenDisplay ? [menu fullscreenDisplayChoices] : nil
+                   popUp:_fullscreenDisplay
+            currentTitle:nil
+                  custom:NO];
+    [self updateAdvancedRows];
+    if (vout != NULL) {
+        vout_Release(vout);
+    }
+}
+
+- (void)selectTrack:(NSPopUpButton *)sender
+{
+    VLCTrackMetaData * const track = sender.selectedItem.representedObject;
+    if (track != nil) {
+        [self.playerController selectTrack:track exclusively:YES];
+    } else {
+        [self.playerController unselectTracksFromCategory:VIDEO_ES];
+    }
+}
+
+- (void)resizeWindow:(NSSegmentedControl *)sender
+{
+    const NSInteger segment = sender.selectedSegment;
+    NSWindow * const window = self.anchor.window;
+    if (window == nil || segment < 0 || segment > WindowSizeFitSegment) {
+        return;
+    }
+
+    [self.popover close];
+    if (segment == WindowSizeFitSegment) {
+        [window performZoom:sender];
+        return;
+    }
+
+    vout_thread_t * const vout = [self videoOutput];
+    if (vout != NULL) {
+        var_SetFloat(vout, "zoom", WindowSizeScales[segment]);
+        vout_Release(vout);
+    }
+}
+
+- (void)lockAspectRatio:(NSButton *)sender
+{
+    self.playerController.aspectRatioIsLocked = sender.state == NSControlStateValueOn;
+}
+
+- (void)selectOption:(NSPopUpButton *)sender
+{
+    NSMenuItem * const option = sender.selectedItem.representedObject;
+    if (option.action != NULL) {
+        [NSApp sendAction:option.action to:option.target from:option];
+    }
+}
+
+- (void)selectGeometry:(NSPopUpButton *)sender
+{
+    NSMenuItem * const choice = sender.selectedItem;
+    if (choice.representedObject != nil) {
+        [self selectOption:sender];
+        return;
+    }
+    NSWindow * const window = self.anchor.window;
+    if (choice == nil || choice.hidden || window == nil) {
+        return;
+    }
+    [self.popover close];
+    [VLCMain.sharedInstance.mainMenu showCustomVideoGeometryForVariable:sender == _aspectRatio ? "aspect-ratio" : "crop"
+                                                               inWindow:window];
+}
+
+- (void)takeSnapshot:(NSButton *)sender
+{
+    [self.popover close];
+    [self.playerController takeSnapshot];
 }
 
 @end

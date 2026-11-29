@@ -39,4 +39,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface VLCSubtitlesPopoverController : VLCPlaybackSettingsPopoverController
 @end
 
+@interface VLCVideoPopoverController : VLCPlaybackSettingsPopoverController
+@end
+
 NS_ASSUME_NONNULL_END
