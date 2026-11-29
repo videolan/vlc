@@ -21,7 +21,7 @@
  *****************************************************************************/
 
 #import "VLCMainVideoViewControlsBar.h"
-#import "VLCAudioPopoverController.h"
+#import "VLCPlaybackSettingsPopoverController.h"
 
 #import "extensions/NSString+Helpers.h"
 
@@ -45,7 +45,7 @@
 {
     VLCPlayQueueController *_playQueueController;
     VLCPlayerController *_playerController;
-    NSPopover *_audioPopover;
+    NSPopover *_playbackSettingsPopover;
 }
 
 @property (readonly) NSImageSymbolConfiguration *mainButtonsSymbolConfig API_AVAILABLE(macos(26.0));
@@ -288,37 +288,46 @@
 
 - (IBAction)openSubtitlesMenu:(id)sender
 {
-    NSMenu * const menu = VLCMain.sharedInstance.mainMenu.subtitlesMenu;
-    [menu popUpMenuPositioningItem:nil
-                        atLocation:_subtitlesButton.frame.origin
-                            inView:((NSView *)sender).superview];
+    [self togglePlaybackSettingsForButton:self.subtitlesButton controllerClass:VLCSubtitlesPopoverController.class];
 }
 
 - (IBAction)openAudioMenu:(id)sender
 {
-    if (_audioPopover.shown) {
-        [_audioPopover performClose:sender];
-        return;
-    }
-    NSButton * const button = self.audioButton;
+    [self togglePlaybackSettingsForButton:self.audioButton controllerClass:VLCAudioPopoverController.class];
+}
+
+- (void)togglePlaybackSettingsForButton:(NSButton *)button controllerClass:(Class)controllerClass
+{
     if (button.window == nil) {
         return;
     }
 
-    if (_audioPopover == nil) {
-        _audioPopover = [[NSPopover alloc] init];
-        _audioPopover.behavior = NSPopoverBehaviorTransient;
-        _audioPopover.contentViewController =
-            [[VLCAudioPopoverController alloc] initWithPlayerController:_playerController];
+    const BOOL sameSettings = [_playbackSettingsPopover.contentViewController isKindOfClass:controllerClass];
+    if (_playbackSettingsPopover.shown) {
+        if (!sameSettings) {
+            _playbackSettingsPopover.animates = NO;
+        }
+        [_playbackSettingsPopover close];
+        if (sameSettings) {
+            return;
+        }
     }
-    _audioPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
-    VLCAudioPopoverController * const controller = (VLCAudioPopoverController *)_audioPopover.contentViewController;
-    [controller showPopover:_audioPopover relativeToView:button];
+
+    if (!sameSettings) {
+        _playbackSettingsPopover = [[NSPopover alloc] init];
+        _playbackSettingsPopover.behavior = NSPopoverBehaviorTransient;
+        _playbackSettingsPopover.contentViewController =
+            [[controllerClass alloc] initWithPlayerController:_playerController];
+    }
+    _playbackSettingsPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+    VLCPlaybackSettingsPopoverController * const controller =
+        (VLCPlaybackSettingsPopoverController *)_playbackSettingsPopover.contentViewController;
+    [controller showPopover:_playbackSettingsPopover relativeToView:button];
 }
 
-- (BOOL)audioPopoverShown
+- (BOOL)playbackSettingsPopoverShown
 {
-    return _audioPopover.shown;
+    return _playbackSettingsPopover.shown;
 }
 
 - (IBAction)openVideoMenu:(id)sender

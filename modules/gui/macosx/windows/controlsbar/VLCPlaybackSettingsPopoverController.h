@@ -1,5 +1,5 @@
 /*****************************************************************************
- * VLCAudioPopoverController.h: MacOS X interface module
+ * VLCPlaybackSettingsPopoverController.h: MacOS X interface module
  *****************************************************************************
  * Copyright (C) 2026 VLC authors and VideoLAN
  *
@@ -26,11 +26,17 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface VLCAudioPopoverController : NSViewController
+@interface VLCPlaybackSettingsPopoverController : NSViewController
 
 - (instancetype)initWithPlayerController:(VLCPlayerController *)playerController;
 - (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor;
 
+@end
+
+@interface VLCAudioPopoverController : VLCPlaybackSettingsPopoverController
+@end
+
+@interface VLCSubtitlesPopoverController : VLCPlaybackSettingsPopoverController
 @end
 
 NS_ASSUME_NONNULL_END

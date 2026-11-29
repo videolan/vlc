@@ -443,7 +443,7 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
 - (void)shouldHideControls:(id)sender
 {
-    if (self.controlsBar.audioPopoverShown) {
+    if (self.controlsBar.playbackSettingsPopoverShown) {
         [self stopAutohideTimer];
         [self startAutohideTimer];
         return;
