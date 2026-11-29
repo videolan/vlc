@@ -62,6 +62,8 @@
 #import "windows/convertandsave/VLCConvertAndSaveWindowController.h"
 #import "windows/logging/VLCLogWindowController.h"
 #import "windows/addons/VLCAddonsWindowController.h"
+#import "windows/video/VLCMainVideoViewController.h"
+#import "windows/video/VLCVideoWindowCommon.h"
 #import "windows/video/VLCVoutView.h"
 #import "windows/video/VLCVideoOutputProvider.h"
 
@@ -818,6 +820,12 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     vout_Release(p_vout);
 
     [self refreshVoutDeviceMenu:nil];
+}
+
+- (NSArray<NSMenuItem *> *)fullscreenDisplayChoices
+{
+    [self refreshVoutDeviceMenu:nil];
+    return self.screenMenu.itemArray;
 }
 
 - (void)refreshVoutDeviceMenu:(NSNotification *)notification
@@ -1785,7 +1793,8 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                     target:p_object
                 objectType:objectType
                        var:psz_variable
-                  selector:pf_callback];
+                  selector:pf_callback
+          showCommandState:NO];
 
         free(text);
         return;
@@ -1826,12 +1835,30 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     free(text);
 }
 
+- (NSArray<NSMenuItem *> *)choicesForVideoOutput:(vout_thread_t *)vout variable:(const char *)variable
+{
+    NSMenu * const menu = [[NSMenu alloc] initWithTitle:@""];
+    NSMenuItem * const parent = [[NSMenuItem alloc] init];
+    [self setupVarMenu:menu
+           forMenuItem:parent
+                target:VLC_OBJECT(vout)
+            objectType:VLCObjectTypeVout
+                   var:variable
+              selector:@selector(toggleVar:)
+      showCommandState:YES];
+
+    NSArray<NSMenuItem *> * const items = menu.itemArray;
+    [menu removeAllItems];
+    return items;
+}
+
 - (void)setupVarMenu:(NSMenu *)menu
          forMenuItem:(NSMenuItem *)parent
               target:(vlc_object_t *)p_object
           objectType:(VLCObjectType)objectType
                  var:(const char *)psz_variable
             selector:(SEL)pf_callback
+    showCommandState:(BOOL)showCommandState
 {
     vlc_value_t val;
     vlc_value_t *val_list;
@@ -1897,6 +1924,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     /* make (un)sensitive */
     [parent setEnabled:(count > 1)];
 
+    const BOOL markCurrentValue = showCommandState || !(i_type & VLC_VAR_ISCOMMAND);
     for (i = 0; i < count; i++) {
         NSMenuItem *lmi;
         NSString *title = @"";
@@ -1916,7 +1944,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                 [lmi setRepresentedObject:data];
                 [lmi setTarget:self];
 
-                if (!strcmp(val.psz_string, val_list[i].psz_string) && !(i_type & VLC_VAR_ISCOMMAND))
+                if (!strcmp(val.psz_string, val_list[i].psz_string) && markCurrentValue)
                     [lmi setState:NSControlStateValueOn];
 
                 free(text_list[i]);
@@ -1937,7 +1965,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
                 [lmi setRepresentedObject:data];
                 [lmi setTarget:self];
 
-                if (val_list[i].i_int == val.i_int && !(i_type & VLC_VAR_ISCOMMAND))
+                if (val_list[i].i_int == val.i_int && markCurrentValue)
                     [lmi setState:NSControlStateValueOn];
 
                 free(text_list[i]);
@@ -1997,34 +2025,68 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     [submenu addItem:customizationItem];
 }
 
-- (void)performCustomCropOrAspectRatioActionWithVariable:(const char *)variable andl10nString:(NSString *)l10nString
+- (void)performCustomCropOrAspectRatioActionWithVariable:(const char *)variable inWindow:(NSWindow *)window
 {
+    NSWindow * const sheetWindow = window ?: NSApp.mainWindow;
+    if (sheetWindow == nil)
+        return;
+
+    const BOOL isAspectRatio = strcmp(variable, "aspect-ratio") == 0;
+    if (!isAspectRatio && strcmp(variable, "crop") != 0)
+        return;
+
+    __weak VLCVoutView *anchorView = nil;
+    if (window != nil) {
+        for (VLCVideoWindowCommon *videoWindow in VLCMain.sharedInstance.voutProvider.voutWindows.allValues) {
+            VLCVoutView * const view = videoWindow.videoViewController.voutView;
+            if (view.window == window) {
+                anchorView = view;
+                break;
+            }
+        }
+        if (anchorView == nil)
+            return;
+    }
+
     if (!_customARController) {
         _customARController = [[VLCCustomCropArWindowController alloc] init];
     }
-    _customARController.title = l10nString;
-    [_customARController runModalForWindow:[NSApp mainWindow]
-                         completionHandler:^(NSInteger returnCode, NSString * _Nonnull geometry) {
-                             if (returnCode != NSModalResponseOK) {
-                                 return;
-                             }
+    NSString * const title = isAspectRatio ? _NS("Aspect Ratio") : _NS("Crop");
+    _customARController.title = title;
+    _customARController.titleLabel.stringValue = title;
 
-                             vout_thread_t *p_vout = [self->_playerController videoOutputThreadForKeyWindow];
-                             if (p_vout) {
-                                 var_SetString(p_vout, variable, [geometry UTF8String]);
-                                 vout_Release(p_vout);
-                             }
-                         }];
+    const BOOL useAnchor = window != nil;
+    const char * const geometryVariable = isAspectRatio ? "aspect-ratio" : "crop";
+    VLCPlayerController * const playerController = _playerController;
+    [_customARController runModalForWindow:sheetWindow
+                         completionHandler:^(NSInteger returnCode, NSString *geometry) {
+        if (returnCode != NSModalResponseOK) {
+            return;
+        }
+
+        vout_thread_t * const vout = useAnchor ? anchorView.voutThread : playerController.videoOutputThreadForKeyWindow;
+        if (vout != NULL) {
+            var_SetString(vout, geometryVariable, geometry.UTF8String);
+            vout_Release(vout);
+        }
+    }];
+}
+
+- (void)showCustomVideoGeometryForVariable:(const char *)variable inWindow:(NSWindow *)window
+{
+    if (window != nil) {
+        [self performCustomCropOrAspectRatioActionWithVariable:variable inWindow:window];
+    }
 }
 
 - (void)performCustomAspectRatio:(id)sender
 {
-    [self performCustomCropOrAspectRatioActionWithVariable:"aspect-ratio" andl10nString:_NS("Aspect Ratio")];
+    [self performCustomCropOrAspectRatioActionWithVariable:"aspect-ratio" inWindow:nil];
 }
 
 - (void)performCustomCrop:(id)sender
 {
-    [self performCustomCropOrAspectRatioActionWithVariable:"crop" andl10nString:_NS("Crop")];
+    [self performCustomCropOrAspectRatioActionWithVariable:"crop" inWindow:nil];
 }
 
 #pragma mark - menu delegation

@@ -274,6 +274,10 @@
 - (IBAction)floatOnTop:(id)sender;
 - (IBAction)createVideoSnapshot:(id)sender;
 
+- (NSArray<NSMenuItem *> *)choicesForVideoOutput:(vout_thread_t *)vout variable:(const char *)variable;
+- (NSArray<NSMenuItem *> *)fullscreenDisplayChoices;
+- (void)showCustomVideoGeometryForVariable:(const char *)variable inWindow:(NSWindow *)window;
+
 - (IBAction)addSubtitleFile:(id)sender;
 - (IBAction)subtitleSize:(id)sender;
 - (IBAction)switchSubtitleBackgroundOpacity:(id)sender;
