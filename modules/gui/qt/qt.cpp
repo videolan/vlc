@@ -1418,6 +1418,15 @@ static void *Thread( void *obj )
     QString s_style = getSettings()->value( QTSTYLE_KEY, "" ).toString();
     if( s_style.compare("") != 0 )
     {
+#ifdef _WIN32
+        if( QOperatingSystemVersion::current() < QOperatingSystemVersion::Windows10 &&
+            s_style == QLatin1String("windows11") )
+        {
+            // Windows 11 style is broken on Windows < 10:
+            getSettings()->remove( QTSTYLE_KEY );
+        }
+        else
+#endif
         if ( !QApplication::setStyle( s_style ) )
         {
             // With VLC 3.0 we provide the Fusion style, but not with VLC 4.0.
