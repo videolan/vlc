@@ -1,0 +1,30 @@
+From 3e795019bce3ae68637e85dfc166d6e60342db3b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Mon, 30 Nov 2026 15:18:21 +0100
+Subject: [PATCH] [hvf] Add tvOS, watchOS, and visionOS to availability check.
+
+---
+ src/hvf/hvfobjs.h | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/hvf/hvfobjs.h b/src/hvf/hvfobjs.h
+index ae9c905..89177a5 100644
+--- a/src/hvf/hvfobjs.h
++++ b/src/hvf/hvfobjs.h
+@@ -92,7 +92,12 @@ FT_BEGIN_HEADER
+   /* BEWARE: Only use this as `if ( HVS_IS_AVAILABLE ) ...`   */
+   /*         Any deviation from this form (also including     */
+   /*         negation) causes `clang` to emit a warning.      */
+-#define HVF_IS_AVAILABLE  __builtin_available( macOS 15.4, iOS 18.4, * )
++#define HVF_IS_AVAILABLE  __builtin_available( macOS 15.4,   \
++                                               iOS 18.4,     \
++                                               tvOS 18.4,    \
++                                               watchOS 11.4, \
++                                               visionOS 2.4, \
++                                               * )
+ 
+ #else
+ 
+-- 
+2.54.0 (Apple Git-157)
+

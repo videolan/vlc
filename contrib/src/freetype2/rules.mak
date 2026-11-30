@@ -1,6 +1,6 @@
 # freetype2
 
-FREETYPE2_VERSION := 2.14.3
+FREETYPE2_VERSION := 2.15.0
 FREETYPE2_URL := $(SF)/freetype/freetype2/$(FREETYPE2_VERSION)/freetype-$(FREETYPE2_VERSION).tar.xz
 
 PKGS += freetype2
@@ -21,6 +21,7 @@ $(TARBALLS)/freetype-$(FREETYPE2_VERSION).tar.xz:
 
 freetype: freetype-$(FREETYPE2_VERSION).tar.xz .sum-freetype2
 	$(UNPACK)
+	$(APPLY) $(SRC)/freetype2/0001-hvf-Add-tvOS-watchOS-and-visionOS-to-availability-ch.patch
 	# detect UWP builds using winapifamily
 	sed -i.orig 's,#ifdef _WINRT_DLL,#if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP),' $(UNPACK_DIR)/builds/windows/ftsystem.c
 	$(MOVE)
