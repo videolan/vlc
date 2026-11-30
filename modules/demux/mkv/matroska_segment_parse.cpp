@@ -2193,6 +2193,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
         }
         S_CASE("S_DVBSUB")
         {
+            ONLY_FMT(SPU);
             vars.p_fmt->i_codec = VLC_CODEC_DVBS;
 
             if( vars.p_tk->i_extra_data < 4 )
