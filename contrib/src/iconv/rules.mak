@@ -1,5 +1,5 @@
 # libiconv
-LIBICONV_VERSION := 1.18
+LIBICONV_VERSION := 1.19.1
 LIBICONV_URL := $(GNU)/libiconv/libiconv-$(LIBICONV_VERSION).tar.gz
 
 PKGS += iconv
