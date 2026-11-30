@@ -105,23 +105,6 @@ static const uint8_t ppi_reorder[1+FLAC__MAX_CHANNELS][FLAC__MAX_CHANNELS] =
     { 0, 1, 6, 7, 4, 5, 2, 3 },
 };
 
-/* Flac uses same order as waveformatex */
-#define MAPPED_WFX_CHANNELS 9
-
-static const uint32_t wfx_chans_order[MAPPED_WFX_CHANNELS + 1] =
-{
-    AOUT_CHAN_LEFT,
-    AOUT_CHAN_RIGHT,
-    AOUT_CHAN_CENTER,
-    AOUT_CHAN_LFE,
-    AOUT_CHAN_REARLEFT,
-    AOUT_CHAN_REARRIGHT,
-    AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_MIDDLELEFT,
-    AOUT_CHAN_MIDDLERIGHT,
-    0
-};
-
 /*****************************************************************************
  * Local prototypes
  *****************************************************************************/
@@ -346,7 +329,7 @@ static void DecoderMetadataCallback( const FLAC__StreamDecoder *decoder,
 
                         /* Compute the remapping */
                         uint8_t neworder[AOUT_CHAN_MAX] = {0};
-                        aout_CheckChannelReorder( wfx_chans_order, NULL,
+                        aout_CheckChannelReorder( pi_channels_aout, NULL,
                                                   i_vlcmask, neworder );
 
                         /* /!\ Invert our source/dest reordering,
