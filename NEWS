@@ -1,6 +1,15 @@
 Changes between 3.0.24 and 3.0.25:
 ----------------------------------
 
+Contrib:
+ * Update libarchive to 3.8.11
+ * Update dav1d to 1.5.5
+ * Update mpg123 to 1.33.7
+ * Update nfs to 8.0.1
+ * Update png to 1.6.59
+ * Update theora to 1.2.0
+ * Update zlib to 1.4
+
 Changes between 3.0.23 and 3.0.24:
 ----------------------------------
 
