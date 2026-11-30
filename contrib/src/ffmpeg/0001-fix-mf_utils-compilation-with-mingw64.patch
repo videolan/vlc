@@ -1,7 +1,7 @@
-From 6dfde9e33970ea1a819e824e7b5f7404382c066b Mon Sep 17 00:00:00 2001
+From 1b379ca946e39d2d6577266e38227703dc4c9aa9 Mon Sep 17 00:00:00 2001
 From: Steve Lhomme <robux4@ycbcr.xyz>
 Date: Mon, 31 May 2021 13:36:39 +0200
-Subject: [PATCH 08/10] fix MediaFoundation compilation if WINVER was forced by
+Subject: [PATCH 6/8] fix MediaFoundation compilation if WINVER was forced by
  the user
 
 In mingw64 and Windows Kits the MF_MT_VIDEO_ROTATION is defined if WINVER is at
@@ -27,7 +27,7 @@ index ff44130ca9..d362cb0f72 100644
  
  #include "mf_utils.h"
 diff --git a/libavcodec/mfenc.c b/libavcodec/mfenc.c
-index 30531fe3e8..0283198d67 100644
+index 27476bda6b..c43c3ede91 100644
 --- a/libavcodec/mfenc.c
 +++ b/libavcodec/mfenc.c
 @@ -19,7 +19,9 @@
@@ -41,5 +41,5 @@ index 30531fe3e8..0283198d67 100644
  
  #include "encode.h"
 -- 
-2.45.1.windows.1
+2.52.0.windows.1
 

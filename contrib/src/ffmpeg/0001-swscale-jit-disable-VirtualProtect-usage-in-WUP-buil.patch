@@ -1,0 +1,36 @@
+From 5113617615e6f16966b580a938d9975d7b8a098b Mon Sep 17 00:00:00 2001
+From: Steve Lhomme <robux4@ycbcr.xyz>
+Date: Tue, 1 Dec 2026 13:05:55 +0100
+Subject: [PATCH] swscale/jit: disable VirtualProtect usage in WUP builds
+
+VirtualProtect() is available and calls VirtualProtectFromApp().
+But VirtualProtectFromApp() restricts the usage of PAGE_EXECUTE_READ
+to apps with the codeGeneration capability [^1].
+
+[^1]: https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualprotectfromapp#parameters
+---
+ libswscale/jit.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/libswscale/jit.c b/libswscale/jit.c
+index 3a6ef6138a..cbc1f06850 100644
+--- a/libswscale/jit.c
++++ b/libswscale/jit.c
+@@ -35,6 +35,14 @@
+ 
+ #include "jit.h"
+ 
++#ifdef _WIN32
++#   include <winapifamily.h>
++#   if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
++#       undef HAVE_VIRTUALALLOC // requires codeGeneration capability
++#       define HAVE_VIRTUALALLOC 0
++#   endif
++#endif
++
+ #if HAVE_MMAP && HAVE_MPROTECT && defined(MAP_ANONYMOUS)
+ 
+ void *ff_sws_jit_alloc(size_t size)
+-- 
+2.52.0.windows.1
+

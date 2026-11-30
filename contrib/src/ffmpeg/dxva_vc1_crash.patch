@@ -1,7 +1,7 @@
-From 6bca9ec4f826cab7ed941dd34535fc251f253659 Mon Sep 17 00:00:00 2001
+From 72f0d0e29ba228a25f24dfb3a5b49a8877bdd0ca Mon Sep 17 00:00:00 2001
 From: Steve Lhomme <robux4@ycbcr.xyz>
 Date: Tue, 23 Jan 2018 13:01:22 +0100
-Subject: [PATCH 01/10] fix crash on bogus frame reference in MPEG-2 with DXVA
+Subject: [PATCH 1/8] fix crash on bogus frame reference in MPEG-2 with DXVA
 
 It was added for VC-1 in fe6037fd04db8837dcdb9013f9c4ad4e7eb0592e but not in MPEG-2.
 ---
@@ -27,5 +27,5 @@ index 7955bcdea2..e559c4a97d 100644
      else
          pp->wBackwardRefPictureIndex = 0xffff;
 -- 
-2.45.1.windows.1
+2.52.0.windows.1
 
