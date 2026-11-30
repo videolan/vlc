@@ -1,6 +1,17 @@
---- libiconv-1.16/Makefile.in.orig	2019-01-27 23:07:13.000000000 +0100
-+++ libiconv-1.16/Makefile.in	2022-02-20 16:44:11.883655999 +0100
-@@ -32,10 +32,6 @@
+From f80cc58c851bf5b3e3700f145cd13ff7ef3566d3 Mon Sep 17 00:00:00 2001
+From: Steve Lhomme <robux4@ycbcr.xyz>
+Date: Sat, 30 Jan 2016 09:26:32 +0100
+Subject: [PATCH] disable building some iconv binaries
+
+---
+ Makefile.in | 41 -----------------------------------------
+ 1 file changed, 41 deletions(-)
+
+diff --git a/Makefile.in b/Makefile.in
+index 32d9f07..2cdba26 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -33,11 +33,6 @@ SHELL = @SHELL@
  all : lib/localcharset.h force
  	cd lib && $(MAKE) all
  	cd srclib && $(MAKE) all
@@ -8,10 +19,11 @@
 -	cd po && $(MAKE) all
 -	cd man && $(MAKE) all
 -	if test -d tests; then cd tests && $(MAKE) all; fi
+-	cd install-tests && $(MAKE) all
  
  lib/localcharset.h :
  	builddir="`pwd`"; cd libcharset && $(MAKE) all && $(MAKE) install-lib libdir="$$builddir/lib" includedir="$$builddir/lib"
-@@ -50,58 +46,34 @@
+@@ -52,58 +47,34 @@ install-lib : all force
  install : lib/localcharset.h force
  	cd libcharset && $(MAKE) install prefix='$(prefix)' exec_prefix='$(exec_prefix)' libdir='$(libdir)'
  	cd lib && $(MAKE) install prefix='$(prefix)' exec_prefix='$(exec_prefix)' libdir='$(libdir)'
@@ -68,9 +80,9 @@
 -	cd po && $(MAKE) mostlyclean
 -	cd man && $(MAKE) mostlyclean
  	if test -d tests; then cd tests && $(MAKE) mostlyclean; fi
+ 	cd install-tests && $(MAKE) mostlyclean
  	rm -rf bin
- 
-@@ -109,10 +81,6 @@
+@@ -112,10 +83,6 @@ clean : force
  	cd libcharset && $(MAKE) clean
  	$(RM) lib/libcharset.* lib/localcharset.h
  	cd lib && $(MAKE) clean
@@ -79,9 +91,9 @@
 -	cd po && $(MAKE) clean
 -	cd man && $(MAKE) clean
  	if test -d tests; then cd tests && $(MAKE) clean; fi
+ 	cd install-tests && $(MAKE) clean
  	rm -rf bin
- 
-@@ -120,10 +88,6 @@
+@@ -124,10 +91,6 @@ distclean : force
  	cd libcharset && if test -f Makefile; then $(MAKE) distclean; fi
  	$(RM) lib/libcharset.* lib/localcharset.h
  	cd lib && if test -f Makefile; then $(MAKE) distclean; fi
@@ -90,9 +102,9 @@
 -	cd po && if test -f Makefile; then $(MAKE) distclean; fi
 -	cd man && if test -f Makefile; then $(MAKE) distclean; fi
  	if test -d tests; then cd tests && if test -f Makefile; then $(MAKE) distclean; fi; fi
+ 	cd install-tests && if test -f Makefile; then $(MAKE) distclean; fi
  	$(RM) config.status config.log config.cache Makefile libtool
- 	$(RM) config.h stamp-h1 lib/stamp-h2
-@@ -134,10 +98,6 @@
+@@ -139,10 +102,6 @@ maintainer-clean : force
  	cd libcharset && if test -f Makefile; then $(MAKE) maintainer-clean; fi
  	$(RM) lib/libcharset.* lib/localcharset.h
  	cd lib && if test -f Makefile; then $(MAKE) maintainer-clean; fi
@@ -101,5 +113,8 @@
 -	cd po && if test -f Makefile; then $(MAKE) maintainer-clean; fi
 -	cd man && if test -f Makefile; then $(MAKE) maintainer-clean; fi
  	if test -d tests; then cd tests && if test -f Makefile; then $(MAKE) maintainer-clean; fi; fi
+ 	cd install-tests && if test -f Makefile; then $(MAKE) maintainer-clean; fi
  	$(RM) config.status config.log config.cache Makefile libtool
- 	$(RM) config.h stamp-h1 lib/stamp-h2
+-- 
+2.52.0.windows.1
+
