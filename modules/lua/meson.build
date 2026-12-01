@@ -108,7 +108,6 @@ if lua_dep.found() and get_option('lua').allowed()
     '../../share/lua/playlist/katsomo.lua',
     '../../share/lua/playlist/koreus.lua',
     '../../share/lua/playlist/lelombrik.lua',
-    '../../share/lua/playlist/mpora.lua',
     '../../share/lua/playlist/newgrounds.lua',
     '../../share/lua/playlist/pinkbike.lua',
     '../../share/lua/playlist/rockbox_fm_presets.lua',

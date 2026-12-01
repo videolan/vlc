@@ -32,7 +32,6 @@ LUA_MODULES = \
 	lua/playlist/katsomo.lua \
 	lua/playlist/koreus.lua \
 	lua/playlist/lelombrik.lua \
-	lua/playlist/mpora.lua \
 	lua/playlist/newgrounds.lua \
 	lua/playlist/pinkbike.lua \
 	lua/playlist/rockbox_fm_presets.lua \
