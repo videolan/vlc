@@ -1753,6 +1753,7 @@ $(QML_TYPES): $(QT_METATYPES)
 	fi; \
 	foreign=; \
 	for f in $^ $(QT_METATYPES_DIR)/*.json; do \
+	    [ "$$f" = "$(@D)/metatypes.moc.json" ] && continue; \
 	    [ -f "$$f" ] || continue; \
 	    foreign="$${foreign:+$$foreign,}$$f"; \
 	done; \
