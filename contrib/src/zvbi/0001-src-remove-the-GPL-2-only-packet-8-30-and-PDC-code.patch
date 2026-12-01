@@ -1,0 +1,87 @@
+From 8449e878b5fb9cc87d5ce1f34283d169eab85583 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Tue, 1 Dec 2026 10:43:59 +0100
+Subject: [PATCH] src: remove the GPL-2-only packet 8/30 and PDC code
+
+---
+ src/Makefile.am |  3 +--
+ src/packet.c    | 41 -----------------------------------------
+ 2 files changed, 1 insertion(+), 43 deletions(-)
+
+diff --git a/src/Makefile.am b/src/Makefile.am
+index 738bd38..ddfb009 100644
+--- a/src/Makefile.am
++++ b/src/Makefile.am
+@@ -98,9 +98,8 @@ libzvbi_la_SOURCES = \
+ 	misc.c misc.h \
+ 	network.h \
+ 	packet.c teletext.c teletext_decoder.h vt.h \
+-	packet-830.c packet-830.h \
+ 	page_table.c page_table.h \
+-	pdc.c pdc.h \
++	pdc.h \
+ 	pfc_demux.c pfc_demux.h \
+ 	proxy-client.c proxy-client.h \
+ 	raw_decoder.c raw_decoder.h \
+diff --git a/src/packet.c b/src/packet.c
+index 603927a..9ec1b86 100644
+--- a/src/packet.c
++++ b/src/packet.c
+@@ -44,7 +44,6 @@
+ #include "vps.h"
+ #include "vbi.h"
+ #include "cache-priv.h"
+-#include "packet-830.h"
+ 
+ #ifndef FPC
+ #  define FPC 0
+@@ -2140,46 +2139,6 @@ parse_8_30(vbi_decoder *vbi, uint8_t *buffer, int packet)
+ 			return FALSE;
+ 	}
+ 
+-	if (designation < 2) {
+-		/* 8/30 format 1 */
+-
+-		if (vbi->event_mask & VBI_EVENT_LOCAL_TIME) {
+-			vbi_local_time lt;
+-			vbi_event e;
+-
+-			CLEAR (e);
+-
+-			if (!vbi_decode_teletext_8301_local_time
+-			    (&lt.time, &lt.seconds_east, buffer))
+-				return FALSE;
+-
+-			lt.seconds_east_valid = TRUE;
+-			lt.dst_state = VBI_DST_INCLUDED;
+-
+-			e.type = VBI_EVENT_LOCAL_TIME;
+-			e.ev.local_time	= &lt;
+-
+-			vbi_send_event (vbi, &e);
+-		}
+-	} else {
+-		/* 8/30 format 2 */
+-
+-		if (vbi->event_mask & VBI_EVENT_PROG_ID) {
+-			vbi_program_id pid;
+-			vbi_event e;
+-			
+-			if (!vbi_decode_teletext_8302_pdc (&pid, buffer))
+-				return FALSE;
+-
+-			CLEAR (e);
+-
+-			e.type = VBI_EVENT_PROG_ID;
+-			e.ev.prog_id = &pid;
+-
+-			vbi_send_event (vbi, &e);
+-		}
+-	}
+-
+ 	return TRUE;
+ }
+ 
+-- 
+2.54.0 (Apple Git-157)
+

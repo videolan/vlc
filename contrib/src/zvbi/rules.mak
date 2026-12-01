@@ -26,7 +26,7 @@ endif
 	$(APPLY) $(SRC)/zvbi/0001-configure-hardcode-liconv-instead-of-the-full-path.patch
 	# check for pthread_create in pthreads as well
 	$(APPLY) $(SRC)/zvbi/0009-fix-Android-usage-of-pthread.patch
-	$(APPLY) $(SRC)/zvbi/0001-fix-Windows-API-calls-when-UNICODE-is-defined.patch
+	$(APPLY) $(SRC)/zvbi/0001-src-remove-the-GPL-2-only-packet-8-30-and-PDC-code.patch
 	# downgrade gettext requirement to build on older platforms 0.21 is too recent
 	sed -i.orig 's,AM_GNU_GETTEXT_VERSION(\[0.21\]),AM_GNU_GETTEXT_VERSION(\[0.19\]),' $(UNPACK_DIR)/configure.ac
 	# disable malloc rewriting to non-existent rpl_malloc
