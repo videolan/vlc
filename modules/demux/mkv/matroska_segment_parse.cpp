@@ -1123,7 +1123,17 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         }
     };
 
-    MetaDataHandlers::Dispatcher().iterate ( m->begin(), m->end(), &metadata_payload );
+    auto & dispatcher = MetaDataHandlers::Dispatcher();
+    try {
+        dispatcher.iterate ( m->begin(), m->end(), &metadata_payload );
+    }
+    catch (std::exception const& e)
+    {
+        msg_Err( &sys.demuxer, "Error when processing track data: %s",
+            e.what () );
+        delete p_track;
+        return;
+    }
 
     if( p_track->i_number == 0 )
     {
