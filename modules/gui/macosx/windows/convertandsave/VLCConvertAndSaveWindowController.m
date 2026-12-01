@@ -445,6 +445,18 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
     [saveFilePanel setCanCreateDirectories: YES];
     NSString *extension = [self suggestedFileExtensionForCurrentProfile];
     [saveFilePanel setAllowedFileTypes:extension ? @[extension] : nil];
+    
+    // Suggest the original filename for the output file
+    NSURL *inputURL = [NSURL URLWithString:self.MRL];
+    if (inputURL.isFileURL) {
+        NSString *name = [[inputURL lastPathComponent] stringByDeletingPathExtension];
+        if (name.length > 0) {
+            if (extension)
+                name = [name stringByAppendingPathExtension:extension];
+            [saveFilePanel setNameFieldStringValue:name];
+        }
+    }
+    
     [saveFilePanel beginSheetModalForWindow:self.window completionHandler:^(NSInteger returnCode) {
         if (returnCode == NSModalResponseOK) {
             [self setOutputDestination:[[saveFilePanel URL] path]];
