@@ -1614,7 +1614,7 @@ QML_RULES_DEPS = $(libqt_plugin_la_QML_MODULES:=/qml.deps)
 QML_QMLTYPES_DEP =
 if HAVE_QMLTYPEREGISTRAR
 if HAVE_QMLCACHEGEN
-QML_QMLTYPES_DEP = $(@D)/plugins.qmltypes
+QML_QMLTYPES_DEP += $(@D)/plugins.qmltypes
 endif
 endif
 
