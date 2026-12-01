@@ -87,7 +87,29 @@ function createElementLi(name, type, dir, ext) {
     else if( $.inArray(ext, playlist_types) != -1 )
         // TODO: Playlist-48.png
         icon = "Other-48.png";
-    var open = type == "dir" ? "opendir='" + dir + "'" : (type == "file" ? "openfile='" + dir + "'" : "opendev='" + dir + "'");
-    var str = "<li class='system_icon ui-widget-content' " + open + " ><img src='images/" + icon + "' width='48px' height='48px' title='" + name + "' alt='" + name + "' style='border: none;background:none;'/><div style='font-size:10px;border:none;background:none;'>" + name + "</div></li>";
-    return str;
+
+    var openAttr =
+        (type === "dir") ? 'opendir' :
+        (type === "file") ? 'openfile' : 'opendev';
+
+    var $li = $('<li></li>', {
+        'class': 'system_icon ui-widget-content',
+    });
+    $li.attr(openAttr, dir);
+
+    $('<img />', {
+        src: 'images/' + icon,
+        title: name,
+        alt: name,
+        style: 'border: none;background:none;',
+        width: '48px',
+        height: '48px',
+    }).appendTo($li);
+
+    $('<div></div>', {
+        'text': name,
+        'style': 'font-size:10px;border:none;background:none;',
+    }).appendTo($li);
+
+    return $li;
 }
