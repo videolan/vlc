@@ -42,6 +42,12 @@ case $1 in
         # check if gitlab-ci.yml changed as it may influence the nightly build
         VLC_CONTRIB_REBUILD_PATHS+=( "extras/ci/gitlab-ci.yml" "extras/package/win32/NSIS" "extras/package/win32/msi" "contrib/src/wix" "contrib/src/wixlzx" )
         ;;
+    macos-*)
+        # check if the macosx package folders changed
+        # check if the sparkle contribs changed
+        # check if gitlab-ci.yml changed as it may influence the nightly build
+        VLC_CONTRIB_REBUILD_PATHS+=( "extras/ci/gitlab-ci.yml" "extras/package/macosx" "contrib/src/sparkle" )
+        ;;
     *)
         echo ""
         exit 0
