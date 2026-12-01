@@ -69,7 +69,7 @@
     self.lyricsButton.toolTip = _NS("Lyrics");
     self.lyricsButton.accessibilityLabel = self.lyricsButton.toolTip;
 
-    self.playbackRateButton.toolTip = _NS("Playback Rate");
+    self.playbackRateButton.toolTip = _NS("Playback Speed");
     self.playbackRateButton.accessibilityLabel = self.playbackRateButton.toolTip;
 
     self.floatOnTopButton.toolTip = _NS("Float on Top");
@@ -225,8 +225,7 @@
 
 - (void)updatePlaybackRateButton
 {
-    self.playbackRateButton.title =
-        [NSString stringWithFormat:@"%.1fx", _playerController.playbackRate];
+    self.playbackRateButton.title = [VLCPlaybackRatePopoverController displayStringForRate:_playerController.playbackRate];
     self.playbackRateButton.enabled = _playerController.rateChangable;
 
     if (@available(macOS 26.0, *)) {
@@ -239,42 +238,7 @@
 
 - (IBAction)openPlaybackRate:(id)sender
 {
-    NSSlider * const playbackRateSlider = [[NSSlider alloc] init];
-    playbackRateSlider.frame = NSMakeRect(0, 0, 272, 17);
-    playbackRateSlider.target = self;
-    playbackRateSlider.action = @selector(rateSliderAction:);
-    playbackRateSlider.minValue = -34.;
-    playbackRateSlider.maxValue = 34.;
-    playbackRateSlider.sliderType = NSSliderTypeLinear;
-    playbackRateSlider.numberOfTickMarks = 17;
-    playbackRateSlider.controlSize = NSControlSizeSmall;
-
-    const double value = 17.0 * log(_playerController.playbackRate) / log(2.);
-    const int sliderIntValue = (int)((value > 0) ? value + 0.5 : value - 0.5);
-    playbackRateSlider.intValue = sliderIntValue;
-
-    const CGFloat inset = 12.;
-    const CGFloat verticalInset = inset / 2.;
-    const NSSize sliderSize = playbackRateSlider.frame.size;
-    NSView * const containerView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, sliderSize.width + inset * 2, sliderSize.height + verticalInset * 2)];
-    playbackRateSlider.frame = NSMakeRect(inset, verticalInset, sliderSize.width, sliderSize.height);
-    [containerView addSubview:playbackRateSlider];
-
-    NSMenuItem * const menuItem = [[NSMenuItem alloc] init];
-    menuItem.title = _NS("Playback rate");
-    menuItem.view = containerView;
-
-    NSMenu * const menu = [[NSMenu alloc] initWithTitle:_NS("Playback rate")];
-    [menu addItem:menuItem];
-    [menu popUpMenuPositioningItem:nil
-                        atLocation:self.playbackRateButton.frame.origin
-                            inView:((NSView *)sender).superview];
-}
-
-- (IBAction)rateSliderAction:(id)sender
-{
-    NSSlider * const slider = (NSSlider *)sender;
-    _playerController.playbackRate = pow(2, (double)slider.intValue / 17);
+    [self togglePlaybackSettingsForButton:self.playbackRateButton controllerClass:VLCPlaybackRatePopoverController.class];
 }
 
 - (IBAction)openBookmarks:(id)sender

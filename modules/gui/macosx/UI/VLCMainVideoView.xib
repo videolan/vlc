@@ -173,7 +173,10 @@
                                                 <rect key="frame" x="0.0" y="0.0" width="399" height="28"/>
                                                 <subviews>
                                                     <button wantsLayer="YES" horizontalHuggingPriority="500" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="GHq-pt-nIe" customClass="VLCImageButton">
-                                                        <rect key="frame" x="0.0" y="0.0" width="49" height="28"/>
+                                                        <rect key="frame" x="0.0" y="0.0" width="62" height="28"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="62" id="PBr-t4-eKn"/>
+                                                        </constraints>
                                                         <buttonCell key="cell" type="recessed" title="1.0x" bezelStyle="recessed" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pUr-pW-j5a">
                                                             <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                                             <font key="font" metaFont="systemBold" size="12"/>
