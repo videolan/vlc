@@ -22,8 +22,8 @@
 #ifndef VLC_MKV_DISPATCHER_HPP_
 #define VLC_MKV_DISPATCHER_HPP_
 
-#include <vlc_threads.h>
 #include <vlc_cxx_helpers.hpp>
+#include <mutex>
 
 // ----------------------------------------------------------------------------
 // This header contains helpers to simulate lambdas in C++03.
@@ -62,14 +62,10 @@ namespace {
   template<class T, class DispatcherType>
   class DispatchContainer {
     public:    static DispatcherType dispatcher;
-    protected: static vlc::threads::mutex _dispatcher_lock;
   };
 
   template<class T, class DT>
   DT DispatchContainer<T, DT>::dispatcher;
-
-  template<class T, class DT>
-  vlc::threads::mutex DispatchContainer<T, DT>::_dispatcher_lock;
 }
 
 // ----------------------------------------------------------------------------
@@ -102,21 +98,18 @@ namespace {
 // ----------------------------------------------------------------------------
 //   * `Dispatcher` is a static function used to access the dispatcher in a
 //      thread-safe manner. We only want _one_ thread to actually construct
-//      and initialize it, hence the lock.
+//      and initialize it, hence the call_once().
 // ----------------------------------------------------------------------------
 
 #define MKV_SWITCH_INIT()                     \
   static dispatch_t& Dispatcher () {          \
-      static handler_t * p_handler = NULL;    \
-      _dispatcher_lock.lock();                \
-      if (unlikely( p_handler == NULL) ) {    \
-          static handler_t handler;           \
-          p_handler = &handler;               \
-          p_handler->dispatcher.on_create (); \
-      }                                       \
-       _dispatcher_lock.unlock();             \
-      return p_handler->dispatcher;           \
-  } struct PleaseAddSemicolon {}
+      static handler_t handler;               \
+      static std::once_flag post_constructor; \
+      std::call_once(post_constructor, [](){  \
+          handler.dispatcher.on_create ();    \
+      });                                     \
+      return handler.dispatcher;              \
+  }
 
 // ----------------------------------------------------------------------------
 //   * The following is to be used inside `struct GroupName_`, effectivelly
