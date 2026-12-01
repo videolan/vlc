@@ -56,8 +56,8 @@ Widgets.GridItem {
 
     fallbackImage: {
         return SVGColorImage.colorize(model.artworkFallback)
-                            .color1(root.colorContext.fg.primary)
-                            .accent(root.colorContext.accent)
+                            .color1(Theme.fg.primary)
+                            .accent(Theme.accent)
                             .uri()
     }
 

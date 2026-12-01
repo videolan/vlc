@@ -19,7 +19,6 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Layouts
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -64,10 +63,6 @@ FocusScope {
         popup.close()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-    }
-
     Widgets.IconToolButton {
         id: iconButton
 
@@ -104,6 +99,9 @@ FocusScope {
                                      implicitContentHeight + topPadding + bottomPadding)
 
             closePolicy: T.Popup.NoAutoClose
+
+            // popups inherit from their window, follow the search box
+            Theme.palette: root.Theme.palette
 
             Binding on closePolicy {
                 when: textField.text.length === 0

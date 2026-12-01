@@ -41,20 +41,17 @@ T.ScrollBar {
     // interacting is only set when the scroll bar itself is interacted.
     readonly property bool interacting: (interactive && (control.hovered || control.pressed))
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
+    Theme.colorSet: Theme.Item
 
-        // focused: control.activeFocus // irrelevant
-        enabled: control.enabled
+    // focused: control.activeFocus // irrelevant
+    Theme.enabled: control.enabled
 
-        // Do not change the colors when pressed or hovered, similar to WinUI3:
-        pressed: false
-        hovered: true
-    }
+    // Do not change the colors when pressed or hovered, similar to WinUI3:
+    Theme.pressed: false
+    Theme.hovered: true
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: control.Theme.bg.primary
         radius: (control.horizontal ? height : width) / 2
 
         visible: (control._shown && control.interacting)
@@ -65,7 +62,7 @@ T.ScrollBar {
         implicitHeight: control.interacting ? VLCStyle.scrollBarInteractingSize : VLCStyle.scrollBarNonInteractingSize
 
         radius: (control.horizontal ? height : width) / 2
-        color: theme.fg.secondary
+        color: control.Theme.fg.secondary
 
         visible: control._shown
 

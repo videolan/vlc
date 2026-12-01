@@ -87,20 +87,17 @@ T.ItemDelegate {
 
     // Childs
 
-    ColorContext {
-        id: theme
-        colorSet: ColorContext.TabButton
+    Theme.colorSet: Theme.TabButton
 
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-        enabled: control.enabled
-    }
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
+    Theme.enabled: control.enabled
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        color: theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : "transparent"
+        enabled: control.Theme.initialized
+        color: control.Theme.bg.primary
+        border.color: visualFocus ? control.Theme.visualFocus : "transparent"
 
         radius: control.radius
 
@@ -136,7 +133,7 @@ T.ItemDelegate {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
 
-                color: (control.highlighted || control.checked) ? theme.accent : theme.fg.primary
+                color: (control.highlighted || control.checked) ? control.Theme.accent : control.Theme.fg.primary
 
                 font.pixelSize: VLCStyle.icon_banner
             }
@@ -152,7 +149,7 @@ T.ItemDelegate {
 
             verticalAlignment: Text.AlignVCenter
 
-            color: control.checked ? theme.fg.secondary : theme.fg.primary
+            color: control.checked ? control.Theme.fg.secondary : control.Theme.fg.primary
 
             elide: Text.ElideRight
 
@@ -166,7 +163,7 @@ T.ItemDelegate {
             Accessible.ignored: true
 
             Behavior on color {
-                enabled: theme.initialized
+                enabled: control.Theme.initialized
 
                 ColorAnimation {
                     duration: VLCStyle.duration_short

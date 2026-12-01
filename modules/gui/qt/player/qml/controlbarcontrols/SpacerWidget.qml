@@ -18,10 +18,8 @@
 import QtQuick
 import QtQuick.Templates as T
 
-
 import VLC.Widgets as Widgets
 import VLC.Style
-
 
 Item {
     id: spacer
@@ -36,17 +34,14 @@ Item {
     property alias spacetextExt: spacetext
     property bool paintOnly: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
+    Theme.colorSet: Theme.ToolButton
 
-        enabled: spacer.enabled || spacer.paintOnly
-    }
+    Theme.enabled: spacer.enabled || spacer.paintOnly
 
     T.Label {
         id: spacetext
         text: VLCIcons.space
-        color: theme.fg.secondary
+        color: spacer.Theme.fg.secondary
         visible: parent.paintOnly
 
         anchors.centerIn: parent

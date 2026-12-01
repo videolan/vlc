@@ -36,20 +36,17 @@ T.ItemDelegate {
 
     // Childs
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
+    Theme.colorSet: Theme.Item
 
-        focused: control.activeFocus
-        hovered: control.hovered
-        pressed: control.pressed
-        enabled: control.enabled
-    }
+    Theme.focused: control.activeFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.pressed
+    Theme.enabled: control.enabled
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        color: control.checked ? theme.bg.highlight : theme.bg.primary
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: control.Theme.initialized
+        color: control.checked ? control.Theme.bg.highlight : control.Theme.bg.primary
+        border.color: visualFocus ? control.Theme.visualFocus : Qt.alpha(control.Theme.visualFocus, 0.0)
     }
 
     contentItem: Item { // don't use a row, it will move text when control is unchecked
@@ -64,7 +61,7 @@ T.ItemDelegate {
 
             text: VLCIcons.check
 
-            color: theme.fg.primary
+            color: control.Theme.fg.primary
 
             font.pixelSize: VLCStyle.icon_track
         }
@@ -84,7 +81,7 @@ T.ItemDelegate {
             text: control.text
             font: control.font
 
-            color: theme.fg.primary
+            color: control.Theme.fg.primary
         }
     }
 }

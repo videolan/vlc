@@ -20,7 +20,6 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQml.Models
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -80,14 +79,10 @@ FocusScope {
 
     property alias alignment: repeater.alignment
 
-
     ///@type {function}
     required property var altFocusAction
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     property bool _componentCompleted: false
 

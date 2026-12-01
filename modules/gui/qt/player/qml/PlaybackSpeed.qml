@@ -20,7 +20,6 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Layouts
 
-
 import VLC.MainInterface
 import VLC.Player
 import VLC.Style
@@ -52,8 +51,8 @@ ColumnLayout {
 
     property real _threshold: 0.03
 
-    property color _color: (slider.visualFocus || slider.pressed) ? theme.accent
-                                                                  : theme.fg.primary
+    property color _color: (slider.visualFocus || slider.pressed) ? Theme.accent
+                                                                  : Theme.fg.primary
 
     // Settings
 
@@ -130,10 +129,7 @@ ColumnLayout {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     Widgets.SubtitleLabel {
         id: label
@@ -146,7 +142,7 @@ ColumnLayout {
 
         AccessibleCompat.id: "playbackSpeedLabel"
 
-        color: theme.fg.primary
+        color: root.Theme.fg.primary
     }
 
     Item {
@@ -164,7 +160,7 @@ ColumnLayout {
 
             text: qsTr("0.25")
 
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
 
             font.pixelSize: VLCStyle.fontSize_normal
         }
@@ -176,7 +172,7 @@ ColumnLayout {
 
             text: qsTr("4.00")
 
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
 
             font.pixelSize: VLCStyle.fontSize_normal
         }
@@ -234,15 +230,14 @@ ColumnLayout {
             height: parent.height
             visible: root.sliderToSpeed(slider.value) !== 1
             color: {
-                const theme = slider.colorContext
-                return root.sliderToSpeed(slider.value) > 1 ? theme.fg.negative : theme.fg.primary
+                return root.sliderToSpeed(slider.value) > 1 ? slider.Theme.fg.negative : slider.Theme.fg.primary
             }
         }
     }
 
     Widgets.ListLabel {
         text: qsTr("Presets:")
-        color: colorContext.fg.primary
+        color: root.Theme.fg.primary
         Layout.fillWidth: true
     }
 

@@ -20,7 +20,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Player
@@ -50,10 +49,7 @@ T.Pane {
             return base
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     Column {
         id: column
@@ -72,7 +68,7 @@ T.Pane {
 
                 text: qsTr("Teletext")
 
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
             }
 
             Widgets.CheckButton {

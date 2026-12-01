@@ -54,11 +54,7 @@ Column {
             required property int index
             required property string text
 
-            readonly property ColorContext colorContext: ColorContext {
-                id: theme
-
-                colorSet: ColorContext.Window
-            }
+            Theme.colorSet: Theme.Window
 
             function resetLifetime() {
                 lifetime.restart()
@@ -67,7 +63,7 @@ Column {
 
             anchors.horizontalCenter: parent.horizontalCenter
 
-            color: theme.bg.primary
+            color: Theme.bg.primary
 
             focus: false
 
@@ -162,7 +158,7 @@ Column {
 
                 padding: VLCStyle.margin_small
 
-                color: theme.fg.primary
+                color: delegate.Theme.fg.primary
 
                 text: delegate.text
             }

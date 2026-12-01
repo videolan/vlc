@@ -17,10 +17,6 @@
  *****************************************************************************/
 import QtQuick
 
-import VLC.Style
-
 Item {
     required property var colModel
-
-    required property ColorContext colorContext
 }

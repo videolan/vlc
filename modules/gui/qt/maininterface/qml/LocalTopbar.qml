@@ -22,7 +22,6 @@ import QtQuick.Layouts
 import QtQml.Models
 import QtQuick.Window
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Playlist
@@ -61,14 +60,11 @@ T.ToolBar {
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
                              implicitContentWidth + leftPadding + rightPadding + (_showCSD ? csdButtons.implicitWidth : 0))
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     background:  Widgets.AcrylicBackground {
         enabled: root.useAcrylic
-        tintColor: theme.bg.primary
+        tintColor: root.Theme.bg.primary
     }
 
     contentItem: Item {
@@ -135,13 +131,13 @@ T.ToolBar {
                         onBadgeTypeChanged: {
                             switch (badgeType) {
                             case SidePanelCtx.BadgePositive:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.positive)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.positive)
                                 break
                             case SidePanelCtx.BadgeNegative:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.negative)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.negative)
                                 break
                             case SidePanelCtx.BadgeNeutral:
-                                badgeIndicator.color = Qt.binding(() => theme.fg.neutral)
+                                badgeIndicator.color = Qt.binding(() => root.Theme.fg.neutral)
                                 break
                             default:
                                 break
@@ -198,7 +194,7 @@ T.ToolBar {
 
                     sourceSize.width: VLCStyle.bannerButton_height
                     sourceSize.height: VLCStyle.bannerButton_height
-                    color: theme.accent
+                    color: root.Theme.accent
 
                     visible: MainCtx.clientSideDecoration
                 }

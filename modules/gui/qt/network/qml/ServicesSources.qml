@@ -72,16 +72,16 @@ Widgets.PageExt {
             image: {
                 if (is_dummy) {
                     return SVGColorImage.colorize("qrc:///placeholder/add_service.svg")
-                        .color1(this.colorContext.fg.secondary)
-                        .accent(this.colorContext.accent)
+                        .color1(this.Theme.fg.secondary)
+                        .accent(this.Theme.accent)
                         .uri()
                 } else if (model.artwork && model.artwork.toString() !== "") {
                     //if the source is a qrc artwork, we should colorize it
                     if (model.artwork.toString().match(/qrc:\/\/.*svg/))
                     {
                         return SVGColorImage.colorize(model.artwork)
-                            .color1(this.colorContext.fg.secondary)
-                            .accent(this.colorContext.accent)
+                            .color1(this.Theme.fg.secondary)
+                            .accent(this.Theme.accent)
                             .uri()
                     }
 
@@ -94,7 +94,7 @@ Widgets.PageExt {
 
             fallbackImage: {
                 return SVGColorImage.colorize("qrc:///sd/directory.svg")
-                    .color1(this.colorContext.fg.secondary)
+                    .color1(this.Theme.fg.secondary)
                     .uri()
             }
 

@@ -41,15 +41,12 @@ T.RadioButton {
         Navigation.defaultKeyAction(event)
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
+    Theme.colorSet: Theme.ButtonStandard
 
-        focused: control.visualFocus
-        hovered: control.hovered
-        enabled: control.enabled
-        pressed: control.down
-    }
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.enabled: control.enabled
+    Theme.pressed: control.down
 
     // keep in sync with RadioDelegate.qml (shared RadioIndicator.qml was removed for performance reasons)
     indicator: Rectangle {
@@ -60,9 +57,9 @@ T.RadioButton {
         y: control.topPadding + (control.availableHeight - height) / 2
 
         radius: width / 2
-        color: control.down ? Qt.lighter(theme.accent) : theme.bg.primary
+        color: control.down ? Qt.lighter(control.Theme.accent) : control.Theme.bg.primary
         border.width: control.visualFocus ? VLCStyle.dp(2, VLCStyle.scale) : VLCStyle.dp(1, VLCStyle.scale)
-        border.color: control.visualFocus ? theme.accent : theme.fg.primary
+        border.color: control.visualFocus ? control.Theme.accent : control.Theme.fg.primary
         border.pixelAligned: (radius < Number.EPSILON)
 
         Rectangle {
@@ -71,7 +68,7 @@ T.RadioButton {
             width: parent.width * 3 / 4
             height: parent.height * 3 / 4
             radius: width / 2
-            color: theme.accent
+            color: control.Theme.accent
             visible: control.checked
         }
     }
@@ -81,6 +78,6 @@ T.RadioButton {
         rightPadding: control.indicator && control.mirrored ? control.indicator.width + control.spacing : 0
 
         text: control.text
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
     }
 }

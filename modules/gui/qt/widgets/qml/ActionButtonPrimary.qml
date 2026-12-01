@@ -25,6 +25,6 @@ import VLC.Style
 ButtonExt {
     id: control
 
-    colorContext.colorSet: ColorContext.ButtonAccent
+    Theme.colorSet: Theme.ButtonAccent
     iconSize: VLCStyle.icon_actionButton
 }

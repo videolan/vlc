@@ -47,10 +47,7 @@ T.RoundButton {
 
     signal tapped(var point)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
-    }
+    Theme.colorSet: Theme.ToolButton
 
     onClicked: {
         tapped(Qt.point(pressX, pressY))
@@ -93,7 +90,7 @@ T.RoundButton {
         text: VLCIcons.play_filled
 
         color: {
-            const accent = theme.accent
+            const accent = root.Theme.accent
             const t = root._hoverProgress
             return Qt.rgba(accent.r * t, accent.g * t, accent.b * t, 1)
         }

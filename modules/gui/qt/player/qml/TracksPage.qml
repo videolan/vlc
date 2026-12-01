@@ -21,7 +21,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -49,10 +48,7 @@ RowLayout {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     Item {
         Layout.preferredWidth: VLCStyle.dp(72, VLCStyle.scale)
@@ -83,7 +79,7 @@ RowLayout {
         Layout.preferredWidth: VLCStyle.margin_xxxsmall
         Layout.fillHeight: true
 
-        color: theme.border
+        color: root.Theme.border
     }
 
     FocusScope {

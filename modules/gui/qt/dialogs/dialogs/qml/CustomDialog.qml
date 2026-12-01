@@ -67,7 +67,7 @@ ModalDialog {
     contentItem: Text {
         focus: false
         font.pixelSize: VLCStyle.fontSize_normal
-        color: root.colorContext.fg.primary
+        color: root.Theme.fg.primary
         wrapMode: Text.WordWrap
         text: root.text
     }
@@ -78,7 +78,7 @@ ModalDialog {
         implicitHeight: VLCStyle.icon_normal
 
         Rectangle {
-            color: root.colorContext.bg.primary
+            color: root.Theme.bg.primary
             anchors.fill: parent
             anchors.leftMargin: VLCStyle.margin_xxsmall
             anchors.rightMargin: VLCStyle.margin_xxsmall

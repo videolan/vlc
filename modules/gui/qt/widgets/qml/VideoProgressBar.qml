@@ -31,10 +31,7 @@ Item {
     property real value: 0
     property int radius: implicitHeight
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Slider
-    }
+    Theme.colorSet: Theme.Slider
 
     Rectangle {
         id: rectangle
@@ -52,7 +49,7 @@ Item {
 
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: progressBar.value; color: theme.fg.primary }
+            GradientStop { position: progressBar.value; color: progressBar.Theme.fg.primary }
             GradientStop { position: progressBar.value + (1. / rectangle.width); color: rectangle.color }
         }
     }

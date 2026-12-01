@@ -192,11 +192,8 @@ FocusScope {
         }
     }
 
-    ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.View
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.View
 
     Loader {
         id: voronoiSnowLoader
@@ -307,7 +304,7 @@ FocusScope {
             implicitWidth: stackView.implicitWidth
             implicitHeight: stackView.implicitHeight
 
-            color: theme.bg.primary
+            color: g_mainDisplay.Theme.bg.primary
 
             layer.enabled: MainCtx.backdropBlurRequested() &&
                            (GraphicsInfo.shaderType === GraphicsInfo.RhiShader) &&
@@ -434,14 +431,11 @@ FocusScope {
                 effect: Widgets.FrostedGlassEffect {
                     id: frostedGlassEffect
 
-                    ColorContext {
-                        id: frostedTheme
-                        palette: VLCStyle.palette
-                        colorSet: ColorContext.Window
-                    }
+                    Theme.palette: VLCStyle.palette
+                    Theme.colorSet: Theme.Window
 
                     backgroundColor: (ready ? "transparent" : stackViewParent.color)
-                    tint: frostedTheme.bg.secondary
+                    tint: Theme.bg.secondary
 
                     // We only care about edge extension in mini player (by checking if `index` is 0),
                     // since it becomes obvious only when the main view is scrolled:
@@ -1137,7 +1131,7 @@ FocusScope {
             }
 
             width: VLCStyle.border
-            color: theme.separator
+            color: g_mainDisplay.Theme.separator
         }
 
         Widgets.HorizontalResizeHandle {

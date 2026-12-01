@@ -21,7 +21,6 @@
 import QtQuick
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Style
 
@@ -32,15 +31,14 @@ T.Switch {
 
     property int animationDuration: VLCStyle.duration_long
 
-    property color color: (checked) ? theme.bg.secondary
-                                    : theme.bg.primary
+    property color color: (checked) ? Theme.bg.secondary
+                                    : Theme.bg.primary
 
-    property color colorHandle: (checked) ? theme.fg.secondary
-                                          : theme.fg.primary
-
+    property color colorHandle: (checked) ? Theme.fg.secondary
+                                          : Theme.fg.primary
 
     property color colorBorder:  (checked) ? "transparent"
-                                           : theme.border
+                                           : Theme.border
 
     // Private
 
@@ -145,19 +143,16 @@ T.Switch {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Switch
+    Theme.colorSet: Theme.Switch
 
-        enabled: root.enabled
-        focused: root.visualFocus
-        hovered: root.hovered
-        pressed: root.down
-    }
+    Theme.enabled: root.enabled
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered
+    Theme.pressed: root.down
 
     background: AnimatedBackground {
-        enabled: theme.initialized
-        border.color: root.visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: root.Theme.initialized
+        border.color: root.visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
     }
 
     indicator: Rectangle {

@@ -110,7 +110,7 @@ Item {
                 playCoverShowPlay: (titleDel.currentlyFocused || titleDel.containsMouse)
                 playIconSize: VLCStyle.play_cover_small
                 radius: root.titleCover_radius
-                color: titleDel.colorContext.bg.secondary
+                color: titleDel.Theme.bg.secondary
 
 
                 Connections {
@@ -158,13 +158,13 @@ Item {
                 font.pixelSize: VLCStyle.icon_tableHeader
 
                 text: VLCIcons.album_cover
-                color: titleHeadDel.colorContext.fg.secondary
+                color: titleHeadDel.Theme.fg.secondary
             }
 
             TitleHeaderText {
                 height: parent.height
 
-                color: titleHeadDel.colorContext.fg.secondary
+                color: titleHeadDel.Theme.fg.secondary
 
                 text: titleHeadDel.colModel.text ?? ""
             }
@@ -183,7 +183,7 @@ Item {
 
             text: VLCIcons.time
             font.pixelSize: VLCStyle.icon_tableHeader
-            color: parent.colorContext.fg.secondary
+            color: parent.Theme.fg.secondary
         }
     }
 
@@ -203,7 +203,7 @@ Item {
         TitleHeaderText {
             height: parent.height
 
-            color: titleHeaderTextDel.colorContext.fg.secondary
+            color: titleHeaderTextDel.Theme.fg.secondary
 
             text: titleHeaderTextDel.colModel.text ?? ""
         }
@@ -221,8 +221,8 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: timeDel.rowModel?.[timeDel.colModel.criteria]?.formatShort() ?? ""
             color: timeDel.selected
-                ? timeDel.colorContext.fg.highlight
-                : timeDel.colorContext.fg.primary
+                ? timeDel.Theme.fg.highlight
+                : timeDel.Theme.fg.primary
         }
     }
 
@@ -274,8 +274,8 @@ Item {
                       : ""
 
                 color: source.selected
-                    ? source.colorContext.fg.highlight
-                    : source.colorContext.fg.primary
+                    ? source.Theme.fg.highlight
+                    : source.Theme.fg.primary
 
             }
         }
@@ -292,8 +292,8 @@ Item {
             text: (visible) ? root.getCriterias(source.colModel, source.rowModel) : ""
 
             color: source.selected
-                ? source.colorContext.fg.highlight
-                : source.colorContext.fg.secondary
+                ? source.Theme.fg.highlight
+                : source.Theme.fg.secondary
         }
     }
 

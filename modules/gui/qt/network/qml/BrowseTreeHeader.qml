@@ -21,7 +21,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
 
-
 import VLC.Util
 import VLC.Widgets as Widgets
 import VLC.Style
@@ -41,11 +40,7 @@ T.Pane {
     property alias sort: gridSortFilter.sort
     property alias search: gridSortFilter.search
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     topPadding: VLCStyle.layoutTitle_top_padding
     bottomPadding: VLCStyle.layoutTitle_bottom_padding
@@ -65,7 +60,7 @@ T.Pane {
     property alias networkAddressbar: networkAddressbar
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
     }
 
     RowLayout {

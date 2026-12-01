@@ -21,7 +21,6 @@
 import QtQuick
 import QtQuick.Templates as Templates
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Style
@@ -79,10 +78,7 @@ Templates.Pane {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Row {
         id: row

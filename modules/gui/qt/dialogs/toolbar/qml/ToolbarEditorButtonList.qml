@@ -20,7 +20,6 @@ import QtQuick.Templates as T
 import QtQml.Models
 import QtQuick.Layouts
 
-
 import VLC.Player
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -47,11 +46,7 @@ GridView {
     signal controlDragStarted(int id)
     signal controlDragStopped(int id)
 
-
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     MouseArea {
         anchors.fill: parent
@@ -102,9 +97,9 @@ GridView {
         visible: false
 
         opacity: 0.8
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
 
-        border.color: theme.border
+        border.color: root.Theme.border
         border.width: VLCStyle.dp(2, VLCStyle.scale)
         border.pixelAligned: (radius < Number.EPSILON)
 
@@ -118,7 +113,7 @@ GridView {
             font.pointSize: VLCStyle.fontHeight_xxxlarge
 
             font.family: VLCIcons.fontFamily
-            color: theme.fg.secondary
+            color: root.Theme.fg.secondary
         }
 
         MouseArea {
@@ -138,6 +133,8 @@ GridView {
     }
 
     delegate: MouseArea {
+        id: buttonDelegate
+
         width: cellWidth
         height: cellHeight
 
@@ -152,9 +149,7 @@ GridView {
 
         readonly property int mIndex: PlayerControlbarControls.controlList[model.index].id
 
-        readonly property ColorContext colorContext: ColorContext {
-            colorSet: ColorContext.Item
-        }
+        Theme.colorSet: Theme.Item
 
         drag.onActiveChanged: {
             if (drag.active) {
@@ -189,7 +184,7 @@ GridView {
             color: "transparent"
 
             border.width: VLCStyle.dp(1, VLCStyle.scale)
-            border.color: containsMouse && !buttonDragItem.Drag.active ? colorContext.border
+            border.color: containsMouse && !buttonDragItem.Drag.active ? buttonDelegate.Theme.border
                                                                        : "transparent"
             border.pixelAligned: (radius < Number.EPSILON)
 
@@ -202,7 +197,7 @@ GridView {
                     Layout.preferredHeight: VLCStyle.icon_medium
                     Layout.alignment: Qt.AlignHCenter
 
-                    color: colorContext.fg.primary
+                    color: buttonDelegate.Theme.fg.primary
                     text: PlayerControlbarControls.controlList[model.index].label
                 }
 
@@ -210,7 +205,7 @@ GridView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    color: colorContext.fg.secondary
+                    color: buttonDelegate.Theme.fg.secondary
                     elide: Text.ElideNone
                     fontSizeMode: Text.Fit
                     text: PlayerControlbarControls.controlList[model.index].text

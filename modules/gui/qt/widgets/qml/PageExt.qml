@@ -49,7 +49,6 @@ T.Page {
     readonly property SearchCtx search: _searchCtx
     readonly property SortCtx sort: _sortCtx
 
-
     SearchCtx {
         id: _searchCtx
         available: root.isSearchable
@@ -159,13 +158,10 @@ T.Page {
 
         // Children
 
-        readonly property ColorContext colorContext: ColorContext {
-            id: theme
-            colorSet: ColorContext.View
-        }
+        Theme.colorSet: Theme.View
 
         background: Rectangle {
-            color: theme.bg.primary
+            color: defaultPageHeader.Theme.bg.primary
         }
 
         RowLayout {
@@ -178,7 +174,7 @@ T.Page {
 
                 Layout.fillWidth: true
 
-                color: theme.fg.primary
+                color: defaultPageHeader.Theme.fg.primary
             }
 
             GridSortFilterControls {

@@ -42,7 +42,7 @@ Widgets.TableViewExt {
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: VLCStyle.icon_tableHeader
             text: VLCIcons.history
-            color: parent.colorContext.fg.secondary
+            color: parent.Theme.fg.secondary
         }
     }
 

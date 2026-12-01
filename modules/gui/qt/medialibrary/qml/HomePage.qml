@@ -48,10 +48,7 @@ Widgets.PageExt {
     property real listCoverWidth: VLCStyle.listAlbumCover_width
     property real listCoverRadius: VLCStyle.listAlbumCover_radius
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     signal seeAllButtonClicked(string name, int reason)
 

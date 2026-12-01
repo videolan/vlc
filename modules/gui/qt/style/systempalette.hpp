@@ -36,7 +36,6 @@
 
 class SystemPalette;
 class ColorProperty;
-class ColorContextState;
 
 Q_MOC_INCLUDE("maininterface/mainctx.hpp")
 
@@ -148,10 +147,10 @@ public:
     inline MainCtx* getCtx() const { return m_ctx; }
     bool hasCSDImage() const;
 
-    void setColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                  ColorContext::ColorName name, ColorContext::ColorState state, QColor color);
-    QColor getColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                    ColorContext::ColorName name, ColorContext::ColorState state) const;
+    void setColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                  Theme::ColorName name, Theme::ColorState state, QColor color);
+    QColor getColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                    Theme::ColorName name, Theme::ColorState state) const;
 
     void classBegin() override { }
     void componentComplete() override;

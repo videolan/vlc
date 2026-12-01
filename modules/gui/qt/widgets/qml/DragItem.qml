@@ -76,11 +76,8 @@ Item {
     property real padding: VLCStyle.margin_xsmall
     property real margins: VLCStyle.margin_large
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        palette: VLCStyle.palette
-        colorSet: ColorContext.Window
-    }
+    Theme.palette: VLCStyle.palette
+    Theme.colorSet: Theme.Window
 
     signal requestData(var indexes, var resolve, var reject)
     signal requestInputItems(var indexes, var data, var resolve, var reject)
@@ -449,8 +446,8 @@ Item {
         anchors.fill: parent
         anchors.margins: dragItem.margins
 
-        color: fsmLoadingFailed.active ? theme.bg.negative : theme.bg.primary
-        border.color: theme.border
+        color: fsmLoadingFailed.active ? dragItem.Theme.bg.negative : dragItem.Theme.bg.primary
+        border.color: dragItem.Theme.border
         border.width: VLCStyle.dp(1, VLCStyle.scale)
         border.pixelAligned: (radius < Number.EPSILON)
         radius: VLCStyle.dp(6, VLCStyle.scale)
@@ -512,9 +509,9 @@ Item {
                 sourceSize: dragItem.imageSourceSize ?? Qt.size(width * eDPR, height * eDPR)
                 textureProviderItem: modelData?.textureProvider ?? null
 
-                backgroundColor: theme.bg.primary
+                backgroundColor: dragItem.Theme.bg.primary
                 borderWidth: VLCStyle.dp(1, VLCStyle.scale)
-                borderColor: theme.border
+                borderColor: dragItem.Theme.border
                 fillMode: Image.PreserveAspectCrop
 
                 // WARNING: Setting asynchronous may require setting visibility (Qt bug).
@@ -580,9 +577,9 @@ Item {
         height: dragItem.coverSize
         radius: dragItem.coverSize
         visible: dragItem._indexesSize > dragItem._maxCovers
-        color: theme.bg.secondary
+        color: dragItem.Theme.bg.secondary
         border.width: VLCStyle.dp(1, VLCStyle.scale)
-        border.color: theme.border
+        border.color: dragItem.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
 
         Widgets.MenuLabel {
@@ -592,7 +589,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: VLCStyle.fontSize_small
 
-            color: theme.accent
+            color: dragItem.Theme.accent
 
             text: "+" + (dragItem._indexesSize - dragItem._maxCovers)
         }
@@ -601,7 +598,6 @@ Item {
 
         }
     }
-
 
     MenuCaption {
         id: subtitleLabel
@@ -631,7 +627,7 @@ Item {
                 return qsTr("%1 selected").arg(dragItem._indexesSize)
             }
         }
-        color: theme.fg.secondary
+        color: dragItem.Theme.fg.secondary
     }
 
 }

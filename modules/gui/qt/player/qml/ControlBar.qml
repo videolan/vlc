@@ -21,7 +21,6 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQml.Models
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -94,10 +93,7 @@ T.Pane {
             menu.close()
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     TextMetrics {
         id: timeTextMetrics
@@ -113,7 +109,7 @@ T.Pane {
     }
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
     }
 
     contentItem: ColumnLayout {
@@ -137,7 +133,7 @@ T.Pane {
                     const length = Player.length
                     return Player.time.formatHMS(length.isSubSecond() ? VLCTick.SubSecondFormattedAsMS : 0)
                 }
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
                 font: timeTextMetrics.font
                 horizontalAlignment: Text.AlignHCenter
 

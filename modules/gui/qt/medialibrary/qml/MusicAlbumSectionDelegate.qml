@@ -58,10 +58,7 @@ T.Pane {
     signal changeToNextSectionRequested()
     signal changeToPreviousSectionRequested()
 
-    readonly property ColorContext theme: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Component.onCompleted: {
         Qt.callLater(root.fetchAlbumData)
@@ -121,7 +118,7 @@ T.Pane {
         visible: root._initialFetchCompleted
 
         // NOTE: Transparent rectangle has an optimization that it does not use a scene graph node.
-        color: blurEffect.visible ? "transparent" : (theme.palette?.isDark ? "black" : "white")
+        color: blurEffect.visible ? "transparent" : (root.Theme.palette?.isDark ? "black" : "white")
 
         // NOTE: `FrostedGlassEffect` is purposefully not used here. It should be only used when depth
         //       is relevant and exposed to the user, such as for popups, or the mini player (mini
@@ -153,9 +150,9 @@ T.Pane {
                      !!root.contentItem?.artworkTextureProvider
 
             postprocess: true
-            tint: root.theme.palette?.isDark ? "black" : "white"
+            tint: root.Theme.palette?.isDark ? "black" : "white"
             tintStrength: 0.7
-            backgroundColor: theme.bg.secondary
+            backgroundColor: root.Theme.bg.secondary
         }
     }
 
@@ -166,7 +163,7 @@ T.Pane {
 
         text: delegate._initialFetchCompleted ? (delegate._albumData?.title || qsTr("Unknown title"))
                                               : " " // to get the implicit height during layouting at initialization
-        color: theme.fg.primary
+        color: root.Theme.fg.primary
     }
 
     component CaptionLabel: Widgets.CaptionLabel {
@@ -200,7 +197,7 @@ T.Pane {
 
         visible: (text.length > 0)
 
-        color: theme.fg.secondary
+        color: root.Theme.fg.secondary
     }
 
     component PlayButton: Widgets.ActionButtonPrimary {
@@ -275,7 +272,7 @@ T.Pane {
 
             source: root._albumCover
 
-            backgroundColor: theme.bg.primary
+            backgroundColor: root.Theme.bg.primary
 
             // There are many sections, we need to be conservative regarding the source
             // size to limit average video and system memory consumption. The visual of

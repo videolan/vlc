@@ -18,9 +18,11 @@
 #include "colorcontext.hpp"
 #include "systempalette.hpp"
 
+#include <QQuickItem>
 #include <QQuickWindow>
+#include <QtQml/qqml.h>
 
-ColorProperty::ColorProperty(const ColorContext* context, int section)
+ColorProperty::ColorProperty(const Theme* context, int section)
     : m_context(context)
     , m_section(section)
 {}
@@ -28,598 +30,295 @@ ColorProperty::ColorProperty(const ColorContext* context, int section)
 QColor ColorProperty::primary() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Primary);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Primary);
 }
 
 QColor ColorProperty::secondary() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Secondary);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Secondary);
 }
 
 QColor ColorProperty::highlight() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Highlight);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Highlight);
 }
 
 QColor ColorProperty::link() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Link);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Link);
 }
 
 QColor ColorProperty::positive() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Positive);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Positive);
 }
 
 QColor ColorProperty::neutral() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Neutral);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Neutral);
 }
 
 QColor ColorProperty::negative() const
 {
     return m_context->getColor(
-        static_cast<ColorContext::ColorSection>(m_section),
-        ColorContext::Negative);
+        static_cast<Theme::ColorSection>(m_section),
+        Theme::Negative);
 }
 
 
-//ColorContext
-
-namespace {
-
-/*
- * Popups (Popup, Dialog, Menu, ...) and windows are not items, we refer to
- * them as surfaces.
- *
- * The visual root of a popup, the QQuickPopupItem, is reparented to the window
- * overlay, so walking the parentItem() chain from within a popup leads to the
- * overlay instead of the place where the popup is declared. The visual root of
- * a window, its content item, has no parent item at all.
- *
- */
-
-bool isPopup(const QObject* object)
+Theme::Theme(QObject* parent)
+    : QQuickAttachedPropertyPropagator(parent)
 {
-    return object && object->inherits("QQuickPopup");
+    initialize();
 }
 
-bool isWindow(const QObject* object)
+
+Theme* Theme::qmlAttachedProperties(QObject* object)
 {
-    return qobject_cast<const QQuickWindow*>(object);
+    return new Theme(object);
 }
 
-bool isSurface(const QObject* object)
+Theme* Theme::parentContext() const
 {
-    return isPopup(object) || isWindow(object);
+    return qobject_cast<Theme*>(attachedParent());
 }
 
-bool isPopupItem(const QQuickItem* item)
+void Theme::attachedParentChange(QQuickAttachedPropertyPropagator*,
+                                        QQuickAttachedPropertyPropagator*)
 {
-    return item->inherits("QQuickPopupItem") && isPopup(item->parent());
+    inheritFrom(parentContext());
 }
 
-bool isWindowContentItem(const QQuickItem* item)
+void Theme::inheritFrom(const Theme* parent)
 {
-    const QQuickWindow* window = item->window();
-    return window && window->contentItem() == item;
+    assign(&Theme::m_palette, parent ? parent->m_palette.value : nullptr,
+           Origin::Inherited, &Theme::onPaletteChanged);
+    assign(&Theme::m_colorSet, parent ? parent->m_colorSet.value : ColorSetUndefined,
+           Origin::Inherited, &Theme::onColorSetChanged);
+    assign(&Theme::m_state, parent ? parent->m_state.value : State{},
+           Origin::Inherited, &Theme::onStateChanged);
+    setParentEnabled(parent ? parent->enabled() : true);
 }
 
-bool isSurfaceRootItem(const QQuickItem* item)
+template<typename T>
+void Theme::assign(Member<T> member, const T& value, Origin origin, ChangeHandler<T> onChanged)
 {
-    return isPopupItem(item) || isWindowContentItem(item);
-}
-
-QQuickItem* surfaceRootItem(const QObject* surface)
-{
-    assert(isSurface(surface));
-    if (auto window = qobject_cast<const QQuickWindow*>(surface))
-        return window->contentItem();
-
-    for (QObject* child : surface->children())
-    {
-        auto item = qobject_cast<QQuickItem*>(child);
-        if (item && isPopupItem(item))
-            return item;
-    }
-    return nullptr;
-}
-
-//returns true if obj is a valid holder for a ColorContext
-bool isContextHolder(const QObject* obj)
-{
-    return qobject_cast<const QQuickItem*>(obj) || isSurface(obj);
-}
-
-//returns the logical parent of an item or surface in the ColorContext hierarchy
-QObject* logicalParent(const QObject* obj)
-{
-    if (auto item = qobject_cast<const QQuickItem*>(obj))
-    {
-        if (isPopupItem(item))
-            return item->parent();
-        if (isWindowContentItem(item))
-            return item->window();
-        return item->parentItem();
-    }
-    else if (isSurface(obj))
-    {
-        QObject* parent = obj->parent();
-        return isContextHolder(parent) ? parent : nullptr;
-    }
-    return nullptr;
-}
-
-ColorContext* directColorContext(const QObject* obj)
-{
-    return obj->findChild<ColorContext*>({}, Qt::FindDirectChildrenOnly);
-}
-
-//call @a fn on the closest ColorContexts below @a obj, (@a obj own context excluded)
-void forEachChildContext(const QObject* obj, const std::function<void(ColorContext*)>& fn)
-{
-    const auto visit = [&fn](const QObject* child) {
-        if (ColorContext* ctx = directColorContext(child))
-            fn(ctx);
-        else
-            forEachChildContext(child, fn);
-    };
-
-    if (auto item = qobject_cast<const QQuickItem*>(obj))
-    {
-        for (const QQuickItem* child : item->childItems())
-        {
-            //surface root items are visited from their surface
-            if (!isSurfaceRootItem(child))
-                visit(child);
-        }
-
-        for (const QObject* child : item->children())
-        {
-            if (isSurface(child))
-                visit(child);
-        }
-    }
-    else if (isSurface(obj))
-    {
-        if (QQuickItem* rootItem = surfaceRootItem(obj))
-            visit(rootItem);
-    }
-}
-
-}
-
-ColorContext::ColorContext(QObject* parent)
-    : QObject(parent)
-{
-}
-
-void ColorContext::classBegin()
-{
-}
-
-void ColorContext::componentComplete()
-{
-    QObject* contextParent = QObject::parent();
-    if (!isContextHolder(contextParent))
+    Inheritable<T>& property = this->*member;
+    if (origin == Origin::Explicit)
+        property.isExplicit = true;
+    else if (property.isExplicit)
         return;
 
-    onParentChanged();
-
-    //let our child contexts find us, they may have been completed before us
-    forEachChildContext(contextParent, [](ColorContext* child) {
-        child->onParentChanged();
-    });
-}
-
-
-void ColorContext::onParentChanged()
-{
-    QObject* contextParent = QObject::parent();
-    if (!isContextHolder(contextParent))
+    if (property.value == value)
         return;
 
-    //reparenting any item between us and our parent context may change our
-    //parent context, track the path that leads to it
-    for (const QMetaObject::Connection& conn : m_pathConnections)
-        disconnect(conn);
-    m_pathConnections.clear();
+    const T oldValue = property.value;
+    property.value = value;
+    (this->*onChanged)(oldValue);
 
-    const auto trackParentChange = [this](const QObject* obj) {
-        //surface root items are linked to their surface, not to their parent item
-        auto item = qobject_cast<const QQuickItem*>(obj);
-        if (item && !isSurfaceRootItem(item))
-            m_pathConnections.push_back(
-                connect(item, &QQuickItem::parentChanged, this, &ColorContext::onParentChanged));
-    };
-
-    //start looking on our parent's parent, our parent's ColorContext is self
-    QObject* current = contextParent;
-    bool insideSurface = false;
-    trackParentChange(current);
-    while (QObject* parent = logicalParent(current))
+    for (QQuickAttachedPropertyPropagator* child : attachedChildren())
     {
-        //leaving a popup or a window for the object that declares it
-        insideSurface |= isSurface(current);
-
-        ColorContext* parentCtx = directColorContext(parent);
-        if (parentCtx)
-        {
-            setParentContext(parentCtx, insideSurface ? StateInheritance::NotInherited
-                                                      : StateInheritance::Inherited);
-            return;
-        }
-        current = parent;
-        trackParentChange(current);
+        if (auto childContext = qobject_cast<Theme*>(child))
+            childContext->assign(member, value, Origin::Inherited, onChanged);
     }
-    //no parent context found, reset our inherited properties
-    setParentContext(nullptr);
 }
 
-void ColorContext::setParentContext(ColorContext* parentContext, StateInheritance stateInheritance)
+template<typename T>
+void Theme::reset(Member<T> member, const T& defaultValue, ChangeHandler<T> onChanged)
 {
-    if (parentContext
-        && m_parentContext == parentContext
-        && m_stateInheritance == stateInheritance)
+    Inheritable<T>& property = this->*member;
+    if (!property.isExplicit)
         return;
 
-    if (m_parentContext) {
-        disconnect(m_parentContext, nullptr, this, nullptr);
-    }
+    property.isExplicit = false;
+    const Theme* parent = parentContext();
+    assign(member, parent ? (parent->*member).value : defaultValue, Origin::Inherited, onChanged);
+}
 
-    m_parentContext = parentContext;
-    m_stateInheritance = stateInheritance;
+// palette
 
-    if (!m_hasExplicitPalette)
+void Theme::setPalette(SystemPalette* palette)
+{
+    assign(&Theme::m_palette, palette, Origin::Explicit, &Theme::onPaletteChanged);
+}
+
+void Theme::resetPalette()
+{
+    reset<SystemPalette*>(&Theme::m_palette, nullptr, &Theme::onPaletteChanged);
+}
+
+void Theme::onPaletteChanged(SystemPalette* const& oldPalette)
+{
+    if (oldPalette)
+        disconnect(oldPalette, nullptr, this, nullptr);
+
+    if (SystemPalette* palette = m_palette.value)
     {
-        if (m_parentContext)
-        {
-            connect(m_parentContext, &ColorContext::paletteChanged, this, &ColorContext::setInheritedPalette);
-            setInheritedPalette(m_parentContext->m_palette);
-        }
-        else
-            setInheritedPalette(nullptr);
-    }
-
-    if (!m_hasExplicitColorSet)
-    {
-        if (m_parentContext)
-        {
-            connect(m_parentContext, &ColorContext::colorSetChanged, this, &ColorContext::setInheritedColorSet);
-            setInheritedColorSet(m_parentContext->m_colorSet);
-        }
-        else
-            setInheritedColorSet(ColorContext::ColorSetUndefined);
-    }
-
-    if (!m_hasExplicitState)
-    {
-        if (m_parentContext && m_stateInheritance == StateInheritance::Inherited)
-        {
-            connect(m_parentContext, &ColorContext::sharedStateChanged, this, &ColorContext::onInheritedStateChanged);
-            setInheritedState(m_parentContext->m_state);
-        }
-        else
-        {
-            std::shared_ptr<ColorContextState> nullstate{};
-            setInheritedState(nullstate);
-        }
-    }
-
-    if (m_parentContext && m_stateInheritance == StateInheritance::Inherited)
-    {
-        connect(m_parentContext, &ColorContext::enabledChanged, this, [this]() {
-            setInheritedEnabled(m_parentContext->enabled());
+        connect(palette, &SystemPalette::sourceChanged, this, &Theme::colorsChanged);
+        connect(palette, &SystemPalette::paletteChanged, this, &Theme::colorsChanged);
+        //the context that sets the palette restores the inheritance, its
+        //children follow
+        connect(palette, &QObject::destroyed, this, [this]() {
+            if (m_palette.isExplicit)
+                resetPalette();
         });
-        setInheritedEnabled(m_parentContext->enabled());
     }
-    else
-        setInheritedEnabled(true);
+
+    updateInitialized();
+    emit paletteChanged();
+    emit colorsChanged();
 }
 
-void ColorContext::setInheritedEnabled(bool inheritedEnabled)
+// color set
+
+void Theme::setColorSet(ColorSet colorSet)
 {
-    if (m_inheritedEnabled == inheritedEnabled)
+    assign(&Theme::m_colorSet, colorSet, Origin::Explicit, &Theme::onColorSetChanged);
+}
+
+void Theme::resetColorSet()
+{
+    reset(&Theme::m_colorSet, ColorSetUndefined, &Theme::onColorSetChanged);
+}
+
+void Theme::onColorSetChanged(const ColorSet&)
+{
+    updateInitialized();
+    emit colorSetChanged();
+    emit colorsChanged();
+}
+
+void Theme::updateInitialized()
+{
+    const bool initialized = m_palette.value && m_colorSet.value != ColorSetUndefined;
+    if (initialized == m_initialized)
+        return;
+    m_initialized = initialized;
+    emit initializedChanged();
+}
+
+// state
+
+void Theme::setStateFlag(bool State::* flag, bool value)
+{
+    //the first explicit assignment starts from a default state
+    State state = m_state.isExplicit ? m_state.value : State{};
+    state.*flag = value;
+    assign(&Theme::m_state, state, Origin::Explicit, &Theme::onStateChanged);
+}
+
+void Theme::setEnabled(bool enabled) { setStateFlag(&State::enabled, enabled); }
+void Theme::setHovered(bool hovered) { setStateFlag(&State::hovered, hovered); }
+void Theme::setFocused(bool focused) { setStateFlag(&State::focused, focused); }
+void Theme::setPressed(bool pressed) { setStateFlag(&State::pressed, pressed); }
+
+void Theme::resetState()
+{
+    reset(&Theme::m_state, State{}, &Theme::onStateChanged);
+}
+
+void Theme::onStateChanged(const State& oldState)
+{
+    const State& state = m_state.value;
+    if (oldState.hovered != state.hovered)
+        emit hoveredChanged();
+    if (oldState.focused != state.focused)
+        emit focusedChanged();
+    if (oldState.pressed != state.pressed)
+        emit pressedChanged();
+
+    const bool wasEnabled = m_parentEnabled && oldState.enabled;
+    if (wasEnabled != enabled())
+    {
+        emit enabledChanged();
+        //the enabled state is propagated to every child, even the ones with
+        //an explicit state
+        for (QQuickAttachedPropertyPropagator* child : attachedChildren())
+        {
+            if (auto childContext = qobject_cast<Theme*>(child))
+                childContext->setParentEnabled(enabled());
+        }
+    }
+
+    emit colorsChanged();
+}
+
+void Theme::setParentEnabled(bool parentEnabled)
+{
+    if (m_parentEnabled == parentEnabled)
         return;
 
     const bool wasEnabled = enabled();
-    m_inheritedEnabled = inheritedEnabled;
+    m_parentEnabled = parentEnabled;
     if (wasEnabled == enabled())
         return;
 
     emit enabledChanged();
-    if (m_initialized)
-        emit colorsChanged();
-}
-
-bool ColorContext::setInheritedPalette(SystemPalette* palette)
-{
-    if (m_palette == palette)
-        return false;
-    if (m_palette)
-    {
-        disconnect(m_palette, nullptr, this, nullptr);
-    }
-
-    m_palette = palette;
-
-    if (m_palette)
-    {
-        connect(m_palette, &SystemPalette::sourceChanged, this, &ColorContext::colorsChanged);
-        connect(m_palette, &SystemPalette::paletteChanged, this, &ColorContext::colorsChanged);
-        connect(m_palette, &SystemPalette::destroyed, this, [this](){
-            if (m_hasExplicitPalette)
-                resetPalette();
-            else
-                setInheritedPalette(m_parentContext ? m_parentContext->m_palette : nullptr);
-        });
-    }
-    else if (m_initialized)
-    {
-        m_initialized = false;
-        emit initializedChanged();
-    }
-
-    if (m_initialized)
-        emit colorsChanged();
-    else
-    {
-        if (m_palette && m_colorSet != ColorContext::ColorSetUndefined)
-        {
-            m_initialized = true;
-            emit colorsChanged();
-            emit initializedChanged();
-        }
-    }
-
-    emit paletteChanged(m_palette);
-    return true;
-}
-
-void ColorContext::setPalette(SystemPalette* palette)
-{
-    if (!m_hasExplicitPalette && m_parentContext)
-        disconnect(m_parentContext, &ColorContext::paletteChanged, this, &ColorContext::setInheritedPalette);
-
-    m_hasExplicitPalette = true;
-    setInheritedPalette(palette);
-}
-
-void ColorContext::resetPalette()
-{
-    if (!m_hasExplicitPalette)
-        return;
-
-    m_hasExplicitPalette = false;
-    if (m_parentContext)
-    {
-        connect(m_parentContext, &ColorContext::paletteChanged, this, &ColorContext::setInheritedPalette);
-        setInheritedPalette(m_parentContext->m_palette);
-    }
-    else
-        setInheritedPalette(nullptr);
-}
-
-bool ColorContext::setInheritedColorSet(ColorSet colorSet)
-{
-    if (m_colorSet == colorSet)
-        return false;
-
-    m_colorSet = colorSet;
-
-    if (m_colorSet == ColorContext::ColorSetUndefined && m_initialized)
-    {
-        m_initialized = false;
-        emit initializedChanged();
-    }
-
-    if (m_initialized)
-        emit colorsChanged();
-    else
-    {
-        if (m_palette && m_colorSet != ColorContext::ColorSetUndefined)
-        {
-            m_initialized = true;
-            emit colorsChanged();
-            emit initializedChanged();
-        }
-    }
-
-    emit colorSetChanged(m_colorSet);
-    return true;
-}
-
-void ColorContext::setColorSet(ColorSet colorSet)
-{
-    if (!m_hasExplicitColorSet && m_parentContext)
-        disconnect(m_parentContext, &ColorContext::colorSetChanged, this, &ColorContext::setInheritedColorSet);
-
-    m_hasExplicitColorSet = true;
-    setInheritedColorSet(colorSet);
-}
-
-void ColorContext::resetColorSet()
-{
-    if (!m_hasExplicitColorSet)
-        return;
-
-    m_hasExplicitColorSet = false;
-    if (m_parentContext)
-    {
-        connect(m_parentContext, &ColorContext::colorSetChanged, this, &ColorContext::setInheritedColorSet);
-        setInheritedColorSet(m_parentContext->m_colorSet);
-    }
-    else
-        setInheritedColorSet(ColorContext::ColorSetUndefined);
-}
-
-bool ColorContext::setInheritedState(std::shared_ptr<ColorContextState>& state)
-{
-    if (m_state == state)
-        return false;
-
-    //disconnect implicit state
-    if (m_state)
-        disconnect(m_state.get(), nullptr, this, nullptr);
-
-    m_state = state;
-    if (m_state)
-    {
-        connect(m_state.get(), &ColorContextState::colorsChanged, this, &ColorContext::colorsChanged);
-        connect(m_state.get(), &ColorContextState::enabledChanged, this, &ColorContext::enabledChanged);
-        connect(m_state.get(), &ColorContextState::focusedChanged, this, &ColorContext::focusedChanged);
-        connect(m_state.get(), &ColorContextState::hoveredChanged, this, &ColorContext::hoveredChanged);
-        connect(m_state.get(), &ColorContextState::pressedChanged, this, &ColorContext::pressedChanged);
-    }
-
-    emit sharedStateChanged(QPrivateSignal());
-    if (m_initialized)
-        emit colorsChanged();
-    return true;
-}
-
-void ColorContext::onInheritedStateChanged()
-{
-    assert(m_parentContext);
-    assert(!m_hasExplicitState);
-    setInheritedState(m_parentContext->m_state);
-}
-
-void ColorContext::ensureExplicitState()
-{
-    if (!m_hasExplicitState)
-    {
-        if (m_parentContext)
-            disconnect(m_parentContext, &ColorContext::sharedStateChanged, this, &ColorContext::onInheritedStateChanged);
-
-        auto state = std::make_shared<ColorContextState>();
-        m_hasExplicitState = true;
-        setInheritedState(state);
-    }
-}
-
-void ColorContext::setEnabled(bool enabled)
-{
-    ensureExplicitState();
-
-    if (m_state->m_enabled == enabled)
-        return;
-    m_state->m_enabled = enabled;
-    m_state->updateState();
-    emit m_state->enabledChanged();
-}
-
-void ColorContext::setHovered(bool hovered)
-{
-    ensureExplicitState();
-
-    if (m_state->m_hovered == hovered)
-        return;
-    m_state->m_hovered = hovered;
-    m_state->updateState();
-    emit m_state->hoveredChanged();
-}
-
-
-void ColorContext::setFocused(bool focused)
-{
-    ensureExplicitState();
-
-    if (m_state->m_focused == focused)
-        return;
-    m_state->m_focused = focused;
-    m_state->updateState();
-    emit m_state->focusedChanged();
-}
-
-void ColorContext::setPressed(bool pressed)
-{
-    ensureExplicitState();
-    if (m_state->m_pressed == pressed)
-        return;
-    m_state->m_pressed = pressed;
-    m_state->updateState();
-    emit m_state->pressedChanged();
-}
-
-void ColorContextState::updateState()
-{
-    ColorContext::ColorState state = ColorContext::Normal;
-    if (!m_enabled)
-        state = ColorContext::Disabled;
-    else if (m_pressed)
-        state = ColorContext::Pressed;
-    else if (m_focused)
-        state = ColorContext::Focused;
-    else if (m_hovered)
-        state = ColorContext::Hovered;
-
-    if (state == m_state)
-        return;
-
-    m_state = state;
     emit colorsChanged();
+    for (QQuickAttachedPropertyPropagator* child : attachedChildren())
+    {
+        if (auto childContext = qobject_cast<Theme*>(child))
+            childContext->setParentEnabled(enabled());
+    }
 }
 
-QColor ColorContext::getColor(ColorSection section, ColorName color) const
+// colors
+
+QColor Theme::getColor(ColorSection section, ColorName color) const
 {
-    if (!m_palette)
+    if (!m_palette.value)
         return Qt::magenta;
 
-    ColorState state = ColorContext::Normal;
-    if (!m_inheritedEnabled)
-        state = ColorContext::Disabled;
-    else if (m_state)
-        state = m_state->m_state;
+    ColorState state = Theme::Normal;
+    if (!enabled())
+        state = Theme::Disabled;
+    else if (m_state.value.pressed)
+        state = Theme::Pressed;
+    else if (m_state.value.focused)
+        state = Theme::Focused;
+    else if (m_state.value.hovered)
+        state = Theme::Hovered;
 
-    return m_palette->getColor(m_colorSet, section,  color, state);
+    return m_palette.value->getColor(m_colorSet.value, section, color, state);
 }
 
-bool ColorContext::enabled() const { return m_inheritedEnabled && (!m_state || m_state->m_enabled); }
-
-bool ColorContext::focused() const { return m_state && m_state->m_focused; }
-
-bool ColorContext::hovered() const { return m_state && m_state->m_hovered; }
-
-bool ColorContext::pressed() const { return m_state && m_state->m_pressed; }
-
-QColor ColorContext::visualFocus() const
+QColor Theme::visualFocus() const
 {
     return getColor(Decoration, VisualFocus);
 }
 
-QColor ColorContext::border() const
+QColor Theme::border() const
 {
     return getColor(Decoration, Border);
 }
 
-QColor ColorContext::separator() const
+QColor Theme::separator() const
 {
     return getColor(Decoration, Separator);
 }
 
-QColor ColorContext::indicator() const
+QColor Theme::indicator() const
 {
     return getColor(Decoration, Indicator);
 }
 
-QColor ColorContext::shadow() const
+QColor Theme::shadow() const
 {
     return getColor(Decoration, Shadow);
 }
 
-QColor ColorContext::accent() const
+QColor Theme::accent() const
 {
     return getColor(Decoration, Accent);
 }

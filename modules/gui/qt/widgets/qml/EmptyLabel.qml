@@ -55,10 +55,7 @@ T.Control {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     contentItem: Column {
         id: column
@@ -90,7 +87,7 @@ T.Control {
 
             focus: false
 
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
 
             font.pixelSize: VLCStyle.fontSize_xxlarge
             font.weight: Font.DemiBold

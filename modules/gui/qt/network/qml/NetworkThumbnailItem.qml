@@ -97,8 +97,8 @@ Widgets.TableRowDelegate {
                     return ""
 
                 let img = SVGColorImage.colorize(root.rowModel.artworkFallback)
-                                       .color1(root.colorContext.fg.primary)
-                                       .accent(root.colorContext.accent)
+                                       .color1(root.Theme.fg.primary)
+                                       .accent(root.Theme.accent)
 
                 if (GraphicsInfo.shaderType !== GraphicsInfo.RhiShader)
                     img = img.background(cover.color)
@@ -106,7 +106,7 @@ Widgets.TableRowDelegate {
                 return img.uri()
             }
 
-            color: root.colorContext.bg.secondary
+            color: root.Theme.bg.secondary
 
             playCoverShowPlay: root._showPlayCover
             playIconSize: VLCStyle.play_cover_small
@@ -154,8 +154,8 @@ Widgets.TableRowDelegate {
                     text: root.rowModel?.[root.colModel.title] ?? ""
 
                     color: root.selected
-                        ? root.colorContext.fg.highlight
-                        : root.colorContext.fg.primary
+                        ? root.Theme.fg.highlight
+                        : root.Theme.fg.primary
                 }
             }
 
@@ -170,8 +170,8 @@ Widgets.TableRowDelegate {
                 visible: (text)
 
                 color: root.selected
-                    ? root.colorContext.fg.highlight
-                    : root.colorContext.fg.secondary
+                    ? root.Theme.fg.highlight
+                    : root.Theme.fg.secondary
 
                 text: root.getCriterias(root.colModel, root.rowModel)
             }

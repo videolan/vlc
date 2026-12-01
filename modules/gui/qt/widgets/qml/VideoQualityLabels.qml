@@ -34,10 +34,7 @@ Row {
 
     spacing: VLCStyle.margin_xxsmall
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Badge
-    }
+    Theme.colorSet: Theme.Badge
 
     Repeater {
         id: repeater
@@ -54,11 +51,11 @@ Row {
 
             horizontalAlignment: Text.AlignRight
 
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
 
             background: Rectangle {
                 anchors.fill: label
-                color: theme.bg.primary
+                color: root.Theme.bg.primary
                 opacity: 0.5
                 radius: VLCStyle.dp(3, VLCStyle.scale)
             }

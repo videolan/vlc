@@ -19,7 +19,6 @@
 import QtQuick
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Style
@@ -34,16 +33,12 @@ T.Control {
 
     property bool paintOnly: false
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
+    Theme.colorSet: Theme.ToolButton
 
-        colorSet: ColorContext.ToolButton
-
-        enabled: root.enabled || root.paintOnly
-        focused: root.activeFocus
-        hovered: root.cursorInside
-        pressed: mouseArea.containsPress
-    }
+    Theme.enabled: root.enabled || root.paintOnly
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.cursorInside
+    Theme.pressed: mouseArea.containsPress
 
     property bool _keyOkPressed: false
 
@@ -216,7 +211,7 @@ T.Control {
                 return VLCIcons.play_filled
         }
 
-        color: cursorInside ? theme.accent
+        color: cursorInside ? root.Theme.accent
                             : "black"  //foreground is always black
 
         font.pixelSize: Math.round(parent.height / 1.7)
@@ -229,7 +224,7 @@ T.Control {
         Accessible.ignored: true
 
         DelayedBehavior on color {
-            delayedEnabled: theme.initialized
+            delayedEnabled: root.Theme.initialized
 
             ColorAnimation {
                 duration: VLCStyle.duration_veryShort
@@ -249,9 +244,9 @@ T.Control {
             radius: width / 2
             border.pixelAligned: false
 
-            enabled: theme.initialized
+            enabled: root.Theme.initialized
 
-            border.color: root.visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+            border.color: root.visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
         }
 
         Rectangle {
@@ -273,7 +268,7 @@ T.Control {
                 blurRadius: VLCStyle.dp(9, VLCStyle.scale)
                 yOffset: VLCStyle.dp(4, VLCStyle.scale)
 
-                color: theme.accent.alpha(0.29)
+                color: root.Theme.accent.alpha(0.29)
             }
 
             Rectangle {

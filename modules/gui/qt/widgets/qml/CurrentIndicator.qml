@@ -21,11 +21,7 @@ import QtQuick
 import VLC.Style
 
 Rectangle {
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-    }
-
-    color: theme.accent
+    color: Theme.accent
 
     implicitWidth: VLCStyle.heightBar_xxxsmall
     implicitHeight: VLCStyle.heightBar_xxxsmall

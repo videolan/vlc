@@ -55,10 +55,7 @@ T.Pane {
 
     padding: VLCStyle.margin_normal
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     property alias loaderUpdateButton: loaderUpdateButton
 
@@ -94,7 +91,7 @@ T.Pane {
 
     background: Widgets.AcrylicBackground {
         enabled: root.useAcrylic
-        tintColor: theme.bg.primary
+        tintColor: root.Theme.bg.primary
     }
 
     contentItem:  Item {
@@ -124,7 +121,7 @@ T.Pane {
                     value: T.ScrollBar.AlwaysOff
                 }
 
-                colorContext.colorSet: ColorContext.Window
+                Theme.colorSet: Theme.Window
 
                 fadingEdge.backgroundColor:  (root.background && root.background.visible && (root.background.color.a >= 1.0 || fadingEdge.uniformBackdrop)) ? root.background.color
                                                                                                                                                             : "transparent"
@@ -412,21 +409,21 @@ T.Pane {
                     }
 
                     background: Widgets.AnimatedBackground {
-                        enabled: updateButton.colorContext.initialized
+                        enabled: updateButton.Theme.initialized
 
                         color: {
                             switch (UpdateModel.updateStatus) {
                             case UpdateModel.NeedUpdate:
-                                return updateButton.colorContext.bg.positive
+                                return updateButton.Theme.bg.positive
                             case UpdateModel.CheckFailed:
-                                return updateButton.colorContext.bg.negative
+                                return updateButton.Theme.bg.negative
                             default:
-                                return updateButton.colorContext.bg.neutral
+                                return updateButton.Theme.bg.neutral
                             }
                         }
 
                         border.color: updateButton.visualFocus ? updateButton.colorFocus
-                                                               : (updateButton.colorContext.border.a > 0.0 ? updateButton.colorContext.border
+                                                               : (updateButton.Theme.border.a > 0.0 ? updateButton.Theme.border
                                                                                                            : color)
 
                         radius: updateButton.radius
@@ -446,7 +443,7 @@ T.Pane {
 
                             text: VLCIcons.ic_fluent_arrow_sync_24_regular
 
-                            color: updateButton.colorContext.fg.primary
+                            color: updateButton.Theme.fg.primary
                         }
 
                         Widgets.LabelExt {
@@ -465,7 +462,7 @@ T.Pane {
 
                             text: updateButton.text
 
-                            color: updateButton.colorContext.fg.primary
+                            color: updateButton.Theme.fg.primary
 
                             Accessible.ignored: true
                         }

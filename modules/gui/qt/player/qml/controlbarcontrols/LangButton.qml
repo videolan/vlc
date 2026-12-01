@@ -66,6 +66,9 @@ Widgets.IconToolButton {
 
             parent: root
 
+            // popups inherit from their window, follow the button
+            Theme.palette: root.Theme.palette
+
             readonly property rect _viewRect: visible
                 ? root.mapFromItem(root._parentItem,
                     Qt.rect(0, 0, root._parentItem.width, root._parentItem.positionSliderY))

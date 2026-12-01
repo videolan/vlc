@@ -47,15 +47,12 @@ T.Control {
         Broken
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-        focused: root.visualFocus
-    }
+    Theme.colorSet: Theme.View
+    Theme.focused: root.visualFocus
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: root.Theme.initialized
+        border.color: visualFocus ? root.Theme.visualFocus : Qt.alpha(root.Theme.visualFocus, 0.0)
     }
 
     contentItem: Widgets.MenuLabel {
@@ -72,6 +69,6 @@ T.Control {
 
         elide: Text.ElideNone
         horizontalAlignment: Text.AlignHCenter
-        color: theme.fg.primary
+        color: root.Theme.fg.primary
     }
 }

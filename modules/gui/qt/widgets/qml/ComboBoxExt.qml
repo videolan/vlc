@@ -19,7 +19,6 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -37,19 +36,16 @@ T.ComboBox {
     padding: VLCStyle.margin_xxsmall
     font.pixelSize: VLCStyle.fontSize_large
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ComboBox
+    Theme.colorSet: Theme.ComboBox
 
-        focused: control.activeFocus
-        enabled: control.enabled
-        hovered: control.hovered
-        pressed: control.pressed
-    }
+    Theme.focused: control.activeFocus
+    Theme.enabled: control.enabled
+    Theme.hovered: control.hovered
+    Theme.pressed: control.pressed
 
-    property color color: theme.fg.primary
-    property color bgColor: theme.bg.primary
-    property color borderColor: theme.border
+    property color color: Theme.fg.primary
+    property color bgColor: Theme.bg.primary
+    property color borderColor: Theme.border
 
     Keys.priority: Keys.AfterItem
     Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
@@ -89,9 +85,9 @@ T.ComboBox {
     }
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
         color: control.bgColor
-        border.color: theme.border
+        border.color: control.Theme.border
         border.width: VLCStyle.dp(2, VLCStyle.scale)
         radius: VLCStyle.dp(2, VLCStyle.scale)
     }
@@ -112,9 +108,9 @@ T.ComboBox {
             currentIndex: control.highlightedIndex
 
             highlight: Widgets.AnimatedBackground {
-                enabled: theme.initialized
-                border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
-                color: theme.bg.secondary
+                enabled: control.Theme.initialized
+                border.color: visualFocus ? control.Theme.visualFocus : Qt.alpha(control.Theme.visualFocus, 0.0)
+                color: control.Theme.bg.secondary
             }
 
             ScrollIndicator.vertical: ScrollIndicator { }

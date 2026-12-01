@@ -40,17 +40,14 @@ T.Pane {
 
     signal dismissRequested()
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window // ###
+    Theme.colorSet: Theme.Window // ###
 
-        focused: root.activeFocus
-        hovered: root.hovered
-        enabled: root.enabled
-    }
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.hovered
+    Theme.enabled: root.enabled
 
     background: Rectangle {
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
     }
 
     contentItem: Column {
@@ -70,7 +67,7 @@ T.Pane {
                 id: cone
 
                 sourceSize: Qt.size(VLCStyle.icon_normal, VLCStyle.icon_normal)
-                source: SVGColorImage.colorize("qrc:///misc/cone.svg").accent(theme.accent).uri()
+                source: SVGColorImage.colorize("qrc:///misc/cone.svg").accent(root.Theme.accent).uri()
             }
 
             Widgets.LabelExt {
@@ -82,16 +79,16 @@ T.Pane {
                     switch (UpdateModel.updateStatus) {
                         case UpdateModel.NeedUpdate:
                             const extra = UpdateModel.extra
-                            return qsTr("A new version of VLC is available: <font color=\"%1\">%2.%3.%4%5</font>").arg(theme.fg.positive)
+                            return qsTr("A new version of VLC is available: <font color=\"%1\">%2.%3.%4%5</font>").arg(root.Theme.fg.positive)
                                                                                                                   .arg(UpdateModel.major)
                                                                                                                   .arg(UpdateModel.minor)
                                                                                                                   .arg(UpdateModel.revision)
                                                                                                                   .arg(extra === 0 ? "" : "." + extra)
                         case UpdateModel.UpToDate:
-                            return qsTr("You have the latest version of VLC media player: <font color=\"%1\">%2</font>.").arg(theme.accent)
+                            return qsTr("You have the latest version of VLC media player: <font color=\"%1\">%2</font>.").arg(root.Theme.accent)
                                                                                                                          .arg(Application.version)
                         case UpdateModel.CheckFailed:
-                            return qsTr("An <font color=\"%1\">error</font> occurred while checking for updates...").arg(theme.fg.negative)
+                            return qsTr("An <font color=\"%1\">error</font> occurred while checking for updates...").arg(root.Theme.fg.negative)
                         case UpdateModel.Checking:
                             return qsTr("Checking for updates...")
                         default:
@@ -111,7 +108,7 @@ T.Pane {
 
                 font.pixelSize: VLCStyle.fontSize_large
 
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
             }
 
             Widgets.ActionButtonOverlay {
@@ -151,7 +148,7 @@ T.Pane {
                 implicitWidth: 1
                 implicitHeight: titleLabel.height
 
-                color: theme.border
+                color: root.Theme.border
             }
 
             Separator {
@@ -313,7 +310,7 @@ T.Pane {
 
                 font.pixelSize: VLCStyle.fontSize_normal
 
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
 
                 // Highlight "security", like the old check for updates dialog.
                 // ES6 does not have replaceAll(), but this works too with regex, which we need to use

@@ -127,8 +127,8 @@ static void setColorRBGAInt(
     auto palette = static_cast<SystemPalette*>(obj->setColorData);
     QColor color(r,g,b,a);
     palette->setColor(
-        static_cast<ColorContext::ColorSet>(set), static_cast<ColorContext::ColorSection>(section),
-        static_cast<ColorContext::ColorName>(name), static_cast<ColorContext::ColorState>(state),
+        static_cast<Theme::ColorSet>(set), static_cast<Theme::ColorSection>(section),
+        static_cast<Theme::ColorName>(name), static_cast<Theme::ColorState>(state),
         color);
 }
 
@@ -142,8 +142,8 @@ static void setColorRBGAFloat(
     QColor color;
     color.setRgbF(r,g,b,a);
     palette->setColor(
-        static_cast<ColorContext::ColorSet>(set), static_cast<ColorContext::ColorSection>(section),
-        static_cast<ColorContext::ColorName>(name), static_cast<ColorContext::ColorState>(state),
+        static_cast<Theme::ColorSet>(set), static_cast<Theme::ColorSection>(section),
+        static_cast<Theme::ColorName>(name), static_cast<Theme::ColorState>(state),
         color);
 }
 
@@ -417,8 +417,8 @@ void SystemPalette::updatePalette()
     }
 }
 
-static quint64 makeKey(ColorContext::ColorSet colorSet, ColorContext::ColorSection section,
-                       ColorContext::ColorName name, ColorContext::ColorState state)
+static quint64 makeKey(Theme::ColorSet colorSet, Theme::ColorSection section,
+                       Theme::ColorName name, Theme::ColorState state)
 {
     static_assert(VQTC_STATE_COUNT < (1<<4), "");
     static_assert(VQTC_SECTION_COUNT < (1<<4), "");
@@ -430,8 +430,8 @@ static quint64 makeKey(ColorContext::ColorSet colorSet, ColorContext::ColorSecti
         + state;
 }
 
-void SystemPalette::setColor(ColorContext::ColorSet colorSet,  ColorContext::ColorSection section,
-                             ColorContext::ColorName name, ColorContext::ColorState state, QColor color)
+void SystemPalette::setColor(Theme::ColorSet colorSet,  Theme::ColorSection section,
+                             Theme::ColorName name, Theme::ColorState state, QColor color)
 {
 
     quint64 key = makeKey(colorSet, section, name, state);
@@ -439,10 +439,10 @@ void SystemPalette::setColor(ColorContext::ColorSet colorSet,  ColorContext::Col
 }
 
 
-QColor SystemPalette::getColor(ColorContext::ColorSet colorSet, ColorContext::ColorSection section,
-                               ColorContext::ColorName name, ColorContext::ColorState state) const
+QColor SystemPalette::getColor(Theme::ColorSet colorSet, Theme::ColorSection section,
+                               Theme::ColorName name, Theme::ColorState state) const
 {
-    typedef ColorContext C;
+    typedef Theme C;
 
     quint64 key = makeKey(colorSet, section, name, state);
     auto it = m_colorMap.find(key);
@@ -471,7 +471,7 @@ void SystemPalette::makeLightPalette()
 {
     m_isDark = false;
 
-    typedef ColorContext C;
+    typedef Theme C;
 
     m_colorMap.clear();
 
@@ -690,7 +690,7 @@ void SystemPalette::makeDarkPalette()
 
     m_colorMap.clear();
 
-    typedef ColorContext C;
+    typedef Theme C;
 
     {
         C::ColorSet CS = C::View;

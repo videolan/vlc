@@ -70,16 +70,13 @@ FocusScope {
         return qsTr("%1 track", "%1 tracks", count).arg(count);
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Rectangle {
         id: background
 
         anchors.fill: parent
-        color: theme.bg.secondary
+        color: root.Theme.bg.secondary
 
         Rectangle {
             anchors {
@@ -87,7 +84,7 @@ FocusScope {
                 left: parent.left
                 right: parent.right
             }
-            color: theme.border
+            color: root.Theme.border
             height: VLCStyle.expandDelegate_border
         }
 
@@ -97,7 +94,7 @@ FocusScope {
                 left: parent.left
                 right: parent.right
             }
-            color: theme.border
+            color: root.Theme.border
             height: VLCStyle.expandDelegate_border
         }
     }
@@ -128,9 +125,8 @@ FocusScope {
                     ?  root.model.cover
                     : VLCStyle.noArtAlbumCover
                 sourceSize: Qt.size(width * eDPR, height * eDPR)
-                backgroundColor: theme.bg.primary
+                backgroundColor: root.Theme.bg.primary
                 textureProviderItem: root.view?.itemAtIndex(root.index)?.artworkTextureProvider ?? null
-
 
                 readonly property real eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
 
@@ -181,7 +177,6 @@ FocusScope {
                     text: qsTr("Enqueue")
                     onClicked: MediaLib.addToPlaylist( root.model.id )
                 }
-
 
                 Navigation.parentItem: root
                 Navigation.rightItem: VLCStyle.isScreenSmall ? root.headerFocusScope : tracks
@@ -244,7 +239,7 @@ FocusScope {
 
                             text: root.model?.title || qsTr("Unknown title")
 
-                            color: theme.fg.primary
+                            color: root.Theme.fg.primary
 
                             Layout.fillWidth: true
                         }
@@ -265,7 +260,7 @@ FocusScope {
                     Widgets.CaptionLabel {
                         id: expand_infos_subtitle_id
 
-                        color: theme.fg.secondary
+                        color: root.Theme.fg.secondary
 
                         width: parent.width
 
@@ -450,7 +445,6 @@ FocusScope {
             Navigation.leftItem: VLCStyle.isScreenSmall ? null : root.enqueueActionBtn
             Navigation.upItem: headerItem
 
-
             MLTableColumns {
                 id: tableColumns
 
@@ -458,7 +452,6 @@ FocusScope {
             }
         }
     }
-
 
     Keys.priority:  Keys.AfterItem
     Keys.onPressed: (event) =>  root.Navigation.defaultKeyAction(event)

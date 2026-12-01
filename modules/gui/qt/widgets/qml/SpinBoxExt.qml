@@ -19,7 +19,6 @@
 import QtQuick
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -27,19 +26,16 @@ import VLC.Widgets as Widgets
 T.SpinBox {
     id: control
 
-    property color textColor: theme.fg.primary
-    property color bgColor: theme.bg.primary
-    property color borderColor:  theme.border
+    property color textColor: Theme.fg.primary
+    property color bgColor: Theme.bg.primary
+    property color borderColor:  Theme.border
     property int borderWidth: VLCStyle.border
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.SpinBox
+    Theme.colorSet: Theme.SpinBox
 
-        enabled: control.enabled
-        focused: (control.visualFocus || textInput.activeFocus)
-        hovered: control.hovered
-    }
+    Theme.enabled: control.enabled
+    Theme.focused: (control.visualFocus || textInput.activeFocus)
+    Theme.hovered: control.hovered
 
     font.pixelSize: VLCStyle.fontSize_large
 
@@ -88,7 +84,7 @@ T.SpinBox {
         text: control.textFromValue(control.value, control.locale)
 
         font: control.font
-        color: upTheme.fg.primary
+        color: upIndicator.Theme.fg.primary
 
         padding: 0
         horizontalAlignment: Qt.AlignRight
@@ -106,6 +102,8 @@ T.SpinBox {
     }
 
     up.indicator: Rectangle {
+        id: upIndicator
+
         x: control.mirrored ? control.borderWidth : parent.width - width - control.borderWidth
         height: parent.height / 2
         implicitWidth: VLCStyle.dp(15, VLCStyle.scale)
@@ -113,24 +111,21 @@ T.SpinBox {
         anchors.top: parent.top
         anchors.topMargin: control.borderWidth
 
-        color: upTheme.bg.primary
+        color: Theme.bg.primary
 
-        ColorContext {
-            id: upTheme
-            colorSet: ColorContext.ButtonStandard
+        Theme.colorSet: Theme.ButtonStandard
 
-            enabled: control.enabled
-            hovered: control.up.hovered
-            pressed: control.up.pressed
+        Theme.enabled: control.enabled
+        Theme.hovered: control.up.hovered
+        Theme.pressed: control.up.pressed
 
-            // root control handles focused state
-            focused: false
-        }
+        // root control handles focused state
+        Theme.focused: false
 
         Widgets.IconLabel {
             text: VLCIcons.chevron_up
             font.pixelSize: control.font.pixelSize * 2
-            color: upTheme.fg.primary
+            color: upIndicator.Theme.fg.primary
             font.bold: true
             anchors.fill: parent
             fontSizeMode: Text.Fit
@@ -140,30 +135,29 @@ T.SpinBox {
     }
 
     down.indicator: Rectangle {
+        id: downIndicator
+
         x: control.mirrored ? control.borderWidth : parent.width - width - control.borderWidth
         height: parent.height / 2
         implicitWidth: VLCStyle.dp(15, VLCStyle.scale)
         implicitHeight: VLCStyle.dp(10, VLCStyle.scale)
         anchors.bottom: parent.bottom
         anchors.bottomMargin: control.borderWidth
-        color: downTheme.bg.primary
+        color: Theme.bg.primary
 
-        ColorContext {
-            id: downTheme
-            colorSet: ColorContext.ButtonStandard
+        Theme.colorSet: Theme.ButtonStandard
 
-            enabled: control.enabled
-            hovered: control.down.hovered
-            pressed: control.down.pressed
+        Theme.enabled: control.enabled
+        Theme.hovered: control.down.hovered
+        Theme.pressed: control.down.pressed
 
-            // root control handles focused state
-            focused: false
-        }
+        // root control handles focused state
+        Theme.focused: false
 
         Widgets.IconLabel {
             text: VLCIcons.chevron_down
             font.pixelSize: control.font.pixelSize * 2
-            color: downTheme.fg.primary
+            color: downIndicator.Theme.fg.primary
             font.bold: true
             anchors.fill: parent
             fontSizeMode: Text.Fit

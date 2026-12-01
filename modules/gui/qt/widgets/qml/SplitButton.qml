@@ -50,11 +50,9 @@ ButtonExt {
         Navigation.defaultKeyAction(event)
     }
 
-    colorContext {
-        colorSet: ColorContext.ButtonAccent
-        focused: root.visualFocus
-        hovered: root.hovered && !_menu.visible && !root.contentItem?.menuIndicatorButton?.hovered
-    }
+    Theme.colorSet: Theme.ButtonAccent
+    Theme.focused: root.visualFocus
+    Theme.hovered: root.hovered && !_menu.visible && !root.contentItem?.menuIndicatorButton?.hovered
 
     Keys.onMenuPressed: root.clickMenuIndicator()
 
@@ -113,7 +111,7 @@ ButtonExt {
 
             width: MainCtx.dp(1, VLCStyle.scale)
 
-            color: menuIndicator.visualFocus ? "transparent" : Qt.alpha(root.colorContext.fg.primary, 0.4)
+            color: menuIndicator.visualFocus ? "transparent" : Qt.alpha(root.Theme.fg.primary, 0.4)
         }
 
         T.AbstractButton {
@@ -171,25 +169,21 @@ ButtonExt {
                 implicitWidth: VLCStyle.icon_small
                 implicitHeight: VLCStyle.icon_small
 
-                enabled: menuTheme.initialized
-                color: (menuTheme.hovered || menuTheme.pressed) ? menuTheme.bg.primary
-                                                                : Qt.alpha(menuTheme.bg.primary, 0.0)
+                enabled: menuIndicator.Theme.initialized
+                color: (menuIndicator.Theme.hovered || menuIndicator.Theme.pressed) ? menuIndicator.Theme.bg.primary
+                                                                : Qt.alpha(menuIndicator.Theme.bg.primary, 0.0)
                 border.width: root.background?.border.width ?? 0
-                border.color: menuIndicator.visualFocus ? menuTheme.visualFocus
-                                                        : Qt.alpha(menuTheme.visualFocus, 0.0)
+                border.color: menuIndicator.visualFocus ? menuIndicator.Theme.visualFocus
+                                                        : Qt.alpha(menuIndicator.Theme.visualFocus, 0.0)
                 radius: root.radius - menuIndicator.topInset
             }
 
-            ColorContext {
-                id: menuTheme
+            Theme.colorSet: Theme.ButtonAccent
 
-                colorSet: ColorContext.ButtonAccent
-
-                enabled: root.enabled
-                focused: menuIndicator.visualFocus
-                hovered: _menu.visible || menuIndicator.hovered
-                pressed: menuIndicator.down
-            }
+            Theme.enabled: root.enabled
+            Theme.focused: menuIndicator.visualFocus
+            Theme.hovered: _menu.visible || menuIndicator.hovered
+            Theme.pressed: menuIndicator.down
         }
     }
 

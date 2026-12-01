@@ -287,7 +287,7 @@ Widgets.PageExt {
             Layout.fillHeight: true
 
             implicitWidth: VLCStyle.border
-            color: artistList.colorContext.separator
+            color: artistList.Theme.separator
             visible: artistList.visible
         }
 

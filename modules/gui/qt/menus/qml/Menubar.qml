@@ -25,7 +25,6 @@ import VLC.Style
 import VLC.Widgets as Widgets
 import VLC.Menus
 
-
 Item {
     id: root
 
@@ -35,9 +34,7 @@ Item {
     property bool hovered: _countHovered !== 0
     property bool menuOpened: _menuIndex !== -1
 
-    readonly property ColorContext colorContext: ColorContext {
-        colorSet: ColorContext.MenuBar
-    }
+    Theme.colorSet: Theme.MenuBar
 
     readonly property var toolbarModel: [
         QmlMenuBar.MEDIA,
@@ -57,7 +54,6 @@ Item {
     property var _visibleActionsModel: []
     //will contain the actions acessible through the '>' menu (after _updateContentModel)
     property var _extraActionsModel: []
-
 
     signal _requestMenuPopup(int menuId)
 
@@ -224,25 +220,22 @@ Item {
 
         Accessible.onPressAction: control.clicked()
 
-        ColorContext {
-            id: theme
-            colorSet: root.colorContext.colorSet
+        Theme.colorSet: root.Theme.colorSet
 
-            enabled: control.enabled
-            focused: control.focused
-            hovered: control.hovered
-        }
+        Theme.enabled: control.enabled
+        Theme.focused: control.focused
+        Theme.hovered: control.hovered
 
         contentItem: IconLabel {
             text: control.text
             font: control.font
             opacity: enabled ? 1.0 : 0.3
-            color: theme.fg.primary
+            color: control.Theme.fg.primary
             visible: control.textVisible
         }
 
         background: Rectangle {
-            color: theme.bg.primary
+            color: control.Theme.bg.primary
         }
     }
 }

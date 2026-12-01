@@ -96,7 +96,7 @@ WindowDialog {
                     Layout.fillWidth: true
                     Layout.minimumWidth: implicitWidth
 
-                    color: root.colorContext.fg.primary
+                    color: root.Theme.fg.primary
                     text: qsTr("Select profile:")
                 }
 

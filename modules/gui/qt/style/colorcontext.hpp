@@ -18,23 +18,18 @@
 #ifndef VLC_COLOR_CONTEXT_H
 #define VLC_COLOR_CONTEXT_H
 
-#include <memory>
-#include <vector>
-
 #include <QObject>
 #include <QColor>
-#include <QQuickItem>
-#include <QPointer>
-#include <QQmlParserStatus>
-#include <QQmlEngine>
+#include <QtQml/qqmlregistration.h>
+#include <QtQuickControls2/QQuickAttachedPropertyPropagator>
 
 #include "qtthemeprovider.hpp"
 
 Q_MOC_INCLUDE("style/systempalette.hpp")
 
 class SystemPalette;
-class ColorContext;
-class ColorContextState;
+class QQuickWindow;
+class Theme;
 
 class ColorProperty {
     Q_GADGET
@@ -51,7 +46,7 @@ class ColorProperty {
 
 public:
     ColorProperty() = default;
-    ColorProperty(const ColorContext* context, int section);
+    ColorProperty(const Theme* context, int section);
 
     QColor primary() const;
     QColor secondary() const;
@@ -62,16 +57,52 @@ public:
     QColor negative() const;
 
 private:
-    const ColorContext* m_context;
+    const Theme* m_context;
     int m_section;
 };
 
 Q_DECLARE_METATYPE(ColorProperty)
 
-class ColorContext : public QObject, public QQmlParserStatus {
+/**
+ * Theme is exposed to QML as the Theme attached property:
+ *
+ * \code
+ * Item {
+ *     Theme.colorSet: Theme.ToolButton
+ *     Theme.hovered: hoverHandler.hovered
+ *
+ *     Rectangle { color: parent.Theme.bg.primary }
+ * }
+ * \endcode
+ *
+ * The palette, the color set and the state are propagated to the attached
+ * objects of the child items, popups and windows (see
+ * QQuickAttachedPropertyPropagator) unless they are explicitly set,
+ * resetting a property (assigning undefined) restores the inheritance.
+ *
+ * As with QQuickAttachedPropertyPropagator, popups inherit from the window they
+ * are shown in and windows from their transient parent, not from the item that
+ * declares them. A popup that needs the colors of the item that opens it
+ * forwards them explicitly:
+ *
+ * \code
+ * T.Popup {
+ *     Theme.palette: control.Theme.palette
+ * }
+ * \endcode
+ *
+ * As with QQuickAttachedPropertyPropagator, a context looks for its parent
+ * again when the item it is attached to changes parent or window, not when
+ * one of its ancestors does. Subtrees built before being inserted in the
+ * scene (loaders, delegates, ...) are fine as they change window, but an item
+ * moved at runtime within the same window needs its own Theme for the
+ * contexts below it to follow.
+ */
+class Theme : public QQuickAttachedPropertyPropagator {
     Q_OBJECT
     QML_ELEMENT
-    Q_INTERFACES(QQmlParserStatus)
+    QML_UNCREATABLE("Theme is only available as an attached property")
+    QML_ATTACHED(Theme)
 
 public:
     enum ColorSet {
@@ -126,20 +157,22 @@ public:
         Indicator = VQTC_NAME_INDICATOR
     };
 
-    // palette and color set are inherited from the parent context unless set,
-    // assigning undefined restores the inheritance
     Q_PROPERTY(SystemPalette* palette READ palette WRITE setPalette RESET resetPalette NOTIFY paletteChanged FINAL)
     Q_PROPERTY(ColorSet colorSet READ colorSet WRITE setColorSet RESET resetColorSet NOTIFY colorSetChanged FINAL)
 
-    // enabled/disabled buttons for instance, true by default
-    // a context is disabled when its parent context is disabled
-    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged FINAL)
+    // The state (enabled, hovered, focused, pressed) is inherited as a whole:
+    // setting any of these properties makes the state of this context explicit,
+    // the other state properties then take their default value.
+    // Resetting any of them restores the inheritance of the whole state.
+
+    // true by default, a context is disabled when its parent context is disabled
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled RESET resetState NOTIFY enabledChanged FINAL)
     // mouse hover
-    Q_PROPERTY(bool hovered READ hovered WRITE setHovered NOTIFY hoveredChanged FINAL)
+    Q_PROPERTY(bool hovered READ hovered WRITE setHovered RESET resetState NOTIFY hoveredChanged FINAL)
     // keyboard focused
-    Q_PROPERTY(bool focused READ focused WRITE setFocused NOTIFY focusedChanged FINAL)
-    // intermediate state when user, false by default
-    Q_PROPERTY(bool pressed READ pressed WRITE setPressed NOTIFY pressedChanged FINAL)
+    Q_PROPERTY(bool focused READ focused WRITE setFocused RESET resetState NOTIFY focusedChanged FINAL)
+    // intermediate state when user presses, false by default
+    Q_PROPERTY(bool pressed READ pressed WRITE setPressed RESET resetState NOTIFY pressedChanged FINAL)
 
     //exposed colors
     Q_PROPERTY(ColorProperty bg READ bg NOTIFY colorsChanged FINAL)
@@ -153,19 +186,22 @@ public:
     Q_PROPERTY(QColor shadow READ shadow NOTIFY colorsChanged FINAL)
     Q_PROPERTY(QColor accent READ accent NOTIFY colorsChanged FINAL)
 
-
+    // true when a palette and a color set are available
     Q_PROPERTY(bool initialized READ initialized NOTIFY initializedChanged FINAL)
+
 public:
-    explicit ColorContext(QObject* parent = nullptr);
+    explicit Theme(QObject* parent = nullptr);
+
+    static Theme* qmlAttachedProperties(QObject* object);
 
     QColor getColor(ColorSection section, ColorName color) const;
 
-    SystemPalette* palette() { return m_palette; }
-    ColorSet colorSet() { return m_colorSet; }
-    bool enabled() const;
-    bool hovered() const;
-    bool focused() const;
-    bool pressed() const;
+    SystemPalette* palette() const { return m_palette.value; }
+    ColorSet colorSet() const { return m_colorSet.value; }
+    bool enabled() const { return m_parentEnabled && m_state.value.enabled; }
+    bool hovered() const { return m_state.value.hovered; }
+    bool focused() const { return m_state.value.focused; }
+    bool pressed() const { return m_state.value.pressed; }
     inline ColorProperty bg() const { return ColorProperty{ this, Bg }; }
     inline ColorProperty fg() const { return ColorProperty{ this, Fg }; }
     QColor visualFocus() const;
@@ -174,6 +210,7 @@ public:
     QColor indicator() const;
     QColor shadow() const;
     QColor accent() const;
+    bool initialized() const { return m_initialized; }
 
     void setPalette(SystemPalette*);
     void resetPalette();
@@ -184,89 +221,71 @@ public:
     void setHovered(bool);
     void setFocused(bool);
     void setPressed(bool);
-
-    bool hasExplicitPalette() const { return m_hasExplicitPalette; }
-    bool hasExplicitColorSet() const { return m_hasExplicitColorSet; }
-    bool hasExplicitState() const { return m_hasExplicitState; }
-    bool initialized() const { return m_initialized; }
+    void resetState();
 
 signals:
     void colorsChanged();
-    void paletteChanged(SystemPalette*);
-    void colorSetChanged(ColorSet);
+    void paletteChanged();
+    void colorSetChanged();
     void enabledChanged();
     void hoveredChanged();
     void focusedChanged();
     void pressedChanged();
     void initializedChanged();
 
-    void sharedStateChanged(QPrivateSignal);
-
 protected:
-    void classBegin() override;
-    void componentComplete() override;
+    void attachedParentChange(QQuickAttachedPropertyPropagator* newParent,
+                              QQuickAttachedPropertyPropagator* oldParent) override;
 
 private:
-    /**
-     * Palette and color set are inherited across popups and windows, the state
-     * (enabled, hovered, pressed, ...) is not, as the popup or the window is not
-     * part of the item that opens it.
-     */
-    enum class StateInheritance {
-        Inherited,
-        //the parent context is outside of our popup or window
-        NotInherited,
+    struct State {
+        bool enabled = true;
+        bool hovered = false;
+        bool focused = false;
+        bool pressed = false;
+        bool operator==(const State& o) const {
+            return enabled == o.enabled && hovered == o.hovered
+                && focused == o.focused && pressed == o.pressed;
+        }
     };
 
-    void onParentChanged();
-    void setParentContext(ColorContext* parentContext,
-                          StateInheritance stateInheritance = StateInheritance::Inherited);
+    template<typename T>
+    struct Inheritable {
+        T value;
+        bool isExplicit = false;
+    };
 
-    void ensureExplicitState();
-    void onInheritedStateChanged();
-    void setInheritedEnabled(bool);
+    enum class Origin { Explicit, Inherited };
 
-    bool setInheritedPalette(SystemPalette*);
-    bool setInheritedColorSet(ColorSet);
-    bool setInheritedState(std::shared_ptr<ColorContextState>& state);
+    template<typename T>
+    using Member = Inheritable<T> Theme::*;
+    template<typename T>
+    using ChangeHandler = void (Theme::*)(const T& oldValue);
 
-    SystemPalette* m_palette = nullptr;
-    std::shared_ptr<ColorContextState> m_state;
+    /// assign @a value to @a member, and propagate it to the child contexts
+    /// that inherit it, @a onChanged is called on every context that changed
+    template<typename T>
+    void assign(Member<T> member, const T& value, Origin origin, ChangeHandler<T> onChanged);
+    /// make @a member inherited again
+    template<typename T>
+    void reset(Member<T> member, const T& defaultValue, ChangeHandler<T> onChanged);
 
-    QPointer<ColorContext> m_parentContext;
-    //parentChanged connections of the items between us and our parent context
-    std::vector<QMetaObject::Connection> m_pathConnections;
+    Theme* parentContext() const;
+    void inheritFrom(const Theme* parent);
+    void setParentEnabled(bool);
+    void setStateFlag(bool State::* flag, bool value);
 
-    ColorSet m_colorSet = ColorSet::ColorSetUndefined;
+    void onPaletteChanged(SystemPalette* const& oldPalette);
+    void onColorSetChanged(const ColorSet& oldColorSet);
+    void onStateChanged(const State& oldState);
+    void updateInitialized();
 
-    bool m_initialized = false;
-    bool m_hasExplicitPalette = false;
-    bool m_hasExplicitColorSet = false;
-    bool m_hasExplicitState = false;
+    Inheritable<SystemPalette*> m_palette { nullptr };
+    Inheritable<ColorSet> m_colorSet { ColorSetUndefined };
+    Inheritable<State> m_state {};
     //whether the parent context is enabled, inherited even with an explicit state
-    bool m_inheritedEnabled = true;
-    StateInheritance m_stateInheritance = StateInheritance::Inherited;
-};
-
-class ColorContextState : public QObject
-{
-    Q_OBJECT
-
-signals:
-    void stateChanged();
-    void colorsChanged();
-    void enabledChanged();
-    void hoveredChanged();
-    void focusedChanged();
-    void pressedChanged();
-
-public:
-    void updateState();
-    ColorContext::ColorState m_state = ColorContext::Normal;
-    bool m_enabled = true;
-    bool m_hovered = false;
-    bool m_pressed = false;
-    bool m_focused = false;
+    bool m_parentEnabled = true;
+    bool m_initialized = false;
 };
 
 #endif // VLC_COLOR_CONTEXT_H

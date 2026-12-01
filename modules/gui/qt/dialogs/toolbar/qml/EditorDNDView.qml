@@ -19,7 +19,6 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQml.Models
 
-
 import VLC.Style
 import VLC.Util
 import VLC.Widgets as Widgets
@@ -97,10 +96,7 @@ ListView {
         }
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     VLCFlickableScrollHandler {
         fallbackScroll: true
@@ -134,7 +130,7 @@ ListView {
             implicitHeight: VLCStyle.icon_medium
 
             visible: dropVisible
-            color: theme.accent
+            color: playerBtnDND.Theme.accent
         }
 
         DropArea {

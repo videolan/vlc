@@ -19,7 +19,6 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Layouts
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -70,20 +69,17 @@ T.Control {
         control._menuModel = menuModel
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
+    Theme.colorSet: Theme.View
 
-        focused: control.visualFocus
-        hovered: control.hovered
-        enabled: control.enabled
-    }
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.enabled: control.enabled
 
     background: Rectangle {
         border.width: VLCStyle.dp(1, VLCStyle.scale)
-        border.color: theme.border
+        border.color: control.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
-        color: theme.bg.primary
+        color: control.Theme.bg.primary
     }
 
     contentItem: RowLayout {
@@ -192,7 +188,7 @@ T.Control {
                     visible: index !== contentRepeater.count - 1
                     text: VLCIcons.breadcrumb_sep
                     font.pixelSize: VLCStyle.icon_addressBar
-                    color: theme.fg.secondary
+                    color: control.Theme.fg.secondary
                     verticalAlignment: Text.AlignVCenter
                 }
             }

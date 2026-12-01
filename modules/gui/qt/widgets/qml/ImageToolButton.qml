@@ -18,7 +18,6 @@
 import QtQuick
 import QtQuick.Templates as T
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 
@@ -45,7 +44,6 @@ T.ToolButton {
     implicitHeight: control.sourceSize.height + topPadding + bottomPadding
     baselineOffset: contentItem.y + contentItem.baselineOffset
 
-
     Keys.priority: Keys.AfterItem
     Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
 
@@ -58,30 +56,27 @@ T.ToolButton {
     T.ToolTip.delay: VLCStyle.delayToolTipAppear
     T.ToolTip.text: description
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
+    Theme.colorSet: Theme.ToolButton
 
-        enabled: control.enabled || control.paintOnly
-        focused: control.visualFocus
-        hovered: control.hovered
-        pressed: control.down
-    }
+    Theme.enabled: control.enabled || control.paintOnly
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.pressed: control.down
 
     background: AnimatedBackground {
         width: control.sourceSize.width
         height: control.sourceSize.height
 
-        enabled: theme.initialized
+        enabled: control.Theme.initialized
 
         color: (!control.flat || (control.enabled && (control.hovered || control.down)))
-               ? theme.bg.primary : Qt.alpha(theme.bg.primary, 0.0)
+               ? control.Theme.bg.primary : Qt.alpha(control.Theme.bg.primary, 0.0)
         border.color: {
             if (control.visualFocus)
-                return theme.visualFocus
+                return control.Theme.visualFocus
             if (!control.flat || (control.enabled && (control.hovered || control.down)))
-                return theme.border
-            return Qt.alpha(theme.border, 0.0)
+                return control.Theme.border
+            return Qt.alpha(control.Theme.border, 0.0)
         }
     }
 

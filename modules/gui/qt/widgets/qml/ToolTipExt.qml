@@ -61,10 +61,9 @@ T.ToolTip {
     //       tool tip is shown (single event loop cycle).
     delay: 1
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Tooltip
-    }
+    // popups inherit from their window, follow the item the tooltip is shown for
+    Theme.palette: control.parent?.Theme.palette
+    Theme.colorSet: Theme.Tooltip
 
     contentItem: Text {
         id: contentText
@@ -72,7 +71,7 @@ T.ToolTip {
         text: control.text
         font: control.font
         wrapMode: textMetrics.width > maxContentWidth ? Text.WordWrap : Text.NoWrap
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
 
         property QtWindow _lastWindowForNoRedirectionSurface
 
@@ -118,9 +117,9 @@ T.ToolTip {
     }
 
     background: Rectangle {
-        border.color: theme.border
+        border.color: control.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
-        color: theme.bg.primary
+        color: control.Theme.bg.primary
         radius: control.radius
     }
 }

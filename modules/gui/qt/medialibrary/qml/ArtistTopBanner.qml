@@ -44,12 +44,9 @@ FocusScope {
         playActionBtn.forceActiveFocus(reason);
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        ////force the dark theme in the header
-        palette: VLCStyle.darkPalette
-        colorSet: ColorContext.View
-    }
+    ////force the dark theme in the header
+    Theme.palette: VLCStyle.darkPalette
+    Theme.colorSet: Theme.View
 
     Image {
         id: background
@@ -121,7 +118,7 @@ FocusScope {
                                                                 background.height)
                                                       : Qt.rect(0, 0, 0, 0)
 
-        backgroundColor: theme.bg.primary
+        backgroundColor: root.Theme.bg.primary
         postprocess: sourceTextureProviderObserver.hasAlphaChannel
 
         TextureProviderIndirection {
@@ -186,7 +183,7 @@ FocusScope {
                 sourceSize: Qt.size(width * eDPR, height * eDPR)
                 anchors.fill: parent
                 radius: VLCStyle.cover_normal
-                borderColor: theme.border
+                borderColor: root.Theme.border
                 borderWidth: VLCStyle.dp(1, VLCStyle.scale)
                 fillMode: Image.PreserveAspectCrop
                 readonly property real eDPR: MainCtx.effectiveDevicePixelRatio(Window.window)
@@ -207,7 +204,7 @@ FocusScope {
                 Layout.fillWidth: true
 
                 text: artist.name || qsTr("No artist")
-                color: theme.fg.primary
+                color: root.Theme.fg.primary
 
                 Layout.maximumWidth: parent.width
             }
@@ -218,7 +215,7 @@ FocusScope {
                 Layout.topMargin: VLCStyle.margin_xxxsmall
 
                 text: qsTr("%1 Song", "%1 Songs", Number(artist.nb_tracks)).arg(artist.nb_tracks)
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
             }
 
             Widgets.NavigableRow {
@@ -231,7 +228,6 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.topMargin: VLCStyle.margin_large
 
-
                 Widgets.ActionButtonPrimary {
                     id: playActionBtn
 
@@ -242,7 +238,7 @@ FocusScope {
                     focus: true
 
                     //we probably want to keep this button like the other action buttons
-                    colorContext.palette: VLCStyle.palette
+                    Theme.palette: VLCStyle.palette
 
                     showText: actionButtons.width > VLCStyle.colWidth(2)
 

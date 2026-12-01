@@ -62,7 +62,7 @@ TracksPage {
 
             text: qsTr("Subtitle synchronization")
 
-            color: root.colorContext.fg.primary
+            color: root.Theme.fg.primary
         }
 
         ColumnLayout {
@@ -93,7 +93,7 @@ TracksPage {
 
                     text: qsTr("Primary subtitle delay")
 
-                    color: root.colorContext.fg.primary
+                    color: root.Theme.fg.primary
                 }
 
                 Widgets.SpinBoxExt {
@@ -222,7 +222,7 @@ TracksPage {
 
                     text: qsTr("Secondary subtitle delay")
 
-                    color: root.colorContext.fg.primary
+                    color: root.Theme.fg.primary
                 }
 
                 Widgets.SpinBoxExt {
@@ -336,7 +336,7 @@ TracksPage {
 
                 text: qsTr("Subtitle Speed")
 
-                color: root.colorContext.fg.primary
+                color: root.Theme.fg.primary
             }
 
             Widgets.SpinBoxExt {

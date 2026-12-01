@@ -21,7 +21,6 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQml.Models
 
-
 import VLC.Player
 import VLC.Widgets as Widgets
 import VLC.Style
@@ -48,10 +47,7 @@ T.Control {
 
     ListView.delayRemove: dragActive
     
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Item
-    }
+    Theme.colorSet: Theme.Item
 
     MouseArea {
         id: mouseArea
@@ -136,14 +132,14 @@ T.Control {
         implicitHeight: VLCStyle.icon_medium
 
         visible: dropArea.containsDrag
-        color: theme.accent
+        color: control.Theme.accent
     }
 
     background: Rectangle {
         color: "transparent"
 
         border.width: VLCStyle.dp(1, VLCStyle.scale)
-        border.color: theme.border
+        border.color: control.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
     }
 

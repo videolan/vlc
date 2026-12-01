@@ -21,7 +21,6 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQml.Models
 
-
 import VLC.Style
 import VLC.Widgets as Widgets
 import VLC.Util
@@ -50,14 +49,11 @@ T.Popup {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: popupTheme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     background: Rectangle {
         // NOTE: The opacity should be stronger on a light background for readability.
-        color: popupTheme.bg.primary.alpha(popupTheme.palette.isDark ? 0.8 : 0.96)
+        color: root.Theme.bg.primary.alpha(root.Theme.palette?.isDark ? 0.8 : 0.96)
 
         Rectangle {
             anchors.left: parent.left
@@ -65,7 +61,7 @@ T.Popup {
 
             height: VLCStyle.margin_xxxsmall
 
-            color: popupTheme.border
+            color: root.Theme.border
         }
     }
 

@@ -18,7 +18,6 @@
 import QtQuick
 import QtQuick.Window
 
-
 import VLC.MainInterface
 import VLC.Style
 
@@ -30,8 +29,8 @@ Row {
 
     width: implicitWidth
 
-    property color color: theme.fg.primary
-    property color hoverColor: theme.bg.primary.alpha(0.5)
+    property color color: Theme.fg.primary
+    property color hoverColor: Theme.bg.primary.alpha(0.5)
 
     readonly property bool useWinIcons: ((MainCtx.osName === MainCtx.Windows)&&(MainCtx.osVersion >= 10))
 
@@ -45,10 +44,7 @@ Row {
         return h
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     Repeater {
         id: repeater
@@ -70,7 +66,7 @@ Row {
 
             hoverColor: (modelData.type === CSDButton.Close) ? "red" : windowButtonGroup.hoverColor
 
-            isThemeDark: theme.palette.isDark
+            isThemeDark: windowButtonGroup.Theme.palette?.isDark ?? false
 
             iconTxt:{
                 switch (modelData.type) {

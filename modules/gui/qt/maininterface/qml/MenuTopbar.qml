@@ -51,14 +51,11 @@ T.ToolBar {
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding)
 
-    ColorContext {
-        id: theme
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     background: Widgets.AcrylicBackground {
-        tintColor: theme.bg.secondary
-        alternativeColor: theme.bg.primary
+        tintColor: root.Theme.bg.secondary
+        alternativeColor: root.Theme.bg.primary
     }
 
     contentItem:  Item {

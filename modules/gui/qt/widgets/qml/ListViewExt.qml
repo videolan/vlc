@@ -304,7 +304,7 @@ ListView {
                 anchors.margins: VLCStyle.margin_small
 
                 border.width: VLCStyle.dp(2, VLCStyle.scale)
-                border.color: theme.accent
+                border.color: root.Theme.accent
                 border.pixelAligned: (radius < Number.EPSILON)
 
                 color: "transparent"
@@ -320,7 +320,7 @@ ListView {
 
                     font.pixelSize: VLCStyle.fontHeight_xxxlarge
 
-                    color: theme.accent
+                    color: root.Theme.accent
                 }
             }
 
@@ -701,10 +701,7 @@ ListView {
         }
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     FadingEdgeForItemView {
         id: fadingEdge
@@ -713,7 +710,7 @@ ListView {
 
         itemView: root
 
-        backgroundColor: theme.bg.primary
+        backgroundColor: root.Theme.bg.primary
 
         Binding on enableBeginningFade {
             when: (root.autoScrollDirection === ViewDragAutoScrollHandler.Direction.Backward)
@@ -753,13 +750,13 @@ ListView {
             Text {
                 text: section
                 font.pixelSize: VLCStyle.fontSize_xlarge
-                color: theme.accent
+                color: root.Theme.accent
             }
 
             Rectangle {
                 width: parent.width
                 height: 1
-                color: theme.border
+                color: root.Theme.border
             }
         }
     }
@@ -888,7 +885,7 @@ ListView {
         implicitHeight: VLCStyle.dp(1, VLCStyle.scale)
 
         visible: !!parent
-        color: theme.accent
+        color: Theme.accent
     }
 
     property Item dropIndicatorItem

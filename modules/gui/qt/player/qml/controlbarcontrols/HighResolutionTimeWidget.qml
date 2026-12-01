@@ -19,12 +19,10 @@
 import QtQuick
 import QtQuick.Window
 
-
 import VLC.MainInterface
 import VLC.Player
 import VLC.Widgets as Widgets
 import VLC.Style
-
 
 Control {
     id: highResolutionTimeWidget
@@ -57,16 +55,13 @@ Control {
         _adjustSMPTETimer(false)
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ToolButton
+    Theme.colorSet: Theme.ToolButton
 
-        focused: highResolutionTimeWidget.visualFocus
-    }
+    Theme.focused: highResolutionTimeWidget.visualFocus
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        enabled: highResolutionTimeWidget.Theme.initialized
+        border.color: visualFocus ? highResolutionTimeWidget.Theme.visualFocus : Qt.alpha(highResolutionTimeWidget.Theme.visualFocus, 0.0)
     }
 
     contentItem: Item {
@@ -80,7 +75,7 @@ Control {
             anchors.fill: parent
 
             text: paintOnly ? "00:00:00:00" : timeText
-            color: theme.fg.primary
+            color: highResolutionTimeWidget.Theme.fg.primary
 
             horizontalAlignment: Text.AlignHCenter
 

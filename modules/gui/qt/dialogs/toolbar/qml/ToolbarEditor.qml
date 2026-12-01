@@ -20,7 +20,6 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import QtQml.Models
 
-
 import VLC.MainInterface
 import VLC.Style
 import VLC.Widgets as Widgets
@@ -39,10 +38,7 @@ Item {
     signal dragStarted(int controlId)
     signal dragStopped(int controlId)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     ColumnLayout{
         anchors.fill: parent
@@ -53,7 +49,7 @@ Item {
             z: 1
 
             background: Rectangle {
-                color: theme.bg.primary
+                color: root.Theme.bg.primary
             }
 
             readonly property int currentIdentifier: currentItem.identifier
@@ -191,9 +187,9 @@ Item {
                             readonly property int count: item?.count ?? 0
 
                             sourceComponent: Rectangle {
-                                color: theme.bg.primary
+                                color: root.Theme.bg.primary
 
-                                border.color: theme.border
+                                border.color: root.Theme.border
                                 border.width: VLCStyle.border
                                 border.pixelAligned: (radius < Number.EPSILON)
 
@@ -241,7 +237,7 @@ Item {
                                         text: repeater.getMetric(index).text
                                         verticalAlignment: Text.AlignVCenter
                                         font.pixelSize: VLCStyle.fontSize_xxlarge
-                                        color: theme.fg.secondary
+                                        color: root.Theme.fg.secondary
                                         horizontalAlignment: Text.AlignHCenter
                                         visible: (count === 0)
                                     }
@@ -258,8 +254,8 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: VLCStyle.margin_xxsmall
 
-            color: buttonList.colorContext.bg.primary
-            border.color: theme.border
+            color: buttonList.Theme.bg.primary
+            border.color: root.Theme.border
             border.width: VLCStyle.border
             border.pixelAligned: (radius < Number.EPSILON)
 
@@ -269,7 +265,7 @@ Item {
                 Widgets.MenuCaption {
                     Layout.margins: VLCStyle.margin_xxsmall
                     text: qsTr("Drag items below to add them above: ")
-                    color: buttonList.colorContext.fg.primary
+                    color: buttonList.Theme.fg.primary
                 }
 
                 ToolbarEditorButtonList {
@@ -292,7 +288,7 @@ Item {
         id: buttonDragItem
 
         visible: Drag.active
-        color: theme.fg.primary
+        color: root.Theme.fg.primary
         opacity: 0.75
 
         x: -1

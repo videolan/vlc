@@ -21,7 +21,6 @@
 import QtQuick
 import QtQml.Models
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Util
@@ -98,11 +97,7 @@ Loader {
         model: root.model
     }
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     // the index to "go to" when the view is loaded
     property int initialIndex: -1

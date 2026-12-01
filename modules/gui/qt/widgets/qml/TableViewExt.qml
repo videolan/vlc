@@ -45,7 +45,7 @@ ListViewExt {
             Accessible.ignored: true
 
             text: parent.colModel.text ?? ""
-            color: parent.colorContext.fg.secondary
+            color: parent.Theme.fg.secondary
         }
     }
 
@@ -128,7 +128,7 @@ ListViewExt {
     //       the delegate (such as, hovering over the header). As `clip: true` adjusts both the scene graph
     //       viewport, and qt quick event delivery agent. Having a control as header and blocking the events
     //       events reaching beneath is not a good behavior, as currently done here.
-    property color headerColor: (interactive && (headerPositioning !== ListView.InlineHeader)) ? colorContext.bg.primary : "transparent"
+    property color headerColor: (interactive && (headerPositioning !== ListView.InlineHeader)) ? Theme.bg.primary : "transparent"
     property int headerTopPadding: 0
 
     property real rowHeight: VLCStyle.tableRow_height
@@ -252,7 +252,7 @@ ListViewExt {
                 verticalAlignment: Text.AlignVCenter
 
                 text: root.currentSection
-                color: root.colorContext.accent
+                color: root.Theme.accent
                 visible: root.useCurrentSectionLabel
                          && root.headerPositioning === ListView.OverlayHeader
                          && text !== ""
@@ -304,7 +304,6 @@ ListViewExt {
                             headerCell._item = comp.createObject(headerCell, {
                                 width:  Qt.binding(() => headerCell.width),
                                 height:  Qt.binding(() => headerCell.height),
-                                colorContext:  Qt.binding(() => root.colorContext),
                                 colModel: Qt.binding(() => modelData.model)
                             })
                         }
@@ -313,7 +312,7 @@ ListViewExt {
                             text: (root.model.sortOrder === Qt.AscendingOrder) ? "▼" : "▲"
                             visible: root.model.sortCriteria === modelData.model.criteria
                             font.pixelSize: VLCStyle.fontSize_normal
-                            color: root.colorContext.accent
+                            color: root.Theme.accent
 
                             anchors {
                                 top: parent.top
@@ -357,7 +356,7 @@ ListViewExt {
         topPadding: VLCStyle.margin_xsmall
 
         text: section
-        color: root.colorContext.accent
+        color: root.Theme.accent
     }
 
     delegate: Widgets.TableViewDelegateExt {

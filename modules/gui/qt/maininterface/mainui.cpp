@@ -393,7 +393,7 @@ void MainUI::registerQMLTypes()
 
         // @uri VLC.Style
         qmlRegisterTypesAndRevisions<ColorSchemeModel>( uri, versionMajor );
-        qmlRegisterTypesAndRevisions<ColorContext>( uri, versionMajor );
+        qmlRegisterTypesAndRevisions<Theme>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<ColorProperty>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<SystemPalette>( uri, versionMajor );
         qmlRegisterTypesAndRevisions<VLCIcons>( uri, versionMajor );

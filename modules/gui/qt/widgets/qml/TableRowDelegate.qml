@@ -16,8 +16,6 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 import QtQuick
-import VLC.Style
-
 Item {
     required property int index
     required property var colModel
@@ -25,6 +23,5 @@ Item {
     required property bool selected
     required property bool containsMouse
     required property bool currentlyFocused
-    required property ColorContext colorContext
     required property Item delegate
 }

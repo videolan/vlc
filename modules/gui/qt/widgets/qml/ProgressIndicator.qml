@@ -30,16 +30,13 @@ Control {
 
     required property string text
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.Badge
-    }
+    Theme.colorSet: Theme.Badge
 
     background: Rectangle {
-        border.color: theme.border
+        border.color: root.Theme.border
         border.pixelAligned: (radius < Number.EPSILON)
         radius: VLCStyle.dp(6, VLCStyle.scale)
-        color: theme.bg.primary
+        color: root.Theme.bg.primary
         opacity: 0.8
     }
 
@@ -51,13 +48,13 @@ Control {
             text: root.text
             font: root.font
 
-            color: theme.fg.primary
+            color: root.Theme.fg.primary
 
             visible: (text.length > 0)
         }
 
         BusyIndicator {
-            palette.dark: theme.fg.primary
+            palette.dark: root.Theme.fg.primary
 
             anchors.verticalCenter: parent.verticalCenter
         }

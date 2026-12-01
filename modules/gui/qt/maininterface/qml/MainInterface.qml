@@ -53,6 +53,8 @@ Item {
     Item {
         id: g_mainInterface
 
+        Theme.colorSet: Theme.View
+
         anchors.fill: parent
         anchors.topMargin: MainCtx.windowExtendedMargin
         anchors.leftMargin: MainCtx.windowExtendedMargin
@@ -78,8 +80,15 @@ Item {
         }
 
         Window.onWindowChanged: {
-            if (Window.window && !Qt.colorEqual(Window.window.color, "transparent")) {
-                Window.window.color = Qt.binding(function() { return theme.bg.primary })
+            if (!Window.window)
+                return
+
+            // default colors of the window, inherited by its items and popups
+            Window.window.Theme.palette = VLCStyle.palette
+            Window.window.Theme.colorSet = Theme.View
+
+            if (!Qt.colorEqual(Window.window.color, "transparent")) {
+                Window.window.color = Qt.binding(function() { return Theme.bg.primary })
             }
         }
 
@@ -148,11 +157,11 @@ Item {
             radius: (width / 2)
 
             border.width: 1
-            border.color: theme.accent
+            border.color: g_mainInterface.Theme.accent
             border.pixelAligned: (radius < Number.EPSILON)
 
-            color: (historyDragHandler.accumulatedDelta >= historyDragHandler.threshold) ? theme.accent
-                                                                                         : theme.bg.primary
+            color: (historyDragHandler.accumulatedDelta >= historyDragHandler.threshold) ? g_mainInterface.Theme.accent
+                                                                                         : g_mainInterface.Theme.bg.primary
 
             Behavior on color {
                 ColorAnimation {
@@ -169,15 +178,15 @@ Item {
 
                 font.pixelSize: VLCStyle.fontSize_xxxlarge * 1.2
 
-                color: (historyDragHandler.accumulatedDelta >= historyDragHandler.threshold) ? theme.bg.primary
-                                                                                             : theme.accent
+                color: (historyDragHandler.accumulatedDelta >= historyDragHandler.threshold) ? g_mainInterface.Theme.bg.primary
+                                                                                             : g_mainInterface.Theme.accent
             }
 
             Widgets.RoundedRectangleShadow {
                 opacity: (historyDragHandler.accumulatedDelta >= historyDragHandler.threshold) ? 1.0
                                                                                                : 0.0
 
-                color: theme.accent
+                color: g_mainInterface.Theme.accent
 
                 blurRadius: VLCStyle.dp(8, VLCStyle.scale)
 
@@ -193,19 +202,11 @@ Item {
             }
         }
 
-        ColorContext {
-            id: theme
-            palette: VLCStyle.palette
-            colorSet: ColorContext.View
-        }
-
         Widgets.ToolTipExt {
             id: attachedToolTip
 
             parent: null
             z: 99
-            colorContext.palette: parent && parent.colorContext ? parent.colorContext.palette
-                                                                : VLCStyle.palette
 
             Component.onCompleted: {
                 MainCtx.setAttachedToolTip(this)
@@ -215,9 +216,6 @@ Item {
         Widgets.PointingTooltip {
             parent: null
             z: 99
-
-            colorContext.palette: parent && parent.colorContext ? parent.colorContext.palette
-                                                                : VLCStyle.palette
 
             Widgets.PointingToolTipAttached.instance: this
 

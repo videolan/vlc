@@ -19,7 +19,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-
 import VLC.Widgets as Widgets
 import VLC.Style
 
@@ -34,15 +33,12 @@ ButtonExt {
 
     onAnimate: blinkAnimation.start()
 
-    property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
+    Theme.colorSet: Theme.ButtonStandard
 
-        focused: control.visualFocus
-        hovered: control.hovered
-        enabled: control.enabled
-        pressed: control.down
-    }
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.enabled: control.enabled
+    Theme.pressed: control.down
 
     SequentialAnimation {
         id: blinkAnimation
@@ -51,15 +47,15 @@ ButtonExt {
         ColorAnimation {
             target: control.background
             property: "backgroundColor"
-            from: theme.bg.primary
-            to: theme.accent
+            from: control.Theme.bg.primary
+            to: control.Theme.accent
             duration: VLCStyle.duration_long
         }
         ColorAnimation {
             target: control.background
             property: "backgroundColor"
-            from: theme.accent
-            to: theme.bg.primary
+            from: control.Theme.accent
+            to: control.Theme.bg.primary
             duration: VLCStyle.duration_long
         }
     }

@@ -92,9 +92,9 @@ VolumeWidget {
         sourceSize: Qt.size(width, height)
 
         // WARNING: SVG does not support RGBA color.
-        readonly property color opaqueBorder: (root.slider.colorContext.border.a < 1.0) ? (root.slider.colorContext.palette.isDark ? "darkgray"
+        readonly property color opaqueBorder: (root.slider.Theme.border.a < 1.0) ? (root.slider.Theme.palette?.isDark ? "darkgray"
                                                                                                                                    : "gray")
-                                                                                        : root.slider.colorContext.border
+                                                                                        : root.slider.Theme.border
 
         source: SVGColorImage.colorize("qrc:///misc/volume-slider-outside.svg")
                              .color1(opaqueBorder).uri() // foreground
@@ -104,12 +104,12 @@ VolumeWidget {
             anchors.margins: -VLCStyle.margin_xxsmall
 
             visible: (border.color.a > 0.0)
-            enabled: root.slider.colorContext.initialized
+            enabled: root.slider.Theme.initialized
 
             color: "transparent"
 
-            border.color: root.slider.visualFocus ? root.slider.colorContext.visualFocus
-                                                  : Qt.alpha(root.slider.colorContext.visualFocus, 0.0)
+            border.color: root.slider.visualFocus ? root.slider.Theme.visualFocus
+                                                  : Qt.alpha(root.slider.Theme.visualFocus, 0.0)
         }
 
         Image {

@@ -21,7 +21,6 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQml.Models
 
-
 import VLC.MainInterface
 import VLC.Widgets as Widgets
 import VLC.Util
@@ -65,14 +64,11 @@ T.Pane {
     Accessible.name: qsTr("Play Queue")
     AccessibleCompat.id: "playqueuePane"
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
+    Theme.colorSet: Theme.View
 
-        focused: root.activeFocus
-        hovered: root.hovered
-        enabled: root.enabled
-    }
+    Theme.focused: root.activeFocus
+    Theme.hovered: root.hovered
+    Theme.enabled: root.enabled
 
     Widgets.DragItem {
         id: dragItem
@@ -110,7 +106,7 @@ T.Pane {
 
     background: Widgets.AcrylicBackground {
         enabled: root.useAcrylic
-        tintColor: theme.bg.primary
+        tintColor: root.Theme.bg.primary
     }
 
     contentItem: ColumnLayout {
@@ -147,7 +143,7 @@ T.Pane {
                     Layout.fillWidth: true
 
                     text: qsTr("Play Queue")
-                    color: theme.fg.primary
+                    color: root.Theme.fg.primary
                     font.weight: Font.Bold
                     font.pixelSize: VLCStyle.dp(24, VLCStyle.scale)
                 }
@@ -228,7 +224,7 @@ T.Pane {
             }
 
             Widgets.CaptionLabel {
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
                 visible: listView.count !== 0
                 text: {
                     if (listView.count <= 0)
@@ -279,7 +275,7 @@ T.Pane {
                 text: VLCIcons.album_cover
                 font.pixelSize: VLCStyle.icon_playlistHeader
 
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
 
                 Accessible.role: Accessible.ColumnHeader
                 Accessible.name: qsTr("Cover")
@@ -296,7 +292,7 @@ T.Pane {
 
                 verticalAlignment: Text.AlignVCenter
                 text: qsTr("Title")
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
 
                 Accessible.role: Accessible.ColumnHeader
                 Accessible.name: text
@@ -306,7 +302,7 @@ T.Pane {
                 Layout.preferredWidth: durationMetric.width
 
                 text: VLCIcons.time
-                color: theme.fg.secondary
+                color: root.Theme.fg.secondary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: VLCStyle.icon_playlistHeader
@@ -578,7 +574,7 @@ T.Pane {
 
                     text: VLCIcons.playlist
 
-                    color: theme.fg.primary
+                    color: root.Theme.fg.primary
 
                     font.pixelSize: VLCStyle.dp(48, VLCStyle.scale)
                 }

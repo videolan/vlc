@@ -120,16 +120,12 @@ FocusScope {
     }
 
     //we draw both the view and the window here
-    ColorContext {
-        id: windowTheme
+    // NOTE: We force the night theme when playing a video.
+    Theme.palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
+             ? VLCStyle.darkPalette
+             : VLCStyle.palette
 
-        // NOTE: We force the night theme when playing a video.
-        palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
-                 ? VLCStyle.darkPalette
-                 : VLCStyle.palette
-
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     PlayerToolbarVisibilityFSM {
         id: playerToolbarVisibilityFSM
@@ -160,7 +156,6 @@ FocusScope {
         }
     }
 
-
     Connections {
         target: MainCtx.playqueuePanel
 
@@ -172,7 +167,6 @@ FocusScope {
             playlistVisibility.updatePlaylistVisible()
         }
     }
-
 
     Loader {
         id: playerSpecializationLoader
@@ -377,14 +371,11 @@ FocusScope {
                     source: textureProviderIndirection
 
                     postprocess: true
-                    tint: bgtheme.palette.isDark ? "black" : "white"
+                    tint: Theme.palette?.isDark ? "black" : "white"
                     tintStrength: 0.5
-                    backgroundColor: bgtheme.bg.primary
+                    backgroundColor: Theme.bg.primary
 
-                    readonly property ColorContext colorContext: ColorContext {
-                        id: bgtheme
-                        colorSet: ColorContext.View
-                    }
+                    Theme.colorSet: Theme.View
 
                     // The window naturally clips the content, but having this saves some
                     // video memory, depending on the excess content in the last layer:
@@ -441,10 +432,7 @@ FocusScope {
                 MouseArea {
                     id: centerContent
 
-                    readonly property ColorContext colorContext: ColorContext {
-                        id: centerTheme
-                        colorSet: ColorContext.View
-                    }
+                    Theme.colorSet: Theme.View
 
                     anchors.fill: parent
                     anchors.topMargin: VLCStyle.margin_xsmall + audioFocusScope.topPadding
@@ -665,7 +653,7 @@ FocusScope {
                             text: Player.album
                             font.pixelSize: VLCStyle.fontSize_xxlarge
                             horizontalAlignment: Text.AlignHCenter
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
                             Accessible.description: qsTr("album")
 
                             property bool componentCompleted: false
@@ -690,7 +678,7 @@ FocusScope {
                             text: Player.artist
                             font.weight: Font.Light
                             horizontalAlignment: Text.AlignHCenter
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
                             Accessible.description: qsTr("artist")
 
                             property bool componentCompleted: false
@@ -739,7 +727,7 @@ FocusScope {
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             wrapMode: Text.WordWrap
-                            color: centerTheme.fg.primary
+                            color: centerContent.Theme.fg.primary
 
                             // TODO: Do not use `Binding` when minimum Qt is 6.12:
                             Binding {
@@ -885,7 +873,7 @@ FocusScope {
 
                         text: qsTr("Volume %1%").arg(Math.round(Player.volume * 100))
 
-                        color: centerTheme.fg.primary
+                        color: centerContent.Theme.fg.primary
 
                         font.weight: Font.Normal
 
@@ -1010,7 +998,7 @@ FocusScope {
                 }
             }
 
-            tintColor: windowTheme.bg.primary
+            tintColor: rootPlayer.Theme.bg.primary
 
             visible: MainCtx.pinVideoControls
         }
@@ -1104,7 +1092,7 @@ FocusScope {
             bottomPadding: 0
 
             background: Rectangle {
-                color: windowTheme.bg.primary.alpha(0.8)
+                color: rootPlayer.Theme.bg.primary.alpha(0.8)
             }
 
             view.fadingEdge.pixelAlignedForDPR: !controlBar.visible
@@ -1122,7 +1110,6 @@ FocusScope {
                 else
                     controlBar.forceActiveFocus()
             }
-
 
             Widgets.HorizontalResizeHandle {
                 id: resizeHandle
@@ -1325,7 +1312,7 @@ FocusScope {
                 }
             }
 
-            color: windowTheme.bg.primary
+            color: rootPlayer.Theme.bg.primary
         }
     }
 

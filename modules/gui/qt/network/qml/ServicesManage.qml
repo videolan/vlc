@@ -74,7 +74,7 @@ Widgets.PageExt {
         delegate: Rectangle {
             width: servicesView.width - VLCStyle.margin_large * 2
             height: row.implicitHeight + VLCStyle.margin_small * 2
-            color: servicesView.colorContext.bg.secondary
+            color: servicesView.Theme.bg.secondary
 
             onActiveFocusChanged: if (activeFocus) action_btn.forceActiveFocus()
 
@@ -115,11 +115,11 @@ Widgets.PageExt {
                             Widgets.SubtitleLabel {
                                 text: model.name
                                 width: parent.width
-                                color: servicesView.colorContext.fg.primary
+                                color: servicesView.Theme.fg.primary
                             }
 
                             Widgets.CaptionLabel {
-                                color: servicesView.colorContext.fg.primary
+                                color: servicesView.Theme.fg.primary
                                 textFormat: Text.StyledText
                                 text: model.author ? qsTr("by <b>%1</b>").arg(model.author) : qsTr("by <b>Unknown</b>")
                                 topPadding: VLCStyle.margin_xxxsmall
@@ -158,7 +158,7 @@ Widgets.PageExt {
                     Widgets.CaptionLabel {
                         elide: Text.ElideRight
                         text:  model.description || model.summary || qsTr("No information available")
-                        color: servicesView.colorContext.fg.secondary
+                        color: servicesView.Theme.fg.secondary
                         topPadding: VLCStyle.margin_xsmall
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -170,7 +170,7 @@ Widgets.PageExt {
                             .arg( (5 * model.score / discoveryModel.maxScore).toFixed(1) )
                             .arg(model.downloads)
                         topPadding: VLCStyle.margin_xsmall
-                        color: servicesView.colorContext.fg.secondary
+                        color: servicesView.Theme.fg.secondary
                         Layout.fillWidth: true
                     }
                 }
@@ -180,7 +180,7 @@ Widgets.PageExt {
         Widgets.BusyIndicatorExt {
             runningDelayed: discoveryModel.loading
             anchors.centerIn: parent
-            color: servicesView.colorContext.fg.primary
+            color: servicesView.Theme.fg.primary
             z: 1
         }
     }

@@ -40,15 +40,12 @@ T.CheckBox {
     Keys.priority: Keys.AfterItem
     Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
+    Theme.colorSet: Theme.ButtonStandard
 
-        focused: control.visualFocus
-        hovered: control.hovered
-        enabled: control.enabled
-        pressed: control.down
-    }
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
+    Theme.enabled: control.enabled
+    Theme.pressed: control.down
 
     // keep in sync with CheckDelegate.qml (shared CheckIndicator.qml was removed for performance reasons)
     indicator: Rectangle {
@@ -58,9 +55,9 @@ T.CheckBox {
         x: control.text ? (control.mirrored ? control.width - width - control.rightPadding : control.leftPadding) : control.leftPadding + (control.availableWidth - width) / 2
         y: control.topPadding + (control.availableHeight - height) / 2
 
-        color: control.down ? Qt.lighter(theme.accent) : theme.bg.primary
+        color: control.down ? Qt.lighter(control.Theme.accent) : control.Theme.bg.primary
         border.width: control.visualFocus ? VLCStyle.dp(2, VLCStyle.scale) : VLCStyle.dp(1, VLCStyle.scale)
-        border.color: control.visualFocus ? theme.accent : theme.fg.primary
+        border.color: control.visualFocus ? control.Theme.accent : control.Theme.fg.primary
         border.pixelAligned: (radius < Number.EPSILON)
 
         Rectangle {
@@ -70,7 +67,7 @@ T.CheckBox {
             width: Math.min(parent.width, parent.height) / 1.618 // golden ratio
             height: width
 
-            color: theme.accent
+            color: control.Theme.accent
 
             visible: (control.checkState === Qt.PartiallyChecked)
         }
@@ -86,7 +83,7 @@ T.CheckBox {
             minimumPixelSize: 1
             fontSizeMode: Text.Fit
 
-            color: theme.accent
+            color: control.Theme.accent
 
             text: "✓"
 
@@ -99,6 +96,6 @@ T.CheckBox {
         rightPadding: control.indicator && control.mirrored ? control.indicator.width + control.spacing : 0
 
         text: control.text
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
     }
 }

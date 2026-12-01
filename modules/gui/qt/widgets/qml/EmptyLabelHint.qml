@@ -45,6 +45,6 @@ EmptyLabel {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
 
-        color: root.colorContext.fg.secondary
+        color: root.Theme.fg.secondary
     }
 }

@@ -45,6 +45,6 @@ ProgressBarExt {
 
         font.pixelSize: VLCStyle.fontSize_large
         font.weight: Font.Normal
-        color: theme.fg.primary
+        color: control.Theme.fg.primary
     }
 }

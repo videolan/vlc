@@ -19,12 +19,12 @@ import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Layouts
 
-
 import VLC.Widgets as Widgets
 import VLC.Style
 
-
 Item {
+    id: root
+
     enabled: false
 
     implicitWidth: VLCStyle.widthExtendedSpacer
@@ -35,17 +35,14 @@ Item {
 
     Layout.minimumWidth: 1
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.ButtonStandard
-    }
+    Theme.colorSet: Theme.ButtonStandard
 
     T.Label {
         id: spacetext
         anchors.centerIn: parent
 
         text: VLCIcons.space
-        color: theme.fg.secondary
+        color: root.Theme.fg.secondary
         visible: paintOnly
 
         font.pixelSize: VLCStyle.icon_toolbar

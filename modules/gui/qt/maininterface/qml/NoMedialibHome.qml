@@ -27,14 +27,10 @@ FocusScope {
 
     property var pagePrefix: [] // behave like a Page
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
-        colorSet: ColorContext.View
-    }
+    Theme.colorSet: Theme.View
 
     Accessible.role: Accessible.Client
     Accessible.name: qsTr("Home View")
-
 
     component ConeNButtons: FocusScope {
         id: coneNButtons
@@ -93,7 +89,6 @@ FocusScope {
 
         state: orientation === Qt.Vertical ? "vertical" : "horizontal"
 
-
         Image {
             id: cone
 
@@ -133,7 +128,6 @@ FocusScope {
             Navigation.parentItem: coneNButtons
         }
     }
-
 
     ConeNButtons {
         focus: true

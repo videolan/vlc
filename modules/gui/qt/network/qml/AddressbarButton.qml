@@ -29,8 +29,8 @@ T.Button {
 
     // Properties
 
-    property color foregroundColor: theme.fg.primary
-    property color backgroundColor: theme.bg.primary
+    property color foregroundColor: Theme.fg.primary
+    property color backgroundColor: Theme.bg.primary
 
     // Settings
 
@@ -41,7 +41,6 @@ T.Button {
 
     baselineOffset: contentItem ? contentItem.y + contentItem.baselineOffset : 0
 
-
     padding: VLCStyle.margin_xxsmall
 
     font.pixelSize: (display === T.Button.IconOnly) ? VLCStyle.icon_normal
@@ -49,22 +48,17 @@ T.Button {
 
     // Children
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
+    Theme.colorSet: Theme.ButtonStandard
 
-        colorSet: ColorContext.ButtonStandard
-
-        enabled: button.enabled
-        focused: button.visualFocus
-        hovered: button.hovered || button.highlighted
-        pressed: button.down
-    }
-
+    Theme.enabled: button.enabled
+    Theme.focused: button.visualFocus
+    Theme.hovered: button.hovered || button.highlighted
+    Theme.pressed: button.down
 
     background: Widgets.AnimatedBackground {
-        enabled: theme.initialized
+        enabled: button.Theme.initialized
         color: button.backgroundColor
-        border.color: visualFocus ? theme.visualFocus : Qt.alpha(theme.visualFocus, 0.0)
+        border.color: visualFocus ? button.Theme.visualFocus : Qt.alpha(button.Theme.visualFocus, 0.0)
     }
 
     contentItem: contentLoader.item
@@ -91,7 +85,7 @@ T.Button {
             font.pixelSize: button.font.pixelSize
 
             DelayedBehavior on color {
-                delayedEnabled: theme.initialized
+                delayedEnabled: button.Theme.initialized
 
                 ColorAnimation {
                     duration: VLCStyle.duration_long

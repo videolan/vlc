@@ -42,26 +42,26 @@ Widgets.ImageToolButton {
         switch(Player.ABloopState) {
         case Player.ABLOOP_STATE_A:
             return control._colorize(
-                control.colorContext.accent,
-                control.colorContext.fg.primary
+                Theme.accent,
+                Theme.fg.primary
             )
         case Player.ABLOOP_STATE_B:
             return control._colorize(
-                control.colorContext.accent,
-                control.colorContext.accent
+                Theme.accent,
+                Theme.accent
             )
         case Player.ABLOOP_STATE_NONE:
         default:
             return control._colorize(
-                control.colorContext.fg.primary,
-                control.colorContext.fg.primary
+                Theme.fg.primary,
+                Theme.fg.primary
             )
         }
     }
 
     function _colorize(a, b) {
         return SVGColorImage.colorize("qrc:///icons/atob.svg")
-            .color1(control.colorContext.fg.primary)
+            .color1(Theme.fg.primary)
             .any({
                 "#AAAAAA": a,
                 "#BBBBBB": b,

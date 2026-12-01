@@ -54,7 +54,7 @@ TracksPage {
 
             text: qsTr("Audio track synchronization")
 
-            color: root.colorContext.fg.primary
+            color: root.Theme.fg.primary
         }
 
         RowLayout {
@@ -77,7 +77,7 @@ TracksPage {
 
                 text: qsTr("Audio track delay")
 
-                color: root.colorContext.fg.primary
+                color: root.Theme.fg.primary
             }
 
             Widgets.SpinBoxExt {

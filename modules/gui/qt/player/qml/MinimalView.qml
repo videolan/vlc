@@ -32,15 +32,11 @@ FocusScope {
                             && (!MainCtx.hasEmbededVideo || _csdOnVideo)
     property bool _csdOnVideo: true
 
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
+    Theme.palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
+             ? VLCStyle.darkPalette
+             : VLCStyle.palette
 
-        palette: (MainCtx.hasEmbededVideo && MainCtx.pinVideoControls === false)
-                 ? VLCStyle.darkPalette
-                 : VLCStyle.palette
-
-        colorSet: ColorContext.Window
-    }
+    Theme.colorSet: Theme.Window
 
     VideoSurface {
         id: videoSurface
@@ -85,7 +81,7 @@ FocusScope {
     //       here, this should ideally be a translucent rectangle. It is
     //       is only used to provide the tint color and animations.
     Widgets.AcrylicBackground {
-        tintColor: theme.bg.primary
+        tintColor: root.Theme.bg.primary
 
         anchors.fill: parent
 

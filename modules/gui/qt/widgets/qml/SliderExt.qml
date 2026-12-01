@@ -29,19 +29,15 @@ T.Slider {
     id: control
 
     // helper to set colors based on given particular theme
-    readonly property ColorContext colorContext: ColorContext {
-        id: theme
+    Theme.colorSet: Theme.Slider
 
-        colorSet: ColorContext.Slider
-
-        enabled: control.enabled
-        focused: control.visualFocus
-        hovered: control.hovered
-    }
+    Theme.enabled: control.enabled
+    Theme.focused: control.visualFocus
+    Theme.hovered: control.hovered
 
     // colors based on different parts and states
-    property color color: theme.fg.primary
-    property color bgColor: theme.bg.primary
+    property color color: Theme.fg.primary
+    property color bgColor: Theme.bg.primary
 
     property real handleWidth: VLCStyle.icon_xsmall
 
