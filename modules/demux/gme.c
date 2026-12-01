@@ -70,7 +70,6 @@ typedef struct
 static int Demux (demux_t *);
 static int Control (demux_t *, int, va_list);
 static gme_err_t ReaderStream (void *, void *, int);
-static gme_err_t ReaderBlock (void *, void *, int);
 
 static int Open (vlc_object_t *obj)
 {
@@ -92,14 +91,6 @@ static int Open (vlc_object_t *obj)
         return VLC_EGENERIC;
     msg_Dbg (obj, "detected file type %s", type);
 
-    block_t *data = NULL;
-    if (size <= 0)
-    {
-        data = vlc_stream_Block (demux->s, 1 << 24);
-        if (data == NULL)
-            return VLC_EGENERIC;
-    }
-
     /* Initialization */
     demux_sys_t *sys = malloc (sizeof (*sys));
     if (unlikely(sys == NULL))
@@ -119,15 +110,7 @@ static int Open (vlc_object_t *obj)
     gme_set_autoload_playback_limit (sys->emu, playback_limit);
 #endif
 
-    if (data)
-    {
-        gme_load_custom (sys->emu, ReaderBlock, data->i_buffer, data);
-        block_Release(data);
-    }
-    else
-    {
-        gme_load_custom (sys->emu, ReaderStream, size, demux->s);
-    }
+    gme_load_custom (sys->emu, ReaderStream, size, demux->s);
     gme_start_track (sys->emu, sys->track_id = 0);
 
     es_format_t fmt;
@@ -201,18 +184,6 @@ static gme_err_t ReaderStream (void *data, void *buf, int length)
     stream_t *s = data;
 
     if (vlc_stream_Read (s, buf, length) < length)
-        return "short read";
-    return NULL;
-}
-static gme_err_t ReaderBlock (void *data, void *buf, int length)
-{
-    block_t *block = data;
-
-    int max = __MIN (length, (int)block->i_buffer);
-    memcpy (buf, block->p_buffer, max);
-    block->i_buffer -= max;
-    block->p_buffer += max;
-    if (max != length)
         return "short read";
     return NULL;
 }
