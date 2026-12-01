@@ -228,7 +228,7 @@ class mkv_track_t
 
 
         /* Private track parameters */
-        PrivateTrackData *p_sys;
+        std::unique_ptr<PrivateTrackData> p_sys;
 
         bool            b_discontinuity;
         bool            b_has_alpha;

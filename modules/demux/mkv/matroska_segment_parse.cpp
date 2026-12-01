@@ -2315,17 +2315,19 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
 
             p_tk->fmt.i_codec = i_codec;
 
-            Cook_PrivateTrackData * p_realaudio = new Cook_PrivateTrackData(
+            std::unique_ptr<PrivateTrackData> unique_private = std::make_unique<Cook_PrivateTrackData>(
                 p_tk->p_extra_data,
                 p_tk->i_extra_data
             );
-            p_tk->p_sys = p_realaudio;
 
-            if( unlikely( !p_realaudio ) )
+            if( unlikely( !unique_private ) )
                 throw std::runtime_error ("Cook_PrivateTrackData is NULL when handling A_REAL/28_8");
 
-            if( unlikely( !p_realaudio->Init() ) )
+            if( unlikely( !unique_private->Init() ) )
                 throw std::runtime_error ("Cook_PrivateTrackData::Init() failed when handling A_REAL/28_8");
+
+            p_tk->p_sys.swap(unique_private);
+            auto p_realaudio = static_cast<const Cook_PrivateTrackData *>(p_tk->p_sys.get());
 
             if (i_codec == VLC_CODEC_COOK || i_codec == VLC_CODEC_ATRAC3)
                 p_tk->fmt.audio.i_blockalign = p_realaudio->i_subpacket_size;

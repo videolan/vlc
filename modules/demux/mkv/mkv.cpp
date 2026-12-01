@@ -942,7 +942,6 @@ mkv_track_t::mkv_track_t(enum es_format_category_e es_cat) :
   ,p_es(NULL)
   ,i_original_rate(0)
   ,i_chans_to_reorder(0)
-  ,p_sys(NULL)
   ,b_discontinuity(false)
   ,b_has_alpha(false)
   ,i_compression_type(MATROSKA_COMPRESSION_NONE)
@@ -976,8 +975,6 @@ mkv_track_t::~mkv_track_t()
     assert(p_es == NULL); // did we leak an ES ?
 
     free(p_extra_data);
-
-    delete p_sys;
 }
 
 matroska_stream_c::matroska_stream_c( stream_t *s, bool owner )
