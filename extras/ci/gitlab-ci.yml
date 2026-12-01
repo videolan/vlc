@@ -504,8 +504,6 @@ raspbian-arm:
         export NCPU=$(getconf NPROCESSORS_ONLN)
         if [ -n "$BUILD_NIGHTLY" ]; then
             NIGHTLY_EXTRA_BUILD_FLAGS="-i n"
-        else
-            EXTRA_BUILD_FLAGS="-i z"
         fi
         if [ -n "$VLC_PREBUILT_CONTRIBS_URL" ]; then
             echo "Building using prebuilt contribs at $VLC_PREBUILT_CONTRIBS_URL"
