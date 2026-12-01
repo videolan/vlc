@@ -72,6 +72,7 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
 - (void)resetCustomizationSheetBasedOnProfile:(NSString *)profileString;
 - (void)selectCellByEncapsulationFormat:(NSString *)format;
 - (NSString *)currentEncapsulationFormatAsFileExtension:(BOOL)b_extension;
+- (NSString *)suggestedFileExtensionForCurrentProfile;
 - (NSString *)composedOptions;
 - (void)updateCurrentProfile;
 - (void)storeProfilesOnDisk;
@@ -442,8 +443,8 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
     NSSavePanel * saveFilePanel = [NSSavePanel savePanel];
     [saveFilePanel setCanSelectHiddenExtension: YES];
     [saveFilePanel setCanCreateDirectories: YES];
-    if ([[_customizeEncapMatrix selectedCell] tag] != RAW) // there is no clever guess for this
-        [saveFilePanel setAllowedFileTypes:[NSArray arrayWithObject:[self currentEncapsulationFormatAsFileExtension:YES]]];
+    NSString *extension = [self suggestedFileExtensionForCurrentProfile];
+    [saveFilePanel setAllowedFileTypes:extension ? @[extension] : nil];
     [saveFilePanel beginSheetModalForWindow:self.window completionHandler:^(NSInteger returnCode) {
         if (returnCode == NSModalResponseOK) {
             [self setOutputDestination:[[saveFilePanel URL] path]];
@@ -454,6 +455,32 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
 
         [self updateOKButton];
     }];
+}
+
+- (NSString *)suggestedFileExtensionForCurrentProfile
+{
+    NSArray *profile = self.currentProfile;
+    if (profile.count != 16)
+        return nil;
+
+    NSString *container = profile[0];
+    if ([container isEqualToString:@"raw"]) {
+        if ([profile[1] boolValue] || ![profile[2] boolValue])
+            return nil;
+
+        NSString *audioCodec = profile[10];
+        if ([audioCodec isEqualToString:@"flac"] || [audioCodec isEqualToString:@"mp3"])
+            return audioCodec;
+        return nil;
+    }
+
+    NSDictionary *extensions = @{
+        @"ts": @"ts", @"webm": @"webm", @"ogg": @"ogg", @"ogm": @"ogg",
+        @"mp4": @"m4v", @"mov": @"m4v", @"ps": @"mpg", @"mpjpeg": @"mjpeg", @"mjpeg": @"mjpeg",
+        @"wav": @"wav", @"flv": @"flv", @"mpeg1": @"mpg", @"mkv": @"mkv",
+        @"avi": @"avi", @"asf": @"asf", @"wmv": @"asf"
+    };
+    return extensions[container];
 }
 
 #pragma mark -
