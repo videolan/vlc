@@ -110,8 +110,21 @@ static int Open (vlc_object_t *obj)
     gme_set_autoload_playback_limit (sys->emu, playback_limit);
 #endif
 
-    gme_load_custom (sys->emu, ReaderStream, size, demux->s);
-    gme_start_track (sys->emu, sys->track_id = 0);
+    gme_err_t load_err;
+    load_err = gme_load_custom (sys->emu, ReaderStream, size, demux->s);
+    if (load_err != NULL)
+    {
+        gme_delete (sys->emu);
+        free (sys);
+        return VLC_ENOTSUP;
+    }
+    load_err = gme_start_track (sys->emu, sys->track_id = 0);
+    if (load_err != NULL)
+    {
+        gme_delete (sys->emu);
+        free (sys);
+        return VLC_EGENERIC;
+    }
 
     es_format_t fmt;
     es_format_Init (&fmt, AUDIO_ES, VLC_CODEC_S16N);
