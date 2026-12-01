@@ -643,9 +643,16 @@ create_toolbar_item(NSString *itemIdent, NSString *name, NSString *desc, NSStrin
 
     BOOL httpEnabled = [self hasModule:@"http" inConfig:@"extraintf"];
     [_intf_enableluahttpCheckbox setState: httpEnabled ? NSControlStateValueOn : NSControlStateValueOff];
-    _intf_luahttppwdTextField.enabled = httpEnabled;
 
-    [self setupField:_intf_luahttppwdTextField forOption: "http-password"];
+    // Check if the lua http interface exists, as querying
+    // a non-existing option would assert.
+    if (module_exists("luahttp")) {
+        _intf_luahttppwdTextField.enabled = httpEnabled;
+        [self setupField:_intf_luahttppwdTextField forOption:"http-password"];
+    } else {
+        _intf_enableluahttpCheckbox.enabled = NO;
+        _intf_luahttppwdTextField.enabled = NO;
+    }
 
     /******************
      * audio settings *
