@@ -40,6 +40,8 @@
 
 #import <vlc_media_library.h>
 
+NSNotificationName const VLCBookmarksDidChangeNotification = @"VLCBookmarksDidChangeNotification";
+
 NSString * const VLCBookmarksTableViewCellIdentifier = @"VLCBookmarksTableViewCellIdentifier";
 
 NSString * const VLCBookmarksTableViewNameTableColumnIdentifier = @"name";
@@ -55,8 +57,8 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
         case VLC_ML_EVENT_BOOKMARKS_UPDATED:
         {
             // Need to reload data on main queue
+            VLCBookmarksTableViewDataSource * const dataSource = (__bridge VLCBookmarksTableViewDataSource *)p_data;
             dispatch_async(dispatch_get_main_queue(), ^{
-                VLCBookmarksTableViewDataSource *dataSource = (__bridge VLCBookmarksTableViewDataSource *)p_data;
                 [dataSource updateBookmarks];
             });
         }
@@ -85,16 +87,6 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
     return self;
 }
 
-- (instancetype)initWithTableView:(NSTableView *)tableView
-{
-    self = [super init];
-    if (self) {
-        [self setup];
-        _tableView = tableView;
-    }
-    return self;
-}
-
 - (void)setup
 {
     _playerController = VLCMain.sharedInstance.playQueueController.playerController;
@@ -106,68 +98,57 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
                                                name:VLCPlayerCurrentMediaItemChanged
                                              object:nil];
 
-    _eventCallback = vlc_ml_event_register_callback(_mediaLibrary,
-                                                    bookmarksLibraryCallback,
-                                                    (__bridge void *)self);
+    if (_mediaLibrary != NULL) {
+        _eventCallback = vlc_ml_event_register_callback(_mediaLibrary, bookmarksLibraryCallback, (__bridge void *)self);
+        [NSNotificationCenter.defaultCenter addObserver:self
+                                               selector:@selector(applicationWillTerminate:)
+                                                   name:NSApplicationWillTerminateNotification
+                                                 object:nil];
+    }
+}
+
+- (void)applicationWillTerminate:(NSNotification *)notification
+{
+    if (_eventCallback != NULL) {
+        vlc_ml_event_unregister_callback(_mediaLibrary, _eventCallback);
+        _eventCallback = NULL;
+    }
+    _mediaLibrary = NULL;
 }
 
 - (void)updateLibraryItemId
 {
-    VLCMediaLibraryMediaItem * const currentMediaItem = [VLCMediaLibraryMediaItem mediaItemForURL:_playerController.URLOfCurrentMediaItem];
-    if (currentMediaItem == nil) {
-        _libraryItemId = -1;
-        [self updateBookmarks];
-        return;
-    }
-
-    const int64_t currentMediaItemId = currentMediaItem.libraryID;
-    [self setLibraryItemId:currentMediaItemId];
+    VLCMediaLibraryMediaItem * const currentMediaItem =
+        _mediaLibrary != NULL ? [VLCMediaLibraryMediaItem mediaItemForURL:_playerController.URLOfCurrentMediaItem] : nil;
+    _libraryItemId = currentMediaItem != nil ? currentMediaItem.libraryID : -1;
     [self updateBookmarks];
 }
 
 - (void)updateBookmarks
 {
-    if (_libraryItemId <= 0) {
-        _bookmarks = [NSArray array];
-        [_tableView reloadData];
-        return;
-    }
-
-    vlc_ml_bookmark_list_t * const vlcBookmarks = vlc_ml_list_media_bookmarks(_mediaLibrary, nil, _libraryItemId);
+    vlc_ml_bookmark_list_t * const vlcBookmarks = _mediaLibrary != NULL && _libraryItemId > 0
+        ? vlc_ml_list_media_bookmarks(_mediaLibrary, NULL, _libraryItemId)
+        : NULL;
 
     if (vlcBookmarks == NULL) {
-        _bookmarks = [NSArray array];
-        [_tableView reloadData];
-        return;
+        _bookmarks = @[];
+    } else {
+        NSMutableArray<VLCBookmark *> * const tempBookmarks = [NSMutableArray arrayWithCapacity:vlcBookmarks->i_nb_items];
+        for (size_t i = 0; i < vlcBookmarks->i_nb_items; i++) {
+            VLCBookmark * const bookmark = [VLCBookmark bookmarkWithVlcBookmark:vlcBookmarks->p_items[i]];
+            [tempBookmarks addObject:bookmark];
+        }
+        _bookmarks = [tempBookmarks copy];
+        vlc_ml_bookmark_list_release(vlcBookmarks);
     }
-
-    NSMutableArray<VLCBookmark *> * const tempBookmarks = [NSMutableArray arrayWithCapacity:vlcBookmarks->i_nb_items];
-
-    for (size_t i = 0; i < vlcBookmarks->i_nb_items; i++) {
-        vlc_ml_bookmark_t vlcBookmark = vlcBookmarks->p_items[i];
-        VLCBookmark * const bookmark = [VLCBookmark bookmarkWithVlcBookmark:vlcBookmark];
-        [tempBookmarks addObject:bookmark];
-    }
-
-    _bookmarks = [tempBookmarks copy];
-    vlc_ml_bookmark_list_release(vlcBookmarks);
 
     [_tableView reloadData];
+    [NSNotificationCenter.defaultCenter postNotificationName:VLCBookmarksDidChangeNotification object:self];
 }
 
 - (void)currentMediaItemChanged:(NSNotification * const)notification
 {
     [self updateLibraryItemId];
-}
-
-- (void)setLibraryItemId:(const int64_t)libraryItemId
-{
-    if (libraryItemId == _libraryItemId) {
-        return;
-    }
-
-    _libraryItemId = libraryItemId;
-    [self updateBookmarks];
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView
@@ -250,15 +231,22 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
     [tableView reloadData];
 }
 
+- (BOOL)canAddBookmark
+{
+    return _mediaLibrary != NULL && _libraryItemId > 0 && _playerController.time >= 0;
+}
+
 - (void)addBookmark
 {
-    if (_libraryItemId <= 0) {
+    const vlc_tick_t time = _playerController.time;
+    if (_mediaLibrary == NULL || _libraryItemId <= 0 || time < 0) {
         return;
     }
 
-    const vlc_tick_t currentTime = _playerController.time;
-    const int64_t bookmarkTime = MS_FROM_VLC_TICK(currentTime);
-    vlc_ml_media_add_bookmark(_mediaLibrary, _libraryItemId, bookmarkTime);
+    const int64_t bookmarkTime = MS_FROM_VLC_TICK(time);
+    if (vlc_ml_media_add_bookmark(_mediaLibrary, _libraryItemId, bookmarkTime) != VLC_SUCCESS) {
+        return;
+    }
     vlc_ml_media_update_bookmark(_mediaLibrary,
                                  _libraryItemId,
                                  bookmarkTime,
@@ -270,7 +258,7 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
 
 - (void)editBookmark:(VLCBookmark *)bookmark originalBookmark:(VLCBookmark *)originalBookmark
 {
-    if (_libraryItemId <= 0) {
+    if (_mediaLibrary == NULL || _libraryItemId <= 0) {
         return;
     }
 
@@ -290,7 +278,7 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
 
 - (void)removeBookmarkWithTime:(const int64_t)bookmarkTime
 {
-    if (_libraryItemId <= 0) {
+    if (_mediaLibrary == NULL || _libraryItemId <= 0) {
         return;
     }
 
@@ -305,7 +293,7 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
 
 - (void)clearBookmarks
 {
-    if (_libraryItemId <= 0) {
+    if (_mediaLibrary == NULL || _libraryItemId <= 0) {
         return;
     }
 

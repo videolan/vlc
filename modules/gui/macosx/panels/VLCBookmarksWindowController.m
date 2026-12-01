@@ -80,14 +80,23 @@
     [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
+- (VLCBookmarksTableViewDataSource *)bookmarksDataSource
+{
+    if (_tableViewDataSource == nil) {
+        _tableViewDataSource = [[VLCBookmarksTableViewDataSource alloc] init];
+    }
+    return _tableViewDataSource;
+}
+
 - (void)windowDidLoad
 {
     [self.window setCollectionBehavior: NSWindowCollectionBehaviorFullScreenAuxiliary];
 
-    _tableViewDataSource = [[VLCBookmarksTableViewDataSource alloc] initWithTableView:_dataTable];
+    VLCBookmarksTableViewDataSource * const dataSource = self.bookmarksDataSource;
+    dataSource.tableView = _dataTable;
     _tableViewDelegate = [[VLCBookmarksTableViewDelegate alloc] initWithBookmarksWindowController:self];
 
-    _dataTable.dataSource = _tableViewDataSource;
+    _dataTable.dataSource = dataSource;
     _dataTable.delegate = _tableViewDelegate;
     _dataTable.action = @selector(goToBookmark:);
     _dataTable.target = self;

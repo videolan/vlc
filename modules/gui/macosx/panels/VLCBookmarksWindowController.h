@@ -24,7 +24,11 @@
 #import "main/VLCMain.h"
 #import <vlc_common.h>
 
+@class VLCBookmarksTableViewDataSource;
+
 @interface VLCBookmarksWindowController : NSWindowController
+
+@property (nonatomic, readonly) VLCBookmarksTableViewDataSource *bookmarksDataSource;
 
 /* main window */
 @property (readwrite, weak) IBOutlet NSButton *addButton;

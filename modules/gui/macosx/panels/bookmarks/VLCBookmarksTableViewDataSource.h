@@ -26,6 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class VLCBookmark;
 
+extern NSNotificationName const VLCBookmarksDidChangeNotification;
+
 extern NSString * const VLCBookmarksTableViewCellIdentifier;
 
 extern NSString * const VLCBookmarksTableViewNameTableColumnIdentifier;
@@ -34,11 +36,10 @@ extern NSString * const VLCBookmarksTableViewTimeTableColumnIdentifier;
 
 @interface VLCBookmarksTableViewDataSource : NSObject<NSTableViewDataSource>
 
-@property (nonatomic, readwrite, assign) int64_t libraryItemId;
+@property (nonatomic, readonly) int64_t libraryItemId;
 @property (readonly) NSArray<VLCBookmark *> *bookmarks;
+@property (readonly) BOOL canAddBookmark;
 @property (readwrite) NSTableView *tableView;
-
-- (instancetype)initWithTableView:(NSTableView *)tableView;
 
 - (void)addBookmark;
 - (void)editBookmark:(VLCBookmark *)editedBookmark originalBookmark:(VLCBookmark *)originalBookmark;
