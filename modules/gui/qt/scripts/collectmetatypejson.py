@@ -2,25 +2,38 @@ import os
 from pathlib import Path
 import sys
 import argparse
-import glob
 import subprocess
 
-def collectJson(mocpath, jsondir, output):
-    path = str(Path(jsondir).resolve())
+def mocJsonFromSource(source):
+    # moc --output-json writes the json next to its output file
+    if source.endswith('.moc.cpp') or source.endswith('.moc'):
+        return source + '.json'
+    return None
 
-    # https://stackoverflow.com/questions/18394147/how-to-do-a-recursive-sub-folder-search-and-return-files-in-a-list:
-    files = glob.glob(path + '/**/*.moc*.json', recursive=True)
+def collectInputs(jsondir, output, inputs):
+    path = Path(jsondir).resolve()
+
+    files = []
+    for source in inputs:
+        json = mocJsonFromSource(source)
+        if json is None:
+            continue
+        resolved = Path(json).resolve()
+        if path not in resolved.parents:
+            continue
+        if not resolved.exists():
+            print(f"warning: missing moc json file '{json}', was moc run with --output-json?", file=sys.stderr)
+            continue
+        files.append(str(resolved))
 
     outputbasename = os.path.basename(output)
+    return sorted(f for f in files if os.path.basename(f) != outputbasename)
 
-    filtered = []
-    for f in files:
-        if os.path.basename(f) != outputbasename:
-            filtered.append(f)
-    files = filtered
+def collectJson(mocpath, jsondir, output, inputs):
+    files = collectInputs(jsondir, output, inputs)
 
     if not files:
-        print(f"warning: no input files found under '{path}', output {output} will be an empty json file", file=sys.stderr)
+        print(f"warning: no input files found under '{jsondir}', output {output} will be an empty json file", file=sys.stderr)
         Path(output).write_text("[]\n")
         return 0
 
@@ -39,11 +52,12 @@ def collectJson(mocpath, jsondir, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description='This program collects json through moc. Input directory is recursively searched for *.moc*.json files, excluding the ones that match the output file name. If input directory is not specified, the current directory is used.'
+        description='This program collects json through moc. The moc json files corresponding to the given moc outputs (*.moc.cpp, *.moc) located under the input directory are collected, excluding the ones that match the output file name. If input directory is not specified, the current directory is used.'
     )
     parser.add_argument("-o", "--output", help="output collected json file, if empty 'metatypes.moc.json' is used.")
     parser.add_argument("--moc", help="path for moc, if empty it will be sourced from the PATH.")
-    parser.add_argument("--metatypejsondir", help="directory that will be recursively searched for *.moc*.json files for collecting meta type info.")
+    parser.add_argument("--metatypejsondir", help="directory containing the *.moc*.json files to collect meta type info from.")
+    parser.add_argument("--inputs", nargs='*', required=True, help="list of moc outputs (*.moc.cpp, *.moc); other files are ignored.")
     args = parser.parse_args()
 
     if not args.output:
@@ -60,5 +74,5 @@ if __name__ == "__main__":
     if outdir:
         os.makedirs(outdir, exist_ok=True)
 
-    ret = collectJson(args.moc, args.metatypejsondir, args.output)
+    ret = collectJson(args.moc, args.metatypejsondir, args.output, args.inputs)
     sys.exit(ret)

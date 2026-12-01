@@ -1721,7 +1721,8 @@ $(QT_METATYPES): $(nodist_libqt_plugin_la_SOURCES)
 	$(AM_V_GEN)$(PYTHON3) $(srcdir)/scripts/collectmetatypejson.py \
 	-o $@ \
 	--moc $(MOC) \
-	--metatypejsondir="$(@D)/"
+	--metatypejsondir="$(@D)/" \
+	--inputs $(nodist_libqt_plugin_la_SOURCES)
 
 # FIXME: It does not seem qmake is able to query the path for metatypes
 QT_METATYPES_DIR = $(QT_ARCHDATA_DIRECTORY)/metatypes
