@@ -42,4 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface VLCVideoPopoverController : VLCPlaybackSettingsPopoverController
 @end
 
+@interface VLCBookmarksPopoverController : VLCPlaybackSettingsPopoverController
+@end
+
 NS_ASSUME_NONNULL_END

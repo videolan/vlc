@@ -495,6 +495,26 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentKey = @"VLCLibraryCollect
     return self.smallSpacing * 57.;
 }
 
++ (const CGFloat)playbackSettingsPopoverMinimumContentWidth
+{
+    return self.smallSpacing * 75.;
+}
+
++ (const CGFloat)bookmarksPopoverRowHeight
+{
+    return self.extraLargeSpacing;
+}
+
++ (const CGFloat)bookmarksPopoverNameColumnWidth
+{
+    return self.smallSpacing * 55.;
+}
+
++ (const CGFloat)bookmarksPopoverTimeColumnWidth
+{
+    return self.smallSpacing * 19.;
+}
+
 + (const CGFloat)sliderTickThickness
 {
     return 1.;

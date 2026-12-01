@@ -123,12 +123,17 @@
 
 - (IBAction)toggleWindow:(id)sender
 {
-    if ([self.window isVisible])
+    if (self.window.isVisible) {
         [self.window orderOut:sender];
-    else {
-        [self.window setLevel: VLCMain.sharedInstance.voutProvider.currentStatusWindowLevel];
-        [self.window makeKeyAndOrderFront:sender];
+    } else {
+        [self showWindow:sender];
     }
+}
+
+- (void)showWindow:(id)sender
+{
+    self.window.level = VLCMain.sharedInstance.voutProvider.currentStatusWindowLevel;
+    [self.window makeKeyAndOrderFront:sender];
 }
 
 -(void)inputChangedEvent:(NSNotification *)o_notification

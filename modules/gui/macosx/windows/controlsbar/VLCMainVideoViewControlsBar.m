@@ -30,8 +30,6 @@
 
 #import "main/VLCMain.h"
 
-#import "panels/VLCBookmarksWindowController.h"
-
 #import "playqueue/VLCPlayQueueController.h"
 #import "playqueue/VLCPlayerController.h"
 
@@ -281,7 +279,7 @@
 
 - (IBAction)openBookmarks:(id)sender
 {
-    [VLCMain.sharedInstance.bookmarks toggleWindow:sender];
+    [self togglePlaybackSettingsForButton:self.bookmarksButton controllerClass:VLCBookmarksPopoverController.class];
 }
 
 - (IBAction)openSubtitlesMenu:(id)sender
