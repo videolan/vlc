@@ -61,7 +61,6 @@ static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
 - (void)prepareForUse
 {
     [_tableView registerForDraggedTypes:@[
-        VLCMediaLibraryMediaItemPasteboardType,
         VLCMediaLibraryMediaItemUTI,
         VLCPlaylistItemPasteboardType,
         NSPasteboardTypeURL,
@@ -185,10 +184,7 @@ static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
     NSMutableArray<VLCMediaLibraryMediaItem *> * const allMediaItems = [NSMutableArray array];
 
     for (NSPasteboardItem * const pboardItem in info.draggingPasteboard.pasteboardItems) {
-        NSData *itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemPasteboardType];
-        if (!itemData) {
-            itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemUTI];
-        }
+        NSData * const itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemUTI];
         if (!itemData) {
             continue;
         }
@@ -202,11 +198,7 @@ static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
     /* Collection view drags write a single aggregated payload directly on the
      * dragging pasteboard instead of creating one NSPasteboardItem per item. */
     if (allMediaItems.count == 0) {
-        NSData *itemData = [info.draggingPasteboard dataForType:VLCMediaLibraryMediaItemPasteboardType];
-        if (!itemData) {
-            itemData = [info.draggingPasteboard dataForType:VLCMediaLibraryMediaItemUTI];
-        }
-
+        NSData * const itemData = [info.draggingPasteboard dataForType:VLCMediaLibraryMediaItemUTI];
         if (itemData) {
             NSArray<VLCMediaLibraryMediaItem *> * const items = [VLCMediaLibraryMediaItem mediaItemsFromPasteboardData:itemData];
             if (items) {

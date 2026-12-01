@@ -176,10 +176,7 @@
     self.masterTableView.allowsEmptySelection = NO;
     self.detailTableView.headerView = self.detailTableHeaderView;
     self.detailTableView.allowsMultipleSelection = YES;
-    [self.detailTableView registerForDraggedTypes:@[
-        VLCMediaLibraryMediaItemPasteboardType,
-        VLCMediaLibraryMediaItemUTI
-    ]];
+    [self.detailTableView registerForDraggedTypes:@[VLCMediaLibraryMediaItemUTI]];
 
     detailColumn.headerCell = [VLCLibraryHeaderCell new];
 

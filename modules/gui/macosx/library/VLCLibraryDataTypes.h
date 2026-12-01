@@ -25,7 +25,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-extern NSString * const VLCMediaLibraryMediaItemPasteboardType;
 extern NSString * const VLCMediaLibraryMediaItemUTI;
 
 @class VLCMediaLibraryMediaItem;

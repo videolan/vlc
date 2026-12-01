@@ -34,10 +34,7 @@
 {
     NSMutableArray<VLCMediaLibraryMediaItem *> * const allMediaItems = [NSMutableArray array];
     for (NSPasteboardItem * const pboardItem in pasteboard.pasteboardItems) {
-        NSData *itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemPasteboardType];
-        if (!itemData) {
-            itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemUTI];
-        }
+        NSData * const itemData = [pboardItem dataForType:VLCMediaLibraryMediaItemUTI];
         if (!itemData) {
             continue;
         }
@@ -157,7 +154,6 @@
 - (void)setupDragRecognition
 {
     [self registerForDraggedTypes:@[
-        VLCMediaLibraryMediaItemPasteboardType,
         VLCMediaLibraryMediaItemUTI,
         NSPasteboardTypeURL,
         NSPasteboardTypeFileURL,

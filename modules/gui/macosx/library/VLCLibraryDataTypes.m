@@ -31,7 +31,6 @@
 #import <vlc_media_library.h>
 #import <vlc_url.h>
 
-NSString * const VLCMediaLibraryMediaItemPasteboardType = @"VLCMediaLibraryMediaItemPasteboardType";
 NSString * const VLCMediaLibraryMediaItemUTI = @"org.videolan.vlc.VLCMediaLibraryMediaItem";
 
 const CGFloat VLCMediaLibrary8KWidth = 7680.;

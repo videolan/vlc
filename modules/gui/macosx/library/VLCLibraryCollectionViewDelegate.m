@@ -148,9 +148,9 @@ writeItemsAtIndexPaths:(NSSet<NSIndexPath *> *)indexPaths
         NSLog(@"Failed to archive MediaLibrary Item drag payload: %@", archiveError);
         return NO;
     }
-    [pasteboard declareTypes:@[VLCMediaLibraryMediaItemPasteboardType, NSFilenamesPboardType] owner:self];
+    [pasteboard declareTypes:@[VLCMediaLibraryMediaItemUTI, NSFilenamesPboardType] owner:self];
     [pasteboard setPropertyList:filePathsArray forType:NSFilenamesPboardType];
-    [pasteboard setData:data forType:VLCMediaLibraryMediaItemPasteboardType];
+    [pasteboard setData:data forType:VLCMediaLibraryMediaItemUTI];
 
     return YES;
 }
