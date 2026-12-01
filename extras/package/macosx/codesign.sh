@@ -91,7 +91,8 @@ fi
 
 SCRIPTDIR=$(dirname "$0")
 if [ ! -z "$RUNTIME" ]; then
-    RUNTIME_FLAGS="--options runtime --entitlements $SCRIPTDIR/vlc-hardening.entitlements"
+    RUNTIME_FLAGS="--options runtime"
+    ENTITLEMENTS_FLAGS="--entitlements $SCRIPTDIR/vlc-hardening.entitlements"
 fi
 
 # Call with $1 = file or folder
@@ -100,6 +101,11 @@ sign()
     # info "Signing file $1 with identifier $IDENTIFIER"
 
     codesign --force --verbose $RUNTIME_FLAGS -s "$IDENTITY" "$1"
+}
+
+sign_executable()
+{
+    codesign --force --verbose $RUNTIME_FLAGS $ENTITLEMENTS_FLAGS -s "$IDENTITY" "$1"
 }
 
 
@@ -148,8 +154,8 @@ do
 done
 
 info "Signing the executables"
-sign "VLC.app/Contents/MacOS/vlc-preparser"
-sign "VLC.app"
+sign_executable "VLC.app/Contents/MacOS/vlc-preparser"
+sign_executable "VLC.app"
 
 
 info "all items signed, validating..."
