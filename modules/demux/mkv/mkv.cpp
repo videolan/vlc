@@ -947,7 +947,6 @@ mkv_track_t::mkv_track_t(enum es_format_category_e es_cat) :
   ,b_has_alpha(false)
   ,i_compression_type(MATROSKA_COMPRESSION_NONE)
   ,i_encoding_scope(MATROSKA_ENCODING_SCOPE_ALL_FRAMES)
-  ,p_compression_data(NULL)
   ,i_seek_preroll(0)
   ,i_codec_delay(0)
 {
@@ -978,7 +977,6 @@ mkv_track_t::~mkv_track_t()
 
     free(p_extra_data);
 
-    delete p_compression_data;
     delete p_sys;
 }
 

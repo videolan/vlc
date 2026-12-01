@@ -42,6 +42,7 @@
 
 #include <iostream>
 #include <cassert>
+#include <memory>
 #include <typeinfo>
 #include <string>
 #include <vector>
@@ -238,7 +239,7 @@ class mkv_track_t
         /* encryption/compression */
         int                    i_compression_type;
         uint32_t               i_encoding_scope;
-        KaxContentCompSettings *p_compression_data;
+        std::unique_ptr<KaxContentCompSettings> p_compression_data;
 
         /* Matroska 4 new elements used by Opus */
         vlc_tick_t i_seek_preroll;

@@ -532,8 +532,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxContentCompSettings, kccs )
         {
             debug( vars, "Compression Settings" );
-            delete vars.tk->p_compression_data;
-            vars.tk->p_compression_data = new KaxContentCompSettings( kccs );
+            vars.tk->p_compression_data = std::make_unique<KaxContentCompSettings>( kccs );
         }
         E_CASE( KaxTrackVideo, tkv )
         {
