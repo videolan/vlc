@@ -23,6 +23,7 @@ endif
 	$(MOVE)
 
 .crystalhd: libcrystalhd
+	mkdir -p "$(PREFIX)/include"
 	rm -Rf "$(PREFIX)/include/libcrystalhd"
 	cp -R $< "$(PREFIX)/include"
 	touch $@
