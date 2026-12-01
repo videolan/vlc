@@ -31,10 +31,11 @@ OPTIONS:
    -r            Rebuild everything (tools, contribs, vlc)
    -c            Recompile contribs from sources
    -p            Build packages for all artifacts
-   -i <n|u|z>    Create an installable package
+   -i <n|u|z|c>  Create an installable package
                      n: nightly
                      u: unsigned stripped release archive
                      z: zip
+                     c: CI build (no VLC.app)
    -k <sdk>      Use the specified SDK (default: $SDKROOT)
    -a <arch>     Use the specified arch (default: $HOST_ARCH)
    -C            Use the specified VLC build dir
@@ -283,8 +284,10 @@ fi
 info "Running make -j$JOBS"
 make -j$JOBS
 
-info "Preparing VLC.app"
-make VLC.app
+if [ "$PACKAGETYPE" != "c" ]; then
+    info "Preparing VLC.app"
+    make VLC.app
+fi
 
 if [ "$PACKAGETYPE" = "u" ]; then
     info "Copying app with debug symbols into VLC-debug.app and stripping"
