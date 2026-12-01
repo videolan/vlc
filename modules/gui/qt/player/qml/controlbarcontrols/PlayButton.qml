@@ -82,8 +82,7 @@ T.Control {
             when: cursorInside
 
             PropertyChanges {
-                target: hoverShadow
-                opacity: 1.0
+                hoverShadow.opacity: 1.0
             }
         }
     ]

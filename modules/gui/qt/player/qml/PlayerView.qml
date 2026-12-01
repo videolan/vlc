@@ -1062,16 +1062,14 @@ FocusScope {
             State {
                 name: "expanded"
                 PropertyChanges {
-                    target: playlistpopup
-                    width: playlistpopup.implicitWidth
-                    visible: true
+                    playlistpopup.width: playlistpopup.implicitWidth
+                    playlistpopup.visible: true
                 }
            }, State {
                 name: "retracted"
                 PropertyChanges {
-                    target: playlistpopup
-                    width: 0
-                    visible: false
+                    playlistpopup.width: 0
+                    playlistpopup.visible: false
                 }
            }
         ]

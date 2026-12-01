@@ -168,15 +168,8 @@ FocusScope {
             name: "small"
 
             PropertyChanges {
-                target: label
-
-                width: resumePanel.maxWidth
-            }
-
-            PropertyChanges {
-                target: continueBtn
-
-                anchors.leftMargin: -VLCStyle.margin_xsmall
+                label.width: resumePanel.maxWidth
+                continueBtn.anchors.leftMargin: -VLCStyle.margin_xsmall
             }
 
             AnchorChanges {

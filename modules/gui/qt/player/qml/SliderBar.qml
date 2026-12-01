@@ -401,22 +401,22 @@ T.ProgressBar {
                     State {
                         name: "visible"
                         PropertyChanges {
-                            target: control;
-                            _currentChapterHovered: seekpointsRect._currentChapter === 0 ? false : control._currentChapterHovered
+                            control._currentChapterHovered: seekpointsRect._currentChapter === 0 ? false : control._currentChapterHovered
+
+                            seekpointsRect.height: control.barHeight
+                            seekpointsRect.y: 0
+                            seekpointsRect.radius: control._seekPointsRadius
                         }
-                        PropertyChanges { target: seekpointsRect; height: control.barHeight }
-                        PropertyChanges { target: seekpointsRect; y: 0 }
-                        PropertyChanges { target: seekpointsRect; radius: control._seekPointsRadius }
                     },
                     State {
                         name: "visibleLarge"
                         PropertyChanges {
-                            target: control;
-                            _currentChapterHovered: seekpointsRect._currentChapter === 0 ? true : control._currentChapterHovered
+                            control._currentChapterHovered: seekpointsRect._currentChapter === 0 ? true : control._currentChapterHovered
+
+                            seekpointsRect.height: control._scaledBarHeight
+                            seekpointsRect.y: control._scaledY
+                            seekpointsRect.radius: control._scaledSeekPointsRadius
                         }
-                        PropertyChanges { target: seekpointsRect; height: control._scaledBarHeight }
-                        PropertyChanges { target: seekpointsRect; y: control._scaledY }
-                        PropertyChanges { target: seekpointsRect; radius: control._scaledSeekPointsRadius }
                     }
                 ]
 
@@ -496,44 +496,40 @@ T.ProgressBar {
                     name: "hidden"
                     when: !control.visible
                     PropertyChanges {
-                        target: bufferRect
-                        width: bufferAnimWidth
-                        visible: false
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: bufferRect.bufferAnimWidth
+                        bufferRect.visible: false
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 },
                 State {
                     name: "buffering not started"
                     when: control.visible && Player.buffering === 0 && Player.isStarted
                     PropertyChanges {
-                        target: bufferRect
-                        width: bufferAnimWidth
-                        visible: true
-                        x: (bufferAnimPosition / bufferFrames) * (parent.width - bufferAnimWidth)
-                        animateLoading: true
+                        bufferRect.width: bufferRect.bufferAnimWidth
+                        bufferRect.visible: true
+                        bufferRect.x: (bufferRect.bufferAnimPosition / bufferRect.bufferFrames) * (bufferRect.parent.width - bufferRect.bufferAnimWidth)
+                        bufferRect.animateLoading: true
                     }
                 },
                 State {
                     name: "time to start playing known"
                     when: control.visible && bufferRect.display
                     PropertyChanges {
-                        target: bufferRect
-                        width: Player.buffering * parent.width
-                        visible: true
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: Player.buffering * bufferRect.parent.width
+                        bufferRect.visible: true
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 },
                 State {
                     name: "playing from buffer"
                     when: control.visible && bufferRect.buffering && !bufferRect.display
                     PropertyChanges {
-                        target: bufferRect
-                        width: Player.buffering * parent.width
-                        visible: false
-                        x: 0
-                        animateLoading: false
+                        bufferRect.width: Player.buffering * bufferRect.parent.width
+                        bufferRect.visible: false
+                        bufferRect.x: 0
+                        bufferRect.animateLoading: false
                     }
                 }
             ]

@@ -670,8 +670,7 @@ FocusScope {
             states: State {
                 name: "expanded"
                 PropertyChanges {
-                    target: sidebar
-                    width: sidebar.implicitWidth
+                    sidebar.width: sidebar.implicitWidth
                 }
             }
 
@@ -748,9 +747,8 @@ FocusScope {
             states: State {
                 name: "expanded"
                 PropertyChanges {
-                    target: playlistLoader
-                    width: playlistLoader.implicitWidth
-                    visible: true
+                    playlistLoader.width: playlistLoader.implicitWidth
+                    playlistLoader.visible: true
                 }
             }
 

@@ -86,17 +86,15 @@ Column {
                 State {
                     name: "VISIBLE"
                     PropertyChanges {
-                        target: delegate
-                        visible: true
-                        scale: 1
+                        delegate.visible: true
+                        delegate.scale: 1
                     }
                 },
                 State {
                     name: "HIDDEN"
                     PropertyChanges {
-                        target: delegate
-                        visible: false
-                        scale: 0
+                        delegate.visible: false
+                        delegate.scale: 0
                     }
                 }
             ]

@@ -57,21 +57,19 @@ FocusScope {
         State {
             name: "visible"
             PropertyChanges {
-                target: content
-                y: 0
-                x: 0
-                visible: true
-                enabled: true
+                content.y: 0
+                content.x: 0
+                content.visible: true
+                content.enabled: true
             }
         },
         State {
             name: "hidden"
             PropertyChanges {
-                target: content
-                y: root.edgeToOffset(root.edge)
-                x: root.edgeToOffset(root.edge)
-                visible: false
-                enabled: false
+                content.y: root.edgeToOffset(root.edge)
+                content.x: root.edgeToOffset(root.edge)
+                content.visible: false
+                content.enabled: false
             }
         }
     ]

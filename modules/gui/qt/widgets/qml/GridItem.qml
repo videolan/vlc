@@ -112,20 +112,10 @@ T.ItemDelegate {
             when: highlighted
 
             PropertyChanges {
-                target: selectedShadow
-                opacity: 1.0
+                selectedShadow.opacity: 1.0
+                unselectedShadow.opacity: 0
+                picture.implicitPlayCoverShowPlay: true
             }
-
-            PropertyChanges {
-                target: unselectedShadow
-                opacity: 0
-            }
-
-            PropertyChanges {
-                target: picture
-                implicitPlayCoverShowPlay: true
-            }
-
         }
     ]
 
