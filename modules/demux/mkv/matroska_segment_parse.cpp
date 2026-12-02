@@ -278,6 +278,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
           va_end( args );
       }
 
+      void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
+      {
+          level += 1;
+          dispatcher.iterate( m, this );
+          level -= 1;
+      }
+
     } metadata_payload = {
       this, p_track, &sys.demuxer, bSupported, 3, "eng", false, { }, { }
     };
@@ -482,17 +489,13 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 vars.bSupported = false;
             }
 
-            vars.level += 1;
-            dispatcher.iterate( cencs, &vars );
-            vars.level -= 1;
+            vars.dispatch( cencs, dispatcher );
         }
         E_CASE( KaxContentEncoding, cenc )
         {
             vars.debug( "Content Encoding" );
 
-            vars.level += 1;
-            dispatcher.iterate( cenc, &vars );
-            vars.level -= 1;
+            vars.dispatch( cenc, dispatcher );
         }
         E_CASE( KaxContentEncodingOrder, encord )
         {
@@ -513,9 +516,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             //Default compression type is 0 (Zlib)
             vars.tk->i_compression_type = MATROSKA_COMPRESSION_ZLIB;
 
-            vars.level += 1;
-            dispatcher.iterate( compr, &vars );
-            vars.level -= 1;
+            vars.dispatch( compr, dispatcher );
         }
         E_CASE( KaxContentCompAlgo, compalg )
         {
@@ -549,9 +550,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 tk->fmt.video.i_frame_rate = 1000000;
             }
 
-            vars.level += 1;
-            dispatcher.iterate (tkv, &vars );
-            vars.level -= 1;
+            vars.dispatch( tkv, dispatcher );
 
             unsigned int i_crop_top    = vars.track_video_info.i_crop_top;
             unsigned int i_crop_right  = vars.track_video_info.i_crop_right;
@@ -665,9 +664,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             ONLY_FMT(VIDEO);
             vars.debug( "Track Video Projection" ) ;
 
-            vars.level += 1;
-            dispatcher.iterate (proj, &vars );
-            vars.level -= 1;
+            vars.dispatch( proj, dispatcher );
         }
         E_CASE( KaxVideoProjectionType, fint )
         {
@@ -831,9 +828,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 msg_Err( vars.p_demuxer, "Video colors elements not allowed for this track" );
                 return;
             }
-            vars.level += 1;
-            dispatcher.iterate (colours, &vars );
-            vars.level -= 1;
+            vars.dispatch( colours, dispatcher );
         }
         E_CASE( KaxVideoColourRange, range )
         {
@@ -1015,9 +1010,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 msg_Err( vars.p_demuxer, "Video metadata elements not allowed for this track" );
                 return;
             }
-            vars.level += 1;
-            dispatcher.iterate (mastering, &vars );
-            vars.level -= 1;
+            vars.dispatch( mastering, dispatcher );
         }
         E_CASE( KaxVideoLuminanceMax, maxLum )
         {
@@ -1083,9 +1076,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
         E_CASE( KaxTrackAudio, tka ) {
             ONLY_FMT(AUDIO);
             vars.debug( "Track Audio");
-            vars.level += 1;
-            dispatcher.iterate( tka, &vars );
-            vars.level -= 1;
+            vars.dispatch( tka, dispatcher );
         }
         E_CASE( KaxAudioSamplingFreq, afreq )
         {
@@ -1429,6 +1420,13 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
             va_end( args );
         }
 
+        void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
+        {
+            level += 1;
+            dispatcher.iterate( m, this );
+            level -= 1;
+        }
+
     } payload = {
         this, &sys.demuxer, chapters,
         i_level, 4
@@ -1483,9 +1481,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         {
             vars.debug( "ChapterDisplay" );
 
-            vars.level += 1;
-            dispatcher.iterate( chapter_display, &vars );
-            vars.level -= 1;
+            vars.dispatch( chapter_display, dispatcher );
         }
         E_CASE( KaxChapterString, name )
         {
