@@ -1409,7 +1409,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
 /*****************************************************************************
  * ParseChapterAtom
  *****************************************************************************/
-void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chapter_item_c & chapters )
+void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca, chapter_item_c & chapters )
 {
     MkvTree( sys.demuxer, 3, "ChapterAtom (level=%d)", i_level );
 
@@ -1564,12 +1564,12 @@ void matroska_segment_c::ParseChapterAtom( int i_level, KaxChapterAtom *ca, chap
             chapter_item_c *new_sub_chapter = new chapter_item_c();
             new_sub_chapter->p_parent = &vars.chapters;
 
-            vars.obj->ParseChapterAtom( vars.i_level+1, &atom, *new_sub_chapter );
+            vars.obj->ParseChapterAtom( vars.i_level+1, atom, *new_sub_chapter );
             vars.chapters.sub_chapters.push_back( new_sub_chapter );
         }
     };
 
-    ChapterAtomHandlers::Dispatcher().iterate( ca->begin(), ca->end(), &payload );
+    ChapterAtomHandlers::Dispatcher().iterate( ca.begin(), ca.end(), &payload );
 }
 
 /*****************************************************************************
@@ -1646,7 +1646,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
                 E_CASE( KaxChapterAtom, chapter_atom )
                 {
                     chapter_item_c *new_sub_chapter = new chapter_item_c();
-                    vars.obj->ParseChapterAtom( 0, &chapter_atom, *new_sub_chapter );
+                    vars.obj->ParseChapterAtom( 0, chapter_atom, *new_sub_chapter );
                     vars.p_edition->sub_chapters.push_back( new_sub_chapter );
                 }
                 E_CASE( KaxEditionUID, euid )
