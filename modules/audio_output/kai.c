@@ -161,7 +161,7 @@ static int Start ( audio_output_t *p_aout, audio_sample_format_t *fmt )
         format.i_physical_channels = AOUT_CHANS_STEREO;
     }
     else
-        format.i_physical_channels = AOUT_CHAN_CENTER;
+        format.i_physical_channels = AOUT_CHANS_MONO;
 
     /* Support S16 only */
     format.i_format = VLC_CODEC_S16N;

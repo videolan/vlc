@@ -145,7 +145,7 @@ struct audio_format_t
 static const vlc_channel_mask vlc_chan_maps[] =
 {
     0,
-    AOUT_CHAN_CENTER,
+    AOUT_CHANS_MONO,
     AOUT_CHANS_2_0,
     AOUT_CHANS_3_0,
     AOUT_CHANS_4_0,

@@ -111,7 +111,7 @@ static int mpga_decode_frameheader(uint32_t i_header, struct mpga_frameheader_s 
             break;
         case 3: /* mono */
             h->i_channels = 1;
-            h->i_channels_conf = AOUT_CHAN_CENTER;
+            h->i_channels_conf = AOUT_CHANS_MONO;
             break;
     }
 

@@ -296,7 +296,7 @@ static int Start (audio_output_t *aout, audio_sample_format_t * restrict fmt)
     static const vlc_channel_mask chan_maps[1 + AMEM_CHAN_MAX] =
     {
         0,
-        AOUT_CHAN_CENTER,
+        AOUT_CHANS_MONO,
         AOUT_CHANS_2_0,
         AOUT_CHANS_2_1,
         AOUT_CHANS_4_0,

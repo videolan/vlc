@@ -65,7 +65,7 @@ static void *gsm_init(struct vlc_rtp_pt *pt)
 
     es_format_Init (&fmt, AUDIO_ES, VLC_CODEC_GSM);
     fmt.audio.i_rate = 8000;
-    fmt.audio.i_physical_channels = AOUT_CHAN_CENTER;
+    fmt.audio.i_physical_channels = AOUT_CHANS_MONO;
     return vlc_rtp_pt_request_es(pt, &fmt);
 }
 
@@ -82,7 +82,7 @@ static void *qcelp_init(struct vlc_rtp_pt *pt)
 
     es_format_Init (&fmt, AUDIO_ES, VLC_CODEC_QCELP);
     fmt.audio.i_rate = 8000;
-    fmt.audio.i_physical_channels = AOUT_CHAN_CENTER;
+    fmt.audio.i_physical_channels = AOUT_CHANS_MONO;
     return vlc_rtp_pt_request_es(pt, &fmt);
 }
 

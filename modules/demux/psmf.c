@@ -200,7 +200,7 @@ static void psmf_atrac_DeleteState(psmf_atrac_es_t *state)
 
 static const vlc_channel_mask atrac3p_channel_layouts[] = {
     0, /* invalid */
-    AOUT_CHAN_CENTER,
+    AOUT_CHANS_MONO,
     AOUT_CHANS_STEREO,
     AOUT_CHANS_3_0,
     AOUT_CHANS_4_CENTER_REAR,
@@ -509,7 +509,7 @@ static es_out_id_t * psmf_es_out_callback_Add(es_out_t *out, input_source_t *in,
             fmt.i_bitrate = 44100 * channels * 16;
             fmt.audio.i_rate = 44100;
             fmt.audio.i_channels = channels;
-            fmt.audio.i_physical_channels = channels == 1 ? AOUT_CHAN_CENTER
+            fmt.audio.i_physical_channels = channels == 1 ? AOUT_CHANS_MONO
                                                           : AOUT_CHANS_STEREO;
             fmt.audio.i_bitspersample = 16;
             fmt.audio.i_blockalign = channels * 2;

@@ -210,7 +210,7 @@ static inline int FLAC_ParseSyncInfo(const uint8_t *p_buf, unsigned i_buf,
     /* Find channels */
     unsigned channels = p_buf[3] >> 4;
     static const vlc_channel_mask flac_channel_mask[16] = { // RFC9639 9.1.3
-        AOUT_CHAN_CENTER, // mono
+        AOUT_CHANS_MONO,
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,
         AOUT_CHANS_4_0,

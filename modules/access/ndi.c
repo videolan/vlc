@@ -79,7 +79,7 @@ static vlc_channel_mask get_physical_channels( unsigned channels )
 {
     switch ( channels )
     {
-        case 1:  return AOUT_CHAN_CENTER;
+        case 1:  return AOUT_CHANS_MONO;
         case 2:  return AOUT_CHANS_STEREO;
         case 4:  return AOUT_CHANS_4_0;
         case 5:  return AOUT_CHANS_5_0;

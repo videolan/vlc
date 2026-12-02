@@ -273,8 +273,8 @@ static int Start( audio_output_t *p_aout, audio_sample_format_t *restrict fmt )
         do
         {
             static const vlc_channel_mask wav_chans_map[1 + 9] = {
-                AOUT_CHAN_CENTER,
-                AOUT_CHAN_CENTER,
+                AOUT_CHANS_MONO,
+                AOUT_CHANS_MONO,
                 AOUT_CHANS_STEREO,
                 AOUT_CHANS_2_1,
                 AOUT_CHANS_4_0,

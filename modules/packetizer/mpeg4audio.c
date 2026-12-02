@@ -116,7 +116,7 @@ static unsigned ChannelConfigurationToVLC(uint8_t i_channel)
     assert(i_channel < 16); // read on 4 bits / 14496-3 1.6.2.1
     static const unsigned aac_channels[16] = { // 14496-3 table 1.23
         0,
-        1,  // AOUT_CHAN_CENTER
+        1,  // AOUT_CHANS_MONO
         2,  // AOUT_CHANS_2_0
         3,  // AOUT_CHANS_3_0
         4,  // AOUT_CHANS_4_CENTER_REAR

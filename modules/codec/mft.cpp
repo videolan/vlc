@@ -286,7 +286,7 @@ private:
 static const vlc_channel_mask pi_channels_maps[9] =
 {
     0,
-    AOUT_CHAN_CENTER,
+    AOUT_CHANS_MONO,
     AOUT_CHANS_2_0,
     AOUT_CHANS_3_0,
     AOUT_CHANS_4_0,

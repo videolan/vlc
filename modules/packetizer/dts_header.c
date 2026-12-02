@@ -185,7 +185,7 @@ static vlc_channel_mask dca_get_channels( uint8_t i_amode, bool b_lfe,
     switch( i_amode )
     {
         case 0x0:
-            i_physical_channels = AOUT_CHAN_CENTER;
+            i_physical_channels = AOUT_CHANS_MONO;
             break;
         case 0x1:
             i_physical_channels = AOUT_CHANS_FRONT;

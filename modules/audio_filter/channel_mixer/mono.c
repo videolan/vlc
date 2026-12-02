@@ -376,7 +376,7 @@ static int OpenFilter( vlc_object_t *p_this )
     if( p_sys->b_downmix )
     {
         msg_Dbg( p_this, "using stereo to mono downmix" );
-        p_filter->fmt_out.audio.i_physical_channels = AOUT_CHAN_CENTER;
+        p_filter->fmt_out.audio.i_physical_channels = AOUT_CHANS_MONO;
         p_filter->fmt_out.audio.i_channels = 1;
     }
     else

@@ -63,7 +63,7 @@ typedef struct
 static const vlc_channel_mask pi_channels_maps[] =
 {
     0,
-    AOUT_CHAN_CENTER, AOUT_CHANS_2_0, AOUT_CHANS_3_0,
+    AOUT_CHANS_MONO,  AOUT_CHANS_2_0, AOUT_CHANS_3_0,
     AOUT_CHANS_4_0,   AOUT_CHANS_5_0, AOUT_CHANS_5_1,
     AOUT_CHANS_7_0,   AOUT_CHANS_7_1, AOUT_CHANS_8_1,
 };

@@ -186,7 +186,7 @@ static const vlc_channel_mask channel_masks[] = {
      * RTP/AVP recommends AIFF-C channel order by default (RFC3551 §4.1).
      * For 1-4 channel(s), this works well.
      */
-    AOUT_CHAN_CENTER, AOUT_CHANS_2_0, AOUT_CHANS_3_0, AOUT_CHANS_3_1,
+    AOUT_CHANS_MONO, AOUT_CHANS_2_0, AOUT_CHANS_3_0, AOUT_CHANS_3_1,
     /* AIFF-C says for 5 channels, and RFC says 3.2. We assume normal 5.0. */
     AOUT_CHANS_5_0,
     /* Accordingly for 6 channels, we assume normal 5.1 instead of AIFF-C's. */

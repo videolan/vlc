@@ -554,11 +554,11 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
         outlayout = reslayout;
     }
 
-    if (i_original == AOUT_CHAN_CENTER
+    if (i_original == AOUT_CHANS_MONO
      || outlayout->mNumberChannelDescriptions < 2)
     {
         /* We only need Mono or cannot output more than 1 channel */
-        fmt->i_physical_channels = AOUT_CHAN_CENTER;
+        fmt->i_physical_channels = AOUT_CHANS_MONO;
         msg_Dbg(p_aout, "output layout of AUHAL has 1 channel");
     }
     else if (i_original == (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)

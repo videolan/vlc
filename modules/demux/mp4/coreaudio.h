@@ -372,7 +372,7 @@ static const struct CoreAudioTableEntry
     const uint32_t *p_chans_order;
     vlc_channel_mask i_vlc_bitmap;
 } CoreAudio_Layout_mapping[] = {
-    { CoreAudio_Layout_Mono,                                    NULL, AOUT_CHAN_CENTER },
+    { CoreAudio_Layout_Mono,                                    NULL, AOUT_CHANS_MONO },
     { CoreAudio_Layout_Stereo,                                  NULL, AOUT_CHANS_STEREO },
     { CoreAudio_Layout_StereoHeadphones,                        NULL, AOUT_CHANS_STEREO },
     { CoreAudio_Layout_Binaural,                                NULL, AOUT_CHANS_STEREO },

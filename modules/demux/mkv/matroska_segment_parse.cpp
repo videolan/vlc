@@ -2093,7 +2093,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                 // the channel may not be mapped according to
                                 // https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ksmedia/ns-ksmedia-waveformatextensible#remarks
                                 // but we map it as a mono track for backward compatibility
-                                i_channel_mask = AOUT_CHAN_CENTER;
+                                i_channel_mask = AOUT_CHANS_MONO;
                             else
                             for( unsigned i = 0; i < i_channels &&
                                  i < ARRAY_SIZE(pi_default_channels);

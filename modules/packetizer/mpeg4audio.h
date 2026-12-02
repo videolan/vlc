@@ -86,7 +86,7 @@ static const vlc_channel_mask MPEG4_asc_channelsbyindex[] =
 {
     0, /* Set later */
 
-    AOUT_CHAN_CENTER, // Mono
+    AOUT_CHANS_MONO, // Mono
 
     AOUT_CHANS_2_0, // Stereo
 

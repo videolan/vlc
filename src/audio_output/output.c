@@ -527,12 +527,12 @@ static void aout_UpdateStereoMode(audio_output_t *aout, int mode,
             break;
         case AOUT_VAR_CHAN_LEFT:
             filters_cfg->remap[AOUT_CHANIDX_RIGHT] = AOUT_CHANIDX_DISABLE;
-            fmt->i_physical_channels = AOUT_CHAN_CENTER;
+            fmt->i_physical_channels = AOUT_CHANS_MONO;
             aout_FormatPrepare (fmt);
             break;
         case AOUT_VAR_CHAN_RIGHT:
             filters_cfg->remap[AOUT_CHANIDX_LEFT] = AOUT_CHANIDX_DISABLE;
-            fmt->i_physical_channels = AOUT_CHAN_CENTER;
+            fmt->i_physical_channels = AOUT_CHANS_MONO;
             aout_FormatPrepare (fmt);
             break;
         case AOUT_VAR_CHAN_DOLBYS:

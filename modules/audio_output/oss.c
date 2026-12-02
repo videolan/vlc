@@ -183,7 +183,7 @@ static int Start (audio_output_t *aout, audio_sample_format_t *restrict fmt)
     vlc_channel_mask channel_mask;
     switch (channels)
     {
-        case 1: channel_mask = AOUT_CHAN_CENTER;  break;
+        case 1: channel_mask = AOUT_CHANS_MONO;  break;
         case 2: channel_mask = AOUT_CHANS_STEREO; break;
         case 4: channel_mask = AOUT_CHANS_4_0;    break;
         case 6: channel_mask = AOUT_CHANS_5_1;    break;

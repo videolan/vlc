@@ -717,7 +717,7 @@ static int VobHeader( unsigned *pi_rate,
     static const vlc_channel_mask lpcm_chans_map[ 1 + 8 ] =
     {
         0,
-        AOUT_CHAN_CENTER,
+        AOUT_CHANS_MONO,
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0, /* matches From MediaInfoLib / libavutil */
         AOUT_CHANS_4_0,
@@ -944,7 +944,7 @@ static int BdHeader( decoder_sys_t *p_sys,
 
     static const vlc_channel_mask bd_chans_map[1 + 11] = {
         0, // unused
-        AOUT_CHAN_CENTER,
+        AOUT_CHANS_MONO,
         0, // unsupported
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,

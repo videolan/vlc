@@ -300,7 +300,7 @@ static int OpenFilter( vlc_object_t *p_this )
      * TODO: We don't support any 6.x input
      * TODO: We don't support 4.0 rear and 4.0 middle
      */
-    if( output == AOUT_CHAN_CENTER )
+    if( output == AOUT_CHANS_MONO )
     {
         if( b_input_7_x )
             do_work = GET_WORK(7_x,1_0);

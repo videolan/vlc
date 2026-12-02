@@ -1068,7 +1068,7 @@ ConfigureAudioTrack(demux_t *demux,
     vlc_channel_mask physical_channels = 0;
     switch (options->channels)
     {
-        case 1: physical_channels = AOUT_CHAN_CENTER; break;
+        case 1: physical_channels = AOUT_CHANS_MONO; break;
         case 2: physical_channels = AOUT_CHANS_2_0; break;
         case 3: physical_channels = AOUT_CHANS_2_1; break;
         case 4: physical_channels = AOUT_CHANS_4_0; break;

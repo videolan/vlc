@@ -173,7 +173,7 @@ static int UpdateAudioFormat( decoder_t *p_dec )
             p_dec->fmt_out.audio.i_physical_channels = AOUT_CHANS_STEREO;
             break;
         case MPG123_M_MONO:
-            p_dec->fmt_out.audio.i_physical_channels = AOUT_CHAN_CENTER;
+            p_dec->fmt_out.audio.i_physical_channels = AOUT_CHANS_MONO;
             break;
         default:
             return VLC_EGENERIC;
