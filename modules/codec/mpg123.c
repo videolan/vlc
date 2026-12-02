@@ -170,8 +170,7 @@ static int UpdateAudioFormat( decoder_t *p_dec )
             /* fall through */
         case MPG123_M_STEREO:
         case MPG123_M_JOINT:
-            p_dec->fmt_out.audio.i_physical_channels =
-                AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT;
+            p_dec->fmt_out.audio.i_physical_channels = AOUT_CHANS_STEREO;
             break;
         case MPG123_M_MONO:
             p_dec->fmt_out.audio.i_physical_channels = AOUT_CHAN_CENTER;
