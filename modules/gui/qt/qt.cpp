@@ -60,12 +60,14 @@ extern "C" char **environ;
 #include <QList>
 #include <QTranslator>
 
-
+#if __has_include(<rhi/qrhi.h>) // Qt 6.6, but requires private headers.
+#define RHI_HEADER_AVAILABLE
 #include <rhi/qrhi.h>
 #include <QOffscreenSurface>
 #include <QThreadPool>
 #include <QThread>
 #include "util/asynctask.hpp"
+#endif
 
 #ifdef _WIN32
 #include <QOperatingSystemVersion>
@@ -1049,6 +1051,7 @@ static void *Thread( void *obj )
         }
     };
 
+#ifdef RHI_HEADER_AVAILABLE
     // NOTE: Qt Quick does not have a cross-API RHI fallback procedure (as of Qt 6.7.1).
     //       We have to manually pick a graphics api here, since the default graphics
     //       api (Direct3D 11.2) may not be supported.
@@ -1257,6 +1260,24 @@ static void *Thread( void *obj )
             p_intf->mainSettings->sync();
         }
     }
+#else
+    if (qEnvironmentVariable("QT_QUICK_BACKEND", QStringLiteral("rhi")) == QLatin1String("rhi"))
+    {
+        if (QQuickWindow::graphicsApi() == QSGRendererInterface::OpenGL)
+        {
+            // At least set the default format without RHI probing if RHI headers are not available:
+            if (std::optional<QSurfaceFormat> format = createCompatibleOpenGLFormat())
+            {
+                QSurfaceFormat::setDefaultFormat(*format);
+            }
+            else
+            {
+                qCritical() << "Falling back to software mode...";
+                QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+            }
+        }
+    }
+#endif
 
     app.setApplicationDisplayName( qtr("VLC media player") );
     app.setApplicationVersion( QString::fromUtf8(VERSION_MESSAGE) );

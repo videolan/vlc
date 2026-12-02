@@ -20,7 +20,10 @@
 #include <QSGTextureProvider>
 #include <QQmlInfo>
 
+#if __has_include(<rhi/qrhi.h>) // RHI is semi-public since Qt 6.6, but requires private headers
+#define RHI_HEADER_AVAILABLE
 #include <rhi/qrhi.h>
+#endif
 
 TextureProviderObserver::TextureProviderObserver(QObject *parent)
     : QObject{parent}
@@ -243,6 +246,7 @@ void TextureProviderObserver::updateProperties()
                         return size;
                     };
 
+#ifdef RHI_HEADER_AVAILABLE
                     const QRhiTexture* const rhiTexture = texture->rhiTexture();
                     if (Q_LIKELY(rhiTexture))
                     {
@@ -261,6 +265,9 @@ void TextureProviderObserver::updateProperties()
                     {
                         nativeTextureSize = legacyUpdateNativeTextureSize();
                     }
+#else
+                    nativeTextureSize = legacyUpdateNativeTextureSize();
+#endif
                 }
             }
 
