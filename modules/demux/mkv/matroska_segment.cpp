@@ -265,7 +265,7 @@ static const struct {
                      {vlc_meta_Title,       NULL,            0},
 };
 
-bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *tag, int target_type )
+bool matroska_segment_c::ParseSimpleTags( SimpleTag & out_simple, const KaxTagSimple &tag, int target_type )
 {
     msg_Dbg( &sys.demuxer, "|   + Simple Tag ");
     struct SimpleTagHandlerPayload
@@ -275,7 +275,7 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
         demux_sys_t        & sys;
         SimpleTag          & out;
         int                target_type;
-    } payload = { this, &ep, sys, *pout_simple, 50 };
+    } payload = { this, &ep, sys, out_simple, 50 };
     MKV_SWITCH_CREATE( EbmlTypeDispatcher, SimpleTagHandler, SimpleTagHandlerPayload )
     {
         MKV_SWITCH_INIT();
@@ -301,13 +301,13 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
             SimpleTag st; // ParseSimpleTags will write to this variable
                           // the SimpleTag is valid if ParseSimpleTags returns `true`
 
-            if (vars.obj->ParseSimpleTags( &st, &simple, vars.target_type ))
+            if (vars.obj->ParseSimpleTags( st, simple, vars.target_type ))
               vars.out.sub_tags.push_back( std::move(st) );
         }
     };
-    SimpleTagHandler::Dispatcher().iterate( tag->begin(), tag->end(), &payload );
+    SimpleTagHandler::Dispatcher().iterate( tag.begin(), tag.end(), &payload );
 
-    if( pout_simple->tag_name.empty() )
+    if( out_simple.tag_name.empty() )
     {
         msg_Warn( &sys.demuxer, "Invalid MKV SimpleTag found.");
         return false;
@@ -316,23 +316,23 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag* pout_simple, KaxTagSimple *
         sys.meta = vlc_meta_New();
     for( int i = 0; metadata_map[i].key; i++ )
     {
-        if( pout_simple->tag_name == metadata_map[i].key &&
+        if( out_simple.tag_name == metadata_map[i].key &&
             (metadata_map[i].target_type == 0 || target_type == metadata_map[i].target_type ) )
         {
-            vlc_meta_Set( sys.meta, metadata_map[i].type, pout_simple->value.c_str () );
-            msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
+            vlc_meta_Set( sys.meta, metadata_map[i].type, out_simple.value.c_str () );
+            msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", out_simple.tag_name.c_str (), out_simple.value.c_str ());
             goto done;
         }
     }
-    msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
-    vlc_meta_SetExtra( sys.meta, pout_simple->tag_name.c_str (), pout_simple->value.c_str ());
+    msg_Dbg( &sys.demuxer, "|   |   + Meta %s: %s", out_simple.tag_name.c_str (), out_simple.value.c_str ());
+    vlc_meta_SetExtra( sys.meta, out_simple.tag_name.c_str (), out_simple.value.c_str ());
 done:
     return true;
 }
 
-void matroska_segment_c::LoadTags( KaxTags *tags_ )
+void matroska_segment_c::LoadTags( KaxTags &tags_ )
 {
-    if ( !ReadMaster( *tags_ ) )
+    if ( !ReadMaster( tags_ ) )
         return;
 
     struct TagsHandlerPayload
@@ -412,7 +412,7 @@ void matroska_segment_c::LoadTags( KaxTags *tags_ )
                 {
                     SimpleTag simple;
 
-                    if (vars.obj->ParseSimpleTags( &simple, &entry, vars.target_type ))
+                    if (vars.obj->ParseSimpleTags( simple, entry, vars.target_type ))
                         vars.tag.simple_tags.push_back( std::move(simple) );
                 }
                 E_CASE_DEFAULT( el )
@@ -430,7 +430,7 @@ void matroska_segment_c::LoadTags( KaxTags *tags_ )
         }
     };
 
-    KaxTagsHandler::Dispatcher().iterate( tags_->begin(), tags_->end(), &payload );
+    KaxTagsHandler::Dispatcher().iterate( tags_.begin(), tags_.end(), &payload );
     msg_Dbg( &sys.demuxer, "loading tags done." );
 }
 
@@ -655,7 +655,7 @@ bool matroska_segment_c::Preload( )
             msg_Dbg( &sys.demuxer, "|   + Tags" );
             if(tags.empty ())
             {
-                LoadTags( tags_ );
+                LoadTags( *tags_ );
             }
         }
         else if( MKV_IS_ID ( el, EbmlVoid ) )
@@ -758,7 +758,7 @@ bool matroska_segment_c::LoadSeekHeadItem( const EbmlCallbacks & ClassInfos, int
         msg_Dbg( &sys.demuxer, "|   + Tags" );
         if(tags.empty ())
         {
-            LoadTags( tags_ );
+            LoadTags( *tags_ );
         }
     }
     else
