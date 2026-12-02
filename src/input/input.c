@@ -3266,7 +3266,7 @@ static void AppendAttachment( input_thread_t *p_input, int i_new,
     int i_attachment = priv->i_attachment;
     int i;
 
-    if ( i_attachment + i_new == 0 )
+    if ( i_new == 0 )
     {
         free( pp_new );
         return;
