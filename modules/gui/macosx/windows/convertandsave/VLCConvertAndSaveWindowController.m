@@ -32,6 +32,7 @@
 #import "views/VLCDragDropView.h"
 #import "windows/VLCOpenInputMetadata.h"
 
+#import <vlc_configuration.h>
 #import <vlc_url.h>
 
 /* mini doc:
@@ -54,7 +55,36 @@
 NSString *VLCConvertAndSaveProfilesKey = @"CASProfiles";
 NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
 
-@interface VLCConvertAndSaveWindowController() <VLCDragDropTarget>
+static NSError *EnsureDistinctURLResources(NSString *sourceMRL, NSString *destinationPath)
+{
+    if (sourceMRL.length == 0 || destinationPath.length == 0)
+        return nil;
+
+    NSURL * const sourceURL = [NSURL URLWithString:sourceMRL];
+    NSString * const sourcePath = sourceURL.path;
+    if (!sourceURL.isFileURL || sourcePath.length == 0)
+        return nil;
+
+    NSURL * const destinationURL = [NSURL fileURLWithPath:destinationPath isDirectory:NO];
+    id sourceIdentifier = nil;
+    id destinationIdentifier = nil;
+    [sourceURL.URLByResolvingSymlinksInPath getResourceValue:&sourceIdentifier
+                                                      forKey:NSURLFileResourceIdentifierKey
+                                                       error:NULL];
+    [destinationURL.URLByResolvingSymlinksInPath getResourceValue:&destinationIdentifier
+                                                           forKey:NSURLFileResourceIdentifierKey
+                                                            error:NULL];
+    if (![sourceIdentifier isEqual:destinationIdentifier] && ![sourcePath isEqualToString:destinationPath])
+        return nil;
+
+    NSDictionary * const userInfo = @{
+        NSLocalizedDescriptionKey: _NS("The destination is the source file."),
+        NSLocalizedRecoverySuggestionErrorKey: _NS("Choose a different destination."),
+    };
+    return [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteFileExistsError userInfo:userInfo];
+}
+
+@interface VLCConvertAndSaveWindowController() <NSOpenSavePanelDelegate, VLCDragDropTarget>
 {
     NSArray *_videoCodecs;
     NSArray *_audioCodecs;
@@ -302,6 +332,19 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
                 return;
             }
         }
+    } else {
+        NSError * const error = EnsureDistinctURLResources(_MRL, _outputDestination);
+        if (error != nil) {
+            NSAlert * const alert = [NSAlert alertWithError:error];
+            [alert beginSheetModalForWindow:self.window completionHandler:nil];
+            return;
+        }
+    }
+
+    NSString * const outputOptions = [self composedOptions];
+    if (outputOptions == nil) {
+        msg_Err(getIntf(), "CAS: could not compose conversion options");
+        return;
     }
 
     VLCOpenInputMetadata *inputMetaItem = [[VLCOpenInputMetadata alloc] init];
@@ -309,7 +352,7 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
     inputMetaItem.itemName = [_dropinMediaLabel stringValue];
 
     NSMutableArray *options = [[NSMutableArray alloc] init];
-    [options addObject:[self composedOptions]];
+    [options addObject:outputOptions];
     if (b_streaming) {
         [options addObject:[NSString stringWithFormat:@"ttl=%@", [_streamTTLField stringValue]]];
     }
@@ -440,7 +483,8 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
 
 - (IBAction)browseFileDestination:(id)sender
 {
-    NSSavePanel * saveFilePanel = [NSSavePanel savePanel];
+    NSSavePanel * const saveFilePanel = [NSSavePanel savePanel];
+    [saveFilePanel setDelegate:self];
     [saveFilePanel setCanSelectHiddenExtension: YES];
     [saveFilePanel setCanCreateDirectories: YES];
     NSString *extension = [self suggestedFileExtensionForCurrentProfile];
@@ -458,6 +502,7 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
     }
     
     [saveFilePanel beginSheetModalForWindow:self.window completionHandler:^(NSInteger returnCode) {
+        [saveFilePanel setDelegate:nil];
         if (returnCode == NSModalResponseOK) {
             [self setOutputDestination:[[saveFilePanel URL] path]];
             [self->_fileDestinationFileName setStringValue: [[NSFileManager defaultManager] displayNameAtPath:self->_outputDestination]];
@@ -493,6 +538,16 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
         @"avi": @"avi", @"asf": @"asf", @"wmv": @"asf"
     };
     return extensions[container];
+}
+
+- (BOOL)panel:(id)sender
+  validateURL:(NSURL *)url
+        error:(NSError **)outError
+{
+    NSError * const error = EnsureDistinctURLResources(_MRL, url.path);
+    if (outError != NULL)
+        *outError = error;
+    return error == nil;
 }
 
 #pragma mark -
@@ -987,11 +1042,13 @@ NSString *VLCConvertAndSaveProfileNamesKey = @"CASProfileNames";
         // add muxer
         [composedOptions appendFormat:@":standard{mux=%@", [self.currentProfile firstObject]];
 
-
-        // add output destination
-        _outputDestination = [_outputDestination stringByReplacingOccurrencesOfString:@"\""
-                                                                           withString:@"\\\""];
-        [composedOptions appendFormat:@",access=file{no-overwrite},dst=\"%@\"}", _outputDestination];
+        // Keep the filename literal so it matches the destination checked before conversion.
+        char * const escapedDestination = config_StringEscape(_outputDestination.UTF8String);
+        if (escapedDestination == NULL)
+            return nil;
+        NSString * const destination = [NSString stringWithUTF8String:escapedDestination];
+        free(escapedDestination);
+        [composedOptions appendFormat:@",access=file{no-overwrite,no-format},dst=\"%@\"}", destination];
     } else {
         NSString *destination = [NSString stringWithFormat:@"\"%@:%@\"", _outputDestination, [_streamPortField stringValue]];
 
