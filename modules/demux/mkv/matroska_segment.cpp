@@ -466,7 +466,7 @@ bool matroska_segment_c::PreloadClusters(uint64_t i_cluster_pos)
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxCluster, kcluster )
+        E_CASE_WRITABLE( KaxCluster, kcluster )
         {
             vars.obj->ParseCluster( &kcluster, false );
         }
@@ -1200,7 +1200,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxCluster, kcluster )
+        E_CASE_WRITABLE( KaxCluster, kcluster )
         {
             vars.obj->cluster = &kcluster;
             vars.b_cluster_timecode = false;
@@ -1221,7 +1221,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxClusterTimestamp, ktimecode )
+        E_CASE_WRITABLE( KaxClusterTimestamp, ktimecode )
         {
             ktimecode.ReadData( vars.obj->es.I_O(), SCOPE_ALL_DATA );
             vars.obj->cluster->InitTimestamp( static_cast<uint64_t>( ktimecode ), vars.obj->i_timescale );
@@ -1245,7 +1245,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
             vars.obj->i_block_pos = kbgroup.GetElementPosition();
             vars.ep->Down ();
         }
-        E_CASE( KaxSimpleBlock, ksblock )
+        E_CASE_WRITABLE( KaxSimpleBlock, ksblock )
         {
             if( vars.b_cluster_timecode == false )
             {
@@ -1280,7 +1280,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
     {
         MKV_SWITCH_INIT();
 
-        E_CASE( KaxBlock, kblock )
+        E_CASE_WRITABLE( KaxBlock, kblock )
         {
             filepos_t read = 0;
             try {
@@ -1304,7 +1304,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
 
             vars.ep->Keep ();
         }
-        E_CASE( KaxBlockAdditions, kadditions )
+        E_CASE_WRITABLE( KaxBlockAdditions, kadditions )
         {
             if ( vars.obj->ReadMaster( kadditions ) )
             {
@@ -1312,12 +1312,12 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
                 vars.ep->Keep ();
             }
         }
-        E_CASE( KaxBlockDuration, kduration )
+        E_CASE_WRITABLE( KaxBlockDuration, kduration )
         {
             kduration.ReadData( vars.obj->es.I_O() );
             vars.i_duration = static_cast<uint64_t>( kduration );
         }
-        E_CASE( KaxReferenceBlock, kreference )
+        E_CASE_WRITABLE( KaxReferenceBlock, kreference )
         {
            kreference.ReadData( vars.obj->es.I_O() );
 
@@ -1332,7 +1332,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
             VLC_UNUSED( vars );
         }
 #if LIBMATROSKA_VERSION >= 0x010401
-        E_CASE( KaxDiscardPadding, kdiscardp )
+        E_CASE_WRITABLE( KaxDiscardPadding, kdiscardp )
         {
             kdiscardp.ReadData( vars.obj->es.I_O() );
             vars.duration_padding = static_cast<int64_t>( kdiscardp );

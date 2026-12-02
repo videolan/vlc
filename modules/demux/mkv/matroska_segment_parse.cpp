@@ -1348,7 +1348,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 debug( vars, "Date=%s", buffer );
             }
         }
-        E_CASE( KaxChapterTranslate, trans )
+        E_CASE_WRITABLE( KaxChapterTranslate, trans )
         {
             MKV_SWITCH_CREATE( EbmlTypeDispatcher, TranslationHandler, chapter_translation_c* )
             {
