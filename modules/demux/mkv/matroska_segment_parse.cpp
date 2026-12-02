@@ -249,7 +249,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       mkv_track_t        * tk;
       demux_t            * p_demuxer;
       bool&                bSupported;
-      int                  level;
+      int                  log_depth;
       std::string          lang;
       bool                 lang_is_ietf;
       struct {
@@ -274,15 +274,15 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
       {
           va_list args; va_start( args, fmt );
-          MkvTree_va( *p_demuxer, level, fmt, args);
+          MkvTree_va( *p_demuxer, log_depth, fmt, args);
           va_end( args );
       }
 
       void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
       {
-          level += 1;
+          log_depth += 1;
           dispatcher.iterate( m, this );
-          level -= 1;
+          log_depth -= 1;
       }
 
     } metadata_payload = {
@@ -1411,20 +1411,20 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         chapter_item_c     &        chapters;
 
         int& i_level;
-        int level;
+        int log_depth;
 
         void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
         {
             va_list args; va_start( args, fmt );
-            MkvTree_va( *p_demuxer, level, fmt, args);
+            MkvTree_va( *p_demuxer, log_depth, fmt, args);
             va_end( args );
         }
 
         void dispatch( const EbmlMaster & m, EbmlTypeDispatcher & dispatcher )
         {
-            level += 1;
+            log_depth += 1;
             dispatcher.iterate( m, this );
-            level -= 1;
+            log_depth -= 1;
         }
 
     } payload = {

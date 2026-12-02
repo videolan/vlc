@@ -656,7 +656,7 @@ block_t * packetize_wavpack( const mkv_track_t & tk, uint8_t * buffer, size_t  s
     return p_block;
 }
 
-void MkvTree_va( demux_t& demuxer, int i_level, const char* fmt, va_list args)
+void MkvTree_va( demux_t& demuxer, int log_depth, const char* fmt, va_list args)
 {
     static const char indent[] = "|   ";
     static const char prefix[] = "+ ";
@@ -666,7 +666,7 @@ void MkvTree_va( demux_t& demuxer, int i_level, const char* fmt, va_list args)
     char   fixed_buffer[256] = {};
     size_t const  static_len = sizeof( fixed_buffer );
     char *            buffer = fixed_buffer;
-    size_t         total_len = indent_len * i_level + prefix_len + strlen( fmt ) + 1;
+    size_t         total_len = indent_len * log_depth + prefix_len + strlen( fmt ) + 1;
 
     if( total_len >= static_len ) {
         buffer = new (std::nothrow) char[total_len] ();
@@ -679,7 +679,7 @@ void MkvTree_va( demux_t& demuxer, int i_level, const char* fmt, va_list args)
 
     char * dst = buffer;
 
-    for (int i = 0; i < i_level; ++i, dst += indent_len)
+    for (int i = 0; i < log_depth; ++i, dst += indent_len)
         memcpy( dst, indent, indent_len );
 
     strcat( dst, prefix );
@@ -691,10 +691,10 @@ void MkvTree_va( demux_t& demuxer, int i_level, const char* fmt, va_list args)
         delete [] buffer;
 }
 
-void MkvTree( demux_t & demuxer, int i_level, const char *psz_format, ... )
+void MkvTree( demux_t & demuxer, int log_depth, const char *psz_format, ... )
 {
     va_list args; va_start( args, psz_format );
-    MkvTree_va( demuxer, i_level, psz_format, args );
+    MkvTree_va( demuxer, log_depth, psz_format, args );
     va_end( args );
 }
 
