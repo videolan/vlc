@@ -74,6 +74,9 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
     VLCPlayerController *_playerController;
     vlc_ml_event_callback_t *_eventCallback;
 }
+
+@property (readwrite, copy) NSArray<VLCBookmark *> *bookmarks;
+
 @end
 
 @implementation VLCBookmarksTableViewDataSource
@@ -131,14 +134,14 @@ static void bookmarksLibraryCallback(void *p_data, const vlc_ml_event_t *p_event
         : NULL;
 
     if (vlcBookmarks == NULL) {
-        _bookmarks = @[];
+        self.bookmarks = @[];
     } else {
         NSMutableArray<VLCBookmark *> * const tempBookmarks = [NSMutableArray arrayWithCapacity:vlcBookmarks->i_nb_items];
         for (size_t i = 0; i < vlcBookmarks->i_nb_items; i++) {
             VLCBookmark * const bookmark = [VLCBookmark bookmarkWithVlcBookmark:vlcBookmarks->p_items[i]];
             [tempBookmarks addObject:bookmark];
         }
-        _bookmarks = [tempBookmarks copy];
+        self.bookmarks = tempBookmarks;
         vlc_ml_bookmark_list_release(vlcBookmarks);
     }
 

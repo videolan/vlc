@@ -109,6 +109,10 @@
     _removeButton.accessibilityLabel = _removeButton.toolTip;
     _clearButton.toolTip = _NS("Clear All Bookmarks");
     _clearButton.accessibilityLabel = _clearButton.toolTip;
+    [_clearButton bind:NSEnabledBinding
+              toObject:dataSource
+           withKeyPath:@"bookmarks.@count"
+               options:nil];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewNameTableColumnIdentifier] headerCell]
      setStringValue: _NS("Name")];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewDescriptionTableColumnIdentifier] headerCell]
