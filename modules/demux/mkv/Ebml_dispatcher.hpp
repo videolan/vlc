@@ -67,6 +67,11 @@ namespace {
         std::sort (_processors.begin(), _processors.end());
       }
 
+      void iterate (const EbmlMaster & master, void* const& payload) const {
+        for (auto & child : master)
+            send (child, payload);
+      }
+
       bool send (EbmlElement * const& element, void* payload) const
       {
         if ( element == nullptr )

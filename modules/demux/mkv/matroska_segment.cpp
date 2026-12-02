@@ -305,7 +305,7 @@ bool matroska_segment_c::ParseSimpleTags( SimpleTag & out_simple, const KaxTagSi
               vars.out.sub_tags.push_back( std::move(st) );
         }
     };
-    SimpleTagHandler::Dispatcher().iterate( tag.begin(), tag.end(), &payload );
+    SimpleTagHandler::Dispatcher().iterate( tag, &payload );
 
     if( out_simple.tag_name.empty() )
     {
@@ -406,7 +406,7 @@ void matroska_segment_c::LoadTags( KaxTags &tags_ )
                         }
                     };
 
-                    TargetsHandler::Dispatcher().iterate( targets.begin(), targets.end(), &vars );
+                    TargetsHandler::Dispatcher().iterate( targets, &vars );
                 }
                 E_CASE( KaxTagSimple, entry )
                 {
@@ -421,7 +421,7 @@ void matroska_segment_c::LoadTags( KaxTags &tags_ )
                 }
             };
 
-            TagHandler::Dispatcher().iterate( entry.begin(), entry.end(), &payload );
+            TagHandler::Dispatcher().iterate( entry, &payload );
             vars.obj->tags.push_back(std::move(tag));
         }
         E_CASE_DEFAULT( el )
@@ -430,7 +430,7 @@ void matroska_segment_c::LoadTags( KaxTags &tags_ )
         }
     };
 
-    KaxTagsHandler::Dispatcher().iterate( tags_.begin(), tags_.end(), &payload );
+    KaxTagsHandler::Dispatcher().iterate( tags_, &payload );
     msg_Dbg( &sys.demuxer, "loading tags done." );
 }
 

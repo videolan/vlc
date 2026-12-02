@@ -483,7 +483,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             }
 
             vars.level += 1;
-            dispatcher.iterate( cencs.begin(), cencs.end(), &vars );
+            dispatcher.iterate( cencs, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxContentEncoding, cenc )
@@ -491,7 +491,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             debug( vars, "Content Encoding" );
 
             vars.level += 1;
-            dispatcher.iterate( cenc.begin(), cenc.end(), &vars );
+            dispatcher.iterate( cenc, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxContentEncodingOrder, encord )
@@ -514,7 +514,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             vars.tk->i_compression_type = MATROSKA_COMPRESSION_ZLIB;
 
             vars.level += 1;
-            dispatcher.iterate( compr.begin(), compr.end(), &vars );
+            dispatcher.iterate( compr, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxContentCompAlgo, compalg )
@@ -550,7 +550,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             }
 
             vars.level += 1;
-            dispatcher.iterate (tkv.begin (), tkv.end (), &vars );
+            dispatcher.iterate (tkv, &vars );
             vars.level -= 1;
 
             unsigned int i_crop_top    = vars.track_video_info.i_crop_top;
@@ -666,7 +666,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             debug( vars, "Track Video Projection" ) ;
 
             vars.level += 1;
-            dispatcher.iterate (proj.begin (), proj.end (), &vars );
+            dispatcher.iterate (proj, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxVideoProjectionType, fint )
@@ -832,7 +832,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 return;
             }
             vars.level += 1;
-            dispatcher.iterate (colours.begin (), colours.end (), &vars );
+            dispatcher.iterate (colours, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxVideoColourRange, range )
@@ -1016,7 +1016,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
                 return;
             }
             vars.level += 1;
-            dispatcher.iterate (mastering.begin (), mastering.end (), &vars );
+            dispatcher.iterate (mastering, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxVideoLuminanceMax, maxLum )
@@ -1084,7 +1084,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
             ONLY_FMT(AUDIO);
             debug( vars, "Track Audio");
             vars.level += 1;
-            dispatcher.iterate( tka.begin(), tka.end(), &vars );
+            dispatcher.iterate( tka, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxAudioSamplingFreq, afreq )
@@ -1125,7 +1125,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
 
     auto & dispatcher = MetaDataHandlers::Dispatcher();
     try {
-        dispatcher.iterate ( m->begin(), m->end(), &metadata_payload );
+        dispatcher.iterate ( *m, &metadata_payload );
     }
     catch (std::exception const& e)
     {
@@ -1233,7 +1233,7 @@ void matroska_segment_c::ParseTracks( KaxTracks *tracks )
         }
     };
 
-    TrackHandlers::Dispatcher().iterate( tracks->begin(), tracks->end(), &payload );
+    TrackHandlers::Dispatcher().iterate( *tracks, &payload );
 
     for (auto &track : matroska_segment_c::tracks)
     {
@@ -1376,7 +1376,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
                 chapter_translation_c *p_translate = new chapter_translation_c();
 
                 TranslationHandler::Dispatcher().iterate(
-                    trans.begin(), trans.end(), &p_translate
+                    trans, &p_translate
                 );
 
                 if (p_translate->isValid())
@@ -1399,7 +1399,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         }
     };
 
-    InfoHandlers::Dispatcher().iterate( m->begin(), m->end(), &captures );
+    InfoHandlers::Dispatcher().iterate( *m, &captures );
 
     if( captures.f_duration != -1. )
         i_duration = VLC_TICK_FROM_NS( captures.f_duration * i_timescale );
@@ -1482,7 +1482,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
             debug( vars, "ChapterDisplay" );
 
             vars.level += 1;
-            dispatcher.iterate( chapter_display.begin(), chapter_display.end(), &vars );
+            dispatcher.iterate( chapter_display, &vars );
             vars.level -= 1;
         }
         E_CASE( KaxChapterString, name )
@@ -1569,7 +1569,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         }
     };
 
-    ChapterAtomHandlers::Dispatcher().iterate( ca.begin(), ca.end(), &payload );
+    ChapterAtomHandlers::Dispatcher().iterate( ca, &payload );
 }
 
 /*****************************************************************************
@@ -1676,7 +1676,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
                     msg_Dbg( vars.p_demuxer, "|   |   |   + Unknown (%s)", EBML_NAME(&el) );
                 }
             };
-            KaxEditionHandler::Dispatcher().iterate( entry.begin(), entry.end(), &data );
+            KaxEditionHandler::Dispatcher().iterate( entry, &data );
 
             data.obj->stored_editions.push_back( data.p_edition );
         }
@@ -1690,7 +1690,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
         }
     };
 
-    KaxChapterHandler::Dispatcher().iterate( chapters->begin(), chapters->end(), this );
+    KaxChapterHandler::Dispatcher().iterate( *chapters, this );
 }
 
 bool matroska_segment_c::ParseCluster( KaxCluster *cluster, bool b_update_start_time, ScopeMode read_fully )

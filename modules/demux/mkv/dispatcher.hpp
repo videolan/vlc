@@ -39,12 +39,6 @@ namespace {
     protected:
       Dispatcher() : _default_handler (NULL) { }
     public:
-      template<class It>
-      void iterate (It beg, It end, void* const& payload) const {
-        for (; beg != end; ++beg)
-          static_cast<Impl const*> (this)->Impl::send (*beg, payload);
-      }
-
       void set_default_handler (Processor const& callback) {
         _default_handler = callback;
       }
