@@ -79,12 +79,12 @@
                         <rect key="frame" x="0.0" y="0.0" width="1027" height="480"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <visualEffectView blendingMode="withinWindow" material="titlebar" state="followsWindowActiveState" translatesAutoresizingMaskIntoConstraints="NO" id="VIa-0w-fl8">
+                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="VIa-0w-fl8" customClass="VLCVisualEffectView">
                                 <rect key="frame" x="0.0" y="480" width="1027" height="0.0"/>
                                 <constraints>
                                     <constraint firstAttribute="height" id="amB-S5-eDf"/>
                                 </constraints>
-                            </visualEffectView>
+                            </customView>
                             <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="UoQ-34-Pox">
                                 <rect key="frame" x="20" y="432" width="40" height="28"/>
                                 <shadow key="shadow" blurRadius="2">

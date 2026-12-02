@@ -28,6 +28,7 @@
 @class VLCMainVideoViewAudioMediaDecorativeView;
 @class VLCMainVideoViewControlsBar;
 @class VLCPlaybackEndViewController;
+@class VLCVisualEffectView;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -50,7 +51,7 @@ extern NSString * const VLCUseClassicVideoPlayerLayoutKey;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *playQueueButtonTopConstraint;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *playQueueButtonTrailingConstraint;
 @property (readwrite, strong) IBOutlet NSLayoutConstraint *videoViewBottomConstraint;
-@property (readwrite, weak) IBOutlet NSVisualEffectView *fakeTitleBar;
+@property (readwrite, weak) IBOutlet VLCVisualEffectView *fakeTitleBar;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *fakeTitleBarHeightConstraint;
 @property (readwrite, weak) IBOutlet NSProgressIndicator *loadingIndicator;
 @property (readwrite, weak) IBOutlet NSImageView *floatOnTopIndicatorImageView;

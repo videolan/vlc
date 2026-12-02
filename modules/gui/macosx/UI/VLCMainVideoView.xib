@@ -86,12 +86,12 @@
                         <rect key="frame" x="0.0" y="0.0" width="749" height="480"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <visualEffectView blendingMode="withinWindow" material="titlebar" state="followsWindowActiveState" translatesAutoresizingMaskIntoConstraints="NO" id="jnw-gL-nrF">
+                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="jnw-gL-nrF" customClass="VLCVisualEffectView">
                                 <rect key="frame" x="0.0" y="480" width="749" height="0.0"/>
                                 <constraints>
                                     <constraint firstAttribute="height" id="wY4-If-nIp"/>
                                 </constraints>
-                            </visualEffectView>
+                            </customView>
                             <customView translatesAutoresizingMaskIntoConstraints="NO" id="FGS-tq-54S" customClass="VLCMainVideoViewOverlayView">
                                 <rect key="frame" x="0.0" y="0.0" width="749" height="480"/>
                             </customView>

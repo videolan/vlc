@@ -45,6 +45,7 @@
 #import "views/VLCBottomBarView.h"
 #import "views/VLCPlaybackEndViewController.h"
 #import "views/VLCUIUnits.h"
+#import "views/VLCVisualEffectView.h"
 
 #import "windows/controlsbar/VLCMainVideoViewControlsBar.h"
 
@@ -184,6 +185,8 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 - (void)viewDidLoad
 {
     self.loadingIndicator.hidden = YES;
+    self.fakeTitleBar.material = NSVisualEffectMaterialTitlebar;
+    self.fakeTitleBar.cornerRadius = 0;
 
     BOOL floatOnTopActive = NO;
     VLCVideoWindowCommon * const window = (VLCVideoWindowCommon *)self.view.window;
