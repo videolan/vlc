@@ -123,15 +123,20 @@ static NSString * const VLCLibraryWindowClearHistoryToolbarItemIdentifier =
     if (_clearHistoryToolbarItem == nil) {
         _clearHistoryToolbarItem =
             [[NSToolbarItem alloc] initWithItemIdentifier:VLCLibraryWindowClearHistoryToolbarItemIdentifier];
-        _clearHistoryToolbarItem.label = _NS("Clear");
-        _clearHistoryToolbarItem.paletteLabel = _NS("Clear History");
+        NSString * const label = _NS("Clear History");
+        _clearHistoryToolbarItem.label = label;
+        _clearHistoryToolbarItem.paletteLabel = label;
+        NSImage *image = nil;
+        if (@available(macOS 11.0, *)) {
+            image = [NSImage imageWithSystemSymbolName:@"trash" accessibilityDescription:label];
+        }
+        if (image == nil) {
+            image = [[NSImage imageNamed:NSImageNameTouchBarDeleteTemplate] copy];
+            image.accessibilityDescription = label;
+        }
+        _clearHistoryToolbarItem.image = image;
         if (@available(macOS 10.15, *)) {
-            _clearHistoryToolbarItem.title = _NS("Clear");
             _clearHistoryToolbarItem.bordered = YES;
-        } else {
-            NSButton * const button = [NSButton buttonWithTitle:_NS("Clear") target:self action:@selector(clearHistory:)];
-            button.bezelStyle = NSBezelStyleTexturedRounded;
-            _clearHistoryToolbarItem.view = button;
         }
         _clearHistoryToolbarItem.target = self;
         _clearHistoryToolbarItem.action = @selector(clearHistory:);
