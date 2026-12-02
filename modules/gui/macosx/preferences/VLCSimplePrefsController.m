@@ -92,6 +92,9 @@ static NSString* VLCHotkeysSettingToolbarIdentifier = @"Hotkeys Settings Item Id
     [toolbar setDisplayMode: NSToolbarDisplayModeIconAndLabel];
     [toolbar setSizeMode: NSToolbarSizeModeRegular];
     [toolbar setDelegate: self];
+    if (@available(macOS 11.0, *)) {
+        self.window.toolbarStyle = NSWindowToolbarStylePreference;
+    }
     [self.window setToolbar:toolbar];
 
     [self.window setCollectionBehavior: NSWindowCollectionBehaviorFullScreenAuxiliary];
@@ -328,8 +331,9 @@ create_toolbar_item(
     [NSNotificationCenter.defaultCenter postNotificationName:VLCConfigurationChangedNotification object:nil];
 }
 
-- (void)showSettingsForCategory:(NSView *)categoryView
+- (void)showSettingsForCategory:(NSView *)categoryView title:(NSString *)title
 {
+    self.window.title = title;
     [_contentView setSubviews:[NSArray array]];
     [_contentView addSubview:categoryView];
 
@@ -348,37 +352,37 @@ create_toolbar_item(
 
 - (void)showInterfaceSettings
 {
-    [self showSettingsForCategory:_interfacePreferencesController.view];
+    [self showSettingsForCategory:_interfacePreferencesController.view title:NSTR(INTF_TITLE)];
 }
 
 - (void)showAudioSettings
 {
-    [self showSettingsForCategory:_audioPreferencesController.view];
+    [self showSettingsForCategory:_audioPreferencesController.view title:NSTR(AUDIO_TITLE)];
 }
 
 - (void)showVideoSettings
 {
-    [self showSettingsForCategory:_videoPreferencesController.view];
+    [self showSettingsForCategory:_videoPreferencesController.view title:NSTR(VIDEO_TITLE)];
 }
 
 - (void)showOSDSettings
 {
-    [self showSettingsForCategory:_subtitlesPreferencesController.view];
+    [self showSettingsForCategory:_subtitlesPreferencesController.view title:NSTR(SUBPIC_TITLE)];
 }
 
 - (void)showInputSettings
 {
-    [self showSettingsForCategory:_inputPreferencesController.view];
+    [self showSettingsForCategory:_inputPreferencesController.view title:NSTR(INPUT_TITLE)];
 }
 
 - (void)showHotkeySettings
 {
-    [self showSettingsForCategory:_hotkeyPreferencesController.view];
+    [self showSettingsForCategory:_hotkeyPreferencesController.view title:NSTR(HOTKEYS_TITLE)];
 }
 
 - (void)showMediaLibrarySettings
 {
-    [self showSettingsForCategory:_mediaLibraryManagementController.view];
+    [self showSettingsForCategory:_mediaLibraryManagementController.view title:NSTR(ML_TITLE)];
 }
 
 
