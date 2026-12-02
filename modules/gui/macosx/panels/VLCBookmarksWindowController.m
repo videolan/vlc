@@ -103,9 +103,11 @@
 
     /* main window */
     [self.window setTitle: _NS("Bookmarks")];
-    [_addButton setTitle: _NS("Add")];
+    _addButton.toolTip = _NS("Add Bookmark");
+    _addButton.accessibilityLabel = _addButton.toolTip;
+    _removeButton.toolTip = _NS("Remove Bookmark");
+    _removeButton.accessibilityLabel = _removeButton.toolTip;
     [_clearButton setTitle: _NS("Clear")];
-    [_removeButton setTitle: _NS("Remove")];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewNameTableColumnIdentifier] headerCell]
      setStringValue: _NS("Name")];
     [[[_dataTable tableColumnWithIdentifier:VLCBookmarksTableViewDescriptionTableColumnIdentifier] headerCell]
