@@ -489,7 +489,7 @@ bool matroska_segment_c::PreloadClusters(uint64_t i_cluster_pos)
             if( el == NULL )
                 break;
 
-            ClusterHandler::Dispatcher().send( el, &payload );
+            ClusterHandler::Dispatcher().send( *el, &payload );
         }
     }
 
@@ -1463,7 +1463,7 @@ int matroska_segment_c::BlockGet( KaxBlock * & pp_block, KaxSimpleBlock * & pp_s
                 case 1:
                     {
                         EbmlTypeDispatcher const * dispatcher = dispatchers[i_level - 1];
-                        dispatcher->send( el, &payload );
+                        dispatcher->send( *el, &payload );
                     }
                     break;
 
