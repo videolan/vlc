@@ -25,6 +25,7 @@
 #import "extensions/NSAppearance+VLCAdditions.h"
 #import "extensions/NSColor+VLCAdditions.h"
 #import "extensions/NSFont+VLCAdditions.h"
+#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "extensions/NSView+VLCAdditions.h"
 
@@ -139,8 +140,19 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
     self.detailField = [self buildLabelWithFont:NSFont.VLCLibrarySubsectionSubheaderFont
                                        textColor:NSColor.secondaryLabelColor
                                        alignment:NSTextAlignmentLeft];
-    self.playButton = [self buildActionButtonWithTitle:_NS("Play") action:@selector(play:)];
-    self.queueButton = [self buildActionButtonWithTitle:_NS("Queue") action:@selector(enqueue:)];
+    NSImage *playImage = NSImage.VLCPlayTemplateImage;
+    NSImage *queueImage = [NSImage imageNamed:NSImageNameListViewTemplate];
+    if (@available(macOS 11.0, *)) {
+        playImage = [NSImage imageWithSystemSymbolName:@"play.fill" accessibilityDescription:nil] ?: playImage;
+        queueImage = [NSImage imageWithSystemSymbolName:@"text.line.last.and.arrowtriangle.forward"
+                               accessibilityDescription:nil] ?: queueImage;
+    }
+    self.playButton = [self buildActionButtonWithImage:playImage
+                                                 label:_NS("Play")
+                                                action:@selector(play:)];
+    self.queueButton = [self buildActionButtonWithImage:queueImage
+                                                  label:_NS("Append to Play Queue")
+                                                 action:@selector(enqueue:)];
 
     NSStackView * const labelsStack = [NSStackView stackViewWithViews:@[self.titleField, self.detailField]];
     labelsStack.translatesAutoresizingMaskIntoConstraints = NO;
@@ -243,11 +255,19 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
     return label;
 }
 
-- (NSButton *)buildActionButtonWithTitle:(NSString *)title action:(SEL)selector
+- (NSButton *)buildActionButtonWithImage:(NSImage *)image
+                                   label:(NSString *)label
+                                  action:(SEL)selector
 {
-    NSButton *button = [NSButton buttonWithTitle:title target:self action:selector];
+    NSButton *button = [NSButton buttonWithImage:image target:self action:selector];
+    button.title = @"";
     button.bezelStyle = NSBezelStyleRounded;
+    button.imagePosition = NSImageOnly;
+    button.imageScaling = NSImageScaleProportionallyDown;
+    button.toolTip = label;
+    button.accessibilityLabel = label;
     button.translatesAutoresizingMaskIntoConstraints = NO;
+    [button.widthAnchor constraintEqualToConstant:VLCUIUnits.smallPlaybackControlButtonSize].active = YES;
     if (@available(macOS 10.14, *))
         button.contentTintColor = NSColor.VLCAccentColor;
     return button;
