@@ -44,6 +44,12 @@
 NSString *const VLCLibraryCollectionViewMediaItemSupplementaryDetailViewIdentifier = @"VLCLibraryCollectionViewMediaItemSupplementaryDetailViewIdentifier";
 NSCollectionViewSupplementaryElementKind const VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind = @"VLCLibraryCollectionViewMediaItemSupplementaryDetailViewIdentifier";
 
+@interface VLCLibraryCollectionViewMediaItemSupplementaryDetailView ()
+
+@property (readwrite, weak) IBOutlet NSButton *enqueueButton;
+
+@end
+
 @implementation VLCLibraryCollectionViewMediaItemSupplementaryDetailView
 
 + (NSDateFormatter *)lastPlayedDateFormatter
@@ -70,6 +76,7 @@ NSCollectionViewSupplementaryElementKind const VLCLibraryCollectionViewMediaItem
     }
 
     _playMediaItemButton.bezelColor = NSColor.VLCAccentColor;
+    [self configurePlayButton:_playMediaItemButton enqueueButton:self.enqueueButton];
 }
 
 - (NSString *)formattedYearAndDurationAndTypeString

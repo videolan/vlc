@@ -22,6 +22,9 @@
 
 #import "VLCLibraryCollectionViewSupplementaryDetailView.h"
 
+#import "extensions/NSImage+VLCAdditions.h"
+#import "extensions/NSString+Helpers.h"
+
 #import "views/VLCSubScrollView.h"
 #import "views/VLCUIUnits.h"
 
@@ -37,6 +40,25 @@ static const CGFloat kBackgroundCornerRadius = 10.;
 @end
 
 @implementation VLCLibraryCollectionViewSupplementaryDetailView
+
+- (void)configurePlayButton:(NSButton *)playButton enqueueButton:(NSButton *)enqueueButton
+{
+    NSImage *playImage = NSImage.VLCPlayTemplateImage;
+    NSImage *enqueueImage = [NSImage imageNamed:NSImageNameListViewTemplate];
+    if (@available(macOS 11.0, *)) {
+        playImage = [NSImage imageWithSystemSymbolName:@"play.fill" accessibilityDescription:nil] ?: playImage;
+        enqueueImage = [NSImage imageWithSystemSymbolName:@"text.line.last.and.arrowtriangle.forward"
+                                 accessibilityDescription:nil] ?: enqueueImage;
+    }
+
+    playButton.image = playImage;
+    playButton.toolTip = _NS("Play");
+    playButton.accessibilityLabel = playButton.toolTip;
+
+    enqueueButton.image = enqueueImage;
+    enqueueButton.toolTip = _NS("Append to Play Queue");
+    enqueueButton.accessibilityLabel = enqueueButton.toolTip;
+}
 
 - (void)mouseDown:(NSEvent *)event
 {

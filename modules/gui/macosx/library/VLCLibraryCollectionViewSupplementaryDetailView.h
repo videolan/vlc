@@ -43,6 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *contentViewRightConstraint;
 @property (readwrite, weak) IBOutlet VLCSubScrollView *internalScrollView;
 
+- (void)configurePlayButton:(NSButton *)playButton enqueueButton:(NSButton *)enqueueButton;
 - (void)updateRepresentation;
 
 @end

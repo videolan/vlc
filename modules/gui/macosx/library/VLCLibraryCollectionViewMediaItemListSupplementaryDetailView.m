@@ -55,6 +55,8 @@ NSCollectionViewSupplementaryElementKind const VLCLibraryCollectionViewMediaItem
     VLCLibraryController *_libraryController;
 }
 
+@property (readwrite, weak) IBOutlet NSButton *enqueueButton;
+
 @end
 
 @implementation VLCLibraryCollectionViewMediaItemListSupplementaryDetailView
@@ -81,6 +83,7 @@ NSCollectionViewSupplementaryElementKind const VLCLibraryCollectionViewMediaItem
     }
 
     self.playButton.bezelColor = NSColor.VLCAccentColor;
+    [self configurePlayButton:self.playButton enqueueButton:self.enqueueButton];
 
     NSNotificationCenter * const notificationCenter = NSNotificationCenter.defaultCenter;
     [notificationCenter addObserver:self
