@@ -176,15 +176,6 @@
     }];
 }
 
-- (NSArray<VLCMediaLibraryGroup *> *)groupsAfterFilter:(NSString *)filter
-{
-    return [self cachedItemsAfterFilter:filter
-                       notificationName:VLCLibraryModelListOfGroupsReset
-                                 loader:^NSArray *{
-        return self.model.listOfGroups;
-    }];
-}
-
 - (NSArray<VLCMediaLibraryShow *> *)showsAfterQuery
 {
     return [self cachedItemsAfterFilter:@"Factory"
@@ -678,24 +669,6 @@
         [self genresAfterFilter:@"No Matching Fixture Genre"];
 
     XCTAssertEqual(genres.count, (NSUInteger)0);
-}
-
-- (void)testGroupQueryReturnsMatchingFixtureGroup
-{
-    NSArray<VLCMediaLibraryGroup *> * const groups =
-        [self groupsAfterFilter:@"Factory Show"];
-
-    XCTAssertEqual(groups.count, (NSUInteger)1);
-    XCTAssertEqualObjects(groups.firstObject.displayString, @"Factory Show S01E01");
-    XCTAssertEqual(self.model.numberOfGroups, groups.count);
-}
-
-- (void)testGroupQueryRejectsNonMatchingFilter
-{
-    NSArray<VLCMediaLibraryGroup *> * const groups =
-        [self groupsAfterFilter:@"No Matching Fixture Group"];
-
-    XCTAssertEqual(groups.count, (NSUInteger)0);
 }
 
 - (void)testPlaylistQueryReturnsMatchingFixturePlaylist
@@ -1212,10 +1185,6 @@
         {
             @selector(cachedGenres),
             VLCLibraryModelGenreListReset
-        },
-        {
-            @selector(cachedListOfGroups),
-            VLCLibraryModelListOfGroupsReset
         },
         {
             @selector(cachedRecentAudioMedia),
@@ -1818,19 +1787,6 @@
     }
                             loader:^NSArray * {
         return self.model.listOfGenres;
-    }];
-}
-
-- (void)testColdGroupCountUsesActiveFilter
-{
-    [self assertColdCountForGetter:@selector(cachedListOfGroups)
-                            filter:@"Factory Show"
-                     expectedCount:1
-                           counter:^size_t {
-        return self.model.numberOfGroups;
-    }
-                            loader:^NSArray * {
-        return self.model.listOfGroups;
     }];
 }
 

@@ -49,7 +49,6 @@ extern NSString * const VLCLibraryModelRecentlyAddedAudioMediaListReset;
 extern NSString * const VLCLibraryModelHistoryMediaListReset;
 extern NSString * const VLCLibraryModelListOfShowsReset;
 extern NSString * const VLCLibraryModelListOfMoviesReset;
-extern NSString * const VLCLibraryModelListOfGroupsReset;
 
 extern NSString * const VLCLibraryModelMediaItemDeleted; // The notification object is the library ID as an NSNumber.
 extern NSString * const VLCLibraryModelAudioMediaItemDeleted;
@@ -59,7 +58,6 @@ extern NSString * const VLCLibraryModelRecentAudioMediaItemDeleted;
 extern NSString * const VLCLibraryModelAlbumDeleted;
 extern NSString * const VLCLibraryModelArtistDeleted;
 extern NSString * const VLCLibraryModelGenreDeleted;
-extern NSString * const VLCLibraryModelGroupDeleted;
 extern NSString * const VLCLibraryModelPlaylistDeleted;
 extern NSString * const VLCLibraryModelShowDeleted;
 
@@ -71,7 +69,6 @@ extern NSString * const VLCLibraryModelRecentAudioMediaItemUpdated;
 extern NSString * const VLCLibraryModelAlbumUpdated;
 extern NSString * const VLCLibraryModelArtistUpdated;
 extern NSString * const VLCLibraryModelGenreUpdated;
-extern NSString * const VLCLibraryModelGroupUpdated;
 extern NSString * const VLCLibraryModelPlaylistUpdated;
 extern NSString * const VLCLibraryModelShowUpdated;
 
@@ -127,8 +124,6 @@ extern NSString * const VLCLibraryModelDiscoveryFailed;
 @property (readonly) size_t numberOfMovies;
 @property (readonly) NSArray <VLCMediaLibraryMovie *> *listOfMovies;
 
-@property (readonly) size_t numberOfGroups;
-@property (readonly) NSArray <VLCMediaLibraryGroup *> *listOfGroups;
 
 @property (readonly) NSArray <VLCMediaLibraryEntryPoint *> *listOfMonitoredFolders;
 

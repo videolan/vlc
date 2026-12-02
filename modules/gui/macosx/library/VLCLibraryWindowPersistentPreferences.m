@@ -41,7 +41,6 @@ NSString * const VLCLibraryVideoOnlyPlaylistLibraryViewModePreferenceKey =
     @"VideoOnlyPlaylistLibraryViewMode";
 NSString * const VLCLibraryBrowseLibraryViewModePreferenceKey = @"BrowseLibraryViewMode";
 NSString * const VLCLibraryStreamLibraryViewModePreferenceKey = @"StreamLibraryViewMode";
-NSString * const VLCLibraryGroupsLibraryViewModePreferenceKey = @"GroupsLibraryViewMode";
 NSString * const VLCLibrarySearchLibraryViewModePreferenceKey = @"SearchLibraryViewMode";
 
 @implementation VLCLibraryWindowPersistentPreferences
@@ -254,17 +253,6 @@ static VLCLibraryWindowPersistentPreferences *sharedInstance = nil;
 {
     [self setLibraryWindowViewModePreferenceWithKey:VLCLibraryStreamLibraryViewModePreferenceKey
                                               value:streamLibraryViewMode];
-}
-
-- (VLCLibraryViewModeSegment)groupsLibraryViewMode
-{
-    return [self libraryViewModePreferenceWithKey:VLCLibraryGroupsLibraryViewModePreferenceKey];
-}
-
-- (void)setGroupsLibraryViewMode:(VLCLibraryViewModeSegment)groupsLibraryViewMode
-{
-    [self setLibraryWindowViewModePreferenceWithKey:VLCLibraryGroupsLibraryViewModePreferenceKey
-                                              value:groupsLibraryViewMode];
 }
 
 - (VLCLibraryViewModeSegment)searchLibraryViewMode

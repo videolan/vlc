@@ -27,8 +27,6 @@
 #import "extensions/NSWindow+VLCAdditions.h"
 
 #import "library/VLCLibraryController.h"
-#import "library/VLCLibraryDataTypes.h"
-#import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySegmentBookmarkedLocation.h"
 #import "library/VLCLibraryWindow.h"
@@ -98,18 +96,6 @@ static NSString * const VLCLibrarySegmentCellIdentifier = @"VLCLibrarySegmentCel
     [defaultCenter addObserver:self
                       selector:@selector(internalNodesChanged:)
                           name:VLCLibraryBookmarkedLocationsChanged
-                        object:nil];
-    [defaultCenter addObserver:self
-                      selector:@selector(internalNodesChanged:)
-                          name:VLCLibraryModelListOfGroupsReset
-                        object:nil];
-    [defaultCenter addObserver:self
-                      selector:@selector(internalNodesChanged:)
-                          name:VLCLibraryModelGroupUpdated
-                        object:nil];
-    [defaultCenter addObserver:self
-                      selector:@selector(internalNodesChanged:)
-                          name:VLCLibraryModelGroupDeleted
                         object:nil];
     [defaultCenter addObserver:self
                       selector:@selector(statusViewActivated:)
@@ -415,8 +401,6 @@ static NSString * const VLCLibrarySegmentCellIdentifier = @"VLCLibrarySegmentCel
         VLCLibrarySegmentBookmarkedLocation * const bookmarkedLocation =
             (VLCLibrarySegmentBookmarkedLocation *)representedObject;
         [self.libraryWindow browseFolderByMrl:bookmarkedLocation.mrl];
-    } else if ([representedObject isKindOfClass:VLCMediaLibraryGroup.class]) {
-        [self.libraryWindow presentLibraryItem:(VLCMediaLibraryGroup *)representedObject];
     }
     
     // Refresh disclosure triangles when selection changes

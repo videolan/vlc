@@ -120,7 +120,7 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelSupersedingAction) {
     [self waitForExpectations:@[ ready ] timeout:15.];
     XCTAssertNotNil(self.fixture);
     XCTAssertTrue([self.fixture preparePendingChange]);
-    if (kind <= VLCLibraryModelTestGroupCache) {
+    if (kind <= VLCLibraryModelTestGenreCache) {
         XCTestExpectation * const dropped = [self expectationForNotification:VLCLibraryModelAllCachesDropped
                                                                       object:self.fixture.model
                                                                      handler:nil];
@@ -331,16 +331,10 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelSupersedingAction) {
     XCTAssertNotNil(fixture.cachedItems);
     [self waitForExpectations:@[ held ] timeout:5.];
     XCTAssertTrue([fixture setChangedItemFavorite:YES]);
-    NSDate * const firstDate = [NSDate dateWithTimeIntervalSince1970:123456];
-    NSDate * const secondDate = [NSDate dateWithTimeIntervalSince1970:234567];
-    if (kind == VLCLibraryModelTestGroupCache)
-        XCTAssertTrue(VLCLibraryDataTypesIntegrationSetGroupModificationDate(changedID, firstDate));
     if (deleteItem)
         XCTAssertTrue([fixture deletePendingItem]);
     else
         XCTAssertEqual([fixture.pendingItem setFavorite:YES], VLC_SUCCESS);
-    if (kind == VLCLibraryModelTestGroupCache && !deleteItem)
-        XCTAssertTrue(VLCLibraryDataTypesIntegrationSetGroupModificationDate(otherID, secondDate));
     XCTestExpectation * const first = [self expectationForNotification:fixture.changeNotifications[1]
                                                                 object:nil
                                                                handler:^BOOL(NSNotification *notification) {
@@ -365,18 +359,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelSupersedingAction) {
     XCTAssertEqualObjects([self orderedIDs:actual], [self orderedIDs:persisted]);
     XCTAssertTrue([self itemWithID:changedID inItems:actual].favorited);
     XCTAssertTrue([self itemWithID:changedID inItems:persisted].favorited);
-    if (kind == VLCLibraryModelTestGroupCache) {
-        XCTAssertEqualObjects(((VLCMediaLibraryGroup *)[self itemWithID:changedID inItems:actual]).lastModificationDate,
-                              firstDate);
-        XCTAssertEqualObjects(((VLCMediaLibraryGroup *)[self itemWithID:changedID inItems:persisted]).lastModificationDate,
-                              firstDate);
-        if (!deleteItem) {
-            XCTAssertEqualObjects(((VLCMediaLibraryGroup *)[self itemWithID:otherID inItems:actual]).lastModificationDate,
-                                  secondDate);
-            XCTAssertEqualObjects(((VLCMediaLibraryGroup *)[self itemWithID:otherID inItems:persisted]).lastModificationDate,
-                                  secondDate);
-        }
-    }
     if (deleteItem) {
         XCTAssertNil([self itemWithID:otherID inItems:actual]);
         XCTAssertNil([self itemWithID:otherID inItems:persisted]);
@@ -762,63 +744,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelSupersedingAction) {
 - (void)testGenreResetNotificationWaitsForItsWrite
 {
     [self assertResetNotificationWaitsForWriteForCacheKind:VLCLibraryModelTestGenreCache];
-}
-
-- (void)testGroupOlderResultIsRejectedAfterNewerReset
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingReset
-                                 queuedWrite:NO];
-}
-
-- (void)testGroupOlderResultIsRejectedAfterDrop
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingDrop
-                                 queuedWrite:NO];
-}
-
-- (void)testGroupAlreadyQueuedWriteIsRejectedAfterDrop
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingDrop
-                                 queuedWrite:YES];
-}
-
-- (void)testGroupAlreadyQueuedWriteIsRejectedAfterNewerReset
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingReset
-                                 queuedWrite:YES];
-}
-
-- (void)testGroupOlderResultIsRejectedAfterFilterChange
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingFilter
-                                 queuedWrite:NO];
-}
-
-- (void)testGroupOlderResultIsRejectedAfterSortChange
-{
-    [self assertSupersededResultForCacheKind:VLCLibraryModelTestGroupCache
-                                      action:VLCLibraryModelSupersedingSort
-                                 queuedWrite:NO];
-}
-
-- (void)testGroupBackToBackUpdatesAreBothPreserved
-{
-    [self assertBackToBackMutationsForCacheKind:VLCLibraryModelTestGroupCache deletingOtherItem:NO];
-}
-
-- (void)testGroupBackToBackUpdateAndDeletionAreBothPreserved
-{
-    [self assertBackToBackMutationsForCacheKind:VLCLibraryModelTestGroupCache deletingOtherItem:YES];
-}
-
-- (void)testGroupResetNotificationWaitsForItsWrite
-{
-    [self assertResetNotificationWaitsForWriteForCacheKind:VLCLibraryModelTestGroupCache];
 }
 
 - (void)testShowOlderResultIsRejectedAfterNewerReset
@@ -1533,10 +1458,7 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
         id<VLCMediaLibraryItemProtocol> const updated = [self itemWithID:changedID inItems:actual];
         id<VLCMediaLibraryItemProtocol> const persisted = [self itemWithID:changedID inItems:expected];
         XCTAssertNotNil(updated);
-        if (kind == VLCLibraryModelTestGroupCache) {
-            XCTAssertEqualObjects(persisted.displayString, @"Overlap Updated Group");
-            XCTAssertEqualObjects(updated.displayString, persisted.displayString);
-        } else if (kind == VLCLibraryModelTestShowCache) {
+        if (kind == VLCLibraryModelTestShowCache) {
             XCTAssertEqualObjects(((VLCMediaLibraryShow *)persisted).summary, @"Overlap Updated Show");
             XCTAssertEqualObjects(((VLCMediaLibraryShow *)updated).summary,
                                   ((VLCMediaLibraryShow *)persisted).summary);
@@ -1554,107 +1476,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
                           @"The final cache must match persisted membership after the later event");
 }
 
-- (NSArray<NSString *> *)groupFixtureNamesInItems:(NSArray<id<VLCMediaLibraryItemProtocol>> *)items
-{
-    NSMutableArray<NSString *> * const names = NSMutableArray.array;
-    for (id<VLCMediaLibraryItemProtocol> item in items) {
-        if (item.libraryID == self.fixture.changedItem.libraryID ||
-            item.libraryID == self.fixture.pendingItem.libraryID)
-            [names addObject:item.displayString];
-    }
-    return names.copy;
-}
-
-- (void)assertGroupRenameFrom:(NSString *)oldName
-                       toName:(NSString *)newName
-                       filter:(NSString *)filter
-                   descending:(BOOL)descending
-             expectedOldNames:(NSArray<NSString *> *)expectedOldNames
-             expectedNewNames:(NSArray<NSString *> *)expectedNewNames
-             overlappingFetch:(BOOL)overlappingFetch
-{
-    XCTestExpectation * const prepared = [self expectationWithDescription:@"Persisted groups prepared"];
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
-                   ^{
-        self.fixture = [[VLCLibraryModelTestOverlapFixture alloc] initWithGroupName:@"Group Cache Middle"
-                                                                     otherGroupName:oldName];
-        [prepared fulfill];
-    });
-    [self waitForExpectations:@[ prepared ] timeout:15.];
-    VLCLibraryModelTestOverlapFixture * const fixture = self.fixture;
-    XCTAssertNotNil(fixture);
-    VLCLibraryModelTestQueryGate * const model = fixture.model;
-    [model sortByCriteria:VLC_ML_SORTING_ALPHA andDescending:descending];
-    model.filterString = filter;
-    XCTAssertEqualObjects([self groupFixtureNamesInItems:fixture.libraryItems], expectedOldNames);
-    XCTestExpectation * const loaded = [self expectationForNotification:VLCLibraryModelListOfGroupsReset
-                                                                 object:model
-                                                                handler:nil];
-    [fixture deliverRefreshEvent];
-    [self waitForExpectations:@[ loaded ] timeout:5.];
-    XCTAssertEqualObjects([self groupFixtureNamesInItems:fixture.cachedItems], expectedOldNames);
-    XCTAssertEqualObjects([self orderedIDs:fixture.cachedItems],
-                          [self orderedIDs:fixture.libraryItems]);
-
-    XCTestExpectation *captured = nil;
-    XCTestExpectation *processed = nil;
-    if (overlappingFetch) {
-        captured = [self expectationWithDescription:@"Pre-rename group list fetched"];
-        processed = [self expectationWithDescription:@"Pre-rename group list processed"];
-        [model holdNextQueryResultForGetter:fixture.cacheGetter
-                                    handler:^{
-            [captured fulfill];
-        }
-                          completionHandler:^{
-            [processed fulfill];
-        }];
-        [self addTeardownBlock:^{
-            [model releaseQuery];
-        }];
-    }
-    if (overlappingFetch) {
-        [fixture deliverRefreshEvent];
-        [self waitForExpectations:@[ captured ] timeout:5.];
-    }
-    XCTAssertTrue(VLCLibraryDataTypesIntegrationRenameGroup(fixture.changedItem.libraryID, newName));
-    // Prove the real ML query sees the new membership/order before the
-    // model event is delivered, independently of its cached objects.
-    XCTAssertEqualObjects([self groupFixtureNamesInItems:fixture.libraryItems], expectedNewNames);
-    XCTAssertEqualObjects([VLCMediaLibraryGroup groupWithID:fixture.changedItem.libraryID].name, newName);
-
-    XCTestExpectation * const updated = [self expectationWithDescription:@"Group cache update published"];
-    __block BOOL fulfilled = NO;
-    for (NSNotificationName name in @[ VLCLibraryModelListOfGroupsReset, VLCLibraryModelGroupUpdated ]) {
-        [self observeNotification:name
-                           object:nil
-                            queue:NSOperationQueue.mainQueue
-                       usingBlock:^(NSNotification *notification) {
-            if (!fulfilled && (notification.object == model ||
-                ([notification.object isKindOfClass:VLCMediaLibraryGroup.class] &&
-                 [notification.object libraryID] == fixture.changedItem.libraryID))) {
-                fulfilled = YES;
-                [updated fulfill];
-            }
-        }];
-    }
-    [fixture deliverUpdateEvent];
-    // Drain the event handler before allowing its captured old result
-    // to write. This also exercises the uncached-group early return.
-    (void)fixture.cachedItems;
-    if (overlappingFetch) {
-        [model releaseQuery];
-        [self waitForExpectations:@[ processed ] timeout:5.];
-    }
-    [self waitForExpectations:@[ updated ] timeout:5.];
-    XCTAssertEqualObjects([self groupFixtureNamesInItems:fixture.cachedItems], expectedNewNames);
-    XCTAssertEqualObjects([self orderedIDs:fixture.cachedItems],
-                          [self orderedIDs:fixture.libraryItems]);
-    VLCMediaLibraryGroup * const cached = (id)[self itemWithID:fixture.changedItem.libraryID
-                                                       inItems:fixture.cachedItems];
-    if (cached != nil)
-        XCTAssertEqualObjects(cached.name, newName);
-}
-
 - (void)assertFavoriteUpdateStaysInCache:(VLCLibraryModelTestCacheKind)kind
                                   filter:(BOOL)filtered
                                  sorting:(enum vlc_ml_sorting_criteria_t)sorting
@@ -1662,10 +1483,7 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     XCTestExpectation * const prepared = [self expectationWithDescription:@"Update fixtures prepared"];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
                    ^{
-        self.fixture = kind == VLCLibraryModelTestGroupCache
-            ? [[VLCLibraryModelTestOverlapFixture alloc] initWithGroupName:@"Selective Middle"
-                                                            otherGroupName:@"Selective First"]
-            : [[VLCLibraryModelTestOverlapFixture alloc] initWithCacheKind:kind];
+        self.fixture = [[VLCLibraryModelTestOverlapFixture alloc] initWithCacheKind:kind];
         [prepared fulfill];
     });
     [self waitForExpectations:@[ prepared ] timeout:15.];
@@ -1725,10 +1543,7 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     XCTestExpectation * const prepared = [self expectationWithDescription:@"Reload fixtures prepared"];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0),
                    ^{
-        self.fixture = kind == VLCLibraryModelTestGroupCache
-            ? [[VLCLibraryModelTestOverlapFixture alloc] initWithGroupName:@"Selective Middle"
-                                                            otherGroupName:@"Selective First"]
-            : [[VLCLibraryModelTestOverlapFixture alloc] initWithCacheKind:kind];
+        self.fixture = [[VLCLibraryModelTestOverlapFixture alloc] initWithCacheKind:kind];
         [prepared fulfill];
     });
     [self waitForExpectations:@[ prepared ] timeout:15.];
@@ -1850,40 +1665,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     }];
 }
 
-- (void)testGroupBecomingUnavailableRemovesItFromCache
-{
-    [self assertUpdateRefreshesCache:VLCLibraryModelTestGroupCache
-                              filter:nil
-                             sorting:VLC_ML_SORTING_ALPHA
-                             prepare:nil
-                              change:^BOOL(VLCLibraryModelTestOverlapFixture *fixture) {
-        return [fixture setChangedItemPresent:NO];
-    }];
-}
-
-- (void)testGroupDurationChangeReordersDurationSortedCache
-{
-    [self assertUpdateRefreshesCache:VLCLibraryModelTestGroupCache
-                              filter:nil
-                             sorting:VLC_ML_SORTING_DURATION
-                             prepare:nil
-                              change:^BOOL(VLCLibraryModelTestOverlapFixture *fixture) {
-        return VLCLibraryDataTypesIntegrationSetGroupDuration(fixture.changedItem.libraryID, 1);
-    }];
-}
-
-- (void)testGroupModificationDateChangeReordersDateSortedCache
-{
-    [self assertUpdateRefreshesCache:VLCLibraryModelTestGroupCache
-                              filter:nil
-                             sorting:VLC_ML_SORTING_LASTMODIFICATIONDATE
-                             prepare:nil
-                              change:^BOOL(VLCLibraryModelTestOverlapFixture *fixture) {
-        return VLCLibraryDataTypesIntegrationSetGroupModificationDate(fixture.changedItem.libraryID,
-                                                                     [NSDate dateWithTimeIntervalSince1970:1]);
-    }];
-}
-
 - (void)testMediaLabelRemovalRemovesItemFromLabelFilterWithoutChangingTitle
 {
     [self assertUpdateRefreshesCache:VLCLibraryModelTestAudioCache
@@ -1916,11 +1697,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestGenreCache filter:YES sorting:VLC_ML_SORTING_ALPHA];
 }
 
-- (void)testFilteredGroupFavoriteUpdateDoesNotReloadCache
-{
-    [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestGroupCache filter:YES sorting:VLC_ML_SORTING_ALPHA];
-}
-
 - (void)testDurationSortedAlbumFavoriteUpdateDoesNotReloadCache
 {
     [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestAlbumCache filter:NO sorting:VLC_ML_SORTING_DURATION];
@@ -1944,16 +1720,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
 - (void)testTrackCountSortedArtistFavoriteUpdateDoesNotReloadCache
 {
     [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestArtistCache filter:NO sorting:VLC_ML_SORTING_TRACKNUMBER];
-}
-
-- (void)testDurationSortedGroupFavoriteUpdateDoesNotReloadCache
-{
-    [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestGroupCache filter:NO sorting:VLC_ML_SORTING_DURATION];
-}
-
-- (void)testCreationDateSortedGroupFavoriteUpdateDoesNotReloadCache
-{
-    [self assertFavoriteUpdateStaysInCache:VLCLibraryModelTestGroupCache filter:NO sorting:VLC_ML_SORTING_INSERTIONDATE];
 }
 
 - (void)testAudioAdditionRefreshWithoutOverlap
@@ -2063,11 +1829,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     [self assertRefreshForCacheKind:VLCLibraryModelTestGenreCache overlappingChange:VLCLibraryModelOverlapPendingItemDeletion];
 }
 
-- (void)testGroupAdditionRefreshDoesNotRestoreDeletedUncachedItem
-{
-    [self assertRefreshForCacheKind:VLCLibraryModelTestGroupCache overlappingChange:VLCLibraryModelOverlapPendingItemDeletion];
-}
-
 - (void)testShowAdditionRefreshDoesNotRestoreDeletedUncachedShow
 {
     [self assertRefreshForCacheKind:VLCLibraryModelTestShowCache overlappingChange:VLCLibraryModelOverlapPendingItemDeletion];
@@ -2151,76 +1912,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
 - (void)testGenreAdditionRefreshSurvivesUnrelatedDeletion
 {
     [self assertRefreshForCacheKind:VLCLibraryModelTestGenreCache overlappingChange:VLCLibraryModelOverlapDeletion];
-}
-
-- (void)testGroupAdditionRefreshWithoutOverlap
-{
-    [self assertRefreshForCacheKind:VLCLibraryModelTestGroupCache overlappingChange:VLCLibraryModelOverlapNoChange];
-}
-
-- (void)testGroupRenameReordersAscendingCache
-{
-    [self assertGroupRenameFrom:@"Group Cache Alpha"
-                         toName:@"Group Cache Zulu"
-                         filter:@""
-                     descending:NO
-               expectedOldNames:@[ @"Group Cache Alpha", @"Group Cache Middle" ]
-               expectedNewNames:@[ @"Group Cache Middle", @"Group Cache Zulu" ]
-               overlappingFetch:NO];
-}
-
-- (void)testGroupRenameReordersDescendingCache
-{
-    [self assertGroupRenameFrom:@"Group Cache Zulu"
-                         toName:@"Group Cache Alpha"
-                         filter:@""
-                     descending:YES
-               expectedOldNames:@[ @"Group Cache Zulu", @"Group Cache Middle" ]
-               expectedNewNames:@[ @"Group Cache Middle", @"Group Cache Alpha" ]
-               overlappingFetch:NO];
-}
-
-- (void)testGroupRenameRemovesGroupNoLongerMatchingFilter
-{
-    [self assertGroupRenameFrom:@"Group Cache Alpha"
-                         toName:@"Outside Filter"
-                         filter:@"Group Cache"
-                     descending:NO
-               expectedOldNames:@[ @"Group Cache Alpha", @"Group Cache Middle" ]
-               expectedNewNames:@[ @"Group Cache Middle" ]
-               overlappingFetch:NO];
-}
-
-- (void)testGroupRenameAddsGroupNewlyMatchingFilter
-{
-    [self assertGroupRenameFrom:@"Outside Filter"
-                         toName:@"Group Cache Alpha"
-                         filter:@"Group Cache"
-                     descending:NO
-               expectedOldNames:@[ @"Group Cache Middle" ]
-               expectedNewNames:@[ @"Group Cache Alpha", @"Group Cache Middle" ]
-               overlappingFetch:NO];
-}
-
-- (void)testPendingGroupFetchPreservesRenameNewlyMatchingFilter
-{
-    [self assertGroupRenameFrom:@"Outside Filter"
-                         toName:@"Group Cache Alpha"
-                         filter:@"Group Cache"
-                     descending:NO
-               expectedOldNames:@[ @"Group Cache Middle" ]
-               expectedNewNames:@[ @"Group Cache Alpha", @"Group Cache Middle" ]
-               overlappingFetch:YES];
-}
-
-- (void)testGroupAdditionRefreshSurvivesUnrelatedUpdate
-{
-    [self assertRefreshForCacheKind:VLCLibraryModelTestGroupCache overlappingChange:VLCLibraryModelOverlapUpdate];
-}
-
-- (void)testGroupAdditionRefreshSurvivesUnrelatedDeletion
-{
-    [self assertRefreshForCacheKind:VLCLibraryModelTestGroupCache overlappingChange:VLCLibraryModelOverlapDeletion];
 }
 
 - (void)testShowAdditionRefreshWithoutOverlap
@@ -2446,7 +2137,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
     model.cachedArtists = @[ [VLCMediaLibraryArtist artistWithID:audio.artistID] ];
     model.cachedAlbums = @[ [VLCMediaLibraryAlbum albumWithID:audio.albumID] ];
     model.cachedGenres = @[ [VLCMediaLibraryGenre genreWithID:audio.genreID] ];
-    model.cachedListOfGroups = @[ [VLCMediaLibraryGroup groupWithID:VLCLibraryDataTypesIntegrationGroupID()] ];
     XCTestExpectation * const mapped = [self expectationWithDescription:@"Initial show relationship mapped"];
     XCTestExpectation * const written = [self expectationWithDescription:@"Initial show snapshot written"];
     [model holdNextQueryResultForGetter:@selector(cachedListOfShows)
@@ -2481,7 +2171,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelOverlapChange) {
         XCTAssertNil(model.cachedAlbums);
         XCTAssertNil(model.cachedArtists);
         XCTAssertNil(model.cachedGenres);
-        XCTAssertNil(model.cachedListOfGroups);
         XCTAssertNil(model.cachedListOfShows);
         XCTAssertNil(model.cachedListOfMovies);
         XCTAssertNil(model.cachedListOfMonitoredFolders);

@@ -40,8 +40,6 @@ int64_t VLCLibraryDataTypesIntegrationCreateScannedMedia(NSString *name, vlc_ml_
 // Delete persisted fixture entities and relationships. Callers replay model
 // events separately to control their order relative to a pending cache query.
 BOOL VLCLibraryDataTypesIntegrationDeleteEntity(enum vlc_ml_event_type eventType, int64_t libraryID);
-BOOL VLCLibraryDataTypesIntegrationRenameGroup(int64_t libraryID, NSString *name);
-int64_t VLCLibraryDataTypesIntegrationCreateNamedGroup(int64_t mediaID, NSString *name);
 BOOL VLCLibraryDataTypesIntegrationSetAlbumDuration(int64_t libraryID, int64_t duration);
 BOOL VLCLibraryDataTypesIntegrationSetAlbumYear(int64_t libraryID, unsigned int year);
 BOOL VLCLibraryDataTypesIntegrationRenameAlbumArtist(int64_t libraryID, NSString *name);
@@ -57,5 +55,3 @@ BOOL VLCLibraryDataTypesIntegrationMoveMediaToArtist(int64_t mediaID, int64_t ar
 BOOL VLCLibraryDataTypesIntegrationSetMovieSummary(int64_t mediaID, NSString *summary);
 BOOL VLCLibraryDataTypesIntegrationSetMediaPresent(int64_t libraryID, BOOL present);
 BOOL VLCLibraryDataTypesIntegrationSetMediaInsertionDate(int64_t mediaID, NSDate *date);
-BOOL VLCLibraryDataTypesIntegrationSetGroupDuration(int64_t libraryID, int64_t duration);
-BOOL VLCLibraryDataTypesIntegrationSetGroupModificationDate(int64_t libraryID, NSDate *date);

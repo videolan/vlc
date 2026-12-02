@@ -273,6 +273,9 @@
     NSArray<id<VLCMediaLibraryItemProtocol>> * const defaultResults =
         [self searchResultsFromProviders:VLCLibrarySearchProvider.defaultProviders pattern:@"Factory"];
     XCTAssertTrue([[defaultResults valueForKey:@"displayString"] containsObject:@"Factory Mixed Playlist"]);
+    for (id<VLCMediaLibraryItemProtocol> const item in defaultResults) {
+        XCTAssertFalse([item isKindOfClass:VLCMediaLibraryGroup.class]);
+    }
     const NSUInteger videoIndex = [defaultResults indexOfObjectPassingTest:^BOOL(
         id<VLCMediaLibraryItemProtocol> item,
         NSUInteger __unused index,

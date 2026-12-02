@@ -36,7 +36,6 @@
 - (void)resetCachedListOfArtists;
 - (void)resetCachedListOfAlbums;
 - (void)resetCachedListOfGenres;
-- (void)resetCachedListOfGroups;
 - (void)resetCachedListOfShows;
 - (void)resetCachedListOfMovies;
 - (void)resetCachedListOfRecentMedia;
@@ -55,8 +54,6 @@
 - (void)handleAlbumDeletionEvent:(const vlc_ml_event_t *)event;
 - (void)handleGenreUpdateEvent:(const vlc_ml_event_t *)event;
 - (void)handleGenreDeletionEvent:(const vlc_ml_event_t *)event;
-- (void)handleGroupUpdateEvent:(const vlc_ml_event_t *)event;
-- (void)handleGroupDeletionEvent:(const vlc_ml_event_t *)event;
 - (void)refreshCachedShowForLibraryID:(int64_t)libraryID;
 - (void)updateCachedShow:(VLCMediaLibraryShow *)show
                libraryID:(int64_t)libraryID
@@ -79,7 +76,6 @@
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryArtist *> *cachedArtists;
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryAlbum *> *cachedAlbums;
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryGenre *> *cachedGenres;
-@property (readwrite, nonatomic) NSArray<VLCMediaLibraryGroup *> *cachedListOfGroups;
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryShow *> *cachedListOfShows;
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryMovie *> *cachedListOfMovies;
 @property (readwrite, nonatomic) NSArray<VLCMediaLibraryMediaItem *> *cachedRecentMedia;
@@ -156,7 +152,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelTestCacheKind) {
     VLCLibraryModelTestArtistCache,
     VLCLibraryModelTestAlbumCache,
     VLCLibraryModelTestGenreCache,
-    VLCLibraryModelTestGroupCache,
     VLCLibraryModelTestShowCache,
     VLCLibraryModelTestMovieCache,
     VLCLibraryModelTestRecentAudioCache,
@@ -169,8 +164,6 @@ typedef NS_ENUM(NSUInteger, VLCLibraryModelTestCacheKind) {
 // the tests control their order. No database query results are mocked.
 @interface VLCLibraryModelTestOverlapFixture : NSObject
 - (instancetype)initWithCacheKind:(VLCLibraryModelTestCacheKind)kind;
-- (instancetype)initWithGroupName:(NSString *)groupName
-                   otherGroupName:(NSString *)otherGroupName;
 @property (readonly) VLCLibraryModelTestQueryGate *model;
 @property (readonly) SEL cacheGetter;
 @property (readonly) NSArray<NSNotificationName> *changeNotifications;

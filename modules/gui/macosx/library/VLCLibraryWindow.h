@@ -35,7 +35,6 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCLibraryAbstractSegmentViewController;
 @class VLCLibraryCollectionView;
 @class VLCLibrarySortingMenuController;
-@class VLCMediaLibraryGroup;
 @class VLCPlayQueueController;
 @class VLCCustomEmptyLibraryBrowseButton;
 @class VLCLibraryWindowSplitViewController;

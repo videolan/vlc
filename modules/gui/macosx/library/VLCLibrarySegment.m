@@ -31,7 +31,6 @@
 #import "library/VLCInputNode.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryDataTypes.h"
-#import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegmentBookmarkedLocation.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
@@ -41,8 +40,6 @@
 #import "library/audio-library/VLCLibraryMusicViewController.h"
 
 #import "library/favorites-library/VLCLibraryFavoritesViewController.h"
-
-#import "library/groups-library/VLCLibraryGroupsViewController.h"
 
 #import "library/home-library/VLCLibraryHomeViewController.h"
 
@@ -751,107 +748,6 @@ NSArray<NSString *> *defaultBookmarkedLocations()
 @end
 
 
-// MARK: - Group library view segments
-
-@interface VLCLibraryGroupSubSegment : VLCLibrarySegment
-
-- (instancetype)initWithGroup:(VLCMediaLibraryGroup *)group;
-
-@end
-
-@implementation VLCLibraryGroupSubSegment
-
-- (instancetype)initWithGroup:(VLCMediaLibraryGroup *)group
-{
-    self = [super initWithRepresentedObject:group];
-    if (self) {
-        self.internalDisplayString = group.displayString;
-        self.internalSearchFieldPlaceholder = _NS("Search this group");
-        if (@available(macOS 11.0, *)) {
-            self.internalDisplayImage = [NSImage imageWithSystemSymbolName:@"play.rectangle"
-                                                  accessibilityDescription:@"Group icon"];
-        } else {
-            self.internalDisplayImage = [NSImage imageNamed:NSImageNameTouchBarTagIconTemplate];
-            self.internalDisplayImage.template = YES;
-        }
-        self.internalMediaLibraryRequired = YES;
-        self.internalLibraryViewControllerClass = VLCLibraryGroupsViewController.class;
-        self.internalLibraryViewControllerCreator = ^{
-            return [[VLCLibraryGroupsViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
-        };
-        self.internalLibraryViewPresenter = ^(VLCLibraryAbstractSegmentViewController * const controller) {
-            [(VLCLibraryGroupsViewController *)controller presentGroupsView];
-        };
-        self.internalSaveViewModePreference = ^(const NSInteger viewMode) {
-            VLCLibraryWindowPersistentPreferences.sharedInstance.groupsLibraryViewMode = viewMode;
-        };
-        self.internalGetViewModePreference = ^{
-            return VLCLibraryWindowPersistentPreferences.sharedInstance.groupsLibraryViewMode;
-        };
-        self.internalToolbarDisplayFlags = standardLibraryViewToolbarDisplayFlags;
-    }
-    return self;
-}
-
-@end
-
-
-@interface VLCLibraryGroupSegment : VLCLibrarySegment
-@end
-
-@implementation VLCLibraryGroupSegment
-
-- (instancetype)init
-{
-    self = [super initWithSegmentType:VLCLibraryGroupsSegmentType];
-    if (self) {
-        self.internalDisplayString = _NS("Groups");
-        self.internalSearchFieldPlaceholder = _NS("Search your groups");
-        if (@available(macOS 11.0, *)) {
-            self.internalDisplayImage = [NSImage imageWithSystemSymbolName:@"rectangle.3.group"
-                                                  accessibilityDescription:@"Groups icon"];
-        } else {
-            self.internalDisplayImage = [NSImage imageNamed:NSImageNameTouchBarTagIconTemplate];
-            self.internalDisplayImage.template = YES;
-        }
-        self.internalMediaLibraryRequired = YES;
-        self.internalLibraryViewControllerClass = VLCLibraryGroupsViewController.class;
-        self.internalLibraryViewControllerCreator = ^{
-            return [[VLCLibraryGroupsViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
-        };
-        self.internalLibraryViewPresenter = ^(VLCLibraryAbstractSegmentViewController * const controller) {
-            [(VLCLibraryGroupsViewController *)controller presentGroupsView];
-        };
-        self.internalSaveViewModePreference = ^(const NSInteger viewMode) {
-            VLCLibraryWindowPersistentPreferences.sharedInstance.groupsLibraryViewMode = viewMode;
-        };
-        self.internalGetViewModePreference = ^{
-            return VLCLibraryWindowPersistentPreferences.sharedInstance.groupsLibraryViewMode;
-        };
-        self.internalToolbarDisplayFlags = standardLibraryViewToolbarDisplayFlags;
-
-        VLCLibraryModel * const libraryModel =
-            VLCMain.sharedInstance.libraryController.libraryModel;
-        const NSUInteger groupCount = libraryModel.numberOfGroups;
-
-        if (groupCount > 0) {
-            NSArray<VLCMediaLibraryGroup *> * const groups = libraryModel.listOfGroups;
-            NSMutableArray<VLCLibrarySegment *> * const groupNodes =
-                [NSMutableArray arrayWithCapacity:groupCount];
-
-            for (VLCMediaLibraryGroup * const group in groups) {
-                [groupNodes addObject:[[VLCLibraryGroupSubSegment alloc] initWithGroup:group]];
-            }
-
-            self.internalChildNodes = groupNodes.copy;
-        }
-    }
-    return self;
-}
-
-@end
-
-
 // MARK: - Media source-based library view segments
 
 @interface VLCLibraryBrowseBookmarkedLocationSubSegment : VLCLibrarySegment
@@ -876,7 +772,7 @@ NSArray<NSString *> *defaultBookmarkedLocations()
             self.internalDisplayImage = [NSImage imageNamed:NSImageNameFolder];
             self.internalDisplayImage.template = YES;
         }
-        self.internalLibraryViewControllerClass = VLCLibraryGroupsViewController.class;
+        self.internalLibraryViewControllerClass = VLCLibraryMediaSourceViewController.class;
         self.internalLibraryViewControllerCreator = ^{
             return [[VLCLibraryMediaSourceViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
         };
@@ -1025,8 +921,7 @@ NSArray<NSString *> *defaultBookmarkedLocations()
             [[VLCLibraryMusicSegment alloc] init],
             [[VLCLibraryPlaylistSegment alloc] init],
             [[VLCLibraryFavoritesSegment alloc] init],
-            [[VLCLibraryHistorySegment alloc] init],
-            [[VLCLibraryGroupSegment alloc] init]
+            [[VLCLibraryHistorySegment alloc] init]
         ]];
     }
 
@@ -1072,8 +967,6 @@ NSArray<NSString *> *defaultBookmarkedLocations()
             return [[VLCLibraryPlaylistMusicPlaylistSubSegment alloc] init];
         case VLCLibraryPlaylistsVideoOnlyPlaylistsSubSegmentType:
             return [[VLCLibraryPlaylistVideoPlaylistSubSegment alloc] init];
-        case VLCLibraryGroupsSegmentType:
-            return [[VLCLibraryGroupSegment alloc] init];
         case VLCLibraryBrowseSegmentType:
             return [[VLCLibraryBrowseSegment alloc] init];
         case VLCLibraryStreamsSegmentType:
@@ -1091,12 +984,10 @@ NSArray<NSString *> *defaultBookmarkedLocations()
         return [VLCLibrarySegment segmentWithSegmentType:VLCLibraryArtistsMusicSubSegmentType];
     } else if ([libraryItem isKindOfClass:VLCMediaLibraryGenre.class]) {
         return [VLCLibrarySegment segmentWithSegmentType:VLCLibraryGenresMusicSubSegmentType];
-    } else if ([libraryItem isKindOfClass:VLCMediaLibraryGroup.class]) {
-        return [VLCLibrarySegment segmentWithSegmentType:VLCLibraryGroupsSegmentType];
     }
 
     VLCMediaLibraryMediaItem * const mediaItem = (VLCMediaLibraryMediaItem *)libraryItem;
-    const BOOL validMediaItem = mediaItem != nil;
+    const BOOL validMediaItem = [mediaItem isKindOfClass:VLCMediaLibraryMediaItem.class];
     if (validMediaItem && mediaItem.mediaType == VLC_ML_MEDIA_TYPE_AUDIO) {
         return [VLCLibrarySegment segmentWithSegmentType:VLCLibrarySongsMusicSubSegmentType];
     } else if (validMediaItem && mediaItem.mediaType == VLC_ML_MEDIA_TYPE_VIDEO) {
@@ -1128,8 +1019,6 @@ NSArray<NSString *> *defaultBookmarkedLocations()
         VLCLibrarySegmentBookmarkedLocation * const descriptor =
             (VLCLibrarySegmentBookmarkedLocation *)modelObject;
         segmentValue = descriptor.segmentType;
-    } else if ([modelObject isKindOfClass:VLCMediaLibraryGroup.class]) {
-        segmentValue = VLCLibraryGroupsGroupSubSegmentType;
     }
 
     NSAssert(segmentValue > VLCLibraryLowSentinelSegment &&

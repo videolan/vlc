@@ -47,9 +47,8 @@ typedef NS_ENUM(NSInteger, VLCLibrarySegmentType) {
     VLCLibraryPlaylistsSegmentType,
     VLCLibraryPlaylistsMusicOnlyPlaylistsSubSegmentType,
     VLCLibraryPlaylistsVideoOnlyPlaylistsSubSegmentType,
-    VLCLibraryGroupsSegmentType,
-    VLCLibraryGroupsGroupSubSegmentType,
-    VLCLibraryBrowseSegmentType,
+    // Persisted segment IDs 14 and 15 belonged to Groups.
+    VLCLibraryBrowseSegmentType = 16,
     VLCLibraryBrowseBookmarkedLocationSubSegmentType,
     VLCLibraryStreamsSegmentType,
     VLCLibraryHistorySegmentType,
