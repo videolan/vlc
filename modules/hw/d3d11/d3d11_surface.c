@@ -635,8 +635,6 @@ static picture_t *AllocateCPUtoGPUTexture(filter_t *p_filter, filter_sys_t *p_sy
         vlc_video_context_Hold(p_filter->vctx_out),
     };
     pic_ctx->picsys.sharedHandle = INVALID_HANDLE_VALUE;
-    AcquireD3D11PictureSys(&pic_ctx->picsys);
-    ID3D11Texture2D_Release(pic_ctx->picsys.texture[KNOWN_DXGI_INDEX]);
 
     p_dst->context = &pic_ctx->s;
 
