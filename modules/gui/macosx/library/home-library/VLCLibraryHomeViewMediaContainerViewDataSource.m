@@ -48,7 +48,6 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
 {
     VLCLibraryCollectionViewFlowLayout *_collectionViewFlowLayout;
     VLCLibraryModel *_libraryModel;
-    NSArray<VLCMediaLibraryMediaItem *> *_sourceItems;
     NSUInteger _reloadGeneration;
     NSMutableDictionary<NSNumber *, id> *_pendingMediaChanges;
 }
@@ -65,7 +64,6 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
     if(self) {
         _libraryModel = VLCMain.sharedInstance.libraryController.libraryModel;
         _collectionViewItemIdentifier = VLCLibraryCollectionViewItemIdentifier;
-        _sourceItems = @[];
         self.collectionArray = @[];
         [self connect];
     }
@@ -267,63 +265,24 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
             }
             // Keep notifications delivered after this snapshot was read,
             // without discarding other newly loaded items or their order.
-            NSMutableArray * const sourceItems = NSMutableArray.array;
+            NSMutableArray<VLCMediaLibraryMediaItem *> * const updatedItems = NSMutableArray.array;
             for (VLCMediaLibraryMediaItem * const item in newCollectionArray) {
                 id const change = self->_pendingMediaChanges[@(item.libraryID)];
                 if (change == NSNull.null) {
                     continue;
                 }
                 if (change != nil) {
-                    [sourceItems addObject:change];
+                    [updatedItems addObject:change];
                 } else {
-                    [sourceItems addObject:item];
+                    [updatedItems addObject:item];
                 }
             }
             self->_pendingMediaChanges = nil;
-            self->_sourceItems = sourceItems.copy;
-            [self updateDisplayedItems];
+            self.collectionArray = updatedItems;
+            [self.collectionView reloadData];
+            [self notifyDisplayedCollectionChanged];
         });
     });
-}
-
-- (NSUInteger)numberOfMediaItems
-{
-    return _sourceItems.count;
-}
-
-- (VLCMediaLibraryMediaItem *)firstMediaItem
-{
-    return _sourceItems.firstObject;
-}
-
-- (void)setExcludedLibraryID:(int64_t)excludedLibraryID
-{
-    if (!NSThread.isMainThread) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            self.excludedLibraryID = excludedLibraryID;
-        });
-        return;
-    }
-    if (_excludedLibraryID == excludedLibraryID) {
-        return;
-    }
-    _excludedLibraryID = excludedLibraryID;
-    [self updateDisplayedItems];
-}
-
-- (void)updateDisplayedItems
-{
-    if (self.excludedLibraryID == 0) {
-        self.collectionArray = _sourceItems;
-    } else {
-        const int64_t excludedLibraryID = self.excludedLibraryID;
-        self.collectionArray = [_sourceItems filteredArrayUsingPredicate:
-            [NSPredicate predicateWithBlock:^BOOL(VLCMediaLibraryMediaItem *item, NSDictionary * __unused bindings) {
-                return item.libraryID != excludedLibraryID;
-            }]];
-    }
-    [self.collectionView reloadData];
-    [self notifyDisplayedCollectionChanged];
 }
 
 - (void)notifyDisplayedCollectionChanged
@@ -335,19 +294,8 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
 - (void)reloadDataForMediaItem:(VLCMediaLibraryMediaItem * const)mediaItem
 {
     _pendingMediaChanges[@(mediaItem.libraryID)] = mediaItem;
-    const NSUInteger sourceIndex = [_sourceItems indexOfObjectPassingTest:^BOOL(VLCMediaLibraryMediaItem *item, NSUInteger __unused idx, BOOL * __unused stop) {
-        return item.libraryID == mediaItem.libraryID;
-    }];
-    if (sourceIndex == NSNotFound) {
-        return;
-    }
-    NSMutableArray * const sourceItems = [_sourceItems mutableCopy];
-    sourceItems[sourceIndex] = mediaItem;
-    _sourceItems = sourceItems.copy;
-
     const NSUInteger mediaItemIndex = [self indexOfMediaItemInCollection:mediaItem.libraryID];
     if (mediaItemIndex == NSNotFound) {
-        [self notifyDisplayedCollectionChanged];
         return;
     }
 
@@ -363,19 +311,8 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
 - (void)deleteDataForMediaItem:(VLCMediaLibraryMediaItem * const)mediaItem
 {
     _pendingMediaChanges[@(mediaItem.libraryID)] = NSNull.null;
-    const NSUInteger sourceIndex = [_sourceItems indexOfObjectPassingTest:^BOOL(VLCMediaLibraryMediaItem *item, NSUInteger __unused idx, BOOL * __unused stop) {
-        return item.libraryID == mediaItem.libraryID;
-    }];
-    if (sourceIndex == NSNotFound) {
-        return;
-    }
-    NSMutableArray * const sourceItems = [_sourceItems mutableCopy];
-    [sourceItems removeObjectAtIndex:sourceIndex];
-    _sourceItems = sourceItems.copy;
-
     const NSUInteger mediaItemIndex = [self indexOfMediaItemInCollection:mediaItem.libraryID];
     if (mediaItemIndex == NSNotFound) {
-        [self notifyDisplayedCollectionChanged];
         return;
     }
 

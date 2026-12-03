@@ -26,7 +26,6 @@
 
 @class VLCLibraryHomeViewVideoGridContainerView;
 @class VLCLibraryMediaCollectionViewGroupDescriptor;
-@class VLCMediaLibraryMediaItem;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -38,12 +37,6 @@ extern NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollecti
 @property (readwrite, copy) NSUserInterfaceItemIdentifier collectionViewItemIdentifier;
 @property (readwrite, assign, nonatomic) VLCLibraryMediaCollectionViewGroupDescriptor *groupDescriptor;
 @property (readwrite, assign) VLCLibraryHomeViewVideoGridContainerView *parentCell;
-
-// Zero keeps every item visible. The full source remains available when the
-// featured item changes, including when it is the only recent video.
-@property (readwrite, nonatomic) int64_t excludedLibraryID;
-@property (readonly, nonatomic) NSUInteger numberOfMediaItems;
-@property (readonly, nonatomic, nullable) VLCMediaLibraryMediaItem *firstMediaItem;
 
 - (void)setup;
 - (void)reloadData;

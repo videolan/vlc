@@ -1,5 +1,5 @@
 /*****************************************************************************
- * VLCLibraryHomeViewStackViewControllerTest.m: Home section order and Hero tests
+ * VLCLibraryHomeViewStackViewControllerTest.m: Home section tests
  *****************************************************************************
  * Copyright (C) 2026 VLC authors and VideoLAN
  *
@@ -21,7 +21,6 @@
 #import "VLCAppKitMockingTestCase.h"
 
 #import "extensions/NSView+VLCAdditions.h"
-#import "library/VLCLibraryHeroView.h"
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibraryRepresentedItemCollectionViewItem.h"
@@ -87,9 +86,7 @@
 @interface VLCHomeStackTestMediaItem : NSObject
 @property int64_t libraryID;
 @property vlc_ml_media_type_t mediaType;
-@property float progress;
 @property (copy) NSString *displayString;
-@property (copy) NSString *primaryDetailString;
 @end
 
 @implementation VLCHomeStackTestMediaItem
@@ -103,7 +100,6 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
     item.libraryID = libraryID;
     item.mediaType = type;
     item.displayString = title;
-    item.primaryDetailString = @"Media details";
     return (id)item;
 }
 
@@ -123,12 +119,10 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
     VLCLibraryHomeViewStackViewController *_controller;
     NSWindow *_window;
     NSStackView *_stackView;
-    NSUInteger _heroNibCount;
 }
 @property (copy) NSArray<VLCMediaLibraryMediaItem *> *listOfRecentlyAddedVideoMedia;
 @property (copy) NSArray<VLCMediaLibraryMediaItem *> *listOfRecentlyAddedAudioMedia;
 @property (copy) NSArray<VLCMediaLibraryMediaItem *> *listOfRecentMedia;
-@property (copy) NSArray<VLCMediaLibraryMediaItem *> *listOfVideoMedia;
 @property NSUInteger recentAudioCount;
 @end
 
@@ -140,15 +134,9 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
     self.listOfRecentlyAddedVideoMedia = @[];
     self.listOfRecentlyAddedAudioMedia = @[];
     self.listOfRecentMedia = @[];
-    self.listOfVideoMedia = @[VLCHomeStackMediaItem(900, VLC_ML_MEDIA_TYPE_VIDEO, @"Random recommendation")];
     __weak typeof(self) weakSelf = self;
     [self replaceClassMethod:@selector(sharedInstance) onClass:VLCMain.class withBlock:^id(id __unused receiver) {
         return weakSelf;
-    }];
-    [self replaceClassMethod:@selector(fromNibWithOwner:)
-                     onClass:VLCLibraryHeroView.class
-                   withBlock:^id(id __unused receiver, id owner) {
-        return [weakSelf loadHeroNibWithOwner:owner];
     }];
     [self replaceInstanceMethod:@selector(setup)
                         onClass:VLCLibraryHomeViewMediaContainerViewDataSource.class
@@ -159,7 +147,7 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
         source.collectionView.dataSource = source;
     }];
     _controller = [[VLCLibraryHomeViewStackViewController alloc] init];
-    XCTestExpectation * const recentsLoaded = [self expectRecentSnapshot:@[]];
+    XCTestExpectation * const recentsLoaded = [self expectSnapshot:@[] inView:_controller.recentsView];
     XCTestExpectation * const videosLoaded = [self expectSnapshot:@[] inView:_controller.recentlyAddedVideosView];
     XCTestExpectation * const audioLoaded = [self expectSnapshot:@[] inView:_controller.recentlyAddedAudioView];
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0., 0., 900., 700.)
@@ -203,23 +191,6 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
 - (id)libraryModel { return self; }
 - (NSUInteger)numberOfRecentAudioMedia { return self.recentAudioCount; }
 
-- (VLCLibraryHeroView *)loadHeroNibWithOwner:(id)owner
-{
-    ++_heroNibCount;
-    NSBundle * const bundle = [NSBundle bundleForClass:self.class];
-    NSNib * const nib = [[NSNib alloc] initWithNibNamed:@"VLCLibraryHeroView" bundle:bundle];
-    XCTAssertNotNil(nib);
-    NSArray *objects;
-    XCTAssertTrue([nib instantiateWithOwner:owner topLevelObjects:&objects]);
-    for (id object in objects) {
-        if ([object isKindOfClass:VLCLibraryHeroView.class]) {
-            return object;
-        }
-    }
-    XCTFail(@"The real Hero nib must contain its Hero view");
-    return nil;
-}
-
 - (XCTestExpectation *)expectSnapshot:(NSArray<VLCMediaLibraryMediaItem *> *)items
                                inView:(VLCLibraryHomeViewBaseCarouselContainerView *)row
 {
@@ -258,25 +229,10 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
     [self waitForExpectations:@[loaded] timeout:5.];
 }
 
-- (XCTestExpectation *)expectRecentSnapshot:(NSArray<VLCMediaLibraryMediaItem *> *)items
-{
-    __block BOOL observed = NO;
-    return [self expectationForNotification:VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChangedNotification
-                                     object:_controller.recentsView.dataSource
-                                    handler:^BOOL(NSNotification *notification) {
-        VLCLibraryHomeViewMediaContainerViewDataSource * const source = notification.object;
-        if (!observed && source.numberOfMediaItems == items.count && source.firstMediaItem == items.firstObject) {
-            observed = YES;
-            return YES;
-        }
-        return NO;
-    }];
-}
-
 - (void)setRecentItems:(NSArray<VLCMediaLibraryMediaItem *> *)items
 {
     self.listOfRecentMedia = items;
-    XCTestExpectation * const loaded = [self expectRecentSnapshot:items];
+    XCTestExpectation * const loaded = [self expectSnapshot:items inView:_controller.recentsView];
     [NSNotificationCenter.defaultCenter postNotificationName:VLCLibraryModelRecentsMediaListReset object:self];
     [self waitForExpectations:@[loaded] timeout:5.];
     [self layoutStack];
@@ -293,15 +249,14 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
 {
     const NSUInteger videosIndex = [_stackView.arrangedSubviews indexOfObject:_controller.recentlyAddedVideosView];
     const NSUInteger audioIndex = [_stackView.arrangedSubviews indexOfObject:_controller.recentlyAddedAudioView];
-    const NSUInteger expectedIndex = 3 + (_controller.audioRecentsView != nil);
+    const NSUInteger expectedIndex = 2 + (_controller.audioRecentsView != nil);
     XCTAssertEqual(videosIndex, expectedIndex);
     XCTAssertEqual(audioIndex, videosIndex + 1);
     XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.browseView], audioIndex + 1);
     XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.actionsView], (NSUInteger)0);
-    XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.heroView], (NSUInteger)1);
-    XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.recentsView], (NSUInteger)2);
+    XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.recentsView], (NSUInteger)1);
     if (_controller.audioRecentsView != nil) {
-        XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.audioRecentsView], (NSUInteger)3);
+        XCTAssertEqual([_stackView.arrangedSubviews indexOfObject:_controller.audioRecentsView], (NSUInteger)2);
     }
 }
 
@@ -422,94 +377,6 @@ static VLCMediaLibraryMediaItem *VLCHomeStackMediaItem(int64_t libraryID,
                                            forCollectionView:videos.collectionView], latestVideo);
     XCTAssertEqual([audio.dataSource libraryItemAtIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]
                                           forCollectionView:audio.collectionView], latestSong);
-}
-
-- (void)assertDirectArrangedSiblings
-{
-    XCTAssertGreaterThanOrEqual(_stackView.arrangedSubviews.count, (NSUInteger)3);
-    XCTAssertEqualObjects([_stackView.arrangedSubviews subarrayWithRange:NSMakeRange(0, 3)],
-                          (@[_controller.actionsView, _controller.heroView, _controller.recentsView]));
-    XCTAssertFalse([_controller.heroView isDescendantOf:_controller.recentsView]);
-    XCTAssertNil(_controller.heroView.carouselView);
-    XCTAssertEqual(_controller.recentsView.heroView.carouselView, _controller.recentsView.collectionView);
-}
-
-- (void)testSeparateHeroesAreDirectStackSiblingsWithIndependentSelectionModes
-{
-    XCTAssertEqual(_heroNibCount, (NSUInteger)2);
-    XCTAssertNotEqual(_controller.heroView, _controller.recentsView.heroView);
-    XCTAssertEqual(_controller.heroView.selectionMode, VLCLibraryHeroViewSelectionModeRandomItem);
-    XCTAssertEqual(_controller.recentsView.heroView.selectionMode, VLCLibraryHeroViewSelectionModeMostRecentVideo);
-    XCTAssertEqual(_controller.heroView.representedItem.item.libraryID, (int64_t)900);
-    XCTAssertNil(_controller.recentsView.heroView.representedItem);
-    XCTAssertFalse(_controller.heroView.hidden);
-    XCTAssertTrue(_controller.recentsView.hidden);
-    XCTAssertEqual(_controller.heroView.superview, _stackView);
-    [self assertDirectArrangedSiblings];
-}
-
-- (void)testZeroOneZeroRecentTransitionsPreserveBothHeroIdentitiesAndRoles
-{
-    VLCLibraryHeroView * const standalone = _controller.heroView;
-    VLCLibraryHeroView * const embedded = _controller.recentsView.heroView;
-    VLCMediaLibraryMediaItem * const recent = VLCHomeStackMediaItem(100, VLC_ML_MEDIA_TYPE_VIDEO, @"Latest video");
-    [self setRecentItems:@[recent]];
-    XCTAssertEqual(_controller.heroView, standalone);
-    XCTAssertEqual(_controller.recentsView.heroView, embedded);
-    XCTAssertTrue(standalone.hidden);
-    XCTAssertFalse(_controller.recentsView.hidden);
-    XCTAssertEqual(embedded.representedItem.item, recent);
-    XCTAssertTrue([embedded isDescendantOf:_controller.recentsView.collectionView]);
-    XCTAssertEqual(_controller.recentsView.headerView.itemCount, (NSUInteger)1);
-    XCTAssertEqual([_controller.recentsView.dataSource collectionView:_controller.recentsView.collectionView numberOfItemsInSection:0], (NSInteger)0);
-    [self assertDirectArrangedSiblings];
-
-    [self setRecentItems:@[]];
-    XCTAssertEqual(_controller.heroView, standalone);
-    XCTAssertEqual(_controller.recentsView.heroView, embedded);
-    XCTAssertFalse(standalone.hidden);
-    XCTAssertTrue(_controller.recentsView.hidden);
-    XCTAssertEqual(standalone.representedItem.item.libraryID, (int64_t)900);
-    XCTAssertNil(embedded.representedItem);
-    XCTAssertEqual(embedded.selectionMode, VLCLibraryHeroViewSelectionModeMostRecentVideo);
-    [self assertDirectArrangedSiblings];
-}
-
-- (void)testStandaloneMetadataUpdatesCannotUnhideItWhileRecentsExist
-{
-    [self setRecentItems:@[VLCHomeStackMediaItem(100, VLC_ML_MEDIA_TYPE_VIDEO, @"Latest video")]];
-    VLCMediaLibraryMediaItem * const updated = VLCHomeStackMediaItem(900, VLC_ML_MEDIA_TYPE_VIDEO, @"Updated random recommendation");
-    self.listOfVideoMedia = @[updated];
-    [NSNotificationCenter.defaultCenter postNotificationName:VLCLibraryModelVideoMediaItemUpdated object:updated];
-    XCTAssertEqual(_controller.heroView.representedItem.item, updated);
-    XCTAssertEqualObjects(_controller.heroView.titleTextField.stringValue, updated.displayString);
-    XCTAssertTrue(_controller.heroView.hidden);
-    XCTAssertEqual(_controller.recentsView.heroView.representedItem.item.libraryID, (int64_t)100);
-    XCTAssertFalse(_controller.recentsView.hidden);
-    [self assertDirectArrangedSiblings];
-}
-
-- (void)testStandaloneHeroKeepsItsWidescreenAspectAcrossWindowSizes
-{
-    for (NSNumber * const width in @[@520., @1200., @900.]) {
-        [_window setContentSize:NSMakeSize(width.doubleValue, 700.)];
-        [self layoutStack];
-        XCTAssertFalse(_controller.heroView.hidden);
-        XCTAssertEqualWithAccuracy(NSWidth(_controller.heroView.frame), NSWidth(_window.contentView.bounds), .01);
-        XCTAssertEqualWithAccuracy(NSHeight(_controller.heroView.frame), NSWidth(_controller.heroView.frame) * 9. / 21., .5);
-        [self assertDirectArrangedSiblings];
-    }
-}
-
-- (void)testEmptyVideoLibraryHidesTheStandaloneHeroWithoutMovingIt
-{
-    self.listOfVideoMedia = @[];
-    [NSNotificationCenter.defaultCenter postNotificationName:VLCLibraryModelVideoMediaListReset object:nil];
-    XCTAssertNil(_controller.heroView.representedItem);
-    XCTAssertTrue(_controller.heroView.hidden);
-    XCTAssertTrue(_controller.recentsView.hidden);
-    XCTAssertEqual(_controller.recentsView.heroView.selectionMode, VLCLibraryHeroViewSelectionModeMostRecentVideo);
-    [self assertDirectArrangedSiblings];
 }
 
 @end

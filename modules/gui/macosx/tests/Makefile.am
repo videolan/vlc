@@ -31,7 +31,6 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCLibraryHomeViewStackViewControllerTest.m \
 	gui/macosx/tests/VLCLibraryHomeVideoCarouselLayoutTest.m \
 	gui/macosx/tests/VLCLibraryHomeVideoCarouselTest.m \
-	gui/macosx/tests/VLCLibraryHeroViewTest.m \
 	gui/macosx/tests/VLCLibraryHomeVideoDataSourceTest.m \
 	gui/macosx/tests/VLCLibraryHomeTestSupport.m \
 	gui/macosx/tests/VLCLibraryHistorySectionTest.m \
@@ -59,7 +58,6 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowPersistentPreferences.m \
 	gui/macosx/extensions/NSPasteboardItem+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryCarouselView.m \
-	gui/macosx/library/VLCLibraryHeroView.m \
 	gui/macosx/library/VLCLibraryCollectionViewDelegate.m \
 	gui/macosx/library/VLCLibraryCollectionViewFlowLayout.m \
 	gui/macosx/extensions/NSArray+VLCAdditions.m \
@@ -147,7 +145,6 @@ VLCMacOSXTests_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 	$(VLCMacOSXTests_LDFLAGS) $(LDFLAGS) -o $@
 
 macosx_gui_xctest_resources = \
-	gui/macosx/UI/VLCLibraryHeroView.nib \
 	gui/macosx/UI/VLCLibraryVideoTableCellView.nib \
 	$(srcdir)/gui/macosx/Resources/librarywindow/libraryPlay.png
 

@@ -23,7 +23,7 @@
 #import "VLCCarouselView.h"
 
 #import "extensions/NSAnimationContext+VLCAdditions.h"
-#import "extensions/NSView+VLCAdditions.h"
+#import "VLCUIUnits.h"
 
 #import <QuartzCore/QuartzCore.h>
 
@@ -118,8 +118,7 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
                               animated:YES
                               duration:VLCCarouselItemScrollDuration];
     } else if ([self canScrollInDirection:forward]) {
-        // Supplementary views may extend beyond the first or last item, or be
-        // the only content when there are no recent videos.
+        // Allow scrolling to the edge when the remaining content contains no item starts.
         const CGFloat edgeOffset = [self horizontalOffsetBeyondEdgeInScrollView:scrollView forward:forward];
         [self scrollToHorizontalOffset:edgeOffset
                               animated:YES
@@ -201,10 +200,33 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
 {
     [self stopDecelerating];
 
-    __block NSTimeInterval previousTimestamp = event.timestamp;
-    __block CGFloat horizontalVelocity = 0.;
-    NSEvent * const mouseUpEvent =
-        [self trackMouseDown:event dragHandler:^(NSEvent * const trackedEvent, const BOOL didDrag) {
+    NSWindow * const window = self.window;
+    if (window == nil) {
+        return nil;
+    }
+
+    const NSPoint downPoint = event.locationInWindow;
+    NSTimeInterval previousTimestamp = event.timestamp;
+    CGFloat horizontalVelocity = 0.;
+    BOOL didDrag = NO;
+    while (true) {
+        NSEvent * const trackedEvent =
+            [window nextEventMatchingMask:NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp
+                                untilDate:NSDate.distantFuture
+                                   inMode:NSEventTrackingRunLoopMode
+                                  dequeue:YES];
+        if (trackedEvent == nil) {
+            break;
+        }
+        const NSPoint point = trackedEvent.locationInWindow;
+        didDrag |= hypot(point.x - downPoint.x, point.y - downPoint.y) >= VLCUIUnits.mouseDragThreshold;
+        if (trackedEvent.type == NSEventTypeLeftMouseUp) {
+            if (!didDrag) {
+                return trackedEvent;
+            }
+            break;
+        }
+
         const NSTimeInterval elapsed = trackedEvent.timestamp - previousTimestamp;
         if (elapsed > 0.) {
             const CGFloat instantVelocity = trackedEvent.deltaX / elapsed;
@@ -216,12 +238,12 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
         if (didDrag) {
             [self scrollByHorizontalDelta:trackedEvent.deltaX];
         }
-    }];
+    }
 
-    if (mouseUpEvent == nil && fabs(horizontalVelocity) >= VLCCarouselMinimumInertialVelocity) {
+    if (fabs(horizontalVelocity) >= VLCCarouselMinimumInertialVelocity) {
         [self startDeceleratingWithVelocity:horizontalVelocity];
     }
-    return mouseUpEvent;
+    return nil;
 }
 
 - (void)rightMouseDown:(NSEvent *)event
@@ -306,7 +328,7 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
     proposedBounds.origin.x = [self horizontalOffsetBeyondEdgeInScrollView:scrollView forward:forward];
     const CGFloat endpoint = NSMinX([clipView constrainBoundsRect:proposedBounds]);
     const CGFloat distance = forward ? endpoint - NSMinX(bounds) : NSMinX(bounds) - endpoint;
-    return distance > VLCCarouselScrollPositionTolerance && [self hasItemsOrSupplementaryViews];
+    return distance > VLCCarouselScrollPositionTolerance && [self hasItems];
 }
 
 - (CGFloat)horizontalOffsetBeyondEdgeInScrollView:(NSScrollView *)scrollView
@@ -317,7 +339,7 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
         : NSMinX(self.frame) - NSWidth(scrollView.contentView.bounds) - fabs(scrollView.contentInsets.left);
 }
 
-- (BOOL)hasItemsOrSupplementaryViews
+- (BOOL)hasItems
 {
     for (NSInteger section = 0; section < self.numberOfSections; ++section) {
         if ([self numberOfItemsInSection:section] > 0) {
@@ -325,15 +347,6 @@ static const CGFloat VLCCarouselScrollPositionTolerance = 1.;
         }
     }
 
-    NSArray<NSCollectionViewLayoutAttributes *> * const attributes =
-        [self.collectionViewLayout layoutAttributesForElementsInRect:self.bounds];
-    for (NSCollectionViewLayoutAttributes * const element in attributes) {
-        if (element.representedElementCategory == NSCollectionElementCategorySupplementaryView &&
-            !element.hidden &&
-            !NSIsEmptyRect(element.frame)) {
-            return YES;
-        }
-    }
     return NO;
 }
 
