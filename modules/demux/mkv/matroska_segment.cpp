@@ -225,7 +225,7 @@ void matroska_segment_c::LoadCues( KaxCues *cues )
         }
     }
     b_cues = true;
-    msg_Dbg( &sys.demuxer, "|   - loading cues done." );
+    MkvTreeInfo( sys.demuxer, 1, "loading cues done." );
 }
 
 

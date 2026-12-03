@@ -158,43 +158,43 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
                 }
                 else if( id == EBML_ID(KaxCues) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - cues at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "cues at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxCues), i_pos );
                 }
                 else if( id == EBML_ID(KaxInfo) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - info at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "info at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxInfo), i_pos );
                 }
                 else if( id == EBML_ID(KaxChapters) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - chapters at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "chapters at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxChapters), i_pos );
                 }
                 else if( id == EBML_ID(KaxTags) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - tags at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "tags at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxTags), i_pos );
                 }
                 else if( id == EBML_ID(KaxSeekHead) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - chained seekhead at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "chained seekhead at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxSeekHead), i_pos );
                 }
                 else if( id == EBML_ID(KaxTracks) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - tracks at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "tracks at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxTracks), i_pos );
                 }
                 else if( id == EBML_ID(KaxAttachments) )
                 {
-                    msg_Dbg( &sys.demuxer, "|   - attachments at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "attachments at %" PRId64, i_pos );
                     LoadSeekHeadItem( EBML_INFO(KaxAttachments), i_pos );
                 }
 #ifdef MKV_DEBUG
                 else if( id != EBML_ID(KaxCluster) && id != EBML_ID(EbmlVoid) &&
                          id != EBML_ID(EbmlCrc32))
-                    msg_Dbg( &sys.demuxer, "|   - unknown seekhead reference at %" PRId64, i_pos );
+                    MkvTreeInfo( sys.demuxer, 1, "unknown seekhead reference at %" PRId64, i_pos );
 #endif
             }
         }
@@ -1593,7 +1593,7 @@ void matroska_segment_c::ParseAttachments( KaxAttachments *attachments )
                                                             img_data.GetSize() );
             if (new_attachment)
             {
-                msg_Dbg( &sys.demuxer, "|   |   - %s (%s)", new_attachment->psz_name,
+                MkvTreeInfo( sys.demuxer, 2, "%s (%s)", new_attachment->psz_name,
                         new_attachment->psz_mime );
 
                 if( !strncmp( new_attachment->psz_mime, "image/", 6 ) )
