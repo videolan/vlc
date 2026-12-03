@@ -274,7 +274,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
       {
           va_list args; va_start( args, fmt );
-          MkvTree_va( &p_demuxer->logger, log_depth, fmt, args);
+          MkvTree_va( &p_demuxer->logger, log_depth, false, fmt, args);
           va_end( args );
       }
 
@@ -1251,7 +1251,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
         {
             va_list args; va_start( args, fmt );
-            MkvTree_va( &VLC_OBJECT(p_demuxer)->logger, 2, fmt, args);
+            MkvTree_va( &VLC_OBJECT(p_demuxer)->logger, 2, false, fmt, args);
             va_end( args );
         }
 
@@ -1416,7 +1416,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
         {
             va_list args; va_start( args, fmt );
-            MkvTree_va( &p_demuxer->logger, log_depth, fmt, args);
+            MkvTree_va( &p_demuxer->logger, log_depth, false, fmt, args);
             va_end( args );
         }
 
