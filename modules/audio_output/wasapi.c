@@ -372,14 +372,6 @@ static HRESULT Flush(aout_stream_t *s)
 }
 
 
-/*** Initialization / deinitialization **/
-static const uint32_t chans_out[] = {
-    SPEAKER_FRONT_LEFT, SPEAKER_FRONT_RIGHT,
-    SPEAKER_FRONT_CENTER, SPEAKER_LOW_FREQUENCY,
-    SPEAKER_BACK_LEFT, SPEAKER_BACK_RIGHT, SPEAKER_BACK_CENTER,
-    SPEAKER_SIDE_LEFT, SPEAKER_SIDE_RIGHT, 0
-};
-
 static void vlc_HdmiToWave(WAVEFORMATEXTENSIBLE_IEC61937 *restrict wf_iec61937,
                            audio_sample_format_t *restrict audio)
 {
@@ -596,7 +588,7 @@ static unsigned vlc_CheckWaveOrder (const WAVEFORMATEX *restrict wf,
 
         mask = wfe->dwChannelMask;
     }
-    return aout_CheckChannelReorder(pi_channels_in, chans_out, mask, table);
+    return aout_CheckChannelReorder(pi_channels_in, pi_channels_wfex, mask, table);
 }
 
 static void Stop(aout_stream_t *s)

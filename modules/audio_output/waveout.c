@@ -500,7 +500,7 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
     }
 
     sys->chans_to_reorder =
-        aout_CheckChannelReorder( pi_channels_in, pi_channels_out,
+        aout_CheckChannelReorder( pi_channels_in, pi_channels_wfex,
                                   waveformat.dwChannelMask,
                                   sys->chan_table );
     if( sys->chans_to_reorder )

@@ -46,6 +46,15 @@ static const uint32_t pi_channels_in[] = {
     0
 };
 
+/* WAVEFORMATEXTENSIBLE channels in WAVEFORMATEXTENSIBLE order, 0 terminated
+ */
+static const uint32_t pi_channels_wfex[] = {
+    WAVE_SPEAKER_FRONT_LEFT, WAVE_SPEAKER_FRONT_RIGHT,
+    WAVE_SPEAKER_FRONT_CENTER, WAVE_SPEAKER_LOW_FREQUENCY,
+    WAVE_SPEAKER_BACK_LEFT, WAVE_SPEAKER_BACK_RIGHT, WAVE_SPEAKER_BACK_CENTER,
+    WAVE_SPEAKER_SIDE_LEFT, WAVE_SPEAKER_SIDE_RIGHT, 0
+};
+
 static const struct {
     uint32_t         wav_channel; // DWORD
     vlc_channel_mask vlc_channel;
