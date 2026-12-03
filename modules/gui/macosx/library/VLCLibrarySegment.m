@@ -976,11 +976,11 @@ NSArray<NSString *> *defaultBookmarkedLocations()
         [segments addObjectsFromArray:@[
             [[VLCLibraryHomeSegment alloc] init],
             [[VLCLibraryHeaderSegment alloc] initWithDisplayString:_NS("Library")],
-            [[VLCLibraryFavoritesSegment alloc] init],
-            [[VLCLibraryHistorySegment alloc] init],
             [[VLCLibraryVideoSegment alloc] init],
             [[VLCLibraryMusicSegment alloc] init],
             [[VLCLibraryPlaylistSegment alloc] init],
+            [[VLCLibraryFavoritesSegment alloc] init],
+            [[VLCLibraryHistorySegment alloc] init],
             [[VLCLibraryGroupSegment alloc] init]
         ]];
     }
