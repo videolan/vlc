@@ -244,7 +244,7 @@ class mkv_track_t
 
 
         /* Private track parameters */
-        PrivateTrackData *p_sys;
+        PrivateTrackData *p_sys = nullptr;
 
         bool            b_discontinuity;
 

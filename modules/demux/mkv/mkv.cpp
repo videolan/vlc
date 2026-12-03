@@ -838,7 +838,6 @@ mkv_track_t::mkv_track_t(enum es_format_category_e es_cat) :
   ,p_es(NULL)
   ,i_original_rate(0)
   ,i_chans_to_reorder(0)
-  ,p_sys(NULL)
   ,b_discontinuity(false)
   ,i_compression_type(MATROSKA_COMPRESSION_NONE)
   ,i_encoding_scope(MATROSKA_ENCODING_SCOPE_ALL_FRAMES)

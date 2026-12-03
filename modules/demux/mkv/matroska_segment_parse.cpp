@@ -2057,6 +2057,9 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                 p_tk->i_extra_data
             );
 
+            delete p_tk->p_sys;
+            p_tk->p_sys = nullptr;
+
             if( unlikely( !p_realaudio ) )
                 throw std::runtime_error ("Cook_PrivateTrackData is NULL when handling A_REAL/28_8");
 
