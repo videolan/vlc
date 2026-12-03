@@ -656,7 +656,7 @@ block_t * packetize_wavpack( const mkv_track_t & tk, uint8_t * buffer, size_t  s
     return p_block;
 }
 
-void MkvTree_va( demux_t& demuxer, int log_depth, const char* fmt, va_list args)
+void MkvTree_va( struct vlc_logger *const *loggerp, int log_depth, const char* fmt, va_list args)
 {
     static const char indent[] = "|   ";
     static const char prefix[] = "+ ";
@@ -672,7 +672,7 @@ void MkvTree_va( demux_t& demuxer, int log_depth, const char* fmt, va_list args)
         buffer = new (std::nothrow) char[total_len] ();
 
         if (buffer == NULL) {
-            msg_Err (&demuxer, "Unable to allocate memory for format string");
+            vlc_error (*loggerp, "Unable to allocate memory for format string");
             return;
         }
     }
@@ -685,16 +685,24 @@ void MkvTree_va( demux_t& demuxer, int log_depth, const char* fmt, va_list args)
     strcat( dst, prefix );
     strcat( dst, fmt );
 
-    msg_GenericVa( &demuxer, VLC_MSG_DBG, buffer, args );
+    vlc_vaLog( loggerp, VLC_MSG_DBG, "demux", vlc_module_name,
+               __FILE__, __LINE__, __func__, buffer, args );
 
     if (buffer != fixed_buffer)
         delete [] buffer;
 }
 
+void MkvTree( struct vlc_logger *const *loggerp, int log_depth, const char *psz_format, ... )
+{
+    va_list args; va_start( args, psz_format );
+    MkvTree_va( loggerp, log_depth, psz_format, args );
+    va_end( args );
+}
+
 void MkvTree( demux_t & demuxer, int log_depth, const char *psz_format, ... )
 {
     va_list args; va_start( args, psz_format );
-    MkvTree_va( demuxer, log_depth, psz_format, args );
+    MkvTree_va( &VLC_OBJECT(&demuxer)->logger, log_depth, psz_format, args );
     va_end( args );
 }
 

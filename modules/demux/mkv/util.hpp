@@ -120,7 +120,8 @@ private:
 block_t * packetize_wavpack( const mkv_track_t &, uint8_t *, size_t);
 
 /* helper functions to print the mkv parse tree */
-void MkvTree_va( demux_t& demuxer, int log_depth, const char* fmt, va_list args);
+void MkvTree_va( struct vlc_logger *const *, int log_depth, const char* fmt, va_list args);
+void MkvTree( struct vlc_logger *const *, int log_depth, const char *psz_format, ... ) VLC_FORMAT( 3, 4 );
 void MkvTree( demux_t & demuxer, int log_depth, const char *psz_format, ... ) VLC_FORMAT( 3, 4 );
 
 } // namespace
