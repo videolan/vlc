@@ -33,6 +33,7 @@
 
 #import "../../../audio_filter/equalizer_presets.h"
 
+#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "extensions/NSView+VLCAdditions.h"
 #import "main/VLCMain.h"
@@ -235,6 +236,18 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
     [_applyProfileCheckbox setTitle:_NS("Apply profile at next launch")];
 
     /* setup the user's language */
+    NSImage * const resetImage = NSImage.VLCResetTemplateImage;
+    NSString * const resetLabel = _NS("Reset");
+    for (NSButton *button in @[
+        _compressorResetButton,
+        _spatializerResetButton,
+        _advancedResetButton,
+    ]) {
+        button.image = resetImage;
+        button.toolTip = resetLabel;
+        button.accessibilityLabel = resetLabel;
+    }
+
     /* Equalizer */
     [_equalizerEnableCheckbox setTitle:_NS("Enable")];
     [_equalizerTwoPassCheckbox setTitle:_NS("2 Pass")];
@@ -245,7 +258,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
 
     /* Compressor */
     [_compressorEnableCheckbox setTitle:_NS("Enable dynamic range compressor")];
-    [_compressorResetButton setTitle:_NS("Reset")];
     [_compressorBand1Label setStringValue:_NS("RMS/peak")];;
     [_compressorBand2Label setStringValue:_NS("Attack")];
     [_compressorBand3Label setStringValue:_NS("Release")];
@@ -256,7 +268,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
 
     /* Spatializer */
     [_spatializerEnableCheckbox setTitle:_NS("Enable Spatializer")];
-    [_spatializerResetButton setTitle:_NS("Reset")];
     [_spatializerBand1Label setStringValue:_NS("Size")];
     [_spatializerBand1Label setToolTip:_NS("Defines the virtual surface of the room" \
                                            " emulated by the filter.")];
@@ -292,7 +303,6 @@ static inline void enableTextField(NSTextField *const __unsafe_unretained textFi
                                                   "thereby widening the stereo effect.")];
     
     /* Advanced */
-    [_advancedResetButton setTitle:_NS("Reset")];
     [_advancedEnablePitchCheckBox setStringValue:_NS("Adjust pitch")];
     [_advancedEnableStereoPanCheckBox setStringValue:_NS("Adjust pan")];
     

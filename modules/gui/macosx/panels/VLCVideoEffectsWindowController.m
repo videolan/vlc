@@ -24,6 +24,7 @@
 #import "VLCVideoEffectsWindowController.h"
 
 #import "coreinteraction/VLCVideoFilterHelper.h"
+#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/VLCHexNumberFormatter.h"
 #import "extensions/NSString+Helpers.h"
 #import "main/VLCMain.h"
@@ -281,7 +282,9 @@ static NSString * const VLCVideoEffectsDefaultProfileString = @";;;0;1.000000;1.
     [_adjustBrightnessLabel setStringValue:_NS("Brightness")];
     [_adjustSaturationLabel setStringValue:_NS("Saturation")];
     [_adjustGammaLabel setStringValue:_NS("Gamma")];
-    [_adjustResetButton setTitle: _NS("Reset")];
+    _adjustResetButton.image = NSImage.VLCResetTemplateImage;
+    _adjustResetButton.toolTip = _NS("Reset");
+    _adjustResetButton.accessibilityLabel = _adjustResetButton.toolTip;
     [_sharpenCheckbox setTitle:_NS("Sharpen")];
     [_sharpenLabel setStringValue:_NS("Sigma")];
     [_bandingCheckbox setTitle:_NS("Banding removal")];

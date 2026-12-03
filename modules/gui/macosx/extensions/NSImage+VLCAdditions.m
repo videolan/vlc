@@ -175,6 +175,16 @@ static NSImage *ImageFromEmoji(NSString *emoji, NSSize size)
     return [NSImage imageNamed:@"generic"];
 }
 
++ (NSImage *)VLCResetTemplateImage
+{
+    NSImage * const fallbackImage = [NSImage imageNamed:NSImageNameRefreshTemplate];
+    if (@available(macOS 11.0, *)) {
+        return [NSImage imageWithSystemSymbolName:@"arrow.counterclockwise"
+                         accessibilityDescription:nil] ?: fallbackImage;
+    }
+    return fallbackImage;
+}
+
 + (NSImage *)VLCPlayTemplateImage
 {
     return [NSImage imageNamed:@"VLCPlayTemplate"];

@@ -23,6 +23,7 @@
 
 #import "VLCTrackSynchronizationWindowController.h"
 
+#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "coreinteraction/VLCVideoFilterHelper.h"
 #import "main/VLCMain.h"
@@ -81,7 +82,9 @@
                              object:nil];
 
     [self.window setTitle:_NS("Track Synchronization")];
-    [_resetButton setTitle:_NS("Reset")];
+    _resetButton.image = NSImage.VLCResetTemplateImage;
+    _resetButton.toolTip = _NS("Reset");
+    _resetButton.accessibilityLabel = _resetButton.toolTip;
     [_avLabel setStringValue:_NS("Audio/Video")];
     [_av_advanceLabel setStringValue: _NS("Audio track synchronization:")];
     [[_av_advanceTextField formatter] setFormat:[NSString stringWithFormat:@"#,##0.000 %@", _NS("s")]];

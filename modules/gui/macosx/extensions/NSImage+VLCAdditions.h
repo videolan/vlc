@@ -71,6 +71,8 @@ struct vlc_object_t;
 @property (class, readonly) NSImage *VLCRepeatOneImage;
 @property (class, readonly) NSImage *VLCRepeatOffImage;
 
+@property (class, readonly) NSImage *VLCResetTemplateImage;
+
 + (void)quickLookPreviewForLocalPath:(NSString *)path
                             withSize:(NSSize)size 
                    completionHandler:(void (^)(NSImage * _Nullable))completionHandler;
