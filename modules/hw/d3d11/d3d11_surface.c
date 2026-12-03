@@ -610,7 +610,7 @@ static picture_t *AllocateCPUtoGPUTexture(filter_t *p_filter, filter_sys_t *p_sy
 
     struct d3d11_pic_context *pic_ctx = calloc(1, sizeof(*pic_ctx));
     if (unlikely(pic_ctx == NULL))
-        goto done;
+        return NULL;
 
     video_format_Copy(&fmt_staging, &p_filter->fmt_out.video);
     fmt_staging.i_chroma = cfg->fourcc;
@@ -619,16 +619,16 @@ static picture_t *AllocateCPUtoGPUTexture(filter_t *p_filter, filter_sys_t *p_sy
     picture_t *p_dst = picture_NewFromResource(&fmt_staging, &dummy_res);
     if (p_dst == NULL) {
         msg_Err(p_filter, "Failed to map create the temporary picture.");
-        goto done;
+        goto error;
     }
 
     if (AllocateTextures(p_filter, p_sys->d3d_dev, cfg,
                          &p_dst->format, false, pic_ctx->picsys.texture, p_dst->p) != VLC_SUCCESS)
-        goto done;
+        goto error_picture;
 
     if (unlikely(D3D11_AllocateResourceView(vlc_object_logger(p_filter), p_sys->d3d_dev->d3ddevice, cfg,
                                             pic_ctx->picsys.texture, 0, pic_ctx->picsys.renderSrc) != VLC_SUCCESS))
-        goto done;
+        goto error_textures;
 
     pic_ctx->s = (picture_context_t) {
         d3d11_pic_context_destroy, d3d11_pic_context_copy,
@@ -641,7 +641,11 @@ static picture_t *AllocateCPUtoGPUTexture(filter_t *p_filter, filter_sys_t *p_sy
     p_dst->context = &pic_ctx->s;
 
     return p_dst;
-done:
+error_textures:
+    ReleaseD3D11PictureSys(&pic_ctx->picsys);
+error_picture:
+    picture_Release(p_dst);
+error:
     free(pic_ctx);
     return NULL;
 }
