@@ -245,7 +245,6 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
     MkvTree( sys.demuxer, 2, "Track Entry" );
 
     struct MetaDataCapture {
-      matroska_segment_c * obj;
       mkv_track_t        * tk;
       vlc_object_t       * p_demuxer;
       bool&                bSupported;
@@ -286,7 +285,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       }
 
     } metadata_payload = {
-      this, p_track, VLC_OBJECT(&sys.demuxer), bSupported, 3, "eng", false, { }, { }
+      p_track, VLC_OBJECT(&sys.demuxer), bSupported, 3, "eng", false, { }, { }
     };
 
     MKV_SWITCH_CREATE( EbmlTypeDispatcher, MetaDataHandlers, MetaDataCapture )
