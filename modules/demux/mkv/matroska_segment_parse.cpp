@@ -113,7 +113,7 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
             int64_t i_pos = -1;
 
 #ifdef MKV_DEBUG
-            msg_Dbg( &sys.demuxer, "|   |   + Seek" );
+            MkvTree( sys.demuxer, 2, "Seek" );
 #endif
             eparser.Down();
             try
@@ -140,7 +140,7 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
                     else if ( !MKV_IS_ID( l, EbmlVoid ) && !MKV_IS_ID( l, EbmlCrc32 ))
                     {
                         /* Many mkvmerge files hit this case. It seems to be a broken SeekHead */
-                        msg_Dbg( &sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(l) );
+                        MkvTree( sys.demuxer, 2, "Unknown (%s)", EBML_NAME(l) );
                     }
                 }
             }
@@ -199,7 +199,7 @@ void matroska_segment_c::ParseSeekHead( KaxSeekHead *seekhead )
             }
         }
         else if ( !MKV_IS_ID( l, EbmlVoid ) && !MKV_IS_ID( l, EbmlCrc32 ))
-            msg_Dbg( &sys.demuxer, "|   |   + ParseSeekHead Unknown (%s)", EBML_NAME(l) );
+            MkvTree( sys.demuxer, 2, "ParseSeekHead Unknown (%s)", EBML_NAME(l) );
     }
 }
 
@@ -1671,7 +1671,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
                 }
                 E_CASE_DEFAULT( el )
                 {
-                    msg_Dbg( vars.p_demuxer, "|   |   |   + Unknown (%s)", EBML_NAME(&el) );
+                    MkvTree( *vars.p_demuxer, 3, "Unknown (%s)", EBML_NAME(&el) );
                 }
             };
             KaxEditionHandler::Dispatcher().iterate( entry, &data );
@@ -1684,7 +1684,7 @@ void matroska_segment_c::ParseChapters( KaxChapters *chapters )
         }
         E_CASE_DEFAULT( el )
         {
-            msg_Dbg( &vars.sys.demuxer, "|   |   + Unknown (%s)", EBML_NAME(&el) );
+            MkvTree( vars.sys.demuxer, 2, "Unknown (%s)", EBML_NAME(&el) );
         }
     };
 
