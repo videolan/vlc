@@ -455,9 +455,9 @@
                                                 <action selector="chooseArtwork:" target="-2" id="aoX-w0-3xf"/>
                                             </connections>
                                         </button>
-                                        <button horizontalHuggingPriority="252" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mC1-pf-fRU">
-                                            <rect key="frame" x="441" y="18" width="64" height="19"/>
-                                            <buttonCell key="cell" type="roundRect" title="Copy" bezelStyle="roundedRect" imagePosition="trailing" alignment="center" state="on" borderStyle="border" inset="2" id="VR0-15-bEV">
+                                        <button horizontalHuggingPriority="252" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="mC1-pf-fRU" userLabel="Copy Location">
+                                            <rect key="frame" x="468" y="16" width="37" height="24"/>
+                                            <buttonCell key="cell" type="roundRect" bezelStyle="roundedRect" imagePosition="only" alignment="center" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="VR0-15-bEV">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                 <font key="font" metaFont="cellTitle"/>
                                                 <imageReference key="image" image="arrow.right.doc.on.clipboard" catalog="system" symbolScale="small"/>

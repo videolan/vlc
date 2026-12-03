@@ -161,6 +161,11 @@ _##field##TextField.delegate = self
     [self.window setTitle: _NS("Media Information")];
 
     [_decodedMRLLabel setStringValue: _NS("Location")];
+    _mrlCopyButton.toolTip = _NS("Copy Location");
+    _mrlCopyButton.accessibilityLabel = _mrlCopyButton.toolTip;
+    if (!_mrlCopyButton.image.valid) {
+        _mrlCopyButton.image = [NSImage imageNamed:NSImageNameMultipleDocuments];
+    }
     [_titleLabel setStringValue: NSTR(VLC_META_TITLE)];
     [_artistLabel setStringValue: NSTR(VLC_META_ARTIST)];
     [_saveMetaDataButton setStringValue: _NS("Save Metadata")];
