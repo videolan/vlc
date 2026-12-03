@@ -247,7 +247,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
     struct MetaDataCapture {
       matroska_segment_c * obj;
       mkv_track_t        * tk;
-      demux_t            * p_demuxer;
+      vlc_object_t       * p_demuxer;
       bool&                bSupported;
       int                  log_depth;
       std::string          lang;
@@ -274,7 +274,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
       {
           va_list args; va_start( args, fmt );
-          MkvTree_va( &VLC_OBJECT(p_demuxer)->logger, log_depth, fmt, args);
+          MkvTree_va( &p_demuxer->logger, log_depth, fmt, args);
           va_end( args );
       }
 
@@ -286,7 +286,7 @@ void matroska_segment_c::ParseTrackEntry( const KaxTrackEntry *m )
       }
 
     } metadata_payload = {
-      this, p_track, &sys.demuxer, bSupported, 3, "eng", false, { }, { }
+      this, p_track, VLC_OBJECT(&sys.demuxer), bSupported, 3, "eng", false, { }, { }
     };
 
     MKV_SWITCH_CREATE( EbmlTypeDispatcher, MetaDataHandlers, MetaDataCapture )
@@ -1407,7 +1407,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
 
     struct ChapterPayload {
         matroska_segment_c * const       obj;
-        demux_t            * const p_demuxer;
+        vlc_object_t       * const p_demuxer;
         chapter_item_c     &        chapters;
 
         int& i_level;
@@ -1416,7 +1416,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         void debug (char const * fmt, ...) VLC_FORMAT( 2, 3 )
         {
             va_list args; va_start( args, fmt );
-            MkvTree_va( &VLC_OBJECT(p_demuxer)->logger, log_depth, fmt, args);
+            MkvTree_va( &p_demuxer->logger, log_depth, fmt, args);
             va_end( args );
         }
 
@@ -1428,7 +1428,7 @@ void matroska_segment_c::ParseChapterAtom( int i_level, const KaxChapterAtom &ca
         }
 
     } payload = {
-        this, &sys.demuxer, chapters,
+        this, VLC_OBJECT(&sys.demuxer), chapters,
         i_level, 4
     };
 
