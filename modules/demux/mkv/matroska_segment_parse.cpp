@@ -1111,7 +1111,7 @@ void matroska_segment_c::ParseInfo( KaxInfo *info )
         E_CASE( KaxWritingApp, wapp )
         {
             free(vars.obj->psz_writing_application);
-            vars.obj->psz_muxing_application = nullptr;
+            vars.obj->psz_writing_application = nullptr;
             vars.obj->psz_writing_application = ToUTF8( UTFstring( wapp ) );
             debug( vars, "Writing Application=%s", vars.obj->psz_writing_application );
         }
