@@ -164,8 +164,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
     currentlyPlayingTrackInfo[MPMediaItemPropertyPlaybackDuration] = @(SEC_FROM_VLC_TICK(duration));
     currentlyPlayingTrackInfo[MPNowPlayingInfoPropertyIsLiveStream] = @(duration <= 0);
 
-    NSURL * const artworkURL = inputItem.artworkURL;
-    if (artworkURL) {
+    if (inputItem) {
         NSImage * const coverArtImage = NSImage.VLCNoArtImage;
         if (coverArtImage) {
             MPMediaItemArtwork * const mpartwork = [[MPMediaItemArtwork alloc] initWithBoundsSize:coverArtImage.size
@@ -178,7 +177,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
 
     [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo = currentlyPlayingTrackInfo;
 
-    if (artworkURL) {
+    if (inputItem) {
         __weak typeof(self) weakSelf = self;
         [VLCLibraryImageCache thumbnailForInputItem:inputItem
                                      withCompletion:^(NSImage * const coverArtImage) {
