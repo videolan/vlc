@@ -1724,11 +1724,17 @@ BUILT_SOURCES += $(QML_SYMLINK_FILE_DEPS)
 QT_METATYPES = $(libqt_plugin_la_QML_MODULES:=/metatypes.moc.json)
 QT_METATYPES_STAMPS = $(libqt_plugin_la_QML_MODULES:=/metatypes.stamp)
 $(QT_METATYPES_STAMPS): $(nodist_libqt_plugin_la_SOURCES)
-	$(AM_V_GEN)$(PYTHON3) $(srcdir)/scripts/collectmetatypejson.py \
-	    -o $(@D)/metatypes.moc.json.tmp \
-	    --moc $(MOC) \
-	    --metatypejsondir="$(@D)/" \
-	    --inputs $(nodist_libqt_plugin_la_SOURCES) && \
+	$(AM_V_GEN)files=; \
+	for f in $(nodist_libqt_plugin_la_SOURCES); do \
+	    case "$$f" in \
+	        $(@D)/*.moc.cpp) files="$$files $$f.json" ;; \
+	    esac; \
+	done; \
+	if [ -n "$$files" ]; then \
+	    $(MOC) --collect-json -o $(@D)/metatypes.moc.json.tmp $$files; \
+	else \
+	    echo '[]' > $(@D)/metatypes.moc.json.tmp; \
+	fi && \
 	if cmp -s $(@D)/metatypes.moc.json.tmp $(@D)/metatypes.moc.json; then \
 	    rm -f $(@D)/metatypes.moc.json.tmp; \
 	else \
