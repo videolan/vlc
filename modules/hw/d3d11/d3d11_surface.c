@@ -538,7 +538,7 @@ static void NV12_D3D11(filter_t *p_filter, picture_t *src, picture_t *dst)
     }
     else
     {
-        picture_sys_d3d11_t *p_staging_sys = p_sys;
+        picture_sys_d3d11_t *p_staging_sys = ActiveD3D11PictureSys(sys->staging_pic);
 
         D3D11_TEXTURE2D_DESC texDesc;
         ID3D11Texture2D_GetDesc( p_staging_sys->texture[KNOWN_DXGI_INDEX], &texDesc);
