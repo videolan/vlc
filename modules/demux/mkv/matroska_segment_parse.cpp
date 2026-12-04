@@ -1547,6 +1547,10 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                 vars.p_fmt->video.i_height= GetDWLE( &p_bih->biHeight );
                 vars.p_fmt->i_codec       = GetFOURCC( &p_bih->biCompression );
 
+                if ( vars.p_fmt->i_codec == VLC_CODEC_COOK ||
+                     vars.p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                    throw std::runtime_error ("Unsupported Cook codec in V_MS/VFW/FOURCC");
+
                 /* Very unlikely yet possible: bug #5659*/
                 const unsigned int min_extra = std::min(GetDWLE( &p_bih->biSize ), vars.p_tk->i_extra_data);
                 if ( min_extra > sizeof( VLC_BITMAPINFOHEADER ))
