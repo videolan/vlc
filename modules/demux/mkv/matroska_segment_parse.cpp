@@ -2131,6 +2131,9 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
 
                 if( p_fmt->i_codec == VLC_CODEC_UNKNOWN )
                     msg_Err( vars.p_demuxer, "Unrecognized wf tag: 0x%x", wFormatTag );
+
+                if ( p_fmt->i_codec == VLC_CODEC_COOK || p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                    throw std::runtime_error ("Unsupported Cook codec in A_MS/ACM");
             }
             p_fmt->b_packetized = !p_fmt->audio.i_blockalign;
         }
