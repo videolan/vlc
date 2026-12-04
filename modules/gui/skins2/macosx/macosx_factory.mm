@@ -26,7 +26,6 @@
 #endif
 
 #import <Cocoa/Cocoa.h>
-#include <CoreFoundation/CoreFoundation.h>
 
 #include "macosx_factory.hpp"
 #include "macosx_graphics.hpp"
@@ -91,21 +90,12 @@ MacOSXFactory::~MacOSXFactory()
 
 bool MacOSXFactory::init()
 {
-    @autoreleasepool {
-        // Create timer loop
-        m_pTimerLoop = new MacOSXTimerLoop( getIntf() );
+    m_pTimerLoop = new MacOSXTimerLoop( getIntf() );
 
-        // Set activation policy on the main thread before [NSApp run]
-        __block dispatch_semaphore_t sem = dispatch_semaphore_create(0);
-        CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopDefaultMode, ^{
-            [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
-            dispatch_semaphore_signal(sem);
-        });
-        CFRunLoopWakeUp(CFRunLoopGetMain());
-        dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
+    [NSApplication sharedApplication];
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 
-        return true;
-    }
+    return true;
 }
 
 
@@ -129,33 +119,25 @@ void MacOSXFactory::destroyOSLoop()
 
 void MacOSXFactory::minimize()
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-    @autoreleasepool {
-            for( NSWindow *window in [NSApp windows] )
-            {
-                if( [window isVisible] && ![window isMiniaturized] )
-                {
-                    [window miniaturize:nil];
-                }
-            }
+    for( NSWindow *window in [NSApp windows] )
+    {
+        if( [window isVisible] && ![window isMiniaturized] )
+        {
+            [window miniaturize:nil];
         }
-    });
+    }
 }
 
 
 void MacOSXFactory::restore()
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-    @autoreleasepool {
-            for( NSWindow *window in [NSApp windows] )
-            {
-                if( [window isMiniaturized] )
-                {
-                    [window deminiaturize:nil];
-                }
-            }
+    for( NSWindow *window in [NSApp windows] )
+    {
+        if( [window isMiniaturized] )
+        {
+            [window deminiaturize:nil];
         }
-    });
+    }
 }
 
 

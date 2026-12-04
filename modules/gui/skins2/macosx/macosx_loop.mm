@@ -26,7 +26,6 @@
 #endif
 
 #import <Cocoa/Cocoa.h>
-#include <CoreFoundation/CoreFoundation.h>
 #include "macosx_loop.hpp"
 #include "macosx_factory.hpp"
 #include "macosx_timer.hpp"
@@ -105,7 +104,7 @@ int MacOSXLoop::m_dblClickDelay = 400000;
 
 
 MacOSXLoop::MacOSXLoop( intf_thread_t *pIntf ):
-    OSLoop( pIntf ), m_exit( false ),
+    OSLoop( pIntf ),
     m_lastClickTime( 0 ), m_lastClickPosX( 0 ), m_lastClickPosY( 0 )
 {
 }
@@ -134,144 +133,121 @@ void MacOSXLoop::destroy( intf_thread_t *pIntf )
 
 void MacOSXLoop::run()
 {
-    m_exitSemaphore = dispatch_semaphore_create( 0 );
+    @autoreleasepool {
+        // Monitor events to dispatch to skins
+        m_pMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskAny
+                                                          handler:^NSEvent *(NSEvent *event) {
+            handleEvent( (__bridge void *)event );
+            return event;
+        }];
 
-    CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopDefaultMode, ^{
-        @autoreleasepool {
-            // Monitor events to dispatch to skins
-            m_pMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskAny
-                                                              handler:^NSEvent *(NSEvent *event) {
-                handleEvent( (__bridge void *)event );
-                return event;
-            }];
-
-            // Periodically check skins timers.
-            // Use NSRunLoopCommonModes so the timer also fires during
-            // mouse drags (NSEventTrackingRunLoopMode), which is needed
-            // for the AsyncQueue to flush resize commands while dragging.
-            m_pTimer = [NSTimer timerWithTimeInterval:0.01
-                                              repeats:YES
-                                                block:^(NSTimer *timer) {
-                @autoreleasepool {
-                    if( m_exit )
-                    {
-                        [timer invalidate];
-                        [NSEvent removeMonitor:m_pMonitor];
-                        m_pMonitor = nil;
-                        return;
-                    }
-
-                    MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
-                        OSFactory::instance( getIntf() ) );
-                    if( pFactory && pFactory->getTimerLoop() )
-                    {
-                        pFactory->getTimerLoop()->checkTimers();
-                    }
+        // Periodically check skins timers.
+        // Use NSRunLoopCommonModes so the timer also fires during
+        // mouse drags (NSEventTrackingRunLoopMode), which is needed
+        // for the AsyncQueue to flush resize commands while dragging.
+        m_pTimer = [NSTimer timerWithTimeInterval:0.01
+                                          repeats:YES
+                                            block:^(NSTimer *) {
+            @autoreleasepool {
+                MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
+                    OSFactory::instance( getIntf() ) );
+                if( pFactory && pFactory->getTimerLoop() )
+                {
+                    pFactory->getTimerLoop()->checkTimers();
                 }
-            }];
-            [[NSRunLoop currentRunLoop] addTimer:m_pTimer
-                                         forMode:NSRunLoopCommonModes];
+            }
+        }];
+        [[NSRunLoop currentRunLoop] addTimer:m_pTimer
+                                     forMode:NSRunLoopCommonModes];
 
-            // Set up the menu bar after finishLaunching.
-            // First, disable window restoration BEFORE finishLaunching
-            // to prevent AppKit from restoring windows belonging to a
-            // different interface (e.g. the native macOS one).
-            if( [NSApp respondsToSelector:@selector(disableRelaunchOnLogin)] )
-                [NSApp disableRelaunchOnLogin];
-            [[NSUserDefaults standardUserDefaults] setBool:NO
-                                                    forKey:@"NSQuitAlwaysKeepsWindows"];
-            [NSApp finishLaunching];
+        // Set up the menu bar after finishLaunching.
+        // First, disable window restoration BEFORE finishLaunching
+        // to prevent AppKit from restoring windows belonging to a
+        // different interface (e.g. the native macOS one).
+        if( [NSApp respondsToSelector:@selector(disableRelaunchOnLogin)] )
+            [NSApp disableRelaunchOnLogin];
+        [[NSUserDefaults standardUserDefaults] setBool:NO
+                                                forKey:@"NSQuitAlwaysKeepsWindows"];
+        [NSApp finishLaunching];
 
-            m_pMenuHandler =
-                [[VLCSkinsMenuHandler alloc] initWithIntf:getIntf()];
+        m_pMenuHandler =
+            [[VLCSkinsMenuHandler alloc] initWithIntf:getIntf()];
 
-            NSMenu *menuBar = [[NSMenu alloc] init];
+        NSMenu *menuBar = [[NSMenu alloc] init];
 
-            // Application menu
-            NSMenuItem *appMenuItem = [[NSMenuItem alloc] init];
-            NSMenu *appMenu = [[NSMenu alloc] initWithTitle:@"VLC"];
-            [appMenu addItemWithTitle:_NS("About")
-                               action:@selector(orderFrontStandardAboutPanel:)
-                        keyEquivalent:@""];
-            [appMenu addItem:[NSMenuItem separatorItem]];
-            [appMenu addItemWithTitle:_NS("Hide")
-                               action:@selector(hide:)
-                        keyEquivalent:@"h"];
-            NSMenuItem *hideOthers = [appMenu addItemWithTitle:_NS("Hide Others")
-                               action:@selector(hideOtherApplications:)
-                        keyEquivalent:@"h"];
-            [hideOthers setKeyEquivalentModifierMask:NSEventModifierFlagCommand | NSEventModifierFlagOption];
-            [appMenu addItemWithTitle:_NS("Show All")
-                               action:@selector(unhideAllApplications:)
-                        keyEquivalent:@""];
-            [appMenu addItem:[NSMenuItem separatorItem]];
-            [appMenu addItemWithTitle:_NS("Quit")
-                               action:@selector(terminate:)
-                        keyEquivalent:@"q"];
-            [appMenuItem setSubmenu:appMenu];
-            [menuBar addItem:appMenuItem];
+        // Application menu
+        NSMenuItem *appMenuItem = [[NSMenuItem alloc] init];
+        NSMenu *appMenu = [[NSMenu alloc] initWithTitle:@"VLC"];
+        [appMenu addItemWithTitle:_NS("About")
+                           action:@selector(orderFrontStandardAboutPanel:)
+                    keyEquivalent:@""];
+        [appMenu addItem:[NSMenuItem separatorItem]];
+        [appMenu addItemWithTitle:_NS("Hide")
+                           action:@selector(hide:)
+                    keyEquivalent:@"h"];
+        NSMenuItem *hideOthers = [appMenu addItemWithTitle:_NS("Hide Others")
+                           action:@selector(hideOtherApplications:)
+                    keyEquivalent:@"h"];
+        [hideOthers setKeyEquivalentModifierMask:NSEventModifierFlagCommand | NSEventModifierFlagOption];
+        [appMenu addItemWithTitle:_NS("Show All")
+                           action:@selector(unhideAllApplications:)
+                    keyEquivalent:@""];
+        [appMenu addItem:[NSMenuItem separatorItem]];
+        [appMenu addItemWithTitle:_NS("Quit")
+                           action:@selector(terminate:)
+                    keyEquivalent:@"q"];
+        [appMenuItem setSubmenu:appMenu];
+        [menuBar addItem:appMenuItem];
 
-            // File menu
-            NSMenuItem *fileMenuItem = [[NSMenuItem alloc] init];
-            NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:_NS("File")];
-            NSMenuItem *openFile = [fileMenu addItemWithTitle:_NS("Open File...")
-                                action:@selector(openFile:)
-                         keyEquivalent:@"o"];
-            [openFile setTarget:m_pMenuHandler];
-            NSMenuItem *openDir = [fileMenu addItemWithTitle:_NS("Open Folder")
-                                action:@selector(openDirectory:)
-                         keyEquivalent:@"d"];
-            [openDir setTarget:m_pMenuHandler];
-            [fileMenuItem setSubmenu:fileMenu];
-            [menuBar addItem:fileMenuItem];
+        // File menu
+        NSMenuItem *fileMenuItem = [[NSMenuItem alloc] init];
+        NSMenu *fileMenu = [[NSMenu alloc] initWithTitle:_NS("File")];
+        NSMenuItem *openFile = [fileMenu addItemWithTitle:_NS("Open File...")
+                            action:@selector(openFile:)
+                     keyEquivalent:@"o"];
+        [openFile setTarget:m_pMenuHandler];
+        NSMenuItem *openDir = [fileMenu addItemWithTitle:_NS("Open Folder")
+                            action:@selector(openDirectory:)
+                     keyEquivalent:@"d"];
+        [openDir setTarget:m_pMenuHandler];
+        [fileMenuItem setSubmenu:fileMenu];
+        [menuBar addItem:fileMenuItem];
 
-            // Window menu
-            NSMenuItem *windowMenuItem = [[NSMenuItem alloc] init];
-            NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:_NS("Window")];
-            [windowMenu addItemWithTitle:_NS("Minimize")
-                                  action:@selector(performMiniaturize:)
-                           keyEquivalent:@"m"];
-            [windowMenu addItemWithTitle:_NS("Close")
-                                  action:@selector(performClose:)
-                           keyEquivalent:@"w"];
-            [windowMenu addItem:[NSMenuItem separatorItem]];
-            NSMenuItem *fsItem = [windowMenu addItemWithTitle:_NS("Toggle Fullscreen mode")
-                                  action:@selector(toggleFullscreen:)
-                           keyEquivalent:@"f"];
-            [fsItem setTarget:m_pMenuHandler];
-            [windowMenuItem setSubmenu:windowMenu];
-            [menuBar addItem:windowMenuItem];
-            [NSApp setWindowsMenu:windowMenu];
+        // Window menu
+        NSMenuItem *windowMenuItem = [[NSMenuItem alloc] init];
+        NSMenu *windowMenu = [[NSMenu alloc] initWithTitle:_NS("Window")];
+        [windowMenu addItemWithTitle:_NS("Minimize")
+                              action:@selector(performMiniaturize:)
+                       keyEquivalent:@"m"];
+        [windowMenu addItemWithTitle:_NS("Close")
+                              action:@selector(performClose:)
+                       keyEquivalent:@"w"];
+        [windowMenu addItem:[NSMenuItem separatorItem]];
+        NSMenuItem *fsItem = [windowMenu addItemWithTitle:_NS("Toggle Fullscreen mode")
+                              action:@selector(toggleFullscreen:)
+                       keyEquivalent:@"f"];
+        [fsItem setTarget:m_pMenuHandler];
+        [windowMenuItem setSubmenu:windowMenu];
+        [menuBar addItem:windowMenuItem];
+        [NSApp setWindowsMenu:windowMenu];
 
-            [NSApp setMainMenu:menuBar];
-            [NSApp activateIgnoringOtherApps:YES];
+        [NSApp setMainMenu:menuBar];
+        [NSApp activateIgnoringOtherApps:YES];
+    }
 
-            // Run the event loop (finishLaunching already called above)
-            [NSApp run];
+    [NSApp run];
 
-            // Clean up before signaling — the timer and monitor must
-            // be invalidated now because the skins2 thread will proceed
-            // to destroy the interface as soon as the semaphore is signaled.
-            [m_pTimer invalidate];
-            m_pTimer = nil;
-            [NSEvent removeMonitor:m_pMonitor];
-            m_pMonitor = nil;
-        }
-
-        // [NSApp run] returned — signal the skins2 thread
-        dispatch_semaphore_signal( m_exitSemaphore );
-    });
-    CFRunLoopWakeUp(CFRunLoopGetMain());
-
-    // Block until [NSApp run] exits
-    dispatch_semaphore_wait( m_exitSemaphore, DISPATCH_TIME_FOREVER );
+    [m_pTimer invalidate];
+    m_pTimer = nil;
+    [NSEvent removeMonitor:m_pMonitor];
+    m_pMonitor = nil;
 }
 
 
 void MacOSXLoop::exit()
 {
-    m_exit = true;
-    dispatch_async(dispatch_get_main_queue(), ^{
+    // A modal panel would consume -stop:, so wait for the default mode
+    CFRunLoopPerformBlock( CFRunLoopGetMain(), kCFRunLoopDefaultMode, ^{
         [NSApp stop:nil];
         // Post a dummy event to ensure [NSApp run] returns
         [NSApp postEvent:[NSEvent otherEventWithType:NSEventTypeApplicationDefined
@@ -324,8 +300,7 @@ void MacOSXLoop::handleEvent( void *pEvent )
         int y = bounds.size.height - locationInWindow.y;
 
         // Use the global mouse position for screen-absolute coords,
-        // like X11's getMousePos().  This avoids depending on the
-        // NSWindow frame which may lag behind after async moveResize.
+        // like X11's getMousePos().
         NSPoint mouseLocation = [NSEvent mouseLocation];
         CGFloat screenHeight = [NSScreen mainScreen].frame.size.height;
         int xAbs = mouseLocation.x;

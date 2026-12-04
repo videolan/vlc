@@ -221,95 +221,78 @@ MacOSXWindow::MacOSXWindow( intf_thread_t *pIntf, GenericWindow &rWindow,
     m_pVoutView( nil ), m_pParent( pParentWindow ), m_type( type ),
     m_pDropTarget( NULL )
 {
-    void (^createBlock)(void) = ^{
-        @autoreleasepool {
-            if( type == GenericWindow::VoutWindow )
-            {
-                // For vout windows, create an NSView embedded in the
-                // parent window's content view instead of a separate
-                // NSWindow.  The vout module adds its rendering view
-                // as a subview of this view.
-                NSRect frame = NSMakeRect( 0, 0, 100, 100 );
-                m_pVoutView = [[NSView alloc] initWithFrame:frame];
-                [m_pVoutView setHidden:YES];
-                [m_pVoutView setAutoresizesSubviews:YES];
+    if( type == GenericWindow::VoutWindow )
+    {
+        // For vout windows, create an NSView embedded in the
+        // parent window's content view instead of a separate
+        // NSWindow.  The vout module adds its rendering view
+        // as a subview of this view.
+        NSRect frame = NSMakeRect( 0, 0, 100, 100 );
+        m_pVoutView = [[NSView alloc] initWithFrame:frame];
+        [m_pVoutView setHidden:YES];
+        [m_pVoutView setAutoresizesSubviews:YES];
 
-                if( m_pParent && m_pParent->getNSWindow() )
-                {
-                    NSView *parentContent = [m_pParent->getNSWindow() contentView];
-                    [parentContent addSubview:m_pVoutView
-                                  positioned:NSWindowBelow
-                                  relativeTo:nil];
-                }
-            }
-            else
-            {
-                // Determine window style
-                NSWindowStyleMask styleMask;
-                NSRect contentRect = NSMakeRect( 0, 0, 100, 100 );
-
-                switch( type )
-                {
-                    case GenericWindow::FullscreenWindow:
-                        styleMask = NSWindowStyleMaskBorderless;
-                        contentRect = [[NSScreen mainScreen] frame];
-                        break;
-
-                    case GenericWindow::TopWindow:
-                    default:
-                        styleMask = NSWindowStyleMaskBorderless
-                                  | NSWindowStyleMaskMiniaturizable;
-                        break;
-                }
-
-                // Create the window
-                m_pWindow = [[VLCSkinsWindow alloc]
-                    initWithOwner:this
-                      contentRect:contentRect
-                        styleMask:styleMask
-                          backing:NSBackingStoreBuffered
-                            defer:YES];
-
-                if( m_pWindow )
-                {
-                    // Register with factory
-                    MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
-                        OSFactory::instance( pIntf ) );
-                    if( pFactory )
-                    {
-                        pFactory->m_windowMap[(__bridge void *)m_pWindow] = &rWindow;
-                    }
-
-                    // Set up drag & drop if requested
-                    if( dragDrop )
-                    {
-                        m_pDropTarget = new MacOSXDragDrop( pIntf, m_pWindow, playOnDrop, &rWindow );
-                    }
-
-                    // Configure fullscreen window
-                    if( type == GenericWindow::FullscreenWindow )
-                    {
-                        [m_pWindow setLevel:NSMainMenuWindowLevel + 1];
-                        [m_pWindow setBackgroundColor:[NSColor blackColor]];
-                        [m_pWindow setOpaque:YES];
-                        [m_pWindow setCollectionBehavior:NSWindowCollectionBehaviorStationary];
-                    }
-
-                    // Set parent window
-                    if( m_pParent && m_pParent->getNSWindow() )
-                    {
-                        [m_pParent->getNSWindow() addChildWindow:m_pWindow
-                                                         ordered:NSWindowAbove];
-                    }
-                }
-            }
+        if( m_pParent && m_pParent->getNSWindow() )
+        {
+            NSView *parentContent = [m_pParent->getNSWindow() contentView];
+            [parentContent addSubview:m_pVoutView
+                           positioned:NSWindowBelow
+                           relativeTo:nil];
         }
-    };
+        return;
+    }
 
-    if( [NSThread isMainThread] )
-        createBlock();
-    else
-        dispatch_sync(dispatch_get_main_queue(), createBlock);
+    NSWindowStyleMask styleMask;
+    NSRect contentRect = NSMakeRect( 0, 0, 100, 100 );
+
+    switch( type )
+    {
+        case GenericWindow::FullscreenWindow:
+            styleMask = NSWindowStyleMaskBorderless;
+            contentRect = [[NSScreen mainScreen] frame];
+            break;
+
+        case GenericWindow::TopWindow:
+        default:
+            styleMask = NSWindowStyleMaskBorderless
+                      | NSWindowStyleMaskMiniaturizable;
+            break;
+    }
+
+    m_pWindow = [[VLCSkinsWindow alloc]
+        initWithOwner:this
+          contentRect:contentRect
+            styleMask:styleMask
+              backing:NSBackingStoreBuffered
+                defer:YES];
+    if( !m_pWindow )
+        return;
+
+    MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
+        OSFactory::instance( pIntf ) );
+    if( pFactory )
+    {
+        pFactory->m_windowMap[(__bridge void *)m_pWindow] = &rWindow;
+    }
+
+    if( dragDrop )
+    {
+        m_pDropTarget = new MacOSXDragDrop( pIntf, m_pWindow, playOnDrop, &rWindow );
+    }
+
+    if( type == GenericWindow::FullscreenWindow )
+    {
+        [m_pWindow setLevel:NSMainMenuWindowLevel + 1];
+        [m_pWindow setBackgroundColor:[NSColor blackColor]];
+        [m_pWindow setOpaque:YES];
+        [m_pWindow setCollectionBehavior:NSWindowCollectionBehaviorStationary];
+    }
+
+    if( m_pParent && m_pParent->getNSWindow() )
+    {
+        [m_pParent->getNSWindow() addChildWindow:m_pWindow
+                                         ordered:NSWindowAbove];
+    }
 }
 
 
@@ -317,7 +300,6 @@ MacOSXWindow::~MacOSXWindow()
 {
     delete m_pDropTarget;
 
-    // Unregister from factory
     MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
         OSFactory::instance( getIntf() ) );
     if( pFactory && m_pWindow )
@@ -325,54 +307,41 @@ MacOSXWindow::~MacOSXWindow()
         pFactory->m_windowMap.erase( (__bridge void *)m_pWindow );
     }
 
-    void (^destroyBlock)(void) = ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                [m_pVoutView removeFromSuperview];
-                m_pVoutView = nil;
-            }
-            else if( m_pWindow )
-            {
-                if( m_pParent && m_pParent->getNSWindow() )
-                {
-                    [m_pParent->getNSWindow() removeChildWindow:m_pWindow];
-                }
-                [m_pWindow close];
-                m_pWindow = nil;
-            }
+    if( m_pVoutView )
+    {
+        [m_pVoutView removeFromSuperview];
+        m_pVoutView = nil;
+    }
+    else if( m_pWindow )
+    {
+        if( m_pParent && m_pParent->getNSWindow() )
+        {
+            [m_pParent->getNSWindow() removeChildWindow:m_pWindow];
         }
-    };
-
-    if( [NSThread isMainThread] )
-        destroyBlock();
-    else
-        dispatch_sync(dispatch_get_main_queue(), destroyBlock);
+        [m_pWindow close];
+        m_pWindow = nil;
+    }
 }
 
 
 void MacOSXWindow::show() const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                [m_pVoutView setHidden:NO];
-            }
-            else if( m_pWindow )
-            {
-                [m_pWindow makeKeyAndOrderFront:nil];
+    if( m_pVoutView )
+    {
+        [m_pVoutView setHidden:NO];
+    }
+    else if( m_pWindow )
+    {
+        [m_pWindow makeKeyAndOrderFront:nil];
 
-                // Hide dock and menu bar for fullscreen windows
-                if( m_type == GenericWindow::FullscreenWindow )
-                {
-                    [NSApp setPresentationOptions:
-                        NSApplicationPresentationHideDock |
-                        NSApplicationPresentationHideMenuBar];
-                }
-            }
+        // Hide dock and menu bar for fullscreen windows
+        if( m_type == GenericWindow::FullscreenWindow )
+        {
+            [NSApp setPresentationOptions:
+                NSApplicationPresentationHideDock |
+                NSApplicationPresentationHideMenuBar];
         }
-    });
+    }
 
     // Trigger a refresh so the skins engine paints the window content
     EvtRefresh evt( getIntf(), 0, 0, m_rWindow.getWidth(), m_rWindow.getHeight() );
@@ -382,105 +351,77 @@ void MacOSXWindow::show() const
 
 void MacOSXWindow::hide() const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                [m_pVoutView setHidden:YES];
-            }
-            else if( m_pWindow )
-            {
-                // Restore dock and menu bar when leaving fullscreen
-                if( m_type == GenericWindow::FullscreenWindow )
-                {
-                    [NSApp setPresentationOptions:
-                        NSApplicationPresentationDefault];
-                }
-
-                [m_pWindow orderOut:nil];
-            }
+    if( m_pVoutView )
+    {
+        [m_pVoutView setHidden:YES];
+    }
+    else if( m_pWindow )
+    {
+        // Restore dock and menu bar when leaving fullscreen
+        if( m_type == GenericWindow::FullscreenWindow )
+        {
+            [NSApp setPresentationOptions:
+                NSApplicationPresentationDefault];
         }
-    });
+
+        [m_pWindow orderOut:nil];
+    }
 }
 
 
 void MacOSXWindow::moveResize( int left, int top, int width, int height ) const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                // Position within parent's content view.
-                // Skins coordinates have origin at top-left,
-                // AppKit views have origin at bottom-left.
-                NSView *parentView = [m_pVoutView superview];
-                CGFloat parentHeight = parentView ? [parentView bounds].size.height : 0;
-                NSRect frame = NSMakeRect( left, parentHeight - top - height,
-                                           width, height );
-                [m_pVoutView setFrame:frame];
-            }
-            else if( m_pWindow )
-            {
-                // Convert from skins coordinates (origin top-left)
-                // to Cocoa coordinates (origin bottom-left)
-                NSRect frame = NSMakeRect( left, [NSScreen mainScreen].frame.size.height - top - height,
-                                           width, height );
-                [m_pWindow setFrame:frame display:YES];
-            }
-        }
-    });
+    if( m_pVoutView )
+    {
+        // Position within parent's content view.
+        // Skins coordinates have origin at top-left,
+        // AppKit views have origin at bottom-left.
+        NSView *parentView = [m_pVoutView superview];
+        CGFloat parentHeight = parentView ? [parentView bounds].size.height : 0;
+        NSRect frame = NSMakeRect( left, parentHeight - top - height,
+                                   width, height );
+        [m_pVoutView setFrame:frame];
+    }
+    else if( m_pWindow )
+    {
+        // Convert from skins coordinates (origin top-left)
+        // to Cocoa coordinates (origin bottom-left)
+        NSRect frame = NSMakeRect( left, [NSScreen mainScreen].frame.size.height - top - height,
+                                   width, height );
+        [m_pWindow setFrame:frame display:YES];
+    }
 }
 
 
 void MacOSXWindow::raise() const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                // no-op: the vout view is always below the skins
-                // content view so the skin controls render on top
-            }
-            else if( m_pWindow )
-            {
-                [m_pWindow orderFront:nil];
-            }
-        }
-    });
+    [m_pWindow orderFront:nil];
 }
 
 
 void MacOSXWindow::setOpacity( uint8_t value ) const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            CGFloat alpha = (CGFloat)value / 255.0;
-            if( m_pVoutView )
-            {
-                [m_pVoutView setAlphaValue:alpha];
-            }
-            else if( m_pWindow )
-            {
-                [m_pWindow setAlphaValue:alpha];
-            }
-        }
-    });
+    CGFloat alpha = (CGFloat)value / 255.0;
+    if( m_pVoutView )
+    {
+        [m_pVoutView setAlphaValue:alpha];
+    }
+    else if( m_pWindow )
+    {
+        [m_pWindow setAlphaValue:alpha];
+    }
 }
 
 
 void MacOSXWindow::toggleOnTop( bool onTop ) const
 {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            if( m_pWindow )
-            {
-                if( onTop )
-                    [m_pWindow setLevel:NSFloatingWindowLevel];
-                else
-                    [m_pWindow setLevel:NSNormalWindowLevel];
-            }
-        }
-    });
+    if( m_pWindow )
+    {
+        if( onTop )
+            [m_pWindow setLevel:NSFloatingWindowLevel];
+        else
+            [m_pWindow setLevel:NSNormalWindowLevel];
+    }
 }
 
 
@@ -509,42 +450,31 @@ void MacOSXWindow::reparent( OSWindow *pParent, int x, int y, int w, int h )
     MacOSXWindow *pMacParent = static_cast<MacOSXWindow*>(pParent);
     m_pParent = pMacParent;
 
-    // Use synchronous dispatch so the view hierarchy is updated
-    // before subsequent resize/show calls execute.
-    void (^reparentBlock)(void) = ^{
-        @autoreleasepool {
-            if( m_pVoutView )
-            {
-                // Move the vout view to the new parent's content view
-                [m_pVoutView removeFromSuperview];
-                if( m_pParent && m_pParent->getNSWindow() )
-                {
-                    NSView *parentContent = [m_pParent->getNSWindow() contentView];
-                    [parentContent addSubview:m_pVoutView
-                                  positioned:NSWindowBelow
-                                  relativeTo:nil];
-                }
-            }
-            else if( m_pWindow )
-            {
-                if( m_pParent && m_pParent->getNSWindow() )
-                {
-                    [m_pParent->getNSWindow() removeChildWindow:m_pWindow];
-                }
-
-                if( m_pParent && m_pParent->getNSWindow() )
-                {
-                    [m_pParent->getNSWindow() addChildWindow:m_pWindow
-                                                     ordered:NSWindowAbove];
-                }
-            }
+    if( m_pVoutView )
+    {
+        // Move the vout view to the new parent's content view
+        [m_pVoutView removeFromSuperview];
+        if( m_pParent && m_pParent->getNSWindow() )
+        {
+            NSView *parentContent = [m_pParent->getNSWindow() contentView];
+            [parentContent addSubview:m_pVoutView
+                           positioned:NSWindowBelow
+                           relativeTo:nil];
         }
-    };
+    }
+    else if( m_pWindow )
+    {
+        if( m_pParent && m_pParent->getNSWindow() )
+        {
+            [m_pParent->getNSWindow() removeChildWindow:m_pWindow];
+        }
 
-    if( [NSThread isMainThread] )
-        reparentBlock();
-    else
-        dispatch_sync(dispatch_get_main_queue(), reparentBlock);
+        if( m_pParent && m_pParent->getNSWindow() )
+        {
+            [m_pParent->getNSWindow() addChildWindow:m_pWindow
+                                             ordered:NSWindowAbove];
+        }
+    }
 
     moveResize( x, y, w, h );
 }
@@ -558,25 +488,16 @@ bool MacOSXWindow::invalidateRect( int x, int y, int w, int h ) const
         return true;
     }
 
-    void (^invalidateBlock)(void) = ^{
-        @autoreleasepool {
-            if( m_pWindow )
-            {
-                NSView *contentView = [m_pWindow contentView];
-                if( contentView )
-                {
-                    NSRect rect = NSMakeRect( x, [contentView bounds].size.height - y - h, w, h );
-                    [contentView setNeedsDisplayInRect:rect];
-                    [contentView displayIfNeeded];
-                }
-            }
+    if( m_pWindow )
+    {
+        NSView *contentView = [m_pWindow contentView];
+        if( contentView )
+        {
+            NSRect rect = NSMakeRect( x, [contentView bounds].size.height - y - h, w, h );
+            [contentView setNeedsDisplayInRect:rect];
+            [contentView displayIfNeeded];
         }
-    };
-
-    if( [NSThread isMainThread] )
-        invalidateBlock();
-    else
-        dispatch_async(dispatch_get_main_queue(), invalidateBlock);
+    }
 
     return true;
 }

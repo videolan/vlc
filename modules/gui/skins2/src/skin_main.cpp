@@ -36,6 +36,10 @@
 #include <vlc_window.h>
 #include <vlc_cxx_helpers.hpp>
 
+#ifdef MACOSX_SKINS
+# include <CoreFoundation/CoreFoundation.h>
+#endif
+
 #include "dialogs.hpp"
 #include "os_factory.hpp"
 #include "os_loop.hpp"
@@ -64,6 +68,7 @@
 static int  Open  ( vlc_object_t * );
 static void Close ( vlc_object_t * );
 static void *Run  ( void * );
+static void RunInterface( intf_thread_t * );
 
 static std::atomic<intf_thread_t *> skin_load_intf;
 static vlc::threads::mutex skin_load_lock;
@@ -172,7 +177,23 @@ static void *Run( void * p_obj )
     vlc_thread_set_name("vlc-skins2");
 
     intf_thread_t *p_intf = (intf_thread_t *)p_obj;
+#ifdef MACOSX_SKINS
+    __block vlc_sem_t done;
+    vlc_sem_init( &done, 0 );
+    CFRunLoopPerformBlock( CFRunLoopGetMain(), kCFRunLoopDefaultMode, ^{
+        RunInterface( p_intf );
+        vlc_sem_post( &done );
+    });
+    CFRunLoopWakeUp( CFRunLoopGetMain() );
+    vlc_sem_wait( &done );
+#else
+    RunInterface( p_intf );
+#endif
+    return NULL;
+}
 
+static void RunInterface( intf_thread_t *p_intf )
+{
     bool b_error = false;
     char *skin_last = NULL;
     OSLoop *loop = NULL;
@@ -291,8 +312,6 @@ end:
         p_intf->p_sys->b_error = true;
         vlc_sem_post( &p_intf->p_sys->init_wait );
     }
-
-    return NULL;
 }
 
 static int  WindowOpen( vlc_window_t * );
