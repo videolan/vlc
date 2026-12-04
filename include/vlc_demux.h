@@ -580,17 +580,6 @@ VLC_API decoder_t * demux_PacketizerNew( vlc_object_t *p_demux, es_format_t *p_f
  */
 VLC_API void demux_PacketizerDestroy( decoder_t *p_packetizer );
 
-/* */
-#define DEMUX_INIT_COMMON() do {            \
-    p_demux->pf_read = NULL;                \
-    p_demux->pf_block = NULL;               \
-    p_demux->pf_seek = NULL;                \
-    p_demux->pf_control = Control;          \
-    p_demux->pf_demux = Demux;              \
-    p_demux->p_sys = calloc( 1, sizeof( demux_sys_t ) ); \
-    if( !p_demux->p_sys ) return VLC_ENOMEM;\
-    } while(0)
-
 /**
  * \defgroup chained_demux Chained demultiplexer
  * Demultiplexers wrapped by another demultiplexer
