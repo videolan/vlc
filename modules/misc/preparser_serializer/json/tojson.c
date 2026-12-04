@@ -152,9 +152,14 @@ static inline void json_stringify_double(struct serdes_sys *sys,
 {
     assert(sys != NULL);
 
-    if (serdes_buf_printf(sys, "%.*g", DBL_DECIMAL_DIG, number) < 0) {
+    //use the _c variant as JSON explicitly need a '.' as decimal point
+    char *str;
+    if (vlc_asprintf_c(&str, "%.*g", DBL_DECIMAL_DIG, number) < 0) {
+        serdes_set_error(VLC_EGENERIC);
         return;
     }
+    serdes_buf_puts(sys, str);
+    free(str);
 }
 
 static inline void json_stringify_int64(struct serdes_sys *sys,
