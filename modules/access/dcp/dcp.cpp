@@ -537,7 +537,7 @@ static int Open( vlc_object_t *obj )
 
                 p_AudioMXFReader->FillAudioDescriptor( AudioDesc );
 
-                if (  (AudioDesc.ChannelCount >= sizeof(pi_channels_aout)/sizeof(uint32_t *))
+                if (  (AudioDesc.ChannelCount >= ARRAY_SIZE(pi_channels_aout))
                         || (pi_channels_aout[AudioDesc.ChannelCount] == NULL) )
                 {
                     msg_Err(p_demux, " DCP module does not support %i channels", AudioDesc.ChannelCount);
