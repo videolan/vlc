@@ -131,7 +131,7 @@ static void json_append(struct json_object *o, struct json_member m)
 
 %token YYEOF 0
 %token VALUE_NULL
-%token <boolean> BOOLEAN
+%token <boolean> VALUE_BOOLEAN
 %token <number> NUMBER
 %token <string> STRING
 
@@ -197,7 +197,7 @@ values:
 
 value:
 	VALUE_NULL		{ $$.type = JSON_NULL; }
-|	BOOLEAN			{ $$.type = JSON_BOOLEAN;
+|	VALUE_BOOLEAN	{ $$.type = JSON_BOOLEAN;
 					$$.boolean = $1; }
 |	NUMBER			{ $$.type = JSON_NUMBER;
 					$$.number = $1; }

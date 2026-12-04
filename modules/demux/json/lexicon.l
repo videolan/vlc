@@ -57,10 +57,10 @@
 "null" {		return VALUE_NULL; }
 
 "false"	{		yylval->boolean = false;
-			return BOOLEAN; }
+			return VALUE_BOOLEAN; }
 
 "true" {		yylval->boolean = true;
-			return BOOLEAN; }
+			return VALUE_BOOLEAN; }
 
 -?(0|([1-9][0-9]*))(\.[0-9]+)?(e[+-]?[0-9]+)? {
 			yylval->number = atof(yytext);
