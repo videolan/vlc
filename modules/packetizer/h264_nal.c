@@ -368,7 +368,7 @@ static bool h264_parse_sequence_parameter_set_rbsp( bs_t *p_bs,
 
     /* Skip i_log2_max_frame_num */
     p_sps->i_log2_max_frame_num = bs_read_ue( p_bs );
-    if( (uint_fast32_t) p_sps->i_log2_max_frame_num > 12)
+    if( p_sps->i_log2_max_frame_num > 12)
         p_sps->i_log2_max_frame_num = 12;
 
     /* Read poc_type */
@@ -390,7 +390,7 @@ static bool h264_parse_sequence_parameter_set_rbsp( bs_t *p_bs,
         p_sps->i_num_ref_frames_in_pic_order_cnt_cycle = bs_read_ue( p_bs );
         if( p_sps->i_num_ref_frames_in_pic_order_cnt_cycle > 255 )
             return false;
-        for( int i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
+        for( unsigned i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
             p_sps->offset_for_ref_frame[i] = bs_read_se( p_bs );
     }
     /* max_num_ref_frames */

@@ -35,15 +35,15 @@ struct h264_slice_s
     int i_nal_ref_idc;
 
     int type;
-    int i_pic_parameter_set_id;
+    unsigned i_pic_parameter_set_id;
     unsigned i_frame_num;
 
     int i_field_pic_flag;
     int i_bottom_field_flag;
 
-    int i_idr_pic_id;
+    unsigned i_idr_pic_id;
 
-    int i_pic_order_cnt_type;
+    unsigned i_pic_order_cnt_type;
     int i_pic_order_cnt_lsb;
     int i_delta_pic_order_cnt_bottom;
 
@@ -69,7 +69,7 @@ bool h264_is_field_pic( const h264_slice_t *p_slice )
     return p_slice->i_field_pic_flag;
 }
 
-int h264_get_slice_pps_id( const h264_slice_t *p_slice )
+unsigned h264_get_slice_pps_id( const h264_slice_t *p_slice )
 {
     return p_slice->i_pic_parameter_set_id;
 }
@@ -106,7 +106,7 @@ h264_slice_t * h264_decode_slice( const uint8_t *p_buffer, size_t i_buffer,
     if( !p_slice )
         return NULL;
 
-    int i_slice_type;
+    unsigned i_slice_type;
     bs_t s;
     struct hxxx_bsfw_ep3b_ctx_s bsctx;
     hxxx_bsfw_ep3b_ctx_init( &bsctx );
@@ -378,7 +378,7 @@ void h264_compute_poc( const h264_sequence_parameter_set_t *p_sps,
         {
             unsigned absFrameNum;
 
-            if( p_sps->i_num_ref_frames_in_pic_order_cnt_cycle > 0 )
+            if( p_sps->i_num_ref_frames_in_pic_order_cnt_cycle )
                 absFrameNum = frameNumOffset + p_slice->i_frame_num;
             else
                 absFrameNum = 0;
@@ -389,7 +389,7 @@ void h264_compute_poc( const h264_sequence_parameter_set_t *p_sps,
             if( absFrameNum > 0 )
             {
                 int32_t expectedDeltaPerPicOrderCntCycle = 0;
-                for( int i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
+                for( unsigned i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
                     expectedDeltaPerPicOrderCntCycle += p_sps->offset_for_ref_frame[i];
 
                 unsigned picOrderCntCycleCnt = 0;

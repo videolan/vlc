@@ -44,7 +44,7 @@ enum h264_slice_struct_e
 enum h264_slice_struct_e h264_get_slice_struct( const h264_slice_t *p_slice );
 bool h264_is_field_pic( const h264_slice_t *p_slice );
 
-int h264_get_slice_pps_id( const h264_slice_t *p_slice );
+unsigned h264_get_slice_pps_id( const h264_slice_t *p_slice );
 unsigned h264_get_frame_num( const h264_slice_t *p_slice );
 unsigned h264_get_nal_ref_idc( const h264_slice_t *p_slice );
 bool h264_has_mmco5( const h264_slice_t *p_slice );

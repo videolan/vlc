@@ -128,14 +128,14 @@ struct h264_sequence_parameter_set_t
     } frame_crop;
     uint8_t frame_mbs_only_flag;
     uint8_t mb_adaptive_frame_field_flag;
-    int i_log2_max_frame_num;
-    int i_pic_order_cnt_type;
+    unsigned i_log2_max_frame_num;
+    unsigned i_pic_order_cnt_type;
     int i_delta_pic_order_always_zero_flag;
     int32_t offset_for_non_ref_pic;
     int32_t offset_for_top_to_bottom_field;
-    int i_num_ref_frames_in_pic_order_cnt_cycle;
+    unsigned i_num_ref_frames_in_pic_order_cnt_cycle;
     int32_t offset_for_ref_frame[255];
-    int i_log2_max_pic_order_cnt_lsb;
+    unsigned i_log2_max_pic_order_cnt_lsb;
 
     bool vui_parameters_present_flag;
     struct {
