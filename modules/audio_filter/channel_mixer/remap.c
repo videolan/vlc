@@ -140,9 +140,9 @@ static const vlc_channel_mask valid_channels[] = {
     AOUT_CHANS_7_1,
 };
 
-static inline vlc_channel_mask CanonicaliseChannels( uint32_t i_physical_channels )
+static inline vlc_channel_mask CanonicaliseChannels( vlc_channel_mask i_physical_channels )
 {
-    for( unsigned i = 0; i < sizeof( valid_channels )/sizeof( valid_channels[0] ); i++ )
+    for( unsigned i = 0; i < ARRAY_SIZE( valid_channels ); i++ )
         if( (i_physical_channels & ~valid_channels[i]) == 0 )
             return valid_channels[i];
 
@@ -325,7 +325,7 @@ static int OpenFilter( vlc_object_t *p_this )
         while( ( i_output_physical & pi_vlc_chan_order_wg4[ wg4_i ] ) == 0 )
         {
             wg4_i++;
-            assert( wg4_i < sizeof( pi_vlc_chan_order_wg4 )/sizeof( pi_vlc_chan_order_wg4[0] ) );
+            assert( wg4_i < ARRAY_SIZE( pi_vlc_chan_order_wg4 ) );
         }
         out_ch_sorted[ i ] = wg4_i;
     }
