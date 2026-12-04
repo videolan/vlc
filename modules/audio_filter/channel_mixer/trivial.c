@@ -151,7 +151,7 @@ static block_t *Extract( filter_t *p_filter, block_t *p_in_buf )
     static const int pi_selections[] = {
         0, 1, 2, 3, 4, 5, 6, 7, 8,
     };
-    static_assert(sizeof(pi_selections)/sizeof(int) == AOUT_CHAN_MAX,
+    static_assert(ARRAY_SIZE(pi_selections) == AOUT_CHAN_MAX,
                   "channel max size mismatch!");
 
     aout_ChannelExtract( p_out_buf->p_buffer, i_out_channels,
