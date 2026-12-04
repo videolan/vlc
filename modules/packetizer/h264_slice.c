@@ -34,7 +34,7 @@ bool h264_decode_slice( const uint8_t *p_buffer, size_t i_buffer,
                                              const h264_picture_parameter_set_t ** ),
                         void *priv, h264_slice_t *p_slice )
 {
-    int i_slice_type;
+    unsigned i_slice_type;
     h264_slice_init( p_slice );
     bs_t s;
     unsigned i_bitflow = 0;
@@ -286,7 +286,7 @@ void h264_compute_poc( const h264_sequence_parameter_set_t *p_sps,
         {
             unsigned absFrameNum;
 
-            if( p_sps->i_num_ref_frames_in_pic_order_cnt_cycle > 0 )
+            if( p_sps->i_num_ref_frames_in_pic_order_cnt_cycle )
                 absFrameNum = frameNumOffset + p_slice->i_frame_num;
             else
                 absFrameNum = 0;
@@ -297,7 +297,7 @@ void h264_compute_poc( const h264_sequence_parameter_set_t *p_sps,
             if( absFrameNum > 0 )
             {
                 int32_t expectedDeltaPerPicOrderCntCycle = 0;
-                for( int i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
+                for( unsigned i=0; i<p_sps->i_num_ref_frames_in_pic_order_cnt_cycle; i++ )
                     expectedDeltaPerPicOrderCntCycle += p_sps->offset_for_ref_frame[i];
 
                 unsigned picOrderCntCycleCnt = 0;
