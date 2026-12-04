@@ -120,13 +120,13 @@ Dialogs::~Dialogs()
 {
     if( m_pProvider && m_pModule )
     {
-        // Detach the dialogs provider from its parent interface
-        module_unneed( m_pProvider, m_pModule );
-        vlc_object_delete(m_pProvider);
-
         /* Unregister callbacks */
         var_DelCallback( vlc_object_instance(getIntf()), "intf-popupmenu",
                          PopupMenuCB, this );
+
+        // Detach the dialogs provider from its parent interface
+        module_unneed( m_pProvider, m_pModule );
+        vlc_object_delete(m_pProvider);
     }
 }
 
