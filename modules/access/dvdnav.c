@@ -335,7 +335,15 @@ static int CommonOpen( vlc_object_t *p_this,
     assert( p_dvdnav );
 
     /* Fill p_demux field */
-    DEMUX_INIT_COMMON(); p_sys = p_demux->p_sys;
+    p_demux->pf_read = NULL;
+    p_demux->pf_block = NULL;
+    p_demux->pf_seek = NULL;
+    p_demux->pf_control = Control;
+    p_demux->pf_demux = Demux;
+    p_demux->p_sys = calloc( 1, sizeof( demux_sys_t ) );
+    if( unlikely(!p_demux->p_sys) )
+        return VLC_ENOMEM;
+    p_sys = p_demux->p_sys;
     p_sys->dvdnav = p_dvdnav;
     p_sys->p_tf_out = timestamps_filter_es_out_New( p_demux->out );
     if( !p_sys->p_tf_out )
