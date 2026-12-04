@@ -449,8 +449,15 @@ static int OpenCommon( demux_t *p_demux,
 
     es_format_t fmt;
 
-    DEMUX_INIT_COMMON(); p_sys = p_demux->p_sys;
-    memset( p_sys, 0, sizeof( demux_sys_t ) );
+    p_demux->pf_read = NULL;
+    p_demux->pf_block = NULL;
+    p_demux->pf_seek = NULL;
+    p_demux->pf_control = Control;
+    p_demux->pf_demux = Demux;
+    p_demux->p_sys = calloc( 1, sizeof( demux_sys_t ) );
+    if( unlikely(!p_demux->p_sys) )
+        return VLC_ENOMEM;
+    p_sys = p_demux->p_sys;
     p_sys->codec = *p_codec;
     p_sys->p_es = NULL;
     p_sys->b_start = true;
