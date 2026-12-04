@@ -540,7 +540,7 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
 {
     struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
     /* Fill VLC physical_channels from output layout */
-    uint32_t i_original = fmt->i_physical_channels;
+    vlc_channel_mask i_original = fmt->i_physical_channels;
     fmt->i_physical_channels = 0;
     AudioChannelLayout *reslayout = NULL;
     assert(outlayout != NULL);
