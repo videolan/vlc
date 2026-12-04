@@ -424,11 +424,11 @@ void MainUI::registerQMLTypes()
         qmlRegisterTypesAndRevisions<FlickableScrollHandler>( uri, versionMajor );
 
         {
-            auto funcRegisterScrollHandler = qmlRegisterType<DummyFlickableScrollHandler>;
-            if (var_InheritBool(m_intf, "qt-use-scroll-handler"))
-                funcRegisterScrollHandler = qmlRegisterType<Kirigami::WheelHandler>;
-
-            funcRegisterScrollHandler( uri, versionMajor, versionMinor, "FlickableScrollHandler" );
+            if (var_InheritBool(m_intf, "qt-use-scroll-handler")) {
+                qmlRegisterTypesAndRevisions<Kirigami::WheelHandler>( uri, versionMajor );
+            } else {
+                qmlRegisterType<DummyFlickableScrollHandler>(uri, versionMajor, versionMinor, "FlickableScrollHandler");
+            }
         }
 
         qmlRegisterTypesAndRevisions<ListSelectionModel>( uri, versionMajor );

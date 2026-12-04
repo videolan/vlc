@@ -43,8 +43,7 @@ class WheelHandler;
 class KirigamiWheelEvent : public QObject
 {
     Q_OBJECT
-    QML_NAMED_ELEMENT(WheelEvent)
-    QML_UNCREATABLE("")
+    QML_ANONYMOUS
 
     /*!
      * \qmlproperty double WheelEvent::x
@@ -203,7 +202,7 @@ class WheelHandler : public DummyFlickableScrollHandler, public QQmlParserStatus
 {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
-    QML_ELEMENT
+    QML_NAMED_ELEMENT(FlickableScrollHandler)
 
     /*!
      * \qmlproperty Item WheelHandler::target
