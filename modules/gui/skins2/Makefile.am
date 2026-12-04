@@ -282,7 +282,7 @@ endif
 
 libskins2_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) $(CPPFLAGS_skins2)
 libskins2_plugin_la_CXXFLAGS = $(AM_CXXFLAGS) -O2 -fno-rtti
-libskins2_plugin_la_OBJCXXFLAGS = $(AM_OBJCXXFLAGS) $(CPPFLAGS_skins2) -O2 -fno-rtti
+libskins2_plugin_la_OBJCXXFLAGS = $(AM_OBJCXXFLAGS) $(CPPFLAGS_skins2) -O2 -fno-rtti -fobjc-arc
 libskins2_plugin_la_LIBTOOLFLAGS = --tag=CXX
 libskins2_plugin_la_LIBADD = $(LIBS_skins2) $(LIBM)
 
@@ -294,5 +294,5 @@ endif
 endif
 
 libmacosx_dialogs_plugin_la_SOURCES = gui/skins2/macosx/macosx_dialogs.m
-libmacosx_dialogs_plugin_la_OBJCFLAGS = $(AM_OBJCFLAGS)
+libmacosx_dialogs_plugin_la_OBJCFLAGS = $(AM_OBJCFLAGS) -fobjc-arc
 libmacosx_dialogs_plugin_la_LDFLAGS = $(AM_LDFLAGS) -Wl,-framework,Cocoa

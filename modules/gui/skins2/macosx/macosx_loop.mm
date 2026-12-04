@@ -182,7 +182,7 @@ void MacOSXLoop::run()
                                                     forKey:@"NSQuitAlwaysKeepsWindows"];
             [NSApp finishLaunching];
 
-            VLCSkinsMenuHandler *menuHandler =
+            m_pMenuHandler =
                 [[VLCSkinsMenuHandler alloc] initWithIntf:getIntf()];
 
             NSMenu *menuBar = [[NSMenu alloc] init];
@@ -217,11 +217,11 @@ void MacOSXLoop::run()
             NSMenuItem *openFile = [fileMenu addItemWithTitle:_NS("Open File...")
                                 action:@selector(openFile:)
                          keyEquivalent:@"o"];
-            [openFile setTarget:menuHandler];
+            [openFile setTarget:m_pMenuHandler];
             NSMenuItem *openDir = [fileMenu addItemWithTitle:_NS("Open Folder")
                                 action:@selector(openDirectory:)
                          keyEquivalent:@"d"];
-            [openDir setTarget:menuHandler];
+            [openDir setTarget:m_pMenuHandler];
             [fileMenuItem setSubmenu:fileMenu];
             [menuBar addItem:fileMenuItem];
 
@@ -238,7 +238,7 @@ void MacOSXLoop::run()
             NSMenuItem *fsItem = [windowMenu addItemWithTitle:_NS("Toggle Fullscreen mode")
                                   action:@selector(toggleFullscreen:)
                            keyEquivalent:@"f"];
-            [fsItem setTarget:menuHandler];
+            [fsItem setTarget:m_pMenuHandler];
             [windowMenuItem setSubmenu:windowMenu];
             [menuBar addItem:windowMenuItem];
             [NSApp setWindowsMenu:windowMenu];

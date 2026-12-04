@@ -162,6 +162,7 @@
         m_pOwner = owner;
         m_delegate = [[VLCSkinsWindowDelegate alloc] initWithOwner:owner];
         [self setDelegate:m_delegate];
+        [self setReleasedWhenClosed:NO];
 
         // Configure for skinned appearance
         [self setOpaque:NO];

@@ -180,7 +180,7 @@ vlc_modules += {
     'dependencies' : [ skins2_deps ],
     'c_args' : skins2_flags,
     'cpp_args' : [skins2_flags, '-O2', '-fno-rtti'],
-    'objcpp_args' : [skins2_flags, '-O2', '-fno-rtti'],
+    'objcpp_args' : [skins2_flags, '-O2', '-fno-rtti', '-fobjc-arc'],
     'plugin_dir' : 'gui',
     'enabled': skins2_feasible,
 }
@@ -189,6 +189,7 @@ if host_system == 'darwin' and skins2_feasible
     vlc_modules += {
         'name' : 'macosx_dialogs',
         'sources' : files('macosx/macosx_dialogs.m'),
+        'objc_args' : ['-fobjc-arc'],
         'dependencies' : [
             dependency('appleframeworks', modules: ['Cocoa']),
         ],
