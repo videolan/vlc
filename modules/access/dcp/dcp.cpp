@@ -129,9 +129,8 @@ struct audioReader_t
     The classes for handling these essence types are defined in AS_DCP.h and are different for each essence type, respectively. The demux_sys_t structure contains members for handling each of these essence types.
 */
 
-class demux_sys_t
+struct demux_sys_t
 {
- public:
     /* ASDCP Picture Essence Type */
     EssenceType_t PictureEssType;
 
