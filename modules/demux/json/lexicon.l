@@ -30,8 +30,14 @@
 
 %{
 
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
+
 #include <stdbool.h>
 #include <stdlib.h>
+#include <vlc_common.h>
+#include <vlc_charset.h>
 #include "json.h"
 #include "grammar.h"
 
@@ -63,7 +69,7 @@
 			return VALUE_BOOLEAN; }
 
 -?(0|([1-9][0-9]*))(\.[0-9]+)?(e[+-]?[0-9]+)? {
-			yylval->number = atof(yytext);
+			yylval->number = vlc_atof_c(yytext);
 			return NUMBER; }
 
 \"([^"\\]|\\[\"\\/bfnrt]|\\u[0-9A-Fa-f]{4})*\" {
