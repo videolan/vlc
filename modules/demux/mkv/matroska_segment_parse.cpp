@@ -2386,6 +2386,10 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
             vars.p_fmt->i_cat = AUDIO_ES;
             vars.p_fmt->i_codec = GetFOURCC(vars.p_tk->p_extra_data);
 
+            if ( vars.p_fmt->i_codec == VLC_CODEC_COOK ||
+                 vars.p_fmt->i_codec == VLC_CODEC_ATRAC3 )
+                throw std::runtime_error ("Unsupported Cook codec in A_QUICKTIME/*");
+
             fill_extra_data( vars.p_tk, 0 );
         }
         S_CASE("S_KATE") {
