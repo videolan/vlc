@@ -28,7 +28,6 @@
 #import <Cocoa/Cocoa.h>
 #include "macosx_loop.hpp"
 #include "macosx_factory.hpp"
-#include "macosx_timer.hpp"
 #include "macosx_window.hpp"
 #include "../src/os_factory.hpp"
 #include "../src/generic_window.hpp"
@@ -141,25 +140,6 @@ void MacOSXLoop::run()
             return event;
         }];
 
-        // Periodically check skins timers.
-        // Use NSRunLoopCommonModes so the timer also fires during
-        // mouse drags (NSEventTrackingRunLoopMode), which is needed
-        // for the AsyncQueue to flush resize commands while dragging.
-        m_pTimer = [NSTimer timerWithTimeInterval:0.01
-                                          repeats:YES
-                                            block:^(NSTimer *) {
-            @autoreleasepool {
-                MacOSXFactory *pFactory = static_cast<MacOSXFactory*>(
-                    OSFactory::instance( getIntf() ) );
-                if( pFactory && pFactory->getTimerLoop() )
-                {
-                    pFactory->getTimerLoop()->checkTimers();
-                }
-            }
-        }];
-        [[NSRunLoop currentRunLoop] addTimer:m_pTimer
-                                     forMode:NSRunLoopCommonModes];
-
         // Set up the menu bar after finishLaunching.
         // First, disable window restoration BEFORE finishLaunching
         // to prevent AppKit from restoring windows belonging to a
@@ -237,8 +217,6 @@ void MacOSXLoop::run()
 
     [NSApp run];
 
-    [m_pTimer invalidate];
-    m_pTimer = nil;
     [NSEvent removeMonitor:m_pMonitor];
     m_pMonitor = nil;
 }

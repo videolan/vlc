@@ -24,16 +24,15 @@
 # include "config.h"
 #endif
 
+#import <Foundation/Foundation.h>
+#include <algorithm>
+
 #include "macosx_timer.hpp"
 #include "../commands/cmd_generic.hpp"
 
-#include <algorithm>
 
-
-MacOSXTimer::MacOSXTimer( intf_thread_t *pIntf, CmdGeneric &rCmd,
-                          MacOSXTimerLoop *pTimerLoop ):
-    OSTimer( pIntf ), m_rCommand( rCmd ), m_pTimerLoop( pTimerLoop ),
-    m_interval( 0 ), m_nextDate( 0 ), m_oneShot( false )
+MacOSXTimer::MacOSXTimer( intf_thread_t *pIntf, CmdGeneric &rCmd ):
+    OSTimer( pIntf ), m_rCommand( rCmd ), m_pTimer( nil )
 {
 }
 
@@ -46,88 +45,19 @@ MacOSXTimer::~MacOSXTimer()
 
 void MacOSXTimer::start( int delay, bool oneShot )
 {
-    // Stop any existing timer
     stop();
 
-    m_interval = VLC_TICK_FROM_MS( delay );
-    m_oneShot = oneShot;
-    m_nextDate = vlc_tick_now() + m_interval;
-
-    // Register with the timer loop
-    if( m_pTimerLoop )
-    {
-        m_pTimerLoop->addTimer( *this );
-    }
+    m_pTimer = [NSTimer timerWithTimeInterval:std::max( delay, 1 ) / 1000.
+                                      repeats:!oneShot
+                                        block:^(NSTimer *) {
+        m_rCommand.execute();
+    }];
+    [[NSRunLoop mainRunLoop] addTimer:m_pTimer forMode:NSRunLoopCommonModes];
 }
 
 
 void MacOSXTimer::stop()
 {
-    if( m_pTimerLoop )
-    {
-        m_pTimerLoop->removeTimer( *this );
-    }
-    m_nextDate = 0;
-}
-
-
-bool MacOSXTimer::execute()
-{
-    // Execute the command
-    m_rCommand.execute();
-
-    // Update for next execution
-    if( m_oneShot )
-    {
-        return false;  // Remove the timer
-    }
-
-    m_nextDate = vlc_tick_now() + m_interval;
-    return true;  // Keep the timer
-}
-
-
-MacOSXTimerLoop::MacOSXTimerLoop( intf_thread_t *pIntf ):
-    SkinObject( pIntf )
-{
-}
-
-
-MacOSXTimerLoop::~MacOSXTimerLoop()
-{
-    m_timers.clear();
-}
-
-
-void MacOSXTimerLoop::addTimer( MacOSXTimer &rTimer )
-{
-    m_timers.push_back( &rTimer );
-}
-
-
-void MacOSXTimerLoop::removeTimer( MacOSXTimer &rTimer )
-{
-    m_timers.remove( &rTimer );
-}
-
-
-void MacOSXTimerLoop::checkTimers()
-{
-    vlc_tick_t now = vlc_tick_now();
-
-    // Create a copy of the list to iterate safely
-    std::list<MacOSXTimer*> timersCopy = m_timers;
-
-    for( auto it = timersCopy.begin(); it != timersCopy.end(); ++it )
-    {
-        MacOSXTimer *pTimer = *it;
-        if( pTimer->getNextDate() <= now )
-        {
-            if( !pTimer->execute() )
-            {
-                // Timer requested to be removed
-                m_timers.remove( pTimer );
-            }
-        }
-    }
+    [m_pTimer invalidate];
+    m_pTimer = nil;
 }

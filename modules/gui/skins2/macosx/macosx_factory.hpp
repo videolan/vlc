@@ -28,14 +28,11 @@
 #include "../src/generic_window.hpp"
 #include <map>
 
-class MacOSXTimerLoop;
-
 /// Class used to instantiate macOS specific objects
 class MacOSXFactory: public OSFactory
 {
 public:
     MacOSXFactory( intf_thread_t *pIntf );
-    virtual ~MacOSXFactory();
 
     /// Initialization method
     virtual bool init();
@@ -113,15 +110,10 @@ public:
     /// Delete a directory recursively
     virtual void rmDir( const std::string &rPath );
 
-    /// Get the timer loop
-    MacOSXTimerLoop *getTimerLoop() const { return m_pTimerLoop; }
-
     /// Map to find the GenericWindow* associated with an NSWindow
     std::map<void*, GenericWindow*> m_windowMap;
 
 private:
-    /// Timer loop
-    MacOSXTimerLoop *m_pTimerLoop;
     /// Directory separator
     const std::string m_dirSep;
     /// Resource path

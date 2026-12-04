@@ -25,16 +25,14 @@
 
 #include "../src/os_timer.hpp"
 
-#include <list>
-
 class CmdGeneric;
-class MacOSXTimerLoop;
+@class NSTimer;
 
 /// macOS specific timer implementation
 class MacOSXTimer: public OSTimer
 {
 public:
-    MacOSXTimer( intf_thread_t *pIntf, CmdGeneric &rCmd, MacOSXTimerLoop *pTimerLoop );
+    MacOSXTimer( intf_thread_t *pIntf, CmdGeneric &rCmd );
     virtual ~MacOSXTimer();
 
     /// (Re)start the timer with the given delay (in ms).
@@ -44,46 +42,10 @@ public:
     /// Stop the timer
     virtual void stop();
 
-    /// Get the next date at which the timer should fire
-    vlc_tick_t getNextDate() const { return m_nextDate; }
-
-    /// Execute the callback
-    /// Returns false if the timer must be removed after
-    bool execute();
-
 private:
     /// Command to execute
     CmdGeneric &m_rCommand;
-    /// Timer loop
-    MacOSXTimerLoop *m_pTimerLoop;
-    /// Interval between executions (in ticks)
-    vlc_tick_t m_interval;
-    /// Next date at which the timer must be executed
-    vlc_tick_t m_nextDate;
-    /// Flag to indicate one-shot timer
-    bool m_oneShot;
-};
-
-
-/// Class to manage a set of timers
-class MacOSXTimerLoop: public SkinObject
-{
-public:
-    MacOSXTimerLoop( intf_thread_t *pIntf );
-    virtual ~MacOSXTimerLoop();
-
-    /// Add a timer to the manager
-    void addTimer( MacOSXTimer &rTimer );
-
-    /// Remove a timer from the manager
-    void removeTimer( MacOSXTimer &rTimer );
-
-    /// Check and execute timers that have expired
-    void checkTimers();
-
-private:
-    /// List of active timers
-    std::list<MacOSXTimer*> m_timers;
+    NSTimer *m_pTimer;
 };
 
 #endif

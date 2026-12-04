@@ -44,7 +44,7 @@
 
 
 MacOSXFactory::MacOSXFactory( intf_thread_t *pIntf ):
-    OSFactory( pIntf ), m_pTimerLoop( NULL ), m_dirSep( "/" )
+    OSFactory( pIntf ), m_dirSep( "/" )
 {
     // Initialize the resource path
     // Relative path for development builds (CWD is the build directory)
@@ -82,16 +82,8 @@ MacOSXFactory::MacOSXFactory( intf_thread_t *pIntf ):
 }
 
 
-MacOSXFactory::~MacOSXFactory()
-{
-    delete m_pTimerLoop;
-}
-
-
 bool MacOSXFactory::init()
 {
-    m_pTimerLoop = new MacOSXTimerLoop( getIntf() );
-
     [NSApplication sharedApplication];
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 
@@ -173,7 +165,7 @@ void MacOSXFactory::removeFromTaskBar()
 
 OSTimer *MacOSXFactory::createOSTimer( CmdGeneric &rCmd )
 {
-    return new MacOSXTimer( getIntf(), rCmd, m_pTimerLoop );
+    return new MacOSXTimer( getIntf(), rCmd );
 }
 
 

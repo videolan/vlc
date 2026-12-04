@@ -52,7 +52,6 @@ private:
     MacOSXLoop( intf_thread_t *pIntf );
     virtual ~MacOSXLoop();
 
-    NSTimer *m_pTimer;
     id m_pMonitor;
     VLCSkinsMenuHandler *m_pMenuHandler;
 
