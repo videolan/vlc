@@ -231,7 +231,15 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
     }
 
     /* Fill p_demux field */
-    DEMUX_INIT_COMMON(); p_sys = p_demux->p_sys;
+    p_demux->pf_read = NULL;
+    p_demux->pf_block = NULL;
+    p_demux->pf_seek = NULL;
+    p_demux->pf_control = Control;
+    p_demux->pf_demux = Demux;
+    p_demux->p_sys = calloc( 1, sizeof( demux_sys_t ) );
+    if( unlikely(!p_demux->p_sys) )
+        return VLC_ENOMEM;
+    p_sys = p_demux->p_sys;
 
     ps_track_init( p_sys->tk );
     p_sys->i_sar_num = 0;
