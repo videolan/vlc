@@ -26,7 +26,6 @@
 #import "VLCLibrarySearchProvider.h"
 
 #import "extensions/NSFont+VLCAdditions.h"
-#import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSScrollView+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 #import "extensions/NSView+VLCAdditions.h"
@@ -38,8 +37,6 @@
 #import "library/VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.h"
 #import "library/VLCLibraryCollectionViewMediaItemSupplementaryDetailView.h"
 #import "library/VLCLibraryCollectionViewSupplementaryElementView.h"
-#import "library/VLCLibraryController.h"
-#import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryTableCellView.h"
 #import "library/VLCLibraryTableView.h"
@@ -48,8 +45,6 @@
 
 #import "library/audio-library/VLCLibraryCollectionViewAudioGroupSupplementaryDetailView.h"
 
-#import "main/VLCMain.h"
-
 #import "views/VLCUIUnits.h"
 
 @interface VLCLibrarySearchViewController ()
@@ -57,7 +52,9 @@
 @property (readwrite) VLCLibraryCollectionViewDelegate *collectionViewDelegate;
 @property (readwrite) VLCLibraryCollectionViewFlowLayout *collectionViewLayout;
 @property (readwrite) VLCLibrarySectionedTableViewDelegate *tableViewDelegate;
-@property (readwrite) NSArray<NSLayoutConstraint *> *internalPlaceholderImageViewSizeConstraints;
+@property (readwrite) NSView *searchPage;
+@property (readwrite) NSSearchField *searchField;
+@property (readwrite) NSView *searchResultsView;
 @property (readwrite, weak, nullable) NSView *presentationContainer;
 @property (readwrite, copy, nullable) NSString *currentQuery;
 @property (readwrite) NSView *backgroundView;
@@ -85,7 +82,6 @@
         [self setupStatusLabel];
         [self setupCollectionView];
         [self setupTableView];
-        [self setupPlaceholderView];
 
         [NSNotificationCenter.defaultCenter addObserver:self
                                                selector:@selector(dataSourceDidReload:)
@@ -211,39 +207,73 @@
     self.dataSource.tableView = self.tableView;
 }
 
-- (void)setupPlaceholderView
+- (void)setupSearchPage
 {
-    _internalPlaceholderImageViewSizeConstraints = @[
-        [NSLayoutConstraint constraintWithItem:self.placeholderImageView
-                                     attribute:NSLayoutAttributeWidth
-                                     relatedBy:NSLayoutRelationEqual
-                                        toItem:nil
-                                     attribute:NSLayoutAttributeNotAnAttribute
-                                    multiplier:0.f
-                                      constant:182.f],
-        [NSLayoutConstraint constraintWithItem:self.placeholderImageView
-                                     attribute:NSLayoutAttributeHeight
-                                     relatedBy:NSLayoutRelationEqual
-                                        toItem:nil
-                                     attribute:NSLayoutAttributeNotAnAttribute
-                                    multiplier:0.f
-                                      constant:182.f],
-    ];
-}
+    self.searchPage = [[NSView alloc] init];
+    self.searchResultsView = [[NSView alloc] init];
+    self.searchResultsView.translatesAutoresizingMaskIntoConstraints = NO;
 
-#pragma mark - Abstract overrides
+    self.searchField = [[NSSearchField alloc] init];
+    self.searchField.translatesAutoresizingMaskIntoConstraints = NO;
+    self.searchField.placeholderString = _NS("Search");
+    self.searchField.accessibilityLabel = _NS("Search the library");
+    self.searchField.sendsSearchStringImmediately = YES;
+    self.searchField.target = self;
+    self.searchField.action = @selector(searchFieldChanged:);
 
-- (NSArray<NSLayoutConstraint *> *)placeholderImageViewSizeConstraints
-{
-    return self.internalPlaceholderImageViewSizeConstraints;
-}
+    [self.searchPage addSubview:self.searchField];
+    [self.searchPage addSubview:self.searchResultsView];
 
-- (id<VLCLibraryDataSource>)currentDataSource
-{
-    return self.dataSource;
+    const CGFloat padding = VLCUIUnits.largeSpacing;
+    NSLayoutYAxisAnchor *topAnchor = self.searchPage.topAnchor;
+    CGFloat topInset = padding;
+    if (@available(macOS 11.0, *)) {
+        topAnchor = self.searchPage.safeAreaLayoutGuide.topAnchor;
+    } else {
+        topInset += VLCUIUnits.libraryWindowContentSafeTopInset;
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [self.searchField.topAnchor constraintEqualToAnchor:topAnchor
+                                                   constant:topInset],
+        [self.searchField.leadingAnchor constraintEqualToAnchor:self.searchPage.leadingAnchor
+                                                       constant:padding],
+        [self.searchField.trailingAnchor constraintEqualToAnchor:self.searchPage.trailingAnchor
+                                                        constant:-padding],
+        [self.searchResultsView.topAnchor constraintEqualToAnchor:self.searchField.bottomAnchor],
+        [self.searchResultsView.leadingAnchor constraintEqualToAnchor:self.searchPage.leadingAnchor],
+        [self.searchResultsView.trailingAnchor constraintEqualToAnchor:self.searchPage.trailingAnchor],
+        [self.searchResultsView.bottomAnchor constraintEqualToAnchor:self.searchPage.bottomAnchor],
+    ]];
+
+    NSEdgeInsets contentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
+    contentInsets.top = VLCUIUnits.mediumSpacing;
+    self.collectionViewScrollView.contentInsets = contentInsets;
+    self.tableViewScrollView.contentInsets = contentInsets;
 }
 
 #pragma mark - Presentation
+
+- (void)presentSearchView
+{
+    if (self.searchPage == nil) {
+        [self setupSearchPage];
+    }
+
+    const BOOL installPage = self.searchPage.superview != self.libraryTargetView;
+    if (installPage) {
+        [self.libraryWindow displayLibraryView:self.searchPage];
+    }
+    [self presentInContainer:self.searchResultsView];
+
+    if (installPage && !self.libraryWindow.embeddedVideoPlaybackActive) {
+        [self focusSearchField];
+    }
+}
+
+- (void)focusSearchField
+{
+    [self.searchField.window makeFirstResponder:self.searchField];
+}
 
 - (void)presentInContainer:(NSView *)container
 {
@@ -333,6 +363,11 @@
 }
 
 #pragma mark - Search driving
+
+- (void)searchFieldChanged:(NSSearchField *)sender
+{
+    [self searchForString:sender.stringValue];
+}
 
 - (void)searchForString:(NSString *)searchString
 {

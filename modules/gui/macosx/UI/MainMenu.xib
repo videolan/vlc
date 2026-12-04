@@ -390,7 +390,7 @@
                             <menuItem isSeparatorItem="YES" id="K9x-W6-ycv"/>
                             <menuItem title="Find" keyEquivalent="F" id="6J6-tz-ctn">
                                 <connections>
-                                    <action selector="highlightSearchField:" target="-1" id="GlP-7U-XF1"/>
+                                    <action selector="findInLibrary:" target="-1" id="GlP-7U-XF1"/>
                                 </connections>
                             </menuItem>
                         </items>

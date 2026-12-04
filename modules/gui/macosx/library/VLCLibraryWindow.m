@@ -69,6 +69,7 @@
 #import "library/playlist-library/VLCLibraryPlaylistViewController.h"
 
 #import "library/search-library/VLCLibrarySearchOverviewController.h"
+#import "library/search-library/VLCLibrarySearchViewController.h"
 
 #import "library/video-library/VLCLibraryVideoDataSource.h"
 #import "library/video-library/VLCLibraryVideoViewController.h"
@@ -302,6 +303,8 @@ static int ShowController(vlc_object_t * __unused p_this,
         [self stopSearchTimer];
         if (wasSearchOverview) {
             [(VLCLibrarySearchOverviewController *)self.librarySegmentViewController dismissSearch];
+        } else if ([self.librarySegmentViewController isKindOfClass:VLCLibrarySearchViewController.class]) {
+            [(VLCLibrarySearchViewController *)self.librarySegmentViewController dismissFromContainer];
         }
         _librarySegmentViewController = [segment newLibraryViewController];
     }
@@ -478,6 +481,37 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (IBAction)goToBrowseSection:(id)sender
 {
     [self.splitViewController.navSidebarViewController selectSegment:VLCLibraryBrowseSegmentType];
+}
+
+- (IBAction)findInLibrary:(id)sender
+{
+    NSToolbarItemIdentifier const searchIdentifier = self.toolbarDelegate.librarySearchToolbarItem.itemIdentifier;
+    for (NSToolbarItem * const searchItem in self.toolbar.items) {
+        if (![searchItem.itemIdentifier isEqualToString:searchIdentifier]) {
+            continue;
+        }
+        if (@available(macOS 11.0, *)) {
+            if ([searchItem isKindOfClass:NSSearchToolbarItem.class]) {
+                [(NSSearchToolbarItem *)searchItem beginSearchInteraction];
+                return;
+            }
+        }
+        [self.librarySearchField selectText:sender];
+        return;
+    }
+
+    [self.splitViewController.navSidebarViewController selectSegment:VLCLibrarySearchSegmentType];
+    if (self.librarySegmentType == VLCLibrarySearchSegmentType) {
+        [(VLCLibrarySearchViewController *)self.librarySegmentViewController focusSearchField];
+    }
+}
+
+- (BOOL)validateMenuItem:(NSMenuItem *)menuItem
+{
+    if (menuItem.action == @selector(findInLibrary:)) {
+        return !self.embeddedVideoPlaybackActive && VLCMain.sharedInstance.libraryController.libraryModel != nil;
+    }
+    return [super validateMenuItem:menuItem];
 }
 
 - (IBAction)backwardsNavigationAction:(id)sender

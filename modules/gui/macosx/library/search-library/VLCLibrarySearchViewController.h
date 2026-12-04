@@ -22,7 +22,7 @@
 
 #import <Cocoa/Cocoa.h>
 
-#import "library/VLCLibraryAbstractMediaLibrarySegmentViewController.h"
+#import "library/VLCLibraryAbstractSegmentViewController.h"
 
 @class VLCLibraryCollectionView;
 @class VLCLibrarySearchDataSource;
@@ -32,7 +32,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface VLCLibrarySearchViewController : VLCLibraryAbstractMediaLibrarySegmentViewController
+@interface VLCLibrarySearchViewController : VLCLibraryAbstractSegmentViewController
 
 @property (readonly) VLCLibrarySearchDataSource *dataSource;
 @property (readonly) NSTextField *statusLabel;
@@ -45,6 +45,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow
                             providers:(NSArray<VLCLibrarySearchProvider *> *)providers;
 
+- (void)presentSearchView;
+- (void)focusSearchField;
 - (void)presentInContainer:(NSView *)container;
 - (void)dismissFromContainer;
 - (void)searchForString:(NSString *)searchString;

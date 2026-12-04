@@ -150,7 +150,6 @@ NSArray<NSString *> *defaultBookmarkedLocations()
     self = [super initWithSegmentType:VLCLibraryHomeSegmentType];
     if (self) {
         self.internalDisplayString = _NS("Home");
-        self.internalSearchFieldPlaceholder = _NS("Search the library");
         if (@available(macOS 11.0, *)) {
             self.internalDisplayImage = [NSImage imageWithSystemSymbolName:@"house"
                                                   accessibilityDescription:@"Home icon"];
@@ -166,6 +165,51 @@ NSArray<NSString *> *defaultBookmarkedLocations()
         self.internalLibraryViewPresenter = ^(VLCLibraryAbstractSegmentViewController * const controller) {
             [(VLCLibraryHomeViewController *)controller presentHomeView];
         };
+        self.internalSaveViewModePreference = ^(const NSInteger viewMode) {
+            VLCLibraryWindowPersistentPreferences.sharedInstance.homeLibraryViewMode = viewMode;
+        };
+        self.internalGetViewModePreference = ^{
+            return VLCLibraryWindowPersistentPreferences.sharedInstance.homeLibraryViewMode;
+        };
+    }
+    return self;
+}
+
+@end
+
+// MARK: - VLCLibrarySearchSegment
+
+@interface VLCLibrarySearchSegment : VLCLibrarySegment
+@end
+
+@implementation VLCLibrarySearchSegment
+
+- (instancetype)init
+{
+    self = [super initWithSegmentType:VLCLibrarySearchSegmentType];
+    if (self) {
+        self.internalDisplayString = _NS("Search");
+        if (@available(macOS 11.0, *)) {
+            self.internalDisplayImage = [NSImage imageWithSystemSymbolName:@"magnifyingglass"
+                                                  accessibilityDescription:self.internalDisplayString];
+        } else {
+            self.internalDisplayImage = [NSImage imageNamed:NSImageNameTouchBarSearchTemplate];
+        }
+        self.internalMediaLibraryRequired = YES;
+        self.internalLibraryViewControllerClass = VLCLibrarySearchViewController.class;
+        self.internalLibraryViewControllerCreator = ^{
+            return [[VLCLibrarySearchViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
+        };
+        self.internalLibraryViewPresenter = ^(VLCLibraryAbstractSegmentViewController * const controller) {
+            [(VLCLibrarySearchViewController *)controller presentSearchView];
+        };
+        self.internalSaveViewModePreference = ^(const NSInteger viewMode) {
+            VLCLibraryWindowPersistentPreferences.sharedInstance.searchLibraryViewMode = viewMode;
+        };
+        self.internalGetViewModePreference = ^{
+            return VLCLibraryWindowPersistentPreferences.sharedInstance.searchLibraryViewMode;
+        };
+        self.internalToolbarDisplayFlags = VLCLibraryWindowToolbarDisplayFlagToggleViewModeSegmentButton;
     }
     return self;
 }
@@ -976,6 +1020,7 @@ NSArray<NSString *> *defaultBookmarkedLocations()
         [segments addObjectsFromArray:@[
             [[VLCLibraryHomeSegment alloc] init],
             [[VLCLibraryHeaderSegment alloc] initWithDisplayString:_NS("Library")],
+            [[VLCLibrarySearchSegment alloc] init],
             [[VLCLibraryVideoSegment alloc] init],
             [[VLCLibraryMusicSegment alloc] init],
             [[VLCLibraryPlaylistSegment alloc] init],
@@ -999,6 +1044,8 @@ NSArray<NSString *> *defaultBookmarkedLocations()
     switch (segmentType) {
         case VLCLibraryHomeSegmentType:
             return [[VLCLibraryHomeSegment alloc] init];
+        case VLCLibrarySearchSegmentType:
+            return [[VLCLibrarySearchSegment alloc] init];
         case VLCLibraryFavoritesSegmentType:
             return [[VLCLibraryFavoritesSegment alloc] init];
         case VLCLibraryHistorySegmentType:
