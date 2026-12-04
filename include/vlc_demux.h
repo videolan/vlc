@@ -523,11 +523,6 @@ static inline void demux_UpdateTitleFromStream( demux_t *demux,
         *updatep |= INPUT_UPDATE_SEEKPOINT;
     }
 }
-# define demux_UpdateTitleFromStream(demux) \
-     demux_UpdateTitleFromStream(demux, \
-         &((demux_sys_t *)((demux)->p_sys))->current_title, \
-         &((demux_sys_t *)((demux)->p_sys))->current_seekpoint, \
-         &((demux_sys_t *)((demux)->p_sys))->updates)
 #endif
 
 VLC_USED

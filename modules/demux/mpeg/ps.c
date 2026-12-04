@@ -661,7 +661,10 @@ static int Demux( demux_t *p_demux )
         break;
     }
 
-    demux_UpdateTitleFromStream( p_demux );
+    demux_UpdateTitleFromStream( p_demux,
+                                 &p_sys->current_title,
+                                 &p_sys->current_seekpoint,
+                                 &p_sys->updates );
     return VLC_DEMUXER_SUCCESS;
 }
 
