@@ -253,7 +253,7 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
 - (void)updateLyricsInsets
 {
-    const CGFloat topInset = self.fakeTitleBar.frame.size.height + VLCUIUnits.largeSpacing;
+    const CGFloat topInset = self.fakeTitleBar.frame.size.height + VLCUIUnits.largeSpacing * 3.0;
     const CGFloat bottomInset = self.bottomBarView.frame.size.height + VLCUIUnits.largeSpacing;
 
     NSScrollView * const scrollView = self.audioDecorativeView.lyricsScrollView;
