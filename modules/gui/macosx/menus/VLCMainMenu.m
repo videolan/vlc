@@ -1057,11 +1057,15 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
     [_timeSelectionPanel setMaxTime:(int)SEC_FROM_VLC_TICK(length)];
     vlc_tick_t time = _playerController.time;
     [_timeSelectionPanel setJumpTotalSecs:(int)SEC_FROM_VLC_TICK(time)];
+    __weak typeof(self) weakSelf = self;
     [_timeSelectionPanel runModalForWindow:[NSApp mainWindow]
                          completionHandler:^(NSInteger returnCode, int64_t returnTime) {
                              if (returnCode != NSModalResponseOK)
                                  return;
-                             [self->_playerController setTimePrecise:vlc_tick_from_sec(returnTime)];
+
+                             __strong typeof(self) strongSelf = weakSelf;
+                             if (strongSelf)
+                                 [strongSelf->_playerController setTimePrecise:vlc_tick_from_sec(returnTime)];
                          }];
 }
 

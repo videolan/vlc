@@ -117,6 +117,7 @@
         completionHandler:^(NSModalResponse __unused returnCode) {
             if (self->_keyMonitor) {
                 [NSEvent removeMonitor:self->_keyMonitor];
+                self->_keyMonitor = nil;
             }
         }];
 }
