@@ -56,8 +56,8 @@ NSString * const VLCLibraryPlayQueueModeDefaultsKey = @"VLCLibraryPlayQueueMode"
     vlc_playlist_listener_id *_playlistListenerID;
 }
 
-- (void)playQueueResetWithItems:(NSArray *)items;
-- (void)playQueueAdded:(NSArray *)items atIndex:(size_t)insertionIndex count:(size_t)numberOfItems;
+- (void)playQueueResetWithItems:(NSArray<VLCPlayQueueItem *> *)items;
+- (void)playQueueAdded:(NSArray<VLCPlayQueueItem *> *)items atIndex:(size_t)insertionIndex count:(size_t)numberOfItems;
 - (void)playQueueMovedIndex:(size_t)index toTarget:(size_t)target numberOfItems:(size_t)count;
 - (void)playQueueRemovedItemsAtIndex:(size_t)index count:(size_t)numberOfItems;
 - (void)playQueueUpdatedForIndex:(size_t)firstUpdatedIndex items:(vlc_playlist_item_t *const *)items count:(size_t)numberOfItems;
@@ -80,7 +80,7 @@ cb_playlist_items_reset(vlc_playlist_t *const __unused playlist,
                         void *p_data)
 {
     @autoreleasepool {
-        NSMutableArray * const array = [NSMutableArray arrayWithCapacity:numberOfItems];
+        NSMutableArray<VLCPlayQueueItem *> * const array = [NSMutableArray arrayWithCapacity:numberOfItems];
         for (size_t i = 0; i < numberOfItems; i++) {
             VLCPlayQueueItem * const item = [[VLCPlayQueueItem alloc] initWithPlaylistItem:items[i]];
             [array addObject:item];
@@ -100,7 +100,7 @@ cb_playlist_items_added(vlc_playlist_t *const __unused playlist,
                         void *p_data)
 {
     @autoreleasepool {
-        NSMutableArray * const array = [NSMutableArray arrayWithCapacity:numberOfAddedItems];
+        NSMutableArray<VLCPlayQueueItem *> * const array = [NSMutableArray arrayWithCapacity:numberOfAddedItems];
         for (size_t i = 0; i < numberOfAddedItems; i++) {
             VLCPlayQueueItem * const item = [[VLCPlayQueueItem alloc] initWithPlaylistItem:items[i]];
             [array addObject:item];
@@ -310,7 +310,7 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
 
 #pragma mark - callback forwarders
 
-- (void)playQueueResetWithItems:(NSArray *)items
+- (void)playQueueResetWithItems:(NSArray<VLCPlayQueueItem *> *)items
 {
     // Clear all items (reset)
     [_playQueueModel dropExistingData];
@@ -320,7 +320,7 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
     [_playQueueDataSource playQueueUpdated];
 }
 
-- (void)playQueueAdded:(NSArray *)items atIndex:(size_t)insertionIndex count:(size_t)numberOfItems
+- (void)playQueueAdded:(NSArray<VLCPlayQueueItem *> *)items atIndex:(size_t)insertionIndex count:(size_t)numberOfItems
 {
     [_playQueueModel addItems:items atIndex:insertionIndex count:numberOfItems];
 
@@ -657,7 +657,7 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
     BOOL b_rem = FALSE, b_dir = FALSE, b_writable = FALSE;
     NSString *uri, *name, *path;
     NSURL * url;
-    NSArray *optionsArray;
+    NSArray<NSString *> *optionsArray;
 
     /* Get the item */
     uri = itemMetadata.MRLString;

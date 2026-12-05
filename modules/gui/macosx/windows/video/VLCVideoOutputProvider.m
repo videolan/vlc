@@ -198,7 +198,7 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
 @interface VLCVideoOutputProvider ()
 {
-    NSMutableDictionary *_voutWindows;
+    NSMutableDictionary<NSValue *, VLCVideoWindowCommon *> *_voutWindows;
     VLCKeyboardBacklightControl *_keyboardBacklight;
 
     NSPoint _topLeftPoint;
@@ -230,7 +230,7 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
 - (void)dealloc
 {
-    NSArray *keys = [_voutWindows allKeys];
+    NSArray<NSValue *> *keys = [_voutWindows allKeys];
     for (NSValue *key in keys)
         [self removeVoutForDisplay:key];
 
@@ -725,7 +725,7 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 #pragma mark -
 #pragma mark Property methods
 
-- (NSDictionary *)voutWindows
+- (NSDictionary<NSValue *, VLCVideoWindowCommon *> *)voutWindows
 {
     return _voutWindows.copy;
 }

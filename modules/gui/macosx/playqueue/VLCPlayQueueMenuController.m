@@ -278,7 +278,7 @@
 {
     NSInteger selectedRow = self.playQueueTableView.selectedRow;
 
-    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray *files) {
+    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray<VLCOpenInputMetadata *> *files) {
         [self->_playQueueController addPlayQueueItems:files
                                            atPosition:selectedRow
                                         startPlayback:NO];

@@ -204,17 +204,17 @@ create_toolbar_item(
     return toolbarIdentifiers;
 }
 
-- (NSArray *)toolbarDefaultItemIdentifiers: (NSToolbar *)toolbar
+- (NSArray<NSString *> *)toolbarDefaultItemIdentifiers: (NSToolbar *)toolbar
 {
     return [self toolbarIdentifiers];
 }
 
-- (NSArray *)toolbarAllowedItemIdentifiers: (NSToolbar *)toolbar
+- (NSArray<NSString *> *)toolbarAllowedItemIdentifiers: (NSToolbar *)toolbar
 {
     return [self toolbarIdentifiers];
 }
 
-- (NSArray *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar
+- (NSArray<NSString *> *)toolbarSelectableItemIdentifiers:(NSToolbar *)toolbar
 {
     return [self toolbarIdentifiers];
 }

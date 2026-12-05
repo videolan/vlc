@@ -37,10 +37,10 @@
 @implementation VLCHotkeyPreferencesController
 {
     BOOL _hotkeyChanged;
-    NSArray *_hotkeyDescriptions;
-    NSArray *_hotkeyNames;
-    NSArray *_hotkeysNonUseableKeys;
-    NSMutableArray *_hotkeySettings;
+    NSArray<NSString *> *_hotkeyDescriptions;
+    NSArray<NSString *> *_hotkeyNames;
+    NSArray<NSString *> *_hotkeysNonUseableKeys;
+    NSMutableArray<NSString *> *_hotkeySettings;
     NSString *_keyInTransition;
 }
 
@@ -70,8 +70,8 @@
 - (void)resetControls
 {
     _hotkeySettings = [[NSMutableArray alloc] init];
-    NSMutableArray *tempArray_desc = [[NSMutableArray alloc] init];
-    NSMutableArray *tempArray_names = [[NSMutableArray alloc] init];
+    NSMutableArray<NSString *> *tempArray_desc = [[NSMutableArray alloc] init];
+    NSMutableArray<NSString *> *tempArray_names = [[NSMutableArray alloc] init];
 
     /* Get the main Module */
     module_t *p_main = module_get_main();

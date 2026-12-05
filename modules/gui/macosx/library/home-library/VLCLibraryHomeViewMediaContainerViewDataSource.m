@@ -238,7 +238,7 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
     const VLCMediaLibraryParentGroupType group = self.groupDescriptor.group;
     _pendingMediaChanges = NSMutableDictionary.dictionary;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSArray *newCollectionArray = nil;
+        NSArray<VLCMediaLibraryMediaItem *> *newCollectionArray = nil;
         switch(group) {
             case VLCMediaLibraryParentGroupTypeRecentlyAddedVideos:
                 newCollectionArray = self->_libraryModel.listOfRecentlyAddedVideoMedia;
@@ -299,7 +299,7 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
         return;
     }
 
-    NSMutableArray * const displayedItems = self.collectionArray.mutableCopy;
+    NSMutableArray<VLCMediaLibraryMediaItem *> * const displayedItems = self.collectionArray.mutableCopy;
     displayedItems[mediaItemIndex] = mediaItem;
     self.collectionArray = displayedItems;
 
@@ -316,7 +316,7 @@ NSString * const VLCLibraryMediaCollectionViewDataSourceDisplayedCollectionChang
         return;
     }
 
-    NSMutableArray * const displayedItems = self.collectionArray.mutableCopy;
+    NSMutableArray<VLCMediaLibraryMediaItem *> * const displayedItems = self.collectionArray.mutableCopy;
     [displayedItems removeObjectAtIndex:mediaItemIndex];
     self.collectionArray = displayedItems;
 

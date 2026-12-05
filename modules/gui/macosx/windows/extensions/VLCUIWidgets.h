@@ -53,7 +53,7 @@
 
 @interface VLCDialogList : NSTableView <NSTableViewDataSource>
 @property (readwrite) extension_widget_t *widget;
-@property (readwrite, retain) NSMutableArray *contentArray;
+@property (readwrite, retain) NSMutableArray<NSDictionary<NSString *, id> *> *contentArray;
 @end
 
 @interface VLCDialogGridView : NSView

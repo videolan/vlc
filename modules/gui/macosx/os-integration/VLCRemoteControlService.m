@@ -48,10 +48,10 @@
 
 @implementation VLCRemoteControlService
 
-static inline NSArray * RemoteCommandCenterCommandsToHandle()
+static inline NSArray<MPRemoteCommand *> *RemoteCommandCenterCommandsToHandle()
 {
     MPRemoteCommandCenter *cc = [MPRemoteCommandCenter sharedCommandCenter];
-    NSMutableArray *commands = [NSMutableArray arrayWithObjects:
+    NSMutableArray<MPRemoteCommand *> *commands = [NSMutableArray arrayWithObjects:
                                 cc.playCommand,
                                 cc.pauseCommand,
                                 cc.stopCommand,
@@ -131,7 +131,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
 {
     MPNowPlayingInfoCenter *nowPlayingInfoCenter = [MPNowPlayingInfoCenter defaultCenter];
 
-    NSMutableDictionary *currentlyPlayingTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
+    NSMutableDictionary<NSString *, id> *currentlyPlayingTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
     [self setTimeInformationForDictionary:currentlyPlayingTrackInfo];
 
     nowPlayingInfoCenter.nowPlayingInfo = currentlyPlayingTrackInfo;
@@ -141,7 +141,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
 {
     MPNowPlayingInfoCenter *nowPlayingInfoCenter = [MPNowPlayingInfoCenter defaultCenter];
 
-    NSMutableDictionary *currentlyPlayingTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
+    NSMutableDictionary<NSString *, id> *currentlyPlayingTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
     [self setRateInformationForDictionary:currentlyPlayingTrackInfo];
 
     nowPlayingInfoCenter.nowPlayingInfo = currentlyPlayingTrackInfo;
@@ -151,7 +151,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
 {
     VLCInputItem * const inputItem = _playerController.currentMedia;
 
-    NSMutableDictionary * const currentlyPlayingTrackInfo = [NSMutableDictionary dictionary];
+    NSMutableDictionary<NSString *, id> * const currentlyPlayingTrackInfo = [NSMutableDictionary dictionary];
     [self setTimeInformationForDictionary:currentlyPlayingTrackInfo];
     [self setRateInformationForDictionary:currentlyPlayingTrackInfo];
 
@@ -191,14 +191,14 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
                 return coverArtImage;
             }];
             MPNowPlayingInfoCenter * const nowPlayingInfoCenter = MPNowPlayingInfoCenter.defaultCenter;
-            NSMutableDictionary * const updatedTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
+            NSMutableDictionary<NSString *, id> * const updatedTrackInfo = [nowPlayingInfoCenter.nowPlayingInfo mutableCopy];
             updatedTrackInfo[MPMediaItemPropertyArtwork] = mpartwork;
             nowPlayingInfoCenter.nowPlayingInfo = updatedTrackInfo;
         }];
     }
 }
 
-- (void)setTimeInformationForDictionary:(NSMutableDictionary *)dictionary
+- (void)setTimeInformationForDictionary:(NSMutableDictionary<NSString *, id> *)dictionary
 {
     /* we don't set the duration here because this would add a dependency on the input item
      * additionally, when duration changes, the metadata callback is triggered anyway */
@@ -206,7 +206,7 @@ static inline NSArray * RemoteCommandCenterCommandsToHandle()
     dictionary[MPNowPlayingInfoPropertyPlaybackProgress] = @([_playerController position]);
 }
 
-- (void)setRateInformationForDictionary:(NSMutableDictionary *)dictionary
+- (void)setRateInformationForDictionary:(NSMutableDictionary<NSString *, id> *)dictionary
 {
     dictionary[MPNowPlayingInfoPropertyPlaybackRate] = @([_playerController playbackRate]);
 }

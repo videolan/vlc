@@ -65,7 +65,7 @@ static inline void getMediaSourcesForCategory(NSMutableArray <VLCMediaSource *> 
         return @[];
     }
 
-    NSMutableArray *mutableArray = [[NSMutableArray alloc] initWithCapacity:32]; // A sane default
+    NSMutableArray<VLCMediaSource *> * const mutableArray = [[NSMutableArray alloc] initWithCapacity:32]; // A sane default
 
     getMediaSourcesForCategory(mutableArray, p_preparser, p_sourceProvider, category);
 

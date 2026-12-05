@@ -219,11 +219,11 @@ static void updateControlFromWidget(NSView *control, extension_widget_t *widget,
                 assert([[scrollView documentView] isKindOfClass:[VLCDialogList class]]);
                 VLCDialogList *list = (VLCDialogList *)[scrollView documentView];
 
-                NSMutableArray *contentArray = [NSMutableArray array];
+                NSMutableArray<NSDictionary<NSString *, id> *> *contentArray = [NSMutableArray array];
                 struct extension_widget_value_t *value;
                 for (value = widget->p_values; value != NULL; value = value->p_next)
                 {
-                    NSDictionary *entry = [NSDictionary dictionaryWithObjectsAndKeys:
+                    NSDictionary<NSString *, id> *entry = [NSDictionary dictionaryWithObjectsAndKeys:
                                            [NSNumber numberWithInt:value->i_id], @"id",
                                            toNSStr(value->psz_text), @"text",
                                            nil];

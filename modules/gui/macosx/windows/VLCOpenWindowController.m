@@ -396,7 +396,7 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
 
 - (void)fetchMRLcreateOptionsAndStartPlayback
 {
-    NSMutableArray *options = [NSMutableArray array];
+    NSMutableArray<NSString *> *options = [NSMutableArray array];
     VLCOpenInputMetadata *inputMetadata = [[VLCOpenInputMetadata alloc] init];
     inputMetadata.MRLString = [self MRL];
 
@@ -426,7 +426,7 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
     [VLCMain.sharedInstance.playQueueController addPlayQueueItems:@[inputMetadata]];
 }
 
-- (void)addSubtitleOptionsToArray:(NSMutableArray *)options
+- (void)addSubtitleOptionsToArray:(NSMutableArray<NSString *> *)options
 {
     [options addObject: [NSString stringWithFormat: @"sub-file=%@", _subPath]];
     if ([_fileSubOverrideCheckbox state] == NSControlStateValueOn) {
@@ -439,7 +439,7 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
                          @"subsdec-align=%li", [_fileSubAlignPopup indexOfSelectedItem]]];
 }
 
-- (void)addTimingOptionsToArray:(NSMutableArray *)options
+- (void)addTimingOptionsToArray:(NSMutableArray<NSString *> *)options
 {
     NSInteger startTime = [NSString timeInSecondsFromStringWithColons:[_fileStartTimeTextField stringValue]];
     if (startTime > 0) {
@@ -452,13 +452,13 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
     }
 }
 
-- (void)addStreamOutputOptionsToArray:(NSMutableArray *)options
+- (void)addStreamOutputOptionsToArray:(NSMutableArray<NSString *> *)options
 {
     for (NSString *item in [_output soutMRL])
         [options addObject: [NSString stringWithString: item]];
 }
 
-- (void)addScreenRecordingOptionsToArray:(NSMutableArray *)options
+- (void)addScreenRecordingOptionsToArray:(NSMutableArray<NSString *> *)options
 {
     NSInteger selected_index = [_screenPopup indexOfSelectedItem];
     VLCOpenDisplayInformation *displayInformation = [_displayInfos objectAtIndex:selected_index];
@@ -477,7 +477,7 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
         [options addObject: [NSString stringWithFormat: @"input-slave=avaudiocapture://%@", _avCurrentAudioDeviceUID]];
 }
 
-- (void)avDeviceOptionsToArray:(NSMutableArray *)options
+- (void)avDeviceOptionsToArray:(NSMutableArray<NSString *> *)options
 {
     if ([_qtkVideoCheckbox state]) {
         if ([_qtkAudioCheckbox state] && _avCurrentAudioDeviceUID)
@@ -544,7 +544,7 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
     [self openTarget: VLCOpenCaptureTabViewId];
 }
 
-- (void)openFileWithAction:(void (^)(NSArray *files))action
+- (void)openFileWithAction:(void (^)(NSArray<VLCOpenInputMetadata *> *files))action
 {
     NSOpenPanel *openPanel = [NSOpenPanel openPanel];
     [openPanel setAllowsMultipleSelection: YES];
@@ -554,10 +554,10 @@ NSString *const VLCOpenTextFieldWasClicked = @"VLCOpenTextFieldWasClicked";
     [openPanel setPrompt: _NS("Open")];
 
     if ([openPanel runModal] == NSModalResponseOK) {
-        NSArray *URLs = [openPanel URLs];
+        NSArray<NSURL *> *URLs = [openPanel URLs];
         NSUInteger count = [URLs count];
-        NSMutableArray *values = [NSMutableArray arrayWithCapacity:count];
-        NSMutableArray *array = [NSMutableArray arrayWithCapacity:count];
+        NSMutableArray<NSString *> *values = [NSMutableArray arrayWithCapacity:count];
+        NSMutableArray<VLCOpenInputMetadata *> *array = [NSMutableArray arrayWithCapacity:count];
         for (NSURL *url in URLs)
             [values addObject: [url path]];
         [values sortUsingSelector:@selector(caseInsensitiveCompare:)];

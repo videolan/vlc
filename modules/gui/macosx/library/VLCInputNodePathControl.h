@@ -28,7 +28,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface VLCInputNodePathControl : NSPathControl
 
-@property (readonly) NSMutableDictionary *inputNodePathControlItems;
+@property (readonly) NSMutableDictionary<NSString *, VLCInputNodePathControlItem *> *inputNodePathControlItems;
 // The path items in display order, resolved back to their
 // VLCInputNodePathControlItem instances. Used to snapshot the full breadcrumb
 // for a navigation state so it can be restored later.

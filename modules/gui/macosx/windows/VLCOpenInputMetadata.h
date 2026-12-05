@@ -57,6 +57,6 @@
  * this is an optional property to define custom playback options
  * this typically relies on VLC's private API and shall be considered potentially unstable
  */
-@property (readwrite, copy) NSArray *playbackOptions;
+@property (readwrite, copy) NSArray<NSString *> *playbackOptions;
 
 @end

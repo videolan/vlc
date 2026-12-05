@@ -1469,7 +1469,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 
 - (IBAction)intfOpenFile:(id)sender
 {
-    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray *files) {
+    [[VLCMain.sharedInstance open] openFileWithAction:^(NSArray<VLCOpenInputMetadata *> *files) {
         [self->_playQueueController addPlayQueueItems:files];
     }];
 }

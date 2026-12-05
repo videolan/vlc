@@ -58,10 +58,10 @@ typedef NS_ENUM(NSUInteger, VLCExpandAnimationType) {
 {
     CVDisplayLinkRef _displayLinkRef;
 
-    NSArray *_mediumHeightAnimationSteps;
-    NSArray *_largeHeightAnimationSteps;
-    NSArray *_mediumWidthAnimationSteps;
-    NSArray *_largeWidthAnimationSteps;
+    NSArray<NSNumber *> *_mediumHeightAnimationSteps;
+    NSArray<NSNumber *> *_largeHeightAnimationSteps;
+    NSArray<NSNumber *> *_mediumWidthAnimationSteps;
+    NSArray<NSNumber *> *_largeWidthAnimationSteps;
     
     VLCExpandAnimationType _animationType;
     CGFloat _prevProvidedAnimationStep;
@@ -118,9 +118,9 @@ typedef NS_ENUM(NSUInteger, VLCExpandAnimationType) {
     return self;
 }
 
-- (NSArray *)generateAnimationStepsForExpandedViewDimension:(NSInteger)dimension
+- (NSArray<NSNumber *> *)generateAnimationStepsForExpandedViewDimension:(NSInteger)dimension
 {
-    NSMutableArray *generatedAnimationSteps = [NSMutableArray arrayWithCapacity:kAnimationSteps];
+    NSMutableArray<NSNumber *> *generatedAnimationSteps = [NSMutableArray arrayWithCapacity:kAnimationSteps];
 
     // Easing out cubic
     for(NSUInteger i = 0; i < kAnimationSteps; ++i) {

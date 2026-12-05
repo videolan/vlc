@@ -42,8 +42,8 @@
 - (NSToolbarItem *)toolbar:(NSToolbar *)o_toolbar
      itemForItemIdentifier:(NSString *)o_itemIdent
  willBeInsertedIntoToolbar:(BOOL)b_willBeInserted;
-- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar;
-- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar;
+- (NSArray<NSString *> *)toolbarDefaultItemIdentifiers:(NSToolbar *)toolbar;
+- (NSArray<NSString *> *)toolbarAllowedItemIdentifiers:(NSToolbar *)toolbar;
 
 - (void)showSimplePrefs;
 - (void)showSimplePrefsWithLevel:(NSInteger)i_window_level;

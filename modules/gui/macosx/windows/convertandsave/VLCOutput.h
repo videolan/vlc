@@ -75,7 +75,7 @@
 @property (readwrite, weak) IBOutlet NSButton *httpCheckbox;
 @property (readwrite, weak) IBOutlet NSButton *fileCheckbox;
 
-@property (readonly) NSArray *soutMRL;
+@property (readonly) NSArray<NSString *> *soutMRL;
 
 - (IBAction)outputCloseSheet:(id)sender;
 - (IBAction)outputMethodChanged:(id)sender;

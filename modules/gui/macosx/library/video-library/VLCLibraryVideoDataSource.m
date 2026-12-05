@@ -78,8 +78,8 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
 
 @interface VLCLibraryVideoDataSource ()
 {
-    NSMutableArray *_recentsArray;
-    NSMutableArray *_libraryArray;
+    NSMutableArray<VLCMediaLibraryMediaItem *> *_recentsArray;
+    NSMutableArray<VLCMediaLibraryMediaItem *> *_libraryArray;
     VLCLibraryCollectionViewFlowLayout *_collectionViewFlowLayout;
     NSUInteger _priorNumVideoSections;
     NSArray<VLCLibraryVideoFlattenedRow *> *_flattenedRows;
@@ -99,7 +99,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
     return self;
 }
 
-- (NSUInteger)indexOfMediaItem:(int64_t)libraryId inArray:(NSArray const *)array
+- (NSUInteger)indexOfMediaItem:(int64_t)libraryId inArray:(NSArray<VLCMediaLibraryMediaItem *> const *)array
 {
     return [array indexOfObjectPassingTest:^BOOL(VLCMediaLibraryMediaItem * const findMediaItem, const NSUInteger __unused idx, BOOL * const __unused stop) {
         NSAssert(findMediaItem != nil, @"Collection should not contain nil media items");
@@ -201,7 +201,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
 
 #pragma mark - Flattened row model
 
-- (NSArray *)arrayForGroup:(VLCMediaLibraryParentGroupType)group
+- (NSArray<VLCMediaLibraryMediaItem *> *)arrayForGroup:(VLCMediaLibraryParentGroupType)group
 {
     switch (group) {
         case VLCMediaLibraryParentGroupTypeRecentVideos:
@@ -279,10 +279,11 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
 
 - (void)changeDataForSpecificMediaItem:(VLCMediaLibraryMediaItem * const)mediaItem
                           inVideoGroup:(const VLCMediaLibraryParentGroupType)group
-                        arrayOperation:(void(^)(const NSMutableArray*, const NSUInteger))arrayOperation
+                        arrayOperation:(void (^)(NSMutableArray<VLCMediaLibraryMediaItem *> *, const NSUInteger))arrayOperation
                      completionHandler:(void(^)(const NSIndexSet*))completionHandler
 {
-    NSMutableArray *groupArray = (NSMutableArray *)[self arrayForGroup:group];
+    NSMutableArray<VLCMediaLibraryMediaItem *> *groupArray =
+        (NSMutableArray<VLCMediaLibraryMediaItem *> *)[self arrayForGroup:group];
     if (groupArray == nil) {
         return;
     }
@@ -319,7 +320,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
 {
     [self changeDataForSpecificMediaItem:mediaItem
                             inVideoGroup:group
-                          arrayOperation:^(NSMutableArray * const mediaArray, const NSUInteger mediaItemIndex) {
+                          arrayOperation:^(NSMutableArray<VLCMediaLibraryMediaItem *> * const mediaArray, const NSUInteger mediaItemIndex) {
 
         [mediaArray replaceObjectAtIndex:mediaItemIndex withObject:mediaItem];
 
@@ -338,7 +339,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
 {
     [self changeDataForSpecificMediaItem:mediaItem
                             inVideoGroup:group
-                          arrayOperation:^(NSMutableArray * const mediaArray, const NSUInteger mediaItemIndex) {
+                          arrayOperation:^(NSMutableArray<VLCMediaLibraryMediaItem *> * const mediaArray, const NSUInteger mediaItemIndex) {
 
         [mediaArray removeObjectAtIndex:mediaItemIndex];
 
@@ -382,7 +383,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
     }
 
     const VLCMediaLibraryParentGroupType parentType = [self parentTypeForRow:row];
-    NSArray * const groupArray = [self arrayForGroup:parentType];
+    NSArray<VLCMediaLibraryMediaItem *> * const groupArray = [self arrayForGroup:parentType];
     if (groupArray.count == 0) {
         return nil;
     }
@@ -445,7 +446,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
         return nil;
     }
 
-    NSArray * const groupArray = [self arrayForGroup:flatRow.parentType];
+    NSArray<VLCMediaLibraryMediaItem *> * const groupArray = [self arrayForGroup:flatRow.parentType];
     if (flatRow.itemIndex >= 0 && (NSUInteger)flatRow.itemIndex < groupArray.count) {
         return groupArray[flatRow.itemIndex];
     }
@@ -466,7 +467,7 @@ NSString * const VLCLibraryVideoDataSourceDisplayedCollectionChangedNotification
             continue;
         }
 
-        NSArray * const groupArray = [self arrayForGroup:flatRow.parentType];
+        NSArray<VLCMediaLibraryMediaItem *> * const groupArray = [self arrayForGroup:flatRow.parentType];
         if (flatRow.itemIndex >= 0 && (NSUInteger)flatRow.itemIndex < groupArray.count) {
             id<VLCMediaLibraryItemProtocol> const item = groupArray[flatRow.itemIndex];
             if (item.libraryID == libraryItem.libraryID) {

@@ -208,12 +208,12 @@ NSString * const VLCLibraryFavoritesDataSourceDisplayedCollectionChangedNotifica
                                                     withMediaItems:[mediaItems copy]];
 }
 
-- (NSArray *)buildFlattenedArrayForAudioGroupSection:(VLCLibraryFavoritesSection)section
+- (NSArray<id<VLCMediaLibraryItemProtocol>> *)buildFlattenedArrayForAudioGroupSection:(VLCLibraryFavoritesSection)section
 {
     NSParameterAssert([self isAudioGroupSection:section]);
     NSArray<id<VLCMediaLibraryAudioGroupProtocol>> * const sectionArray = 
         (NSArray<id<VLCMediaLibraryAudioGroupProtocol>> *)[self arrayForSection:section];
-    NSMutableArray * const flattenedArray = [NSMutableArray array];
+    NSMutableArray<id<VLCMediaLibraryItemProtocol>> * const flattenedArray = [NSMutableArray array];
     
     for (id<VLCMediaLibraryAudioGroupProtocol> audioGroup in sectionArray) {
         [flattenedArray addObject:audioGroup];
@@ -342,11 +342,11 @@ NSString * const VLCLibraryFavoritesDataSourceDisplayedCollectionChangedNotifica
         
         // For artist and genre sections, return the flattened count
         if ([self isAudioGroupSection:section]) {
-            NSArray * const flattenedArray = _flattenedRowMappings[@(section)];
+            NSArray<id<VLCMediaLibraryItemProtocol>> * const flattenedArray = _flattenedRowMappings[@(section)];
             if (flattenedArray) {
                 return flattenedArray.count;
             }
-            NSArray * const newFlattenedArray = [self buildFlattenedArrayForAudioGroupSection:section];
+            NSArray<id<VLCMediaLibraryItemProtocol>> * const newFlattenedArray = [self buildFlattenedArrayForAudioGroupSection:section];
             _flattenedRowMappings[@(section)] = newFlattenedArray;
             return newFlattenedArray.count;
         }

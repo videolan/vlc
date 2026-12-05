@@ -351,7 +351,7 @@ static NSError *EnsureDistinctURLResources(NSString *sourceMRL, NSString *destin
     inputMetaItem.MRLString = _MRL;
     inputMetaItem.itemName = [_dropinMediaLabel stringValue];
 
-    NSMutableArray *options = [[NSMutableArray alloc] init];
+    NSMutableArray<NSString *> *options = [[NSMutableArray alloc] init];
     [options addObject:outputOptions];
     if (b_streaming) {
         [options addObject:[NSString stringWithFormat:@"ttl=%@", [_streamTTLField stringValue]]];

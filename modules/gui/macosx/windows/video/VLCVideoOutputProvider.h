@@ -37,7 +37,7 @@ extern NSString * const VLCWindowFloatOnTopEnabledNotificationKey;
 @interface VLCVideoOutputProvider : NSObject
 
 @property (readonly, nonatomic) NSInteger currentStatusWindowLevel;
-@property (readonly) NSDictionary *voutWindows;
+@property (readonly) NSDictionary<NSValue *, VLCVideoWindowCommon *> *voutWindows;
 
 - (VLCVoutView *)setupVoutForWindow:(vlc_window_t *)p_wnd withProposedVideoViewPosition:(NSRect)videoViewPosition;
 - (VLCVideoWindowCommon *)setupVideoWindow;

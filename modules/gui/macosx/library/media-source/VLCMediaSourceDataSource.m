@@ -322,7 +322,7 @@ static NSValue * _Nullable inputItemIdentifier(VLCInputItem * _Nullable const in
 - (nullable VLCInputNode *)inputNodeForIndexPath:(NSIndexPath *)indexPath
 {
     VLCInputNode * const rootNode = self.nodeToDisplay;
-    NSArray * const nodeChildren = rootNode.children;
+    NSArray<VLCInputNode *> * const nodeChildren = rootNode.children;
     return nodeChildren ? nodeChildren[indexPath.item] : nil;
 }
 
@@ -368,7 +368,7 @@ static NSValue * _Nullable inputItemIdentifier(VLCInputItem * _Nullable const in
                                        forIndexPath:indexPath];
 
     VLCInputNode *rootNode = _nodeToDisplay;
-    NSArray *nodeChildren = rootNode.children;
+    NSArray<VLCInputNode *> *nodeChildren = rootNode.children;
     if (nodeChildren == nil) {
         NSLog(@"No children for node %@, cannot provide correctly setup viewItem", rootNode);
         return viewItem;

@@ -34,13 +34,13 @@
 @interface VLCOutput()
 {
     NSString *_transcode;
-    NSArray *_soutMRL;
+    NSArray<NSString *> *_soutMRL;
 }
 @end
 
 @implementation VLCOutput
 
-- (NSArray *)soutMRL
+- (NSArray<NSString *> *)soutMRL
 {
     return _soutMRL;
 }

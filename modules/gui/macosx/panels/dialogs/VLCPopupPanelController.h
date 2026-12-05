@@ -34,7 +34,7 @@
 @property (readwrite) NSString *subTitleString;
 @property (readwrite) NSString *okButtonString;
 @property (readwrite) NSString *cancelButtonString;
-@property (readwrite) NSArray *popupButtonContent;
+@property (readwrite) NSArray<NSString *> *popupButtonContent;
 
 /**
  * Completion handler for popup panel

@@ -25,6 +25,8 @@
 
 #import <Cocoa/Cocoa.h>
 
+@class VLCOpenInputMetadata;
+
 @interface VLCOpenWindowController : NSWindowController <NSTabViewDelegate>
 
 @property (readwrite, weak) IBOutlet NSTextField *mrlTextField;
@@ -230,6 +232,6 @@
 - (IBAction)panelCancel:(id)sender;
 - (IBAction)panelOk:(id)sender;
 
-- (void)openFileWithAction:(void (^)(NSArray *files))action;
+- (void)openFileWithAction:(void (^)(NSArray<VLCOpenInputMetadata *> *files))action;
 
 @end
