@@ -63,22 +63,20 @@ static int WindowEnable(vlc_window_t *p_wnd, const vlc_window_cfg_t *cfg)
 
         NSRect proposedVideoViewPosition = NSMakeRect(cfg->x, cfg->y, cfg->width, cfg->height);
 
-        VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
-        if (!voutProvider) {
-            return VLC_EGENERIC;
-        }
-
         __block VLCVoutView *videoView = nil;
 
         dispatch_sync(dispatch_get_main_queue(), ^{
+            VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
             videoView = [voutProvider setupVoutForWindow:p_wnd
                              withProposedVideoViewPosition:proposedVideoViewPosition];
         });
 
-        // this method is not supposed to fail
-        assert(videoView != nil);
+        // the interface is closed: there is no provider and no view any more
+        if (videoView == nil) {
+            return VLC_EGENERIC;
+        }
 
-        msg_Dbg(getIntf(), "returning videoview with proposed position x=%i, y=%i, width=%i, height=%i", cfg->x, cfg->y, cfg->width, cfg->height);
+        msg_Dbg(p_wnd, "returning videoview with proposed position x=%i, y=%i, width=%i, height=%i", cfg->x, cfg->y, cfg->width, cfg->height);
         p_wnd->handle.nsobject = (void *)CFBridgingRetain(videoView);
     }
     if (cfg->is_fullscreen)
@@ -89,9 +87,8 @@ static int WindowEnable(vlc_window_t *p_wnd, const vlc_window_cfg_t *cfg)
 static void WindowDisable(vlc_window_t *p_wnd)
 {
     @autoreleasepool {
-        VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
-
         dispatch_async(dispatch_get_main_queue(), ^{
+            VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
             [voutProvider removeVoutForDisplay:[NSValue valueWithPointer:p_wnd]];
         });
     }
@@ -101,9 +98,8 @@ static void WindowResize(vlc_window_t *p_wnd,
                          unsigned i_width, unsigned i_height)
 {
     @autoreleasepool {
-        VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
-
         dispatch_async(dispatch_get_main_queue(), ^{
+            VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
             [voutProvider setNativeVideoSize:NSMakeSize(i_width, i_height)
                           forWindow:p_wnd];
         });
@@ -116,13 +112,12 @@ static void WindowSetState(vlc_window_t *p_wnd, unsigned i_state)
         msg_Dbg(p_wnd, "Ignore change to VLC_WINDOW_STATE_BELOW");
 
     @autoreleasepool {
-        VLCVideoOutputProvider * const voutProvider = VLCMain.sharedInstance.voutProvider;
-
         NSInteger i_cocoa_level = NSNormalWindowLevel;
         if (i_state & VLC_WINDOW_STATE_ABOVE)
             i_cocoa_level = NSStatusWindowLevel;
 
         dispatch_async(dispatch_get_main_queue(), ^{
+            VLCVideoOutputProvider *const voutProvider = VLCMain.sharedInstance.voutProvider;
             [voutProvider setWindowLevel:i_cocoa_level forWindow:p_wnd];
         });
 
@@ -133,7 +128,7 @@ static const char windowed;
 
 static void WindowSetFullscreen(vlc_window_t *p_wnd, const char *psz_id)
 {
-    if (var_InheritBool(getIntf(), "video-wallpaper")) {
+    if (var_InheritBool(p_wnd, "video-wallpaper")) {
         msg_Dbg(p_wnd, "Ignore fullscreen event as video-wallpaper is on");
         return;
     }
@@ -142,9 +137,8 @@ static void WindowSetFullscreen(vlc_window_t *p_wnd, const char *psz_id)
     BOOL b_animation = YES;
 
     @autoreleasepool {
-        VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
-
         dispatch_async(dispatch_get_main_queue(), ^{
+            VLCVideoOutputProvider *voutProvider = VLCMain.sharedInstance.voutProvider;
             [voutProvider setFullscreen:i_full
                           forWindow:p_wnd
                           withAnimation:b_animation];
