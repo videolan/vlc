@@ -256,6 +256,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowTitlesSidebarViewController.m \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.h \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.m \
+	gui/macosx/library/VLCLyricEntry.h \
+	gui/macosx/library/VLCLyricEntry.m \
 	gui/macosx/library/VLCMediaLibraryFolderObserver.h \
 	gui/macosx/library/VLCMediaLibraryFolderObserver.m \
 	gui/macosx/library/home-library/VLCLibraryHomeViewActionButtonCell.h \
@@ -616,8 +618,6 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/video/VLCAspectRatioRetainingVideoWindow.m \
 	gui/macosx/windows/video/VLCFullVideoViewWindow.h \
 	gui/macosx/windows/video/VLCFullVideoViewWindow.m \
-	gui/macosx/windows/video/VLCLyricEntry.h \
-	gui/macosx/windows/video/VLCLyricEntry.m \
 	gui/macosx/windows/video/VLCMainVideoViewAudioMediaDecorativeView.h \
 	gui/macosx/windows/video/VLCMainVideoViewAudioMediaDecorativeView.m \
 	gui/macosx/windows/video/VLCMainVideoViewController.h \

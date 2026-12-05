@@ -14,12 +14,14 @@
 #import <XCTest/XCTest.h>
 
 #import "library/VLCInputItem.h"
+#import "library/VLCLyricEntry.h"
 #import "tests/VLCInputItemTestSupport.h"
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wnonnull"
 
 @interface VLCInputItem (VLCInputItemTestPrivate)
+- (nullable NSString *)extraMetaForKey:(NSString *)key;
 - (void)parsingEnded:(int)status;
 - (void)subTreeAdded:(input_item_node_t *)p_node;
 @end
@@ -102,9 +104,30 @@
     XCTAssertEqualObjects(inputItem.options,
                           (@[ @"network-caching=1000", @"http-referrer=https://example.com" ]));
     XCTAssertEqualObjects([inputItem extraMetaForKey:@"custom"], @"value");
-    XCTAssertEqualObjects(inputItem.extraMetaNames, (@[ @"custom" ]));
     XCTAssertEqualObjects(inputItem.artworkURL.absoluteString, @"https://example.com/art.jpg");
     XCTAssertNil(inputItem.finderTags);
+}
+
+- (void)testSynchronizedLyricsFollowMetadataChanges
+{
+    input_item_t * const coreItem = [self newFileInputItem];
+    VLCInputItem * const inputItem = [[VLCInputItem alloc] initWithInputItem:coreItem];
+    input_item_Release(coreItem);
+
+    XCTAssertFalse(inputItem.hasSynchronizedLyrics);
+    XCTAssertEqual(inputItem.synchronizedLyrics.count, 0);
+
+    input_item_SetMetaExtra(inputItem.vlcInputItem, "sylt-data",
+                            "1000\x1F" "First\x1E" "2000\x1F" "Second");
+    XCTAssertTrue(inputItem.hasSynchronizedLyrics);
+    NSArray<VLCLyricEntry *> * const entries = inputItem.synchronizedLyrics;
+    XCTAssertEqual(entries.count, 2);
+    XCTAssertEqualObjects(entries.firstObject.text, @"First");
+    XCTAssertEqualObjects(entries.lastObject.text, @"Second");
+
+    input_item_SetMetaExtra(inputItem.vlcInputItem, "sylt-data", "");
+    XCTAssertFalse(inputItem.hasSynchronizedLyrics);
+    XCTAssertEqual(inputItem.synchronizedLyrics.count, 0);
 }
 
 - (void)testMetadataSettersUpdateCoreItem
@@ -152,7 +175,6 @@
 
     XCTAssertEqualObjects(inputItem.title, @"Original Name");
     XCTAssertEqualObjects(inputItem.options, @[]);
-    XCTAssertEqualObjects(inputItem.extraMetaNames, @[]);
     XCTAssertEqualObjects([inputItem extraMetaForKey:@"missing"], @"");
     XCTAssertNil(inputItem.finderTags);
 }

@@ -28,6 +28,7 @@
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryController.h"
+#import "library/VLCLyricEntry.h"
 
 #import <vlc_url.h>
 #import <vlc_preparser.h>
@@ -330,30 +331,27 @@ static const struct input_item_parser_cbs_t parserCallbacks =
     return @"";
 }
 
-- (NSArray<NSString *> *)extraMetaNames
-{
-    char **ppsz_names;
-    const unsigned i_count = input_item_GetMetaExtraNames(_vlcInputItem, &ppsz_names);
-    if (i_count == 0) {
-        return @[];
-    }
-
-    NSMutableArray * const names = [NSMutableArray arrayWithCapacity:i_count];
-    for (unsigned i = 0; i < i_count; i++) {
-        [names addObject:toNSStr(ppsz_names[i])];
-        free(ppsz_names[i]);
-    }
-    free(ppsz_names);
-
-    return [names copy];
-}
-
 - (nullable NSString *)extraMetaForKey:(NSString *)key
 {
     char * const psz_value = input_item_GetMetaExtra(_vlcInputItem, [key UTF8String]);
     NSString * const returnValue = toNSStr(psz_value);
     free(psz_value);
     return returnValue;
+}
+
+- (nullable NSString *)synchronizedLyricsData
+{
+    return [self extraMetaForKey:@"sylt-data"];
+}
+
+- (BOOL)hasSynchronizedLyrics
+{
+    return self.synchronizedLyricsData.length > 0;
+}
+
+- (NSArray<VLCLyricEntry *> *)synchronizedLyrics
+{
+    return [VLCLyricEntry entriesFromSYLTData:self.synchronizedLyricsData];
 }
 
 - (vlc_tick_t)duration

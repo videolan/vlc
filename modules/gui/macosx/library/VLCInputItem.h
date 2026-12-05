@@ -39,6 +39,8 @@ extern NSString *VLCInputItemPreparsingTimeOut;
 extern NSString *VLCInputItemPreparsingSucceeded;
 extern NSString * const VLCInputItemCommonDataDifferingFlagString;
 
+@class VLCLyricEntry;
+
 @interface VLCInputItem : NSObject<VLCLocallyManipulableItemProtocol>
 
 + (nullable instancetype)inputItemFromURL:(NSURL *)url;
@@ -78,10 +80,10 @@ extern NSString * const VLCInputItemCommonDataDifferingFlagString;
 @property (readonly) BOOL preparsed;
 @property (readonly) BOOL isStream;
 @property (readonly, nullable) NSArray<NSString *> *options;
-@property (readonly) NSArray<NSString *> *extraMetaNames;
+@property (readonly) BOOL hasSynchronizedLyrics;
+@property (readonly) NSArray<VLCLyricEntry *> *synchronizedLyrics;
 @property (readonly, nullable) NSArray<NSString *> *finderTags;
 
-- (nullable NSString *)extraMetaForKey:(NSString *)key;
 - (nullable NSString *)radioCountryCodeForFlagArtwork;
 
 - (void)parseInputItem;

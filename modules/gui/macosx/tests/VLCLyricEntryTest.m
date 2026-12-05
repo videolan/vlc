@@ -22,7 +22,7 @@
 
 #import <XCTest/XCTest.h>
 
-#import "windows/video/VLCLyricEntry.h"
+#import "library/VLCLyricEntry.h"
 
 @interface VLCLyricEntryTest : XCTestCase
 @end
@@ -35,6 +35,7 @@
         [VLCLyricEntry entriesFromSYLTData:@"1234\x1F" "First line\x1E" "5678\x1F" "Second line"];
     XCTAssertEqual(entries.count, 2);
     XCTAssertEqual(entries[0].timeMs, 1234);
+    XCTAssertEqual(entries[0].time, VLC_TICK_FROM_MS(1234));
     XCTAssertEqualObjects(entries[0].text, @"First line");
     XCTAssertEqual(entries[1].timeMs, 5678);
     XCTAssertEqualObjects(entries[1].text, @"Second line");
@@ -64,6 +65,28 @@
 
     VLCLyricEntry * const invalidTime = [[VLCLyricEntry alloc] initWithParts:@[@"bad", @"line"]];
     XCTAssertEqual(invalidTime.timeMs, 0);
+}
+
+- (void)testSynchronizedLyricIndexForPlaybackAndSeeks
+{
+    NSArray<VLCLyricEntry *> * const entries =
+        [VLCLyricEntry entriesFromSYLTData:@"1000\x1F" "First\x1E"
+                                           "2000\x1F" "Second\x1E"
+                                           "2000\x1F" "Third\x1E"
+                                           "4000\x1F" "Last"];
+
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(1000)
+                                     inEntries:entries currentIndex:-1], 0);
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(1999)
+                                     inEntries:entries currentIndex:0], 0);
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(2000)
+                                     inEntries:entries currentIndex:0], 2);
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(4000)
+                                     inEntries:entries currentIndex:2], 3);
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(1500)
+                                     inEntries:entries currentIndex:3], 0);
+    XCTAssertEqual([VLCLyricEntry indexForTime:VLC_TICK_FROM_MS(999)
+                                     inEntries:entries currentIndex:0], -1);
 }
 
 - (void)testEntryCopiesText

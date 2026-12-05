@@ -45,6 +45,11 @@ static NSString * const VLCLyricFieldSeparator = @"\x1F";
     return self;
 }
 
+- (vlc_tick_t)time
+{
+    return VLC_TICK_FROM_MS(self.timeMs);
+}
+
 + (NSArray<VLCLyricEntry *> *)entriesFromSYLTData:(NSString *)data
 {
     NSMutableArray<VLCLyricEntry *> * const entries = [NSMutableArray array];
@@ -59,6 +64,33 @@ static NSString * const VLCLyricFieldSeparator = @"\x1F";
         }
     }
     return [entries copy];
+}
+
++ (NSInteger)indexForTime:(vlc_tick_t)time
+                inEntries:(NSArray<VLCLyricEntry *> *)entries
+             currentIndex:(NSInteger)currentIndex
+{
+    const NSInteger count = (NSInteger)entries.count;
+    const long long timeMs = MS_FROM_VLC_TICK(time);
+
+    // Check the current and next lines first during normal playback.
+    if (currentIndex >= 0 && currentIndex < count) {
+        const NSInteger nextIndex = currentIndex + 1;
+        const BOOL reachedNextLine = nextIndex < count && entries[nextIndex].timeMs <= timeMs;
+        if (!reachedNextLine && entries[currentIndex].timeMs <= timeMs) {
+            return currentIndex;
+        }
+        if (reachedNextLine && (nextIndex + 1 == count || entries[nextIndex + 1].timeMs > timeMs)) {
+            return nextIndex;
+        }
+    }
+
+    // Scan from the beginning after a seek or when starting playback.
+    NSInteger index = 0;
+    while (index < count && entries[index].timeMs <= timeMs) {
+        index++;
+    }
+    return index - 1;
 }
 
 @end

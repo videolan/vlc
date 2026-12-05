@@ -83,7 +83,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryTableCellView.m \
 	gui/macosx/library/VLCMediaLibraryFolderObserver.m \
 	gui/macosx/windows/logging/VLCLogMessage.m \
-	gui/macosx/windows/video/VLCLyricEntry.m \
+	gui/macosx/library/VLCLyricEntry.m \
 	gui/macosx/views/VLCCarouselView.m \
 	gui/macosx/views/VLCImageView.m \
 	gui/macosx/views/VLCSpacingConstraint.m \

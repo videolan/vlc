@@ -22,11 +22,14 @@
 
 #import <Foundation/Foundation.h>
 
+#import <vlc_tick.h>
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface VLCLyricEntry : NSObject
 
 @property (nonatomic, readonly) long long timeMs;
+@property (nonatomic, readonly) vlc_tick_t time;
 @property (nonatomic, copy, readonly) NSString *text;
 
 - (nullable instancetype)initWithParts:(NSArray<NSString *> *)parts;
@@ -34,6 +37,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)init NS_UNAVAILABLE;
 
 + (NSArray<VLCLyricEntry *> *)entriesFromSYLTData:(nullable NSString *)data;
+
+/**
+ * Finds the active lyric at the given playback time.
+ *
+ * @param time The playback time in VLC ticks.
+ * @param entries The lyric entries in chronological order.
+ * @param currentIndex The previously active index in entries, or -1 if none was active.
+ * @return The zero-based index of the active lyric, or -1 if entries is empty
+ *         or time precedes the first entry.
+ */
++ (NSInteger)indexForTime:(vlc_tick_t)time
+                inEntries:(NSArray<VLCLyricEntry *> *)entries
+             currentIndex:(NSInteger)currentIndex;
 
 @end
 

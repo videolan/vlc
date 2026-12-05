@@ -878,19 +878,19 @@ static int BossCallback(vlc_object_t *p_this,
     vlc_player_Unlock(_p_player);
 }
 
-- (void)metaDataChangedForInput:(input_item_t *)inputItem
+- (void)updateLyricsAvailability
 {
-    NSString *syltData = nil;
-    if (_currentMedia) {
-        syltData = [_currentMedia extraMetaForKey:@"sylt-data"];
-    }
-
-    const BOOL lyricsAvailable = (syltData && syltData.length > 0);
+    const BOOL lyricsAvailable = _currentMedia.hasSynchronizedLyrics;
     if (_lyricsAvailable != lyricsAvailable) {
         _lyricsAvailable = lyricsAvailable;
         [_defaultNotificationCenter postNotificationName:VLCPlayerLyricsAvailableChanged
                                                   object:self];
     }
+}
+
+- (void)metaDataChangedForInput:(input_item_t *)inputItem
+{
+    [self updateLyricsAvailability];
 
     [_defaultNotificationCenter postNotificationName:VLCPlayerMetadataChangedForCurrentMedia
                                               object:self];
@@ -909,17 +909,7 @@ static int BossCallback(vlc_object_t *p_this,
 {
     _currentMedia = [[VLCInputItem alloc] initWithInputItem:newMediaItem];
 
-    NSString *syltData = nil;
-    if (_currentMedia) {
-        syltData = [_currentMedia extraMetaForKey:@"sylt-data"];
-    }
-
-    const BOOL lyricsAvailable = (syltData && syltData.length > 0);
-    if (_lyricsAvailable != lyricsAvailable) {
-        _lyricsAvailable = lyricsAvailable;
-        [_defaultNotificationCenter postNotificationName:VLCPlayerLyricsAvailableChanged
-                                                  object:self];
-    }
+    [self updateLyricsAvailability];
 
     [_defaultNotificationCenter postNotificationName:VLCPlayerCurrentMediaItemChanged object:self];
 }
