@@ -472,9 +472,6 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
         msg_Warn(fs->p_obj, "Failed to convert font family name CFString to C string");
         goto done;
     }
-#ifndef NDEBUG
-    msg_Dbg(fs->p_obj, "Will deploy fallback font '%s'", psz_fallbackFamilyName);
-#endif
 
     psz_lc_fallback = LowercaseDup(psz_fallbackFamilyName);
 
@@ -498,6 +495,10 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     if (p_face == NULL) {
         goto done;
     }
+
+#ifndef NDEBUG
+    msg_Dbg(fs->p_obj, "Will deploy fallback font '%s'", psz_fallbackFamilyName);
+#endif
 
     p_family = NewFamily(fs, psz_lc_fallback, &fs->p_families, &fs->family_map, psz_lc_fallback);
     if (unlikely(!p_family)) {
