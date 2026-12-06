@@ -1226,7 +1226,11 @@ static int OpenDecoder(vlc_object_t *p_this, pf_MediaCodecApi_init pf_init, bool
             mime = "video/av01";
             break;
         case VLC_CODEC_H263: mime = "video/3gpp"; break;
-        case VLC_CODEC_MP4V: mime = "video/mp4v-es"; break;
+        case VLC_CODEC_MP4V:
+            /* No OMX profile mapping for MPEG-4 Part 2, select by mime only */
+            i_profile = -1;
+            mime = "video/mp4v-es";
+            break;
         case VLC_CODEC_MPGV:
         case VLC_CODEC_MP2V:
             mime = "video/mpeg2";
