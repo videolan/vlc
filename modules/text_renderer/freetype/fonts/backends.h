@@ -66,6 +66,8 @@ struct vlc_font_select_t
 #if defined( _WIN32 )
     void *p_dw_sys;
     vlc_dictionary_t  fontlinking_map;
+#elif defined( __APPLE__ )
+    vlc_dictionary_t  fontfile_map;
 #endif
 };
 
@@ -101,6 +103,7 @@ int Win32_GetFamily( vlc_font_select_t *, const char *psz_family, const vlc_fami
 int CoreText_GetFallbacks(vlc_font_select_t *, const char *psz_family,
                           uni_char_t codepoint, vlc_family_t **);
 int CoreText_GetFamily(vlc_font_select_t *, const char *psz_family, const vlc_family_t **);
+void CoreText_FreeFaces(void *, void *);
 #endif /* __APPLE__ */
 
 #ifdef __ANDROID__

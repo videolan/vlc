@@ -895,6 +895,7 @@ vlc_font_select_t * FontSelectNew( filter_t *p_filter )
     }
 
 #elif defined( __APPLE__ )
+    vlc_dictionary_init( &fs->fontfile_map, 0 );
     fs->pf_select_family = CoreText_GetFamily;
     fs->pf_get_fallbacks = CoreText_GetFallbacks;
 #elif defined( _WIN32 )
@@ -952,6 +953,8 @@ void FontSelectDelete( vlc_font_select_t *fs )
     if( fs->pf_select_family == DWrite_GetFamily )
         ReleaseDWrite( fs );
     vlc_dictionary_clear( &fs->fontlinking_map, FreeFamilies, fs );
+#elif defined( __APPLE__ )
+    vlc_dictionary_clear( &fs->fontfile_map, CoreText_FreeFaces, NULL );
 #endif
 
     if( fs->families_lookup_lru )
