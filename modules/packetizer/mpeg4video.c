@@ -41,6 +41,7 @@
 #include "packetizer_helper.h"
 #include "startcode_helper.h"
 #include "h26x_nal_common.h"
+#include "mpeg4video.h"
 
 /*****************************************************************************
  * Module descriptor
@@ -156,6 +157,8 @@ static int Open( vlc_object_t *p_this )
     {
         /* We have a vol */
         msg_Dbg( p_dec, "opening with vol size: %zu", p_dec->fmt_out.i_extra );
+        mpeg4video_get_profile( p_dec->fmt_out.p_extra, p_dec->fmt_out.i_extra,
+                                &p_dec->fmt_out.i_profile );
         ParseVOL( p_dec, &p_dec->fmt_out,
                   p_dec->fmt_out.p_extra, p_dec->fmt_out.i_extra );
     }
@@ -276,6 +279,9 @@ static block_t *ParseMPEGBlock( decoder_t *p_dec, block_t *p_frag )
         i_startcode == VISUAL_OBJECT_SEQUENCE_END_CODE ||
         i_startcode == USER_DATA_START_CODE )
     {   /* VOS and USERDATA */
+        if( i_startcode == VISUAL_OBJECT_SEQUENCE_START_CODE )
+            mpeg4video_get_profile( p_frag->p_buffer, p_frag->i_buffer,
+                                    &p_dec->fmt_out.i_profile );
 #if 0
         /* Remove VOS start/end code from the original stream */
         block_Release( p_frag );
