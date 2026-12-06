@@ -21,7 +21,7 @@ smb2: libsmb2-$(SMB2_VERSION).tar.gz .sum-smb2
 	$(UNPACK)
 	$(MOVE)
 
-SMB2_CONF := -DENABLE_LIBKRB5=OFF
+SMB2_CONF := -DENABLE_LIBKRB5=OFF -DENABLE_LIBDCERPC=OFF
 
 .smb2: smb2 toolchain.cmake
 	$(CMAKECLEAN)
