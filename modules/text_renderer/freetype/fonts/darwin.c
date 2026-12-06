@@ -199,6 +199,19 @@ static void addNewFontToFamily(vlc_font_select_t *fs, char *path, vlc_family_t *
     NewFont(path, p_face->i_index, p_face->i_flags, p_family);
 }
 
+static void addDescriptorToFamily(vlc_font_select_t *fs, CTFontDescriptorRef descriptor,
+                                  vlc_family_t *p_family)
+{
+    char *path = getPathForFontDescription(descriptor);
+    const coretext_face_t *p_face = NULL;
+    if (path != NULL && *path != '\0')
+        p_face = getFaceForDescriptor(fs, path, descriptor);
+    if (p_face != NULL)
+        addNewFontToFamily(fs, path, p_family, p_face);
+    else
+        free(path);
+}
+
 static const struct
 {
     const char *psz_generic;
@@ -214,7 +227,6 @@ CoreTextGenericMapping[] =
     { "sans",      "helvetica" },
     { "sans-serif","helvetica" },
     { "serif",     "times" },
-    { "system-ui", ".applesystemuifont" },
 //    { "math",     "" },
 //    { "ui-monospace",     "" },
 //    { "ui-rounded",     "" },
@@ -273,6 +285,38 @@ static CFComparisonResult SortCTFontMatchResults(CTFontDescriptorRef desc1,
         return kCFCompareGreaterThan;
 }
 
+static int CoreText_GetSystemFamily(vlc_font_select_t *fs, const char *psz_lcname,
+                                    const vlc_family_t **pp_result)
+{
+    CTFontRef systemFont = CTFontCreateUIFontForLanguage(kCTFontUIFontSystem, 0, NULL);
+    if (systemFont == NULL)
+        return VLC_EGENERIC;
+
+    vlc_family_t *p_family = NewFamily(fs, psz_lcname, &fs->p_families,
+                                       &fs->family_map, psz_lcname);
+    if (unlikely(!p_family)) {
+        CFRelease(systemFont);
+        return VLC_EGENERIC;
+    }
+
+    CTFontRef fonts[] = {
+        systemFont,
+        CTFontCreateCopyWithSymbolicTraits(systemFont, 0, NULL,
+                                           kCTFontItalicTrait, kCTFontItalicTrait),
+    };
+    for (size_t i = 0; i < ARRAY_SIZE(fonts); i++) {
+        if (fonts[i] == NULL)
+            continue;
+        CTFontDescriptorRef descriptor = CTFontCopyFontDescriptor(fonts[i]);
+        addDescriptorToFamily(fs, descriptor, p_family);
+        CFRelease(descriptor);
+        CFRelease(fonts[i]);
+    }
+
+    *pp_result = p_family;
+    return VLC_SUCCESS;
+}
+
 int CoreText_GetFamily(vlc_font_select_t *fs, const char *psz_lcname,
                        const vlc_family_t **pp_result)
 {
@@ -290,6 +334,9 @@ int CoreText_GetFamily(vlc_font_select_t *fs, const char *psz_lcname,
         *pp_result = p_family;
         return VLC_SUCCESS;
     }
+
+    if (!strcmp(psz_lcname, "system-ui"))
+        return CoreText_GetSystemFamily(fs, psz_lcname, pp_result);
 
     CTFontCollectionRef coreTextFontCollection = NULL;
     CFArrayRef matchedFontDescriptions = NULL;
@@ -345,33 +392,14 @@ int CoreText_GetFamily(vlc_font_select_t *fs, const char *psz_lcname,
 
     CFIndex numberOfFoundFontDescriptions = CFArrayGetCount(matchedFontDescriptions);
 
-    char *path = NULL;
-
     /* create a new family object */
     p_family = NewFamily(fs, psz_lcname, &fs->p_families, &fs->family_map, psz_lcname);
     if (unlikely(!p_family)) {
         goto end;
     }
 
-    for (CFIndex i = 0; i < numberOfFoundFontDescriptions; i++) {
-        CTFontDescriptorRef iter = CFArrayGetValueAtIndex(matchedFontDescriptions, i);
-        path = getPathForFontDescription(iter);
-
-        /* check if the path is empty, which can happen in rare circumstances */
-        if (path == NULL || *path == '\0') {
-            FREENULL(path);
-            continue;
-        }
-
-        /* get the index of the font family in the font file */
-        const coretext_face_t *p_face = getFaceForDescriptor(fs, path, iter);
-        if (p_face == NULL) {
-            FREENULL(path);
-            continue;
-        }
-
-        addNewFontToFamily(fs, path, p_family, p_face);
-    }
+    for (CFIndex i = 0; i < numberOfFoundFontDescriptions; i++)
+        addDescriptorToFamily(fs, CFArrayGetValueAtIndex(matchedFontDescriptions, i), p_family);
 
     i_ret = VLC_SUCCESS;
 
@@ -406,17 +434,24 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     psz_lcname = CoreText_TranslateGenericFamily(psz_lcname);
 
     vlc_family_t *p_family = NULL;
-    CFStringRef postScriptFallbackFontname = NULL;
     CTFontDescriptorRef fallbackFontDescriptor = NULL;
     char *psz_lc_fallback = NULL;
     char *psz_fontPath = NULL;
 
-    CFStringRef familyName = CFStringCreateWithCString(kCFAllocatorDefault,
-                                                       psz_lcname,
-                                                       kCFStringEncodingUTF8);
-    if (familyName == NULL)
+    CTFontRef font;
+    if (!strcmp(psz_lcname, "system-ui")) {
+        font = CTFontCreateUIFontForLanguage(kCTFontUIFontSystem, 0, NULL);
+    } else {
+        CFStringRef familyName = CFStringCreateWithCString(kCFAllocatorDefault,
+                                                           psz_lcname,
+                                                           kCFStringEncodingUTF8);
+        if (familyName == NULL)
+            return VLC_EGENERIC;
+        font = CTFontCreateWithName(familyName, 0, NULL);
+        CFRelease(familyName);
+    }
+    if (font == NULL)
         return VLC_EGENERIC;
-    CTFontRef font = CTFontCreateWithName(familyName, 0, NULL);
     uint32_t littleEndianCodePoint = OSSwapHostToLittleInt32(codepoint);
     CFStringRef codepointString = CFStringCreateWithBytes(kCFAllocatorDefault,
                                                           (const UInt8 *)&littleEndianCodePoint,
@@ -425,7 +460,6 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
                                                           false);
     if (codepointString == NULL) {
         CFRelease(font);
-        CFRelease(familyName);
         return VLC_EGENERIC;
     }
     CTFontRef fallbackFont = CTFontCreateForString(font, codepointString,
@@ -450,8 +484,7 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
         goto done;
     }
 
-    postScriptFallbackFontname = CTFontCopyPostScriptName(fallbackFont);
-    fallbackFontDescriptor = CTFontDescriptorCreateWithNameAndSize(postScriptFallbackFontname, 0.);
+    fallbackFontDescriptor = CTFontCopyFontDescriptor(fallbackFont);
     psz_fontPath = getPathForFontDescription(fallbackFontDescriptor);
 
     /* check if the path is empty, which can happen in rare circumstances */
@@ -476,7 +509,6 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     i_ret = VLC_SUCCESS;
 
 done:
-    CFRelease(familyName);
     CFRelease(font);
     CFRelease(codepointString);
     CFRelease(fallbackFont);
@@ -484,8 +516,6 @@ done:
     free(psz_fallbackFamilyName);
     free(psz_lc_fallback);
     free(psz_fontPath);
-    if (postScriptFallbackFontname != NULL)
-        CFRelease(postScriptFallbackFontname);
     if (fallbackFontDescriptor != NULL)
         CFRelease(fallbackFontDescriptor);
 
