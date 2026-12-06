@@ -440,11 +440,6 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
         goto done;
     }
 
-    p_family = NewFamily(fs, psz_lc_fallback, &fs->p_families, &fs->family_map, psz_lc_fallback);
-    if (unlikely(!p_family)) {
-        goto done;
-    }
-
     postScriptFallbackFontname = CTFontCopyPostScriptName(fallbackFont);
     fallbackFontDescriptor = CTFontDescriptorCreateWithNameAndSize(postScriptFallbackFontname, 0.);
     psz_fontPath = getPathForFontDescription(fallbackFontDescriptor);
@@ -458,6 +453,11 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     /* get the index of the font family in the font file */
     const coretext_face_t *p_face = getFaceForDescriptor(fs, psz_fontPath, fallbackFontDescriptor);
     if (p_face == NULL) {
+        goto done;
+    }
+
+    p_family = NewFamily(fs, psz_lc_fallback, &fs->p_families, &fs->family_map, psz_lc_fallback);
+    if (unlikely(!p_family)) {
         goto done;
     }
 
