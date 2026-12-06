@@ -213,7 +213,7 @@ static int Open(vlc_object_t *obj)
 #endif
 
         d->window.rootViewController = [[UIViewController alloc] init];
-        d->window.backgroundColor = [UIColor whiteColor];
+        d->window.backgroundColor = [UIColor blackColor];
 
         d->subview = d->window.rootViewController.view;
         d->subview.frame = d->window.bounds;
