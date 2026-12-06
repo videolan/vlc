@@ -419,7 +419,13 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
                                                           sizeof(littleEndianCodePoint),
                                                           kCFStringEncodingUTF32LE,
                                                           false);
-    CTFontRef fallbackFont = CTFontCreateForString(font, codepointString, CFRangeMake(0,1));
+    if (codepointString == NULL) {
+        CFRelease(font);
+        CFRelease(familyName);
+        return VLC_EGENERIC;
+    }
+    CTFontRef fallbackFont = CTFontCreateForString(font, codepointString,
+                                                   CFRangeMake(0, CFStringGetLength(codepointString)));
     CFStringRef fallbackFontFamilyName = CTFontCopyFamilyName(fallbackFont);
 
     /* create a new family object */
