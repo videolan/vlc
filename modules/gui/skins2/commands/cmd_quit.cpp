@@ -25,9 +25,6 @@
 #   include "config.h"
 #endif
 
-#include <vlc_vout.h>
-#include <vlc_vout_osd.h>
-
 #include "cmd_quit.hpp"
 #include "../src/os_factory.hpp"
 #include "../src/os_loop.hpp"
@@ -36,8 +33,7 @@
 void CmdQuit::execute()
 {
     vlc_player_t *player = vlc_playlist_GetPlayer( getPL() );
-    vlc_player_osd_Message( player,
-        VOUT_SPU_CHANNEL_OSD, "%s", _( "Quit" ) );
+    vlc_player_osd_Message( player, "%s", _( "Quit" ) );
 
     // Kill libvlc
     libvlc_Quit( vlc_object_instance(getIntf()) );
