@@ -57,6 +57,10 @@
 
 #include <vlc_arrays.h>
 
+#ifdef __APPLE__
+# include <TargetConditionals.h>
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -67,7 +71,11 @@ extern "C" {
 # define SYSTEM_DEFAULT_FONT_FILE           "HelveticaNeue.dfont"
 # define SYSTEM_DEFAULT_FAMILY              "Helvetica Neue"
 # define SYSTEM_DEFAULT_MONOSPACE_FONT_FILE "Monaco.dfont"
-# define SYSTEM_DEFAULT_MONOSPACE_FAMILY    "Monaco"
+# if TARGET_OS_OSX
+#  define SYSTEM_DEFAULT_MONOSPACE_FAMILY   "Monaco"
+# else
+#  define SYSTEM_DEFAULT_MONOSPACE_FAMILY   "Menlo"
+# endif
 # define HAVE_GET_FONT_BY_FAMILY_NAME
 # undef  HAVE_FONTCONFIG
 #elif defined( _WIN32 )
