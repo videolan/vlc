@@ -666,6 +666,7 @@ GetIntermediateChroma(vlc_fourcc_t input_chroma, vlc_fourcc_t output_chroma)
             case VLC_CODEC_NV12: return VLC_CODEC_CVPX_NV12;
             case VLC_CODEC_UYVY: return VLC_CODEC_CVPX_UYVY;
             case VLC_CODEC_P010: return VLC_CODEC_CVPX_P010;
+            case VLC_CODEC_I420_10L: return VLC_CODEC_CVPX_P010;
             case VLC_CODEC_I422: return VLC_CODEC_CVPX_NV16;
             case VLC_CODEC_I444: return VLC_CODEC_CVPX_NV24;
             case VLC_CODEC_I422_10L: return VLC_CODEC_CVPX_P210;
@@ -695,6 +696,7 @@ static const vlc_fourcc_t supported_sw_chromas[] = {
     VLC_CODEC_I420, VLC_CODEC_BGRA, VLC_CODEC_NV12,
     VLC_CODEC_UYVY, VLC_CODEC_P010, VLC_CODEC_I422,
     VLC_CODEC_I444, VLC_CODEC_I422_10L, VLC_CODEC_I444_10L,
+    VLC_CODEC_I420_10L,
 };
 
 static const struct vlc_filter_operations chain_CVPX_ops = {
