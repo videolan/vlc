@@ -123,10 +123,11 @@ bool CheckFace( vlc_font_select_t *fs, vlc_font_t *p_font, uni_char_t codepoint 
 static vlc_font_t *GetBestFont( vlc_font_select_t *fs, const vlc_family_t *p_family,
                                 int i_flags, uni_char_t codepoint )
 {
+    const bool b_bold_only = i_flags == VLC_FONT_FLAG_BOLD;
     const int sameflagscheck[4] = {
         VLC_FONT_FLAG_BOLD | VLC_FONT_FLAG_ITALIC,
-        VLC_FONT_FLAG_BOLD,
-        VLC_FONT_FLAG_ITALIC,
+        b_bold_only ? VLC_FONT_FLAG_ITALIC : VLC_FONT_FLAG_BOLD,
+        b_bold_only ? VLC_FONT_FLAG_BOLD : VLC_FONT_FLAG_ITALIC,
         0
     };
     /* we do priority matching with different passes
@@ -135,7 +136,8 @@ static vlc_font_t *GetBestFont( vlc_font_select_t *fs, const vlc_family_t *p_fam
     {
         for( vlc_font_t *p_font = p_family->p_fonts; p_font; p_font = p_font->p_next )
         {
-            int i_sameflags = !(p_font->i_flags ^ i_flags);
+            int i_sameflags = ~(p_font->i_flags ^ i_flags) &
+                              (VLC_FONT_FLAG_BOLD | VLC_FONT_FLAG_ITALIC);
             if( i_sameflags != sameflagscheck[i] )
                 continue;
             if( !codepoint || CheckFace( fs, p_font, codepoint ) )
