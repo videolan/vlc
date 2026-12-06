@@ -64,6 +64,7 @@ typedef struct
 {
     char *psz_name;
     int i_index;
+    int i_flags;
 } coretext_face_t;
 
 typedef struct
@@ -121,6 +122,11 @@ static const coretext_faces_t *getFacesInFontFile(vlc_font_select_t *fs, const c
         }
         i_faces = face->num_faces;
         int i_instances = face->style_flags >> 16;
+        int i_flags = 0;
+        if (face->style_flags & FT_STYLE_FLAG_BOLD)
+            i_flags |= VLC_FONT_FLAG_BOLD;
+        if (face->style_flags & FT_STYLE_FLAG_ITALIC)
+            i_flags |= VLC_FONT_FLAG_ITALIC;
         for (int j = 0; j <= i_instances; j++) {
 #if FREETYPE_VERSION >= MAKE_VERSION(2,9,0)
             if (j > 0 && FT_Set_Named_Instance(face, j))
@@ -132,6 +138,7 @@ static const coretext_faces_t *getFacesInFontFile(vlc_font_select_t *fs, const c
             coretext_face_t entry = {
                 .psz_name = getPostScriptName(face),
                 .i_index = (j << 16) | i,
+                .i_flags = i_flags,
             };
             if (!vlc_vector_push(&p_faces->vec, entry)) {
                 free(entry.psz_name);
@@ -151,97 +158,45 @@ error:
     return NULL;
 }
 
-static CFIndex getFreeTypeFaceIndex(vlc_font_select_t *fs, const char *psz_filePath,
-                                    const char *psz_postScriptName)
+static const coretext_face_t *getFaceByPostScriptName(vlc_font_select_t *fs, const char *psz_filePath,
+                                                      const char *psz_postScriptName)
 {
     const coretext_faces_t *p_faces = getFacesInFontFile(fs, psz_filePath);
     if (p_faces == NULL)
-        return kCFNotFound;
+        return NULL;
 
     const coretext_face_t *p_face;
     vlc_vector_foreach_ref(p_face, &p_faces->vec) {
         if (p_face->psz_name != NULL && !strcmp(p_face->psz_name, psz_postScriptName))
-            return p_face->i_index;
+            return p_face;
     }
-    return p_faces->i_faces == 1 ? 0 : kCFNotFound;
+    return p_faces->i_faces == 1 ? &p_faces->vec.data[0] : NULL;
 }
 
-static CFIndex getFontIndexInFontFile(vlc_font_select_t *fs, const char* psz_filePath, const char* psz_family) {
-    CFIndex index = kCFNotFound;
-    CFURLRef url = CFURLCreateFromFileSystemRepresentation(kCFAllocatorDefault, (const UInt8 *)psz_filePath, strlen(psz_filePath), false);
-    if (url == NULL) {
-        return kCFNotFound;
-    }
-    CFArrayRef fontDescriptors = CTFontManagerCreateFontDescriptorsFromURL(url);
-    if (fontDescriptors == NULL) {
-        CFRelease(url);
-        return kCFNotFound;
-    }
-    CFIndex numberOfFontDescriptors = CFArrayGetCount(fontDescriptors);
-    CFStringRef targetFontName = CFStringCreateWithCString(kCFAllocatorDefault, psz_family, kCFStringEncodingUTF8);
-    if (targetFontName == NULL) {
-        CFRelease(fontDescriptors);
-        CFRelease(url);
-        return kCFNotFound;
-    }
-
-    for (CFIndex i = 0; i < numberOfFontDescriptors; i++) {
-        CTFontDescriptorRef descriptor = (CTFontDescriptorRef)CFArrayGetValueAtIndex(fontDescriptors, i);
-        CFStringRef familyName = (CFStringRef)CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute);
-        CFStringRef fontName = (CFStringRef)CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute);
-        CFStringRef displayName = (CFStringRef)CTFontDescriptorCopyAttribute(descriptor, kCTFontDisplayNameAttribute);
-
-        if (CFStringCompare(targetFontName, familyName, kCFCompareCaseInsensitive) == kCFCompareEqualTo ||
-            CFStringCompare(targetFontName, fontName, kCFCompareCaseInsensitive) == kCFCompareEqualTo ||
-            CFStringCompare(targetFontName, displayName, kCFCompareCaseInsensitive) == kCFCompareEqualTo) {
-            char *psz_fontName = FromCFString(fontName, kCFStringEncodingUTF8);
-            if (psz_fontName != NULL)
-                index = getFreeTypeFaceIndex(fs, psz_filePath, psz_fontName);
-            free(psz_fontName);
-        }
-
-        CFRelease(familyName);
-        CFRelease(fontName);
-        CFRelease(displayName);
-
-        if (index != kCFNotFound) {
-            break;
-        }
-    }
-    CFRelease(targetFontName);
-    CFRelease(fontDescriptors);
-    CFRelease(url);
-    return index;
-}
-
-static void addNewFontToFamily(vlc_font_select_t *fs, CTFontDescriptorRef iter, char *path, vlc_family_t *p_family, int index)
+static const coretext_face_t *getFaceForDescriptor(vlc_font_select_t *fs, const char *psz_filePath,
+                                                   CTFontDescriptorRef descriptor)
 {
-    int i_flags = 0;
-    CFDictionaryRef fontTraits = CTFontDescriptorCopyAttribute(iter, kCTFontTraitsAttribute);
-    CFNumberRef trait = CFDictionaryGetValue(fontTraits, kCTFontWeightTrait);
-    float traitValue = 0.;
-    CFNumberGetValue(trait, kCFNumberFloatType, &traitValue);
-    if( traitValue > 0.23 )
-        i_flags |= VLC_FONT_FLAG_BOLD;
-    trait = CFDictionaryGetValue(fontTraits, kCTFontSlantTrait);
-    traitValue = 0.;
-    CFNumberGetValue(trait, kCFNumberFloatType, &traitValue);
-    if( traitValue > 0.03 )
-        i_flags |= VLC_FONT_FLAG_ITALIC;
+    CFStringRef fontName = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute);
+    if (fontName == NULL)
+        return NULL;
+    char *psz_fontName = FromCFString(fontName, kCFStringEncodingUTF8);
+    CFRelease(fontName);
+    if (psz_fontName == NULL)
+        return NULL;
+    const coretext_face_t *p_face = getFaceByPostScriptName(fs, psz_filePath, psz_fontName);
+    free(psz_fontName);
+    return p_face;
+}
 
+static void addNewFontToFamily(vlc_font_select_t *fs, char *path, vlc_family_t *p_family,
+                               const coretext_face_t *p_face)
+{
 #ifndef NDEBUG
-    CFStringRef name = CTFontDescriptorCopyAttribute(iter, kCTFontNameAttribute);
-    char *psz_name = name ? FromCFString(name, kCFStringEncodingUTF8) : 0;
-    msg_Dbg(fs->p_obj, "New font: (%s) %x path '%s'", psz_name, i_flags, path);
-    free(psz_name);
-    if(name)
-        CFRelease(name);
+    msg_Dbg(fs->p_obj, "New font: (%s) %x path '%s'", p_face->psz_name, p_face->i_flags, path);
 #else
     VLC_UNUSED(fs);
 #endif
-    NewFont(path, index, i_flags, p_family);
-
-    CFRelease(fontTraits);
+    NewFont(path, p_face->i_index, p_face->i_flags, p_family);
 }
 
 static const struct
@@ -407,13 +362,13 @@ int CoreText_GetFamily(vlc_font_select_t *fs, const char *psz_lcname,
         }
 
         /* get the index of the font family in the font file */
-        CFIndex fontIndex = getFontIndexInFontFile(fs, path, psz_lcname);
-        if (fontIndex == kCFNotFound) {
+        const coretext_face_t *p_face = getFaceForDescriptor(fs, path, iter);
+        if (p_face == NULL) {
             FREENULL(path);
             continue;
         }
 
-        addNewFontToFamily(fs, iter, path, p_family, fontIndex);
+        addNewFontToFamily(fs, path, p_family, p_face);
     }
 
     i_ret = VLC_SUCCESS;
@@ -501,12 +456,12 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     }
 
     /* get the index of the font family in the font file */
-    CFIndex fontIndex = getFontIndexInFontFile(fs, psz_fontPath, psz_fallbackFamilyName);
-    if (fontIndex == kCFNotFound) {
+    const coretext_face_t *p_face = getFaceForDescriptor(fs, psz_fontPath, fallbackFontDescriptor);
+    if (p_face == NULL) {
         goto done;
     }
 
-    addNewFontToFamily(fs, fallbackFontDescriptor, strdup(psz_fontPath), p_family, fontIndex);
+    addNewFontToFamily(fs, strdup(psz_fontPath), p_family, p_face);
 
     i_ret = VLC_SUCCESS;
 
