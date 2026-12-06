@@ -144,7 +144,7 @@ vlc_module_begin()
     add_shortcut("asset")
 vlc_module_end()
 
-VLC_EXPORT const vlc_plugin_cb vlc_static_modules[] = {
+VLC_EXPORT __attribute__((used)) const vlc_plugin_cb vlc_static_modules[] = {
     VLC_SYMBOL(vlc_entry),
     NULL
 };
