@@ -38,12 +38,21 @@
 #include "../codec/vt_utils.h"
 #include "../video_chroma/copy.h"
 
+#if TARGET_OS_OSX || \
+    (TARGET_OS_IOS && defined(__IPHONE_16_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_16_0) || \
+    (TARGET_OS_TV  && defined(__TVOS_16_0)   && __TV_OS_VERSION_MAX_ALLOWED     >= __TVOS_16_0) || \
+    (defined(TARGET_OS_VISION) && TARGET_OS_VISION)
+#define IS_VT_PIXEL_TRANSFER_API_AVAILABLE 1
+#else
+#define IS_VT_PIXEL_TRANSFER_API_AVAILABLE 0
+#endif
+
 static int Open(filter_t *);
 static void Close(filter_t *);
 
-#if !TARGET_OS_IPHONE
+#if IS_VT_PIXEL_TRANSFER_API_AVAILABLE
 static int Open_CVPX_to_CVPX(filter_t *);
-static void Close_CVPX_to_CVPX(filter_t *);
+static void Close_CVPX_to_CVPX(filter_t *) API_AVAILABLE(ios(16.0), tvos(16.0));
 
 static int Open_chain_CVPX(filter_t *);
 static void Close_chain_CVPX(filter_t *);
@@ -59,8 +68,8 @@ typedef struct
             video_format_t fmt;
             copy_cache_t cache;
         } sw;
-#if !TARGET_OS_IPHONE
-        VTPixelTransferSessionRef vttransfer;
+#if IS_VT_PIXEL_TRANSFER_API_AVAILABLE
+        VTPixelTransferSessionRef vttransfer API_AVAILABLE(ios(16.0), tvos(16.0));
 #endif
     };
 } filter_sys_t;
@@ -101,7 +110,7 @@ static void ProbeChroma(vlc_chroma_conv_vec *vec)
 vlc_module_begin ()
     set_description("Conversions from/to CoreVideo buffers")
     set_callback_video_converter(Open, 10)
-#if !TARGET_OS_IPHONE
+#if IS_VT_PIXEL_TRANSFER_API_AVAILABLE
     add_submodule()
     set_description("Conversions between CoreVideo buffers")
     set_callback_video_converter(Open_CVPX_to_CVPX, 10)
@@ -497,9 +506,9 @@ error:
  * CVPX to CVPX conversion *
  ***************************/
 
-#if !TARGET_OS_IPHONE
+#if IS_VT_PIXEL_TRANSFER_API_AVAILABLE
 
-static picture_t *
+static picture_t * API_AVAILABLE(ios(16.0), tvos(16.0))
 Filter(filter_t *filter, picture_t *src)
 {
     filter_sys_t *p_sys = filter->p_sys;
@@ -549,12 +558,13 @@ static vlc_fourcc_t const supported_chromas[] = { VLC_CODEC_CVPX_BGRA,
                                                   VLC_CODEC_CVPX_P210,
                                                   VLC_CODEC_CVPX_P410 };
 
-static const struct vlc_filter_operations filter_ops = {
+static const struct vlc_filter_operations filter_ops
+API_AVAILABLE(ios(16.0), tvos(16.0)) = {
     .filter_video = Filter, .close = Close_CVPX_to_CVPX,
 };
 
-static int
-Open_CVPX_to_CVPX(filter_t *filter)
+static int API_AVAILABLE(ios(16.0), tvos(16.0))
+OpenTransfer(filter_t *filter)
 {
     if (filter->fmt_in.video.orientation != filter->fmt_out.video.orientation)
         return VLC_EGENERIC;
@@ -606,6 +616,14 @@ Open_CVPX_to_CVPX(filter_t *filter)
     filter->vctx_out = vlc_video_context_Hold(filter->vctx_in);
     filter->fmt_out.i_codec = filter->fmt_out.video.i_chroma;
     return VLC_SUCCESS;
+}
+
+static int
+Open_CVPX_to_CVPX(filter_t *filter)
+{
+    if (__builtin_available(iOS 16, tvOS 16, *))
+        return OpenTransfer(filter);
+    return VLC_EGENERIC;
 }
 
 static void
@@ -692,8 +710,8 @@ static struct vlc_decoder_device *VideoHoldDevice(vlc_object_t *obj, void *sys)
     return filter_HoldDecoderDevice(cvpx_chain);
 }
 
-static int
-Open_chain_CVPX(filter_t *filter)
+static int API_AVAILABLE(ios(16.0), tvos(16.0))
+OpenChain(filter_t *filter)
 {
     bool is_input_valid = false;
     bool is_output_valid = false;
@@ -819,6 +837,14 @@ error:
     msg_Err(filter, "Failed to insert converter for CVPX chain");
     filter_chain_Delete(chain);
     var_Destroy(filter, "cvpx-chroma-chain");
+    return VLC_EGENERIC;
+}
+
+static int
+Open_chain_CVPX(filter_t *filter)
+{
+    if (__builtin_available(iOS 16, tvOS 16, *))
+        return OpenChain(filter);
     return VLC_EGENERIC;
 }
 
