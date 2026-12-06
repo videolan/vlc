@@ -310,6 +310,8 @@ int CoreText_GetFamily(vlc_font_select_t *fs, const char *psz_lcname,
     CFStringRef familyName = CFStringCreateWithCString(kCFAllocatorDefault,
                                                        psz_lcname,
                                                        kCFStringEncodingUTF8);
+    if (familyName == NULL)
+        return VLC_EGENERIC;
     for (size_t x = 0; x < ARRAY_SIZE(attributeNames); x++) {
         coreTextAttributes[x] = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, NULL, NULL);
         CFDictionaryAddValue(coreTextAttributes[x], attributeNames[x], familyName);
@@ -412,6 +414,8 @@ int CoreText_GetFallbacks(vlc_font_select_t *fs, const char *psz_lcname,
     CFStringRef familyName = CFStringCreateWithCString(kCFAllocatorDefault,
                                                        psz_lcname,
                                                        kCFStringEncodingUTF8);
+    if (familyName == NULL)
+        return VLC_EGENERIC;
     CTFontRef font = CTFontCreateWithName(familyName, 0, NULL);
     uint32_t littleEndianCodePoint = OSSwapHostToLittleInt32(codepoint);
     CFStringRef codepointString = CFStringCreateWithBytes(kCFAllocatorDefault,
