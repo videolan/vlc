@@ -38,6 +38,7 @@
 #import "../../packetizer/h264_slice.h"
 #import "../../packetizer/hxxx_nal.h"
 #import "../../packetizer/hxxx_sei.h"
+#import "../../packetizer/mpeg4video.h"
 #import "../../packetizer/vp9_frame.h"
 #import "../../packetizer/av1_obu.h"
 #import "vp9_repack.h"
@@ -921,6 +922,56 @@ static CFDictionaryRef CopyDecoderExtradataMPEG4(decoder_t *p_dec)
                                               p_dec->fmt_in->i_extra);
     else
         return NULL; /* MPEG4 without esds ? */
+}
+
+struct vt_mpeg4_context
+{
+    int i_profile;
+    bool b_late_start;
+};
+
+static bool InitMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = malloc(sizeof(*ctx));
+    if (!ctx)
+        return false;
+    ctx->i_profile = p_dec->fmt_in->i_profile;
+    if (ctx->i_profile == -1)
+        mpeg4video_get_profile(p_dec->fmt_in->p_extra, p_dec->fmt_in->i_extra,
+                               &ctx->i_profile);
+    ctx->b_late_start = ctx->i_profile == -1;
+    p_sys->p_codec_context = ctx;
+    return true;
+}
+
+static bool CodecSupportedMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    return ctx->b_late_start || ctx->i_profile == PROFILE_MPEG4_SIMPLE;
+}
+
+static bool LateStartMPEG4(decoder_t *p_dec)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    return ctx->b_late_start;
+}
+
+static block_t *ProcessBlockMPEG4(decoder_t *p_dec, block_t *p_block,
+                                  bool *pb_config_changed)
+{
+    decoder_sys_t *p_sys = p_dec->p_sys;
+    struct vt_mpeg4_context *ctx = p_sys->p_codec_context;
+    if (ctx->b_late_start)
+    {
+        mpeg4video_get_profile(p_block->p_buffer, p_block->i_buffer,
+                               &ctx->i_profile);
+        ctx->b_late_start = false;
+    }
+    *pb_config_changed = false;
+    return p_block;
 }
 
 /** VP9 Specific */
@@ -1968,6 +2019,11 @@ static int OpenDecoder(vlc_object_t *p_this)
             break;
 
         case kCMVideoCodecType_MPEG4Video:
+            p_sys->pf_codec_init = InitMPEG4;
+            p_sys->pf_codec_clean = free;
+            p_sys->pf_codec_supported = CodecSupportedMPEG4;
+            p_sys->pf_late_start = LateStartMPEG4;
+            p_sys->pf_process_block = ProcessBlockMPEG4;
             p_sys->pf_copy_extradata = CopyDecoderExtradataMPEG4;
             break;
 
