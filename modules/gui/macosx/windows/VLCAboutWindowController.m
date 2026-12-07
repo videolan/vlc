@@ -43,6 +43,13 @@
 #define PLATFORM "Apple Silicon"
 #endif
 
+typedef NS_ENUM(NSUInteger, VLCAboutPage) {
+    VLCAboutPageOverview,
+    VLCAboutPageAuthors,
+    VLCAboutPageCredits,
+    VLCAboutPageLicense,
+};
+
 @interface VLCAboutWindowController ()
 {
     NSString *_authorsString;
@@ -72,16 +79,7 @@
 - (void)showAbout
 {
     [self window];
-
-    /* Show the window */
-    [o_credits_scrollview setHidden:YES];
-    [o_credits_textview setHidden:YES];
-    [o_joinus_txt setHidden:NO];
-    [o_copyright_field setHidden:NO];
-    [o_revision_field setHidden:NO];
-    [o_name_version_field setHidden:NO];
-    [o_credits_textview scrollPoint:NSMakePoint(0, 0)];
-
+    [self displayPage:VLCAboutPageOverview];
     [self showWindow:nil];
 }
 
@@ -90,19 +88,19 @@
     [[self window] setCollectionBehavior: NSWindowCollectionBehaviorFullScreenAuxiliary];
 
     NSString *copyrightText = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"NSHumanReadableCopyright"];
-    [o_copyright_field setStringValue: copyrightText];
+    [self.copyrightTextField setStringValue: copyrightText];
 
     /* l10n */
     [[self window] setTitle: _NS("About VLC media player")];
     NSDictionary *stringAttributes = [NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithInt:NSUnderlineStyleSingle], NSUnderlineStyleAttributeName, [NSColor secondaryLabelColor], NSForegroundColorAttributeName, [NSFont systemFontOfSize:13], NSFontAttributeName, nil];
     NSAttributedString *attrStr;
     attrStr = [[NSAttributedString alloc] initWithString:_NS("Credits") attributes:stringAttributes];
-    [o_credits_btn setAttributedTitle:attrStr];
+    [self.creditsButton setAttributedTitle:attrStr];
     attrStr = [[NSAttributedString alloc] initWithString:_NS("License") attributes:stringAttributes];
-    [o_gpl_btn setAttributedTitle:attrStr];
+    [self.licenseButton setAttributedTitle:attrStr];
     attrStr = [[NSAttributedString alloc] initWithString:_NS("Authors") attributes:stringAttributes];
-    [o_authors_btn setAttributedTitle:attrStr];
-    [o_trademarks_txt setStringValue:_NS("VLC media player and VideoLAN are trademarks of the VideoLAN Association.")];
+    [self.authorsButton setAttributedTitle:attrStr];
+    [self.trademarksTextField setStringValue:_NS("VLC media player and VideoLAN are trademarks of the VideoLAN Association.")];
 
     /* setup the creator / revision field */
     NSString *compiler;
@@ -111,10 +109,10 @@
 #else
     compiler = [NSString stringWithFormat:@"llvm-gcc %s", __VERSION__];
 #endif
-    [o_revision_field setStringValue: [NSString stringWithFormat:@"Compiled by %s with %@ (%s %s)", VLC_CompileBy(), compiler, __DATE__, __TIME__]];
+    [self.revisionTextField setStringValue: [NSString stringWithFormat:@"Compiled by %s with %@ (%s %s)", VLC_CompileBy(), compiler, __DATE__, __TIME__]];
 
     /* Setup the nameversion field */
-    [o_name_version_field setStringValue: [NSString stringWithFormat:@"Version %s (%s)", VERSION_MESSAGE, PLATFORM]];
+    [self.nameVersionTextField setStringValue: [NSString stringWithFormat:@"Version %s (%s)", VERSION_MESSAGE, PLATFORM]];
 
     NSMutableArray *tmpArray = [NSMutableArray arrayWithArray: [toNSStr(psz_authors) componentsSeparatedByString:@"\n\n"]];
     NSUInteger count = [tmpArray count];
@@ -144,67 +142,110 @@
     [joinus_readytorender setAttributes:@{NSForegroundColorAttributeName : [NSColor secondaryLabelColor],
                                           NSFontAttributeName : [NSFont systemFontOfSize:12.]}
                                   range:NSMakeRange(0, joinus_readytorender.length)];
-    [o_joinus_txt setAllowsEditingTextAttributes: YES];
-    [o_joinus_txt setSelectable: YES];
-    [o_joinus_txt setAttributedStringValue:joinus_readytorender];
+    [self.joinUsTextField setAllowsEditingTextAttributes: YES];
+    [self.joinUsTextField setSelectable: YES];
+    [self.joinUsTextField setAttributedStringValue:joinus_readytorender];
 
-    [o_credits_textview setString: @""];
+    [self.creditsTextView setString: @""];
 
     /* Setup the window */
-    [o_credits_textview setDrawsBackground: NO];
-    [o_credits_scrollview setDrawsBackground: NO];
+    [self.creditsTextView setDrawsBackground: NO];
+    [self.creditsScrollView setDrawsBackground: NO];
     [[self window] setExcludedFromWindowsMenu:YES];
     [[self window] setMenu:nil];
 
-    [o_icon_view setImage:[VLCApplication.sharedApplication vlcAppIconImage]];
+    [self.iconImageView setImage:[VLCApplication.sharedApplication vlcAppIconImage]];
+}
+
+- (VLCScrollingClipView *)creditsClipView
+{
+    return (VLCScrollingClipView *)[self.creditsScrollView contentView];
+}
+
+- (void)updateAutoScrollingForKeyWindow:(BOOL)isKeyWindow
+{
+    if (isKeyWindow && ![self.creditsScrollView isHidden])
+        [self.creditsClipView startScrolling];
+    else
+        [self.creditsClipView stopScrolling];
+}
+
+- (void)displayPage:(VLCAboutPage)page
+{
+    BOOL showsDetails = page != VLCAboutPageOverview;
+    [self.creditsScrollView setHidden:!showsDetails];
+    [self.joinUsTextField setHidden:showsDetails];
+    [self.copyrightTextField setHidden:showsDetails];
+    [self.revisionTextField setHidden:showsDetails];
+    [self.nameVersionTextField setHidden:showsDetails];
+
+    NSString *stringToDisplay = nil;
+    switch (page) {
+        case VLCAboutPageOverview:
+            break;
+        case VLCAboutPageAuthors:
+            stringToDisplay = _authorsString;
+            break;
+        case VLCAboutPageCredits:
+            stringToDisplay = [toNSStr(psz_thanks) stringByReplacingOccurrencesOfString:@"\n"
+                                                                             withString:@" "
+                                                                                options:0
+                                                                                  range:NSRangeFromString(@"680 2")];
+            break;
+        case VLCAboutPageLicense:
+            stringToDisplay = toNSStr(psz_license);
+            break;
+    }
+
+    if (stringToDisplay) {
+        NSDictionary *attributes = @{
+            NSForegroundColorAttributeName: NSColor.secondaryLabelColor,
+            NSFontAttributeName: [NSFont systemFontOfSize:12.0],
+        };
+        NSAttributedString *attributedString = [[NSAttributedString alloc] initWithString:stringToDisplay
+                                                                               attributes:attributes];
+        [[self.creditsTextView textStorage] setAttributedString:attributedString];
+    }
+
+    [self.creditsClipView resetScrolling];
+    [self updateAutoScrollingForKeyWindow:self.window.isKeyWindow];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)notification
 {
-    [(VLCScrollingClipView *)[o_credits_scrollview contentView] startScrolling];
+    [self updateAutoScrollingForKeyWindow:YES];
 }
 
 - (void)windowDidResignKey:(NSNotification *)notification
 {
-    [(VLCScrollingClipView *)[o_credits_scrollview contentView] stopScrolling];
+    [self updateAutoScrollingForKeyWindow:NO];
 }
 
-- (IBAction)buttonAction:(id)sender
+// MARK: - Action Handlers
+- (IBAction)showAuthors:(NSButton *)sender
 {
-    [o_credits_scrollview setHidden:NO];
-    [o_credits_textview setHidden:NO];
-    [o_joinus_txt setHidden:YES];
-    [o_copyright_field setHidden:YES];
-    [o_revision_field setHidden:YES];
-    [o_name_version_field setHidden:YES];
+    [self displayPage:VLCAboutPageAuthors];
+}
 
-    NSString *stringToDisplay;
-    if (sender == o_authors_btn)
-        stringToDisplay = _authorsString;
-    else if (sender == o_credits_btn)
-        stringToDisplay = [toNSStr(psz_thanks) stringByReplacingOccurrencesOfString:@"\n" withString:@" "
-                                                                            options:0 range:NSRangeFromString(@"680 2")];
-    else
-        stringToDisplay = toNSStr(psz_license);
+- (IBAction)showCredits:(NSButton *)sender
+{
+    [self displayPage:VLCAboutPageCredits];
+}
 
-    NSAttributedString *attributedString = [[NSAttributedString alloc] initWithString:stringToDisplay
-                                                                           attributes:@{NSForegroundColorAttributeName : [NSColor secondaryLabelColor],
-                                                                                        NSFontAttributeName : [NSFont systemFontOfSize:12.]}];
-    [[o_credits_textview textStorage] setAttributedString:attributedString];
-
-    VLCScrollingClipView *scrollView = (VLCScrollingClipView *)[o_credits_scrollview contentView];
-    [scrollView resetScrolling];
-    [scrollView startScrolling];
+- (IBAction)showLicense:(NSButton *)sender
+{
+    [self displayPage:VLCAboutPageLicense];
 }
 
 /*****************************************************************************
-* VLC GPL Window, action called from the about window and the help menu
+* VLC GPL Window, called from the help menu
 *****************************************************************************/
 
 - (void)showGPL
 {
-    [self showAbout];
-    [self buttonAction:nil];
+    [self window];
+    [self displayPage:VLCAboutPageLicense];
+    [self showWindow:nil];
 }
 
 @end

@@ -8,18 +8,18 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="VLCAboutWindowController">
             <connections>
-                <outlet property="o_authors_btn" destination="2286" id="2323"/>
-                <outlet property="o_copyright_field" destination="2233" id="2320"/>
-                <outlet property="o_credits_btn" destination="2290" id="2325"/>
-                <outlet property="o_credits_scrollview" destination="1348" id="2333"/>
-                <outlet property="o_credits_textview" destination="1342" id="2334"/>
-                <outlet property="o_gpl_btn" destination="2288" id="2324"/>
-                <outlet property="o_icon_view" destination="2231" id="2327"/>
-                <outlet property="o_joinus_txt" destination="2284" id="2322"/>
-                <outlet property="o_name_field" destination="2235" id="2318"/>
-                <outlet property="o_name_version_field" destination="2232" id="2319"/>
-                <outlet property="o_revision_field" destination="2234" id="2321"/>
-                <outlet property="o_trademarks_txt" destination="2314" id="2326"/>
+                <outlet property="authorsButton" destination="2286" id="2323"/>
+                <outlet property="copyrightTextField" destination="2233" id="2320"/>
+                <outlet property="creditsButton" destination="2290" id="2325"/>
+                <outlet property="creditsScrollView" destination="1348" id="2333"/>
+                <outlet property="creditsTextView" destination="1342" id="2334"/>
+                <outlet property="licenseButton" destination="2288" id="2324"/>
+                <outlet property="iconImageView" destination="2231" id="2327"/>
+                <outlet property="joinUsTextField" destination="2284" id="2322"/>
+                <outlet property="nameTextField" destination="2235" id="2318"/>
+                <outlet property="nameVersionTextField" destination="2232" id="2319"/>
+                <outlet property="revisionTextField" destination="2234" id="2321"/>
+                <outlet property="trademarksTextField" destination="2314" id="2326"/>
                 <outlet property="window" destination="1345" id="2317"/>
             </connections>
         </customObject>
@@ -136,7 +136,7 @@ Help and join us!.</string>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <action selector="buttonAction:" target="-2" id="2330"/>
+                                        <action selector="showCredits:" target="-2" id="2330"/>
                                     </connections>
                                 </button>
                                 <button misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2286">
@@ -146,7 +146,7 @@ Help and join us!.</string>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <action selector="buttonAction:" target="-2" id="2328"/>
+                                        <action selector="showAuthors:" target="-2" id="2328"/>
                                     </connections>
                                 </button>
                                 <button misplaced="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2288">
@@ -156,7 +156,7 @@ Help and join us!.</string>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <action selector="buttonAction:" target="-2" id="2329"/>
+                                        <action selector="showLicense:" target="-2" id="2329"/>
                                     </connections>
                                 </button>
                                 <textField verticalHuggingPriority="750" misplaced="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2314">

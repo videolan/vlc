@@ -24,24 +24,24 @@
 #import <Cocoa/Cocoa.h>
 
 @interface VLCAboutWindowController : NSWindowController<NSWindowDelegate>
-{
-    /* main about panel and stuff related to its views */
-    IBOutlet id o_name_version_field;
-    IBOutlet id o_revision_field;
-    IBOutlet id o_copyright_field;
-    IBOutlet id o_credits_textview;
-    IBOutlet id o_credits_scrollview;
-    IBOutlet id o_gpl_btn;
-    IBOutlet id o_credits_btn;
-    IBOutlet id o_authors_btn;
-    IBOutlet id o_name_field;
-    IBOutlet id o_icon_view;
-    IBOutlet id o_joinus_txt;
-    IBOutlet id o_trademarks_txt;
-}
+
+@property (readwrite, weak) IBOutlet NSTextField *nameVersionTextField;
+@property (readwrite, weak) IBOutlet NSTextField *revisionTextField;
+@property (readwrite, weak) IBOutlet NSTextField *copyrightTextField;
+@property (readwrite, weak) IBOutlet NSTextView *creditsTextView;
+@property (readwrite, weak) IBOutlet NSScrollView *creditsScrollView;
+@property (readwrite, weak) IBOutlet NSButton *licenseButton;
+@property (readwrite, weak) IBOutlet NSButton *creditsButton;
+@property (readwrite, weak) IBOutlet NSButton *authorsButton;
+@property (readwrite, weak) IBOutlet NSTextField *nameTextField;
+@property (readwrite, weak) IBOutlet NSImageView *iconImageView;
+@property (readwrite, weak) IBOutlet NSTextField *joinUsTextField;
+@property (readwrite, weak) IBOutlet NSTextField *trademarksTextField;
 
 - (void)showAbout;
 - (void)showGPL;
-- (IBAction)buttonAction:(id)sender;
+- (IBAction)showAuthors:(NSButton *)sender;
+- (IBAction)showCredits:(NSButton *)sender;
+- (IBAction)showLicense:(NSButton *)sender;
 
 @end
