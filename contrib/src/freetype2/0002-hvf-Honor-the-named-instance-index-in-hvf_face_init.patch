@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Paul=20K=C3=BChne?= <fkuehne@videolan.org>
+Date: Mon, 7 Dec 2026 09:28:20 +0100
+Subject: [PATCH] * src/hvf/hvfobjs.c (hvf_face_init): Honor the named instance
+ index.
+
+Like the TrueType driver, select the named instance given in bits 16-30
+of the face index.  Without this, a face opened with such an index keeps
+the default axis coordinates, so for example `PingFangSC-Regular` from
+`PingFangUI.ttc` renders with the default weight.
+---
+ src/hvf/hvfobjs.c | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/src/hvf/hvfobjs.c b/src/hvf/hvfobjs.c
+index 96536b8..7b27345 100644
+--- a/src/hvf/hvfobjs.c
++++ b/src/hvf/hvfobjs.c
+@@ -415,6 +415,18 @@
+     if ( error )
+       goto Exit;
+ 
++    {
++      FT_UInt  instance_index = (FT_UInt)typeface_index >> 16;
++
++
++      if ( instance_index && FT_HAS_MULTIPLE_MASTERS( face ) )
++      {
++        error = FT_Set_Named_Instance( face, instance_index );
++        if ( error )
++          goto Exit;
++      }
++    }
++
+     FT_TRACE2(( "hvf_face_init: HVF face initialized successfully\n" ));
+ 
+   Exit:
+-- 
+2.54.0 (Apple Git-157)
+
