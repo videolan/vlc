@@ -47,12 +47,20 @@
 
 #if __is_target_os(ios)
 #define IS_VT_ROTATION_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 160000
+#define IS_CA_EDR_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 170000
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(macos)
 #define IS_VT_ROTATION_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 130000
+#define IS_CA_EDR_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 140000
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(tvos)
 #define IS_VT_ROTATION_API_AVAILABLE __TV_OS_VERSION_MAX_ALLOWED >= 160000
+#define IS_CA_EDR_API_AVAILABLE 0
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __TV_OS_VERSION_MAX_ALLOWED >= 260000
 #elif __is_target_os(visionos)
 #define IS_VT_ROTATION_API_AVAILABLE __VISION_OS_VERSION_MAX_ALLOWED >= 10000
+#define IS_CA_EDR_API_AVAILABLE 1
+#define IS_CA_DYNAMIC_RANGE_API_AVAILABLE __VISION_OS_VERSION_MAX_ALLOWED >= 260000
 #endif
 
 typedef NS_ENUM(NSUInteger, VLCSampleBufferPixelRotation) {
@@ -842,6 +850,20 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
             CGRectGetWidth(backingFrame) / scale,
             CGRectGetHeight(backingFrame) / scale);
 #endif
+        if (region.hdr) {
+#if IS_CA_DYNAMIC_RANGE_API_AVAILABLE
+            if (@available(macOS 26.0, iOS 26.0, tvOS 26.0, visionOS 26.0, *)) {
+                regionLayer.preferredDynamicRange = CADynamicRangeHigh;
+                regionLayer.contentsHeadroom = kCGDefaultHDRImageContentHeadroom;
+            } else
+#endif
+            {
+#if IS_CA_EDR_API_AVAILABLE
+                if (@available(macOS 14.0, iOS 17.0, *))
+                    regionLayer.wantsExtendedDynamicRangeContent = YES;
+#endif
+            }
+        }
         [layer addSublayer:regionLayer];
     }
 
