@@ -792,9 +792,6 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 @end
 
 @implementation VLCSampleBufferSubpictureView
-{
-    VLCSampleBufferSubpicture *_pendingSubpicture;
-}
 
 - (instancetype)init {
     self = [super init];
@@ -805,50 +802,50 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     self.wantsLayer = YES;
 #else
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.backgroundColor = [UIColor clearColor];
+    self.layer.geometryFlipped = YES;
 #endif
     return self;
 }
 
-- (void)drawSubpicture:(VLCSampleBufferSubpicture *)subpicture {
-    _pendingSubpicture = subpicture;
 #if TARGET_OS_OSX
-    [self setNeedsDisplay:YES];
-#else
-    [self setNeedsDisplay];
-#endif
+- (BOOL)wantsUpdateLayer {
+    return YES;
 }
+#endif
 
-- (void)drawRect:(CGRect)dirtyRect {
-    #if TARGET_OS_OSX
-    NSGraphicsContext *graphicsCtx = [NSGraphicsContext currentContext];
-    CGContextRef cgCtx = [graphicsCtx CGContext];
-    #else
-    CGContextRef cgCtx = UIGraphicsGetCurrentContext();
-    #endif
+- (void)drawSubpicture:(VLCSampleBufferSubpicture *)subpicture {
+    VLCView *superview = self.superview;
+    if (!superview)
+        return;
 
-    CGContextClearRect(cgCtx, self.bounds);
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
 
-#if TARGET_OS_IPHONE
-    CGContextSaveGState(cgCtx);
-    CGAffineTransform translate = CGAffineTransformTranslate(CGAffineTransformIdentity, 0.0, self.frame.size.height);
-    CGFloat scale = 1.0f / self.contentScaleFactor;
-    CGAffineTransform transform = CGAffineTransformScale(translate, scale, -scale);
-    CGContextConcatCTM(cgCtx, transform);
+    CALayer *layer = self.layer;
+    layer.sublayers = nil;
+
+#if !TARGET_OS_OSX
+    const CGFloat scale = superview.contentScaleFactor;
 #endif
     VLCSampleBufferSubpictureRegion *region;
-    for (region in _pendingSubpicture.regions) {
+    for (region in subpicture.regions) {
+        CALayer *regionLayer = [CALayer layer];
+        regionLayer.contents = (__bridge id)region.image;
+        regionLayer.opacity = region.alpha;
 #if TARGET_OS_OSX
-        CGRect regionFrame = [self convertRectFromBacking:region.backingFrame];
+        regionLayer.frame = [self convertRectFromBacking:region.backingFrame];
 #else
-        CGRect regionFrame = region.backingFrame;
+        const CGRect backingFrame = region.backingFrame;
+        regionLayer.frame = CGRectMake(
+            CGRectGetMinX(backingFrame) / scale,
+            CGRectGetMinY(backingFrame) / scale,
+            CGRectGetWidth(backingFrame) / scale,
+            CGRectGetHeight(backingFrame) / scale);
 #endif
-        CGContextSetAlpha(cgCtx, region.alpha);
-        CGContextDrawImage(cgCtx, regionFrame, region.image);
+        [layer addSublayer:regionLayer];
     }
-#if TARGET_OS_IPHONE
-    CGContextRestoreGState(cgCtx);
-#endif
+
+    [CATransaction commit];
 }
 
 @end
