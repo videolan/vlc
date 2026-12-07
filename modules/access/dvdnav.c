@@ -1871,13 +1871,25 @@ static void ESNew( demux_t *p_demux, int i_id )
                 b_select = true;
             }
 
-            /* Audio track description from code_extension */
+            /* Audio track description from karaoke info or code_extension */
             audio_attr_t audio_attr;
             if( dvdnav_get_audio_attr( p_sys->dvdnav, i_audio, &audio_attr )
                 == DVDNAV_STATUS_OK )
             {
-                    if( audio_attr.code_extension < ARRAY_SIZE(dvd_audio_code_ext)
-                    && dvd_audio_code_ext[audio_attr.code_extension] )
+                bool b_karaoke_vts = false;
+                audio_attr_t other;
+                for( uint8_t i = 0; i < 8 && !b_karaoke_vts; i++ )
+                    b_karaoke_vts =
+                        dvdnav_get_audio_logical_stream( p_sys->dvdnav, i ) >= 0
+                     && dvdnav_get_audio_attr( p_sys->dvdnav, i, &other )
+                            == DVDNAV_STATUS_OK
+                     && other.application_mode == DVD_AUDIO_APP_MODE_KARAOKE;
+
+                tk->fmt.psz_description =
+                    dvd_karaoke_description( &audio_attr, b_karaoke_vts );
+                if( tk->fmt.psz_description == NULL
+                 && audio_attr.code_extension < ARRAY_SIZE(dvd_audio_code_ext)
+                 && dvd_audio_code_ext[audio_attr.code_extension] )
                     tk->fmt.psz_description =
                         strdup( vlc_gettext( dvd_audio_code_ext[audio_attr.code_extension] ) );
             }
