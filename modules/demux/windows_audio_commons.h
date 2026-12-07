@@ -25,17 +25,6 @@
 #include <vlc_aout.h>
 #include <vlc_codecs.h>
 
-/* The order in which channels are found in WAVEFORMATEXTENSIBLE related formats
- * expressed as VLC channels, 0 terminated
- */
-static const uint32_t vlc_wave_channel_order[] = {
-    AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT,
-    AOUT_CHAN_CENTER, AOUT_CHAN_LFE,
-    AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT,
-    0
-};
-
 /* WAVEFORMATEXTENSIBLE channels in pi_vlc_chan_order_wg4 order, 0 terminated
  */
 static const uint32_t pi_channels_in[] = {
