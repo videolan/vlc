@@ -507,6 +507,7 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @property (nonatomic) CGRect backingFrame;
 @property (nonatomic) CGImageRef image;
 @property (nonatomic) CGFloat    alpha;
+@property (nonatomic) BOOL       hdr;
 @end
 
 @implementation VLCSampleBufferSubpictureRegion
@@ -1615,9 +1616,19 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
         return;
 
     NSMutableArray *regions = [NSMutableArray new];
-    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     const struct subpicture_region_rendered *r;
     vlc_vector_foreach(r, &subpicture->regions) {
+        CGColorSpaceRef space = NULL;
+        if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *)) {
+            if (r->p_picture->format.transfer == TRANSFER_FUNC_SMPTE_ST2084)
+                space = CGColorSpaceCreateWithName(kCGColorSpaceITUR_2100_PQ);
+            else if (r->p_picture->format.transfer == TRANSFER_FUNC_HLG)
+                space = CGColorSpaceCreateWithName(kCGColorSpaceITUR_2100_HLG);
+        }
+        const BOOL hdr = space != NULL;
+        if (!hdr)
+            space = CGColorSpaceCreateDeviceRGB();
+
         CFIndex length = r->p_picture->format.i_height * r->p_picture->p->i_pitch;
         const size_t pixels_offset =
                 r->p_picture->format.i_y_offset * r->p_picture->p->i_pitch +
@@ -1634,18 +1645,19 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
             space, kCGBitmapByteOrderDefault | kCGImageAlphaFirst,
             provider, NULL, true, kCGRenderingIntentDefault
             );
+        CGColorSpaceRelease(space);
         VLCSampleBufferSubpictureRegion *region;
         region = [VLCSampleBufferSubpictureRegion new];
         region.subpicture = sys.subpicture;
         region.image = image;
         region.alpha = r->i_alpha / 255.f;
+        region.hdr = hdr;
 
         region.backingFrame = RegionBackingFrame(vd->cfg->display.height, r);
         [regions addObject:region];
         CGDataProviderRelease(provider);
         CFRelease(data);
     }
-    CGColorSpaceRelease(space);
 
     sys.subpicture.regions = regions;
 }
