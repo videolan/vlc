@@ -1147,7 +1147,12 @@ static void DvdReadDemuxTitles( demux_t *p_demux, int *pi_angle )
         ifo_handle_t *p_vts = ifoOpen( p_sys->p_dvdread, p_tinfo->title_set_nr );
         if( p_vts != NULL )
         {
+            const bool b_karaoke = p_vts->vtsi_mat != NULL
+                && ( p_vts->vtsi_mat->vts_category & 0xf ) == DVD_VTS_APP_KARAOKE;
             DvdReadFillTitleTimes( p_vts, p_tinfo->vts_ttn, t );
+            if( b_karaoke
+             && asprintf( &t->psz_name, _("Karaoke song %d"), i + 1 ) < 0 )
+                t->psz_name = NULL;
             ifoClose( p_vts );
         }
 

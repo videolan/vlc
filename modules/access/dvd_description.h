@@ -62,6 +62,11 @@ static const char *const dvd_spu_code_ext[] = {
     /* 15 */ N_("Director's comments (children)"),
 };
 
+/* application type of a title set
+ * kept in the low 4 bits of vtsi_mat_t.vts_category
+ * 1 means every title of the set is one karaoke song */
+#define DVD_VTS_APP_KARAOKE 1
+
 /* audio_attr_t.application_mode
  * 3 is reserved */
 enum dvd_audio_app_mode
