@@ -127,6 +127,7 @@ FT_Face vlc_ftcache_LoadFaceByID( vlc_ftcache_t *ftcache, vlc_face_id_t *faceid,
         return NULL;
     }
 
+    ftcache->style_flags = size->face->style_flags;
     return size->face;
 }
 
