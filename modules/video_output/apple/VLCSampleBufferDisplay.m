@@ -450,8 +450,24 @@ CreateCVPXConverter(vout_display_t *vd, const video_format_t *fmt)
     es_format_InitFromVideo(&converter->fmt_in, fmt);
     es_format_InitFromVideo(&converter->fmt_out, fmt);
 
+    vlc_fourcc_t chroma;
+    switch (fmt->i_chroma)
+    {
+        case VLC_CODEC_I420:
+        case VLC_CODEC_NV12:
+            chroma = VLC_CODEC_CVPX_NV12;
+            break;
+        case VLC_CODEC_I420_10L:
+        case VLC_CODEC_P010:
+            chroma = VLC_CODEC_CVPX_P010;
+            break;
+        default:
+            chroma = VLC_CODEC_CVPX_BGRA;
+            break;
+    }
+
     converter->fmt_out.video.i_chroma =
-    converter->fmt_out.i_codec = VLC_CODEC_CVPX_BGRA;
+    converter->fmt_out.i_codec = chroma;
     memset(&converter->fmt_out.video.dovi, 0,
            sizeof(converter->fmt_out.video.dovi));
 
