@@ -108,7 +108,7 @@ FocusScope {
             sourceSize: Qt.size(0, orientation === Qt.Vertical ? VLCStyle.colWidth(1) * _eDPR
                                                                : button.implicitHeight * 1.618 * _eDPR) // 1.618 = golden ratio approximation
 
-            source: MainCtx.useXmasCone() ? "qrc:///logo/vlc48-xmas.png" // TODO: new xmas cone designs
+            source: MainCtx.useXmasCone() ? "qrc:///logo/vlc128-xmas.png" // TODO: new xmas cone designs
                                           : "qrc:///misc/cone.svg"
 
             Connections {
