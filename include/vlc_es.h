@@ -170,6 +170,15 @@ static const vlc_channel_mask vlc_chan_maps[] =
 #define AOUT_CHANMODE_DUALMONO    0x1
 #define AOUT_CHANMODE_DOLBYSTEREO 0x2
 #define AOUT_CHANMODE_BINAURAL    0x4
+/* AC-3 karaoke stream from ATSC A/52 Annex C
+ * bsmod 7 with acmod 3 or more
+ * acmod 2 has no guide channels and stays plain stereo
+ * left and right hold the backing music
+ * the center channel holds the guide melody
+ * a single guide vocal is in the surround channel
+ * two guide vocals are in the left and right surround channels
+ * a karaoke decoder plays the melody and a single vocal from the center */
+#define AOUT_CHANMODE_KARAOKE     0x8
 
 /**
  * Picture orientation.
