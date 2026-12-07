@@ -1053,7 +1053,7 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
 
 /* the player copies seekpoints only once at open */
 static void DvdReadFillTitleTimes( const ifo_handle_t *p_vts, int i_ttn,
-                                   input_title_t *t )
+                                   bool b_karaoke, input_title_t *t )
 {
     if( p_vts->vts_ptt_srpt == NULL || p_vts->vts_pgcit == NULL
      || i_ttn <= 0 || i_ttn > p_vts->vts_ptt_srpt->nr_of_srpts )
@@ -1105,6 +1105,16 @@ static void DvdReadFillTitleTimes( const ifo_handle_t *p_vts, int i_ttn,
             cell++;
         }
         t->seekpoint[sj]->i_time_offset = offset;
+
+        if( b_karaoke && chapter_cell >= 0 && chapter_cell <= end_cell )
+        {
+            const uint8_t type = p_pgc->cell_playback[chapter_cell].cell_type;
+            if( type < ARRAY_SIZE(dvd_karaoke_cell_type)
+             && dvd_karaoke_cell_type[type]
+             && asprintf( &t->seekpoint[sj]->psz_name, _("Chapter %d: %s"),
+                          sj + 1, vlc_gettext( dvd_karaoke_cell_type[type] ) ) < 0 )
+                t->seekpoint[sj]->psz_name = NULL;
+        }
     }
 }
 
@@ -1149,7 +1159,7 @@ static void DvdReadDemuxTitles( demux_t *p_demux, int *pi_angle )
         {
             const bool b_karaoke = p_vts->vtsi_mat != NULL
                 && ( p_vts->vtsi_mat->vts_category & 0xf ) == DVD_VTS_APP_KARAOKE;
-            DvdReadFillTitleTimes( p_vts, p_tinfo->vts_ttn, t );
+            DvdReadFillTitleTimes( p_vts, p_tinfo->vts_ttn, b_karaoke, t );
             if( b_karaoke
              && asprintf( &t->psz_name, _("Karaoke song %d"), i + 1 ) < 0 )
                 t->psz_name = NULL;

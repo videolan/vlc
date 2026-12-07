@@ -67,6 +67,29 @@ static const char *const dvd_spu_code_ext[] = {
  * 1 means every title of the set is one karaoke song */
 #define DVD_VTS_APP_KARAOKE 1
 
+/* song sections of a karaoke title
+ * indexed by cell_playback_t.cell_type
+ * the player names chapters after them
+ * 0 means the disc did not type its cells
+ * only meaningful inside a karaoke title set
+ * the values are the DVD-Video karaoke cell types listed in US 7286750 B2
+ * names follow the karaoke application cell types on mpucoder.com/DVD/pgc.html */
+static const char *const dvd_karaoke_cell_type[] = {
+    [1]  = N_("Title picture"),
+    [2]  = N_("Intro"),
+    [3]  = N_("Song"),
+    [4]  = N_("First climax"),
+    [5]  = N_("Second climax"),
+    [6]  = N_("Male vocal"),
+    [7]  = N_("Female vocal"),
+    [8]  = N_("Mixed vocals"),
+    [9]  = N_("Interlude"),
+    [10] = N_("Interlude fade-in"),
+    [11] = N_("Interlude fade-out"),
+    [12] = N_("First ending"),
+    [13] = N_("Second ending"),
+};
+
 /* audio_attr_t.application_mode
  * 3 is reserved */
 enum dvd_audio_app_mode
