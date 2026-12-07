@@ -68,6 +68,14 @@ FocusScope {
         }
     }
 
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        context: Qt.WindowShortcut
+        enabled: resumePanel.visible && !closeBtn.activeFocus
+        autoRepeat: false
+        onActivated: continueBtn.click()
+    }
+
     Connections {
         target: Player
         function onCanRestorePlaybackChanged() {
