@@ -556,6 +556,9 @@ static const struct vlc_filter_operations filter_ops = {
 static int
 Open_CVPX_to_CVPX(filter_t *filter)
 {
+    if (filter->fmt_in.video.orientation != filter->fmt_out.video.orientation)
+        return VLC_EGENERIC;
+
     /* Avoid conversion to self if we're not resizing */
     if (filter->fmt_in.video.i_chroma == filter->fmt_out.video.i_chroma &&
         filter->fmt_in.video.i_visible_width == filter->fmt_out.video.i_visible_width &&
@@ -694,6 +697,9 @@ Open_chain_CVPX(filter_t *filter)
 {
     bool is_input_valid = false;
     bool is_output_valid = false;
+
+    if (filter->fmt_in.video.orientation != filter->fmt_out.video.orientation)
+        return VLC_EGENERIC;
 
     /* Check whether we're already in a CVPX chain or not, to avoid
      * looping on the same conversion. */
