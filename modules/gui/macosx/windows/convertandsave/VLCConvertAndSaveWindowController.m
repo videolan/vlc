@@ -422,32 +422,30 @@ static NSError *EnsureDistinctURLResources(NSString *sourceMRL, NSString *destin
     }];
 }
 
-- (IBAction)iWantAFile:(id)sender
+- (void)showDestinationView:(NSView *)destinationView
 {
-    NSRect boxFrame = [_destinationBox frame];
-    NSRect subViewFrame = [_fileDestinationView frame];
-    subViewFrame.origin.x = (boxFrame.size.width - subViewFrame.size.width) / 2;
-    subViewFrame.origin.y = ((boxFrame.size.height - subViewFrame.size.height) / 2) - 15.;
-    [_fileDestinationView setFrame: subViewFrame];
+    NSView *contentView = [_destinationBox contentView];
+    NSRect contentBounds = [contentView bounds];
+    NSRect destinationFrame = [destinationView frame];
+    destinationFrame.origin.x = NSMidX(contentBounds) - NSWidth(destinationFrame) / 2;
+    destinationFrame.origin.y = NSMidY(contentBounds) - NSHeight(destinationFrame) / 2 - 15.;
+    [destinationView setFrame:destinationFrame];
     [[_destinationFileButton animator] setHidden: YES];
     [[_destinationStreamButton animator] setHidden: YES];
-    [_destinationBox performSelector:@selector(addSubview:) withObject:_fileDestinationView afterDelay:0.2];
+    [contentView addSubview:destinationView positioned:NSWindowBelow relativeTo:_destinationCancelBtn];
     [[_destinationCancelBtn animator] setHidden:NO];
+}
+
+- (IBAction)iWantAFile:(id)sender
+{
+    [self showDestinationView:_fileDestinationView];
     b_streaming = NO;
     [_okButton setTitle:_NS("Save")];
 }
 
 - (IBAction)iWantAStream:(id)sender
 {
-    NSRect boxFrame = [_destinationBox frame];
-    NSRect subViewFrame = [_streamDestinationView frame];
-    subViewFrame.origin.x = (boxFrame.size.width - subViewFrame.size.width) / 2;
-    subViewFrame.origin.y = ((boxFrame.size.height - subViewFrame.size.height) / 2) - 15.;
-    [_streamDestinationView setFrame: subViewFrame];
-    [[_destinationFileButton animator] setHidden: YES];
-    [[_destinationStreamButton animator] setHidden: YES];
-    [_destinationBox performSelector:@selector(addSubview:) withObject:_streamDestinationView afterDelay:0.2];
-    [[_destinationCancelBtn animator] setHidden:NO];
+    [self showDestinationView:_streamDestinationView];
     b_streaming = YES;
     [_okButton setTitle:_NS("Stream")];
 }
