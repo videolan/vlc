@@ -57,7 +57,7 @@ static const video_color_primaries_t iso_23001_8_cp_to_vlc_primaries_table[] =
     [ISO_23001_8_CP_BT_2020]        = COLOR_PRIMARIES_BT2020,
     [ISO_23001_8_CP_XYZ]            = COLOR_PRIMARIES_UNDEF,
     [ISO_23001_8_CP_SMPTE_431]      = COLOR_PRIMARIES_UNDEF,
-    [ISO_23001_8_CP_SMPTE_432]      = COLOR_PRIMARIES_UNDEF,
+    [ISO_23001_8_CP_SMPTE_432]      = COLOR_PRIMARIES_DCI_P3,
     /* [ISO_23001_8_CP_EBU_3213]       = COLOR_PRIMARIES_EBU_3213, see below */
 };
 
