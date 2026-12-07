@@ -235,6 +235,14 @@ public:
     StereoWidener( qt_intf_t *, QWidget * );
 };
 
+class Karaoke: public AudioFilterControlWidget
+{
+    Q_OBJECT
+
+public:
+    Karaoke( qt_intf_t *, QWidget * );
+};
+
 class PitchShifter: public AudioFilterControlWidget
 {
     Q_OBJECT

@@ -87,6 +87,10 @@ ExtendedDialog::ExtendedDialog( qt_intf_t *_p_intf )
     connect( stereowiden, &AudioFilterControlWidget::configChanged, this, &ExtendedDialog::putAudioConfig );
     audioTab->addTab( stereowiden, qtr( "Stereo Widener" ) );
 
+    Karaoke *karaoke = new Karaoke( p_intf, audioTab );
+    connect( karaoke, &AudioFilterControlWidget::configChanged, this, &ExtendedDialog::putAudioConfig );
+    audioTab->addTab( karaoke, qtr( "Karaoke" ) );
+
     QWidget *advancedTab = new QWidget;
     QGridLayout *advancedTabLayout = new QGridLayout;
 

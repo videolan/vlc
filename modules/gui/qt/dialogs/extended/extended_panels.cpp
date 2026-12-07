@@ -31,6 +31,7 @@
 #include <algorithm>
 
 #include <QLabel>
+#include <QCheckBox>
 #include <QVariant>
 #include <QString>
 #include <QFont>
@@ -1400,6 +1401,47 @@ StereoWidener::StereoWidener( qt_intf_t *p_intf, QWidget *parent )
     };
     for( int i=0; i<4 ;i++ ) controls.append( a[i] );
     build();
+}
+
+Karaoke::Karaoke( qt_intf_t *p_intf, QWidget *parent )
+    : AudioFilterControlWidget( p_intf, parent, "karaoke" )
+{
+    build();
+
+    const struct
+    {
+        const char *name;
+        QString text;
+    } guides[] =
+    {
+        { "karaoke-guide-melody", qtr("Guide melody") },
+        { "karaoke-guide-vocal",  qtr("Guide vocal") },
+    };
+    QGridLayout *layout = qobject_cast<QGridLayout *>( slidersBox->layout() );
+
+    for( const auto &guide : guides )
+    {
+        QCheckBox *box = new QCheckBox( guide.text );
+        SharedAOut p_aout = THEMIM->getAout();
+        if( p_aout && var_Type( p_aout.get(), guide.name ) != 0 )
+            box->setChecked( var_GetBool( p_aout.get(), guide.name ) );
+        else
+            box->setChecked( config_FindConfig( guide.name ) && config_GetInt( guide.name ) );
+        layout->addWidget( box, layout->rowCount(), 0, Qt::AlignLeft );
+
+        const QString name = qfu( guide.name );
+        connect( box, &QCheckBox::toggled, this, [this, p_intf, name]( bool checked ) {
+            SharedAOut p_aout = THEMIM->getAout();
+            if( p_aout )
+            {
+                if( var_Type( p_aout.get(), qtu(name) ) == 0 )
+                    var_Create( p_aout.get(), qtu(name), VLC_VAR_BOOL );
+                var_SetBool( p_aout.get(), qtu(name), checked );
+            }
+            emit configChanged( name, QVariant( checked ) );
+        } );
+    }
+    layout->setRowStretch( layout->rowCount(), 1 );
 }
 
 /**********************************************************************
