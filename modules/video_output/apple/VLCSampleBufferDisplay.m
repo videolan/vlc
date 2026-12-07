@@ -516,6 +516,7 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @property (nonatomic) CGImageRef image;
 @property (nonatomic) CGFloat    alpha;
 @property (nonatomic) BOOL       hdr;
+@property (nonatomic) CGFloat    referenceWhiteSignal;
 @end
 
 @implementation VLCSampleBufferSubpictureRegion
@@ -614,6 +615,20 @@ static bool CopyPixelBufferContents(CVPixelBufferRef source, CVPixelBufferRef de
     return true;
 }
 
+static CGFloat ReferenceWhiteSignalForTransferFunction(CFTypeRef transferFunction)
+{
+    if (transferFunction == NULL)
+        return 1.f;
+
+    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
+            return 0.58f;
+        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
+            return 0.75f;
+    }
+    return 1.f;
+}
+
 static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 {
     CFTypeRef transferFunction;
@@ -625,13 +640,8 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     if (transferFunction == NULL)
         return 1.f;
 
-    CGFloat referenceWhiteSignal = 1.f;
-    if (@available(iOS 11.0, tvOS 11.0, macOS 10.13, *)) {
-        if (CFEqual(transferFunction, kCVImageBufferTransferFunction_SMPTE_ST_2084_PQ))
-            referenceWhiteSignal = 0.58f;
-        else if (CFEqual(transferFunction, kCVImageBufferTransferFunction_ITU_R_2100_HLG))
-            referenceWhiteSignal = 0.75f;
-    }
+    const CGFloat referenceWhiteSignal =
+        ReferenceWhiteSignalForTransferFunction(transferFunction);
 
     if (@available(iOS 15.0, tvOS 15.0, macOS 12.0, *)) {
         CFRelease(transferFunction);
@@ -677,7 +687,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
     if (CGRectIsEmpty(extent) || CGRectIsInfinite(extent))
         return nil;
 
-    if (region.alpha < 1.f || referenceWhiteSignal < 1.f) {
+    if (region.alpha < 1.f || referenceWhiteSignal != 1.f) {
         CIFilter *colorMatrixFilter = [CIFilter filterWithName:@"CIColorMatrix"];
         if (!colorMatrixFilter)
             return nil;
@@ -755,7 +765,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 
         CIImage *regionImage = [self _imageForRegion:region
                                          destination:destination
-                                referenceWhiteSignal:region.hdr ? 1.f : referenceWhiteSignal];
+                                referenceWhiteSignal:referenceWhiteSignal / region.referenceWhiteSignal];
         if (!regionImage)
             continue;
 
@@ -1671,6 +1681,8 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
         region.image = image;
         region.alpha = r->i_alpha / 255.f;
         region.hdr = hdr;
+        region.referenceWhiteSignal = ReferenceWhiteSignalForTransferFunction(
+            cvpx_map_TransferFunction_from_vtf(r->p_picture->format.transfer));
 
         region.backingFrame = RegionBackingFrame(vd->cfg->display.height, r);
         [regions addObject:region];
