@@ -324,7 +324,8 @@ static const struct vlc_filter_operations SW_TO_CVPX_ops = {
 static int Open(filter_t *p_filter)
 {
     if (p_filter->fmt_in.video.i_height != p_filter->fmt_out.video.i_height
-        || p_filter->fmt_in.video.i_width != p_filter->fmt_out.video.i_width)
+        || p_filter->fmt_in.video.i_width != p_filter->fmt_out.video.i_width
+        || p_filter->fmt_in.video.orientation != p_filter->fmt_out.video.orientation)
         return VLC_EGENERIC;
 
     video_format_t sw_fmt;
