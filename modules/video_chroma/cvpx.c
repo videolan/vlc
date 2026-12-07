@@ -488,6 +488,15 @@ static int Open(filter_t *p_filter)
     }
 
     p_filter->fmt_out.i_codec = p_filter->fmt_out.video.i_chroma;
+
+    msg_Dbg(p_filter, "%ux%u (%ux%u) chroma: %4.4s -> %ux%u (%ux%u) chroma: %4.4s",
+            p_filter->fmt_in.video.i_visible_width, p_filter->fmt_in.video.i_visible_height,
+            p_filter->fmt_in.video.i_width, p_filter->fmt_in.video.i_height,
+            (const char *)&p_filter->fmt_in.video.i_chroma,
+            p_filter->fmt_out.video.i_visible_width, p_filter->fmt_out.video.i_visible_height,
+            p_filter->fmt_out.video.i_width, p_filter->fmt_out.video.i_height,
+            (const char *)&p_filter->fmt_out.video.i_chroma);
+
     return VLC_SUCCESS;
 error:
     Close(p_filter);
