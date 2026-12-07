@@ -240,6 +240,8 @@ Loader {
     }
 
     Loader {
+        id: emptyLabelLoader
+
         anchors.centerIn: parent
 
         z: 1
@@ -249,6 +251,12 @@ Loader {
         active: (root.count === 0) && root.emptyLabel && (!root.isLoading || !root.loadingComponent)
 
         sourceComponent: emptyLabel
+    }
+
+    Binding {
+        target: emptyLabelLoader.item as Widgets.EmptyLabel
+        property: "heightLimit"
+        value: root.height
     }
 
     // The encapsulating Loader is a focus scope. If it has active focus,
