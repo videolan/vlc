@@ -27,6 +27,7 @@
 #endif
 
 #include "dvdread.h"
+#include "dvd_description.h"
 #include <limits.h>
 #include <vlc_arrays.h>
 
@@ -853,7 +854,7 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
         /* TODO: re-add angles */
 
 
-        DvdReadESNew( p_demux, 0xe0, 0, 0 ); /* Video, FIXME ? */
+        DvdReadESNew( p_demux, 0xe0, 0, 0, NULL ); /* Video, FIXME ? */
         const video_attr_t *p_attr = &p_vts->vtsi_mat->vts_video_attr;
         int i_video_height = p_attr->video_format != 0 ? 576 : 480;
         int i_video_width;
@@ -889,6 +890,16 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
             p_sys->i_sar_den = 0;
             break;
         }
+
+        bool b_karaoke_vts = false;
+        for( size_t i = 0; i < p_vts->vtsi_mat->nr_of_vts_audio_streams
+                        && i < ARRAY_SIZE(p_vts->vtsi_mat->vts_audio_attr); i++ )
+            if( p_vts->vtsi_mat->vts_audio_attr[i].application_mode
+                    == DVD_AUDIO_APP_MODE_KARAOKE )
+            {
+                b_karaoke_vts = true;
+                break;
+            }
 
         /* Audio ES, in the order they appear in the .ifo */
         for( int i = 1; i <= p_vts->vtsi_mat->nr_of_vts_audio_streams
@@ -927,10 +938,13 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
                         p_vts->vtsi_mat->vts_audio_attr[i - 1].audio_format );
                 }
 
-                DvdReadESNew( p_demux, i_id, p_sys->p_vts_file->vtsi_mat->
-                       vts_audio_attr[i - 1].lang_code,
-                       p_sys->p_vts_file->vtsi_mat->
-                       vts_audio_attr[i - 1].code_extension );
+                const audio_attr_t *p_audio =
+                    &p_vts->vtsi_mat->vts_audio_attr[i - 1];
+                char *psz_karaoke =
+                    dvd_karaoke_description( p_audio, b_karaoke_vts );
+                DvdReadESNew( p_demux, i_id, p_audio->lang_code,
+                              p_audio->code_extension, psz_karaoke );
+                free( psz_karaoke );
             }
         }
 
@@ -979,7 +993,7 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
                 DvdReadESNew( p_demux, i_id, p_sys->p_vts_file->vtsi_mat->
                        vts_subp_attr[i - 1].lang_code,
                        p_sys->p_vts_file->vtsi_mat->
-                       vts_subp_attr[i - 1].code_extension );
+                       vts_subp_attr[i - 1].code_extension, NULL );
             }
         }
 
