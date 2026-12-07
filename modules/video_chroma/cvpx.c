@@ -697,12 +697,12 @@ Open_chain_CVPX(filter_t *filter)
 
     /* Check whether we're already in a CVPX chain or not, to avoid
      * looping on the same conversion. */
-    vlc_value_t is_in_chain;
-    int ret = var_GetChecked(vlc_object_parent(filter), "cvpx-chroma-chain",
-                             VLC_VAR_BOOL, &is_in_chain);
-
-    if (ret == VLC_SUCCESS && is_in_chain.b_bool )
-        return VLC_EGENERIC;
+    for (vlc_object_t *obj = vlc_object_parent(filter); obj != NULL;
+         obj = vlc_object_parent(obj))
+    {
+        if (var_Type(obj, "cvpx-chroma-chain") != 0)
+            return VLC_EGENERIC;
+    }
 
     vlc_fourcc_t input_chroma = filter->fmt_in.video.i_chroma;
     vlc_fourcc_t output_chroma = filter->fmt_out.video.i_chroma;
@@ -789,7 +789,7 @@ Open_chain_CVPX(filter_t *filter)
     var_SetBool(filter, "cvpx-chroma-chain", true);
 
     /* Append intermediate CVPX chroma */
-    ret = filter_chain_AppendConverter(chain, &fmt_out);
+    int ret = filter_chain_AppendConverter(chain, &fmt_out);
     if (ret != VLC_SUCCESS)
         goto error;
     /* Append final chroma, either CVPX or software. */
