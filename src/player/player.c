@@ -975,7 +975,7 @@ vlc_player_SelectChapterIdx(vlc_player_t *player, size_t index)
     int ret = input_ControlPushHelper(input->thread, INPUT_CONTROL_SET_SEEKPOINT,
                                       &(vlc_value_t){ .i_int = index });
     if (ret == VLC_SUCCESS)
-        vlc_player_osd_Message(player, _("Chapter %ld"), index);
+        vlc_player_osd_Message(player, _("Chapter %zu"), index);
 }
 
 void
