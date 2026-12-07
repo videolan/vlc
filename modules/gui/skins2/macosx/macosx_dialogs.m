@@ -104,10 +104,11 @@ static void ShowDialog( intf_thread_t *p_intf, int i_dialog, int i_arg,
             break;
 
         case INTF_DIALOG_FILE_GENERIC:
+        {
             if( !p_arg )
                 break;
 
-            dispatch_sync(dispatch_get_main_queue(), ^{
+            dispatch_block_t showPanel = ^{
                 @autoreleasepool {
                     if( p_arg->b_save )
                     {
@@ -146,11 +147,17 @@ static void ShowDialog( intf_thread_t *p_intf, int i_dialog, int i_arg,
                         }
                     }
                 }
-            });
+            };
+
+            if( [NSThread isMainThread] )
+                showPanel();
+            else
+                dispatch_sync( dispatch_get_main_queue(), showPanel );
 
             if( p_arg->pf_callback )
                 p_arg->pf_callback( p_arg );
             break;
+        }
 
         default:
             break;
