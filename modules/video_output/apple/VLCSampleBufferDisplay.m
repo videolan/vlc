@@ -755,7 +755,7 @@ static CGFloat ReferenceWhiteSignalForBuffer(CVPixelBufferRef pixelBuffer)
 
         CIImage *regionImage = [self _imageForRegion:region
                                          destination:destination
-                                referenceWhiteSignal:referenceWhiteSignal];
+                                referenceWhiteSignal:region.hdr ? 1.f : referenceWhiteSignal];
         if (!regionImage)
             continue;
 
