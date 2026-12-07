@@ -84,7 +84,7 @@ VLC_API void vout_OSDText( vout_thread_t *vout, int channel, int position, vlc_t
  */
 VLC_API void vout_OSDMessageVa(vout_thread_t *vout, int channel, const char *format, va_list args);
 
-static inline void
+VLC_FORMAT(3,4) static inline void
 vout_OSDMessage(vout_thread_t *vout, int channel, const char *format, ...)
 {
     va_list args;
