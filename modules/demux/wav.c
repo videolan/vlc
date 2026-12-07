@@ -449,11 +449,11 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
                     }
                 }
                 /* Well fill up with what we can */
-                for( unsigned i = 0; pi_channels_aout[i] && i_missing != 0; i++ )
+                for( unsigned i = 0; vlc_wave_channel_order[i] && i_missing != 0; i++ )
                 {
-                    if( !( i_channel_mask & pi_channels_aout[i] ) )
+                    if( !( i_channel_mask & vlc_wave_channel_order[i] ) )
                     {
-                        i_channel_mask |= pi_channels_aout[i];
+                        i_channel_mask |= vlc_wave_channel_order[i];
                         i_missing--;
                     }
                 }
@@ -471,7 +471,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         /* A dwChannelMask of 0 tells the audio device to render the first
          * channel to the first port on the device, the second channel to the
          * second port on the device, and so on. pi_default_channels is
-         * different than pi_channels_aout. Indeed FLC/FRC must be treated a
+         * different than vlc_wave_channel_order. Indeed FLC/FRC must be treated a
          * SL/SR in that case. See "Default Channel Ordering" and "Details
          * about dwChannelMask" from msdn */
 
@@ -497,7 +497,7 @@ static int ChunkParseFmt( demux_t *p_demux, uint32_t i_size )
         if( p_sys->fmt.i_codec == VLC_FOURCC('a','r','a','w') ||
             p_sys->fmt.i_codec == VLC_FOURCC('a','f','l','t') )
             p_sys->i_chans_to_reorder =
-                aout_CheckChannelReorder( pi_channels_aout, NULL,
+                aout_CheckChannelReorder( vlc_wave_channel_order, NULL,
                                           i_channel_mask,
                                           p_sys->pi_chan_table );
 

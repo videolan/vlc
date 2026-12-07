@@ -319,7 +319,7 @@ static void DecoderMetadataCallback( const FLAC__StreamDecoder *decoder,
 
                         /* Compute the remapping */
                         uint8_t neworder[AOUT_CHAN_MAX] = {0};
-                        aout_CheckChannelReorder( pi_channels_aout, NULL,
+                        aout_CheckChannelReorder( vlc_wave_channel_order, NULL,
                                                   i_vlcmask, neworder );
 
                         /* /!\ Invert our source/dest reordering,

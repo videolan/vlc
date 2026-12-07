@@ -28,7 +28,7 @@
 /* The order in which channels are found in WAVEFORMATEXTENSIBLE related formats
  * expressed as VLC channels, 0 terminated
  */
-static const uint32_t pi_channels_aout[] = {
+static const uint32_t vlc_wave_channel_order[] = {
     AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT,
     AOUT_CHAN_CENTER, AOUT_CHAN_LFE,
     AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
