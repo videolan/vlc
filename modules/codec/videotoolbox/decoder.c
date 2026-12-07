@@ -56,7 +56,6 @@
 #import <sys/sysctl.h>
 #import <mach/machine.h>
 
-#define VT_ALIGNMENT 16
 #define VT_RESTART_MAX 1
 
 #pragma mark - Compat
@@ -531,9 +530,7 @@ static bool ConfigureVoutHxxx(decoder_t *p_dec, const struct hxxx_helper *hh,
             p_dec->fmt_out.video.i_x_offset = i_offset_x;
             p_dec->fmt_out.video.i_y_offset = i_offset_y;
             p_dec->fmt_out.video.i_visible_width = i_vis_width;
-            p_dec->fmt_out.video.i_width = vlc_align(i_width, VT_ALIGNMENT);
             p_dec->fmt_out.video.i_visible_height = i_vis_height;
-            p_dec->fmt_out.video.i_height = vlc_align(i_height, VT_ALIGNMENT);
         }
         else return false;
     }
@@ -572,7 +569,9 @@ static bool VideoToolboxNeedsToRestartH264(decoder_t *p_dec,
     if (hxxx_helper_get_current_picture_size(hh, &ox, &oy, &w, &h, &vw, &vh) != VLC_SUCCESS)
         return true;
 
-    if (vw != p_dec->fmt_out.video.i_visible_width ||
+    if (ox != p_dec->fmt_out.video.i_x_offset ||
+        oy != p_dec->fmt_out.video.i_y_offset ||
+        vw != p_dec->fmt_out.video.i_visible_width ||
         vh != p_dec->fmt_out.video.i_visible_height)
         return true;
 
@@ -589,7 +588,7 @@ static bool VideoToolboxNeedsToRestartH264(decoder_t *p_dec,
         /* create new video format description */
         OSStatus status = CMVideoFormatDescriptionCreate(kCFAllocatorDefault,
                                                          p_sys->codec,
-                                                         vw, vh,
+                                                         ox + vw, oy + vh,
                                                          decoderConfiguration,
                                                          &newvideoFormatDesc);
         if (!status)
@@ -1101,9 +1100,7 @@ static bool ConfigureVoutVP9(decoder_t *p_dec)
         !p_dec->fmt_in->video.i_visible_height)
     {
         fmt->i_visible_width = h->render_width_minus1 + 1;
-        fmt->i_width = vlc_align(h->frame_width_minus1 + 1, VT_ALIGNMENT);
         fmt->i_visible_height = h->render_height_minus1 + 1;
-        fmt->i_height = vlc_align(h->frame_height_minus1 + 1, VT_ALIGNMENT);
     }
 
     return true;
@@ -1860,8 +1857,8 @@ static int StartVideoToolbox(decoder_t *p_dec)
     OSStatus status = CMVideoFormatDescriptionCreate(
                                             kCFAllocatorDefault,
                                             p_sys->codec,
-                                            p_dec->fmt_out.video.i_visible_width,
-                                            p_dec->fmt_out.video.i_visible_height,
+                                            p_dec->fmt_out.video.i_width,
+                                            p_dec->fmt_out.video.i_height,
                                             decoderConfiguration,
                                             &p_sys->videoFormatDescription);
     if (status)
@@ -2337,8 +2334,10 @@ static int ConfigureVout(decoder_t *p_dec)
         p_dec->fmt_out.video.i_visible_height = p_dec->fmt_out.video.i_height;
     }
 
-    p_dec->fmt_out.video.i_width = vlc_align(p_dec->fmt_out.video.i_width, VT_ALIGNMENT);
-    p_dec->fmt_out.video.i_height = vlc_align(p_dec->fmt_out.video.i_height, VT_ALIGNMENT);
+    p_dec->fmt_out.video.i_width = p_dec->fmt_out.video.i_x_offset +
+                                   p_dec->fmt_out.video.i_visible_width;
+    p_dec->fmt_out.video.i_height = p_dec->fmt_out.video.i_y_offset +
+                                    p_dec->fmt_out.video.i_visible_height;
 
     return VLC_SUCCESS;
 }
