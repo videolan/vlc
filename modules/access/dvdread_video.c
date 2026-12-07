@@ -891,7 +891,8 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
         }
 
         /* Audio ES, in the order they appear in the .ifo */
-        for( int i = 1; i <= p_vts->vtsi_mat->nr_of_vts_audio_streams; i++ )
+        for( int i = 1; i <= p_vts->vtsi_mat->nr_of_vts_audio_streams
+                        && i <= (int)ARRAY_SIZE(p_pgc->audio_control); i++ )
         {
             int i_position = 0;
             uint16_t i_id;
@@ -938,7 +939,8 @@ static int DvdReadSetArea( demux_t *p_demux, int i_title, int i_chapter,
         memcpy( p_sys->clut, p_pgc->palette, sizeof( p_sys->clut ) );
 
         /* Sub Picture ES */
-        for( int i = 1; i <= p_vts->vtsi_mat->nr_of_vts_subp_streams; i++ )
+        for( int i = 1; i <= p_vts->vtsi_mat->nr_of_vts_subp_streams
+                        && i <= (int)ARRAY_SIZE(p_pgc->subp_control); i++ )
         {
             int i_position = 0;
             uint16_t i_id;
