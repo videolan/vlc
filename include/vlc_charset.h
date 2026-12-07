@@ -459,7 +459,7 @@ VLC_API int vlc_vfprintf_c(FILE *f, const char *fmt, va_list ap);
  * \return number of bytes formatted (excluding the nul terminator)
  *        or -1 on error
  */
-VLC_API int vlc_fprintf_c(FILE *f, const char *fmt, ...);
+VLC_API int vlc_fprintf_c(FILE *f, const char *fmt, ...) VLC_FORMAT(2,3);
 
 int vlc_vsscanf_c(const char *, const char *, va_list) VLC_USED;
 int vlc_sscanf_c(const char*, const char*, ...) VLC_USED
