@@ -22,6 +22,7 @@ $(TARBALLS)/freetype-$(FREETYPE2_VERSION).tar.xz:
 freetype: freetype-$(FREETYPE2_VERSION).tar.xz .sum-freetype2
 	$(UNPACK)
 	$(APPLY) $(SRC)/freetype2/0001-hvf-Add-tvOS-watchOS-and-visionOS-to-availability-ch.patch
+	$(APPLY) $(SRC)/freetype2/0002-hvf-Honor-the-named-instance-index-in-hvf_face_init.patch
 	# detect UWP builds using winapifamily
 	sed -i.orig 's,#ifdef _WINRT_DLL,#if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP),' $(UNPACK_DIR)/builds/windows/ftsystem.c
 	$(MOVE)
