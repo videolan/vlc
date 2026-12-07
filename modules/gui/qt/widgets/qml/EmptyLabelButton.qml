@@ -38,6 +38,13 @@ EmptyLabel {
 
     // Functions
 
+    function setCurrentItemFocus(reason) {
+        if (button.enabled)
+            button.forceActiveFocus(reason)
+        else
+            root.forceActiveFocus(reason)
+    }
+
     function onNavigate(reason) {
         History.push(["network"], reason)
     }
