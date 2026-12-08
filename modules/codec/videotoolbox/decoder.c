@@ -1099,9 +1099,15 @@ static bool ConfigureVoutVP9(decoder_t *p_dec)
     if (!p_dec->fmt_in->video.i_visible_width ||
         !p_dec->fmt_in->video.i_visible_height)
     {
-        fmt->i_visible_width = h->render_width_minus1 + 1;
-        fmt->i_visible_height = h->render_height_minus1 + 1;
+        fmt->i_visible_width = h->frame_width_minus1 + 1;
+        fmt->i_visible_height = h->frame_height_minus1 + 1;
     }
+
+    if (!p_dec->fmt_in->video.i_sar_num || !p_dec->fmt_in->video.i_sar_den)
+        vlc_ureduce(&fmt->i_sar_num, &fmt->i_sar_den,
+                    (uint64_t)(h->render_width_minus1 + 1) * (h->frame_height_minus1 + 1),
+                    (uint64_t)(h->render_height_minus1 + 1) * (h->frame_width_minus1 + 1),
+                    0);
 
     return true;
 }
