@@ -283,12 +283,21 @@ cvpxpool_create(const video_format_t *fmt, unsigned count)
     if (cvpx_format == 0)
         return NULL;
 
-    /* Keep the full range of software 4:2:2 and 4:4:4 pictures copied into
-     * the buffers: the mapping above returns video range formats. */
+    /* Keep the full range of software pictures copied into the buffers: the
+     * mapping above returns video range formats. */
     if (fmt->color_range == COLOR_RANGE_FULL)
     {
         switch (cvpx_format)
         {
+            case kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange;
+                break;
+            case kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange:
+                cvpx_format = kCVPixelFormatType_420YpCbCr10BiPlanarFullRange;
+                break;
+            case kCVPixelFormatType_420YpCbCr8Planar:
+                cvpx_format = kCVPixelFormatType_420YpCbCr8PlanarFullRange;
+                break;
             case kCVPixelFormatType_422YpCbCr8BiPlanarVideoRange:
                 cvpx_format = kCVPixelFormatType_422YpCbCr8BiPlanarFullRange;
                 break;
