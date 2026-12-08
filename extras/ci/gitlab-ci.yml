@@ -447,27 +447,7 @@ debian-meson:
             - build-${HOST_ARCH}
         expire_in: 1 day
 
-flatpak-x86_64:
-    extends: .flatpak-common
-    image:
-        name: $VLC_FLATPAK_IMAGE
-        entrypoint: [""]
-    variables:
-        HOST_ARCH: x86_64
-    tags:
-      - dind-amd64
-
 # This is disabled due to there being no good arm64 runners available
-#flatpak-aarch64:
-#    extends: .flatpak-common
-#    image:
-#        name: $VLC_FLATPAK_AARCH64_IMAGE
-#        entrypoint: [""]
-#    variables:
-#        HOST_ARCH: aarch64
-#    tags:
-#      - dind-aarch64
-
 #nightly-flatpak-aarch64:
 #    extends: .flatpak-common
 #    rules:
@@ -528,12 +508,14 @@ release-flatpak-x86_64:
 flatpak-repo:
     stage: repo
     extends: .docker-template
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "schedule"'
     image:
         name: $VLC_FLATPAK_IMAGE
         entrypoint: [""]
     needs:
-        - flatpak-x86_64
-        #- flatpak-aarch64
+        - nightly-flatpak-x86_64
+        #- nightly-flatpak-aarch64
     script:
         - flatpak build-export --exclude=/lib/debug/* --include=/lib/debug/app repo build-x86_64
         #- flatpak build-export --exclude=/lib/debug/* --include=/lib/debug/app repo build-aarch64
