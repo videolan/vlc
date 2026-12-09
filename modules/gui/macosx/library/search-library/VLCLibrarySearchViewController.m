@@ -117,6 +117,12 @@
     self.statusLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.statusLabel.font = NSFont.VLClibrarySectionHeaderFont;
     self.statusLabel.alignment = NSTextAlignmentCenter;
+    self.statusLabel.hidden = YES;
+    [self.backgroundView addSubview:self.statusLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.statusLabel.centerXAnchor constraintEqualToAnchor:self.backgroundView.centerXAnchor],
+        [self.statusLabel.centerYAnchor constraintEqualToAnchor:self.backgroundView.centerYAnchor],
+    ]];
 }
 
 - (void)setupCollectionView
@@ -280,35 +286,29 @@
     NSParameterAssert(container);
     const VLCLibraryViewModeSegment viewMode =
         VLCLibraryWindowPersistentPreferences.sharedInstance.searchLibraryViewMode;
-    if (self.presentationContainer == container && self.dataSource.viewMode == viewMode) {
+    const BOOL alreadyPresented = self.backgroundView.superview == container;
+    if (alreadyPresented && self.dataSource.viewMode == viewMode) {
         return;
     }
 
-    if (self.presentationContainer != container) {
+    if (!alreadyPresented) {
         [self.backgroundView removeFromSuperview];
-        [self.collectionViewScrollView removeFromSuperview];
-        [self.tableViewScrollView removeFromSuperview];
-        [self.statusLabel removeFromSuperview];
-
         [container addSubview:self.backgroundView];
         [self.backgroundView applyConstraintsToFillSuperview];
-
-        [container addSubview:self.statusLabel];
-        [NSLayoutConstraint activateConstraints:@[
-            [self.statusLabel.centerXAnchor constraintEqualToAnchor:container.centerXAnchor],
-            [self.statusLabel.centerYAnchor constraintEqualToAnchor:container.centerYAnchor],
-        ]];
-        self.statusLabel.hidden = YES;
     }
 
-    if (self.dataSource.viewMode != viewMode || self.presentationContainer != container) {
+    if (self.dataSource.viewMode != viewMode) {
         if (viewMode == VLCLibraryGridViewModeSegment) {
             [self.tableViewScrollView removeFromSuperview];
-            [container addSubview:self.collectionViewScrollView positioned:NSWindowBelow relativeTo:self.statusLabel];
+            [self.backgroundView addSubview:self.collectionViewScrollView
+                                 positioned:NSWindowBelow
+                                 relativeTo:self.statusLabel];
             [self.collectionViewScrollView applyConstraintsToFillSuperview];
         } else if (viewMode == VLCLibraryListViewModeSegment) {
             [self.collectionViewScrollView removeFromSuperview];
-            [container addSubview:self.tableViewScrollView positioned:NSWindowBelow relativeTo:self.statusLabel];
+            [self.backgroundView addSubview:self.tableViewScrollView
+                                 positioned:NSWindowBelow
+                                 relativeTo:self.statusLabel];
             [self.tableViewScrollView applyConstraintsToFillSuperview];
         }
         self.dataSource.viewMode = viewMode;
@@ -323,10 +323,10 @@
     if (self.presentationContainer == nil) {
         return;
     }
+    if (self.backgroundView.hidden) {
+        [self.libraryWindow dismissLibraryContainers];
+    }
     [self.backgroundView removeFromSuperview];
-    [self.collectionViewScrollView removeFromSuperview];
-    [self.tableViewScrollView removeFromSuperview];
-    [self.statusLabel removeFromSuperview];
     self.presentationContainer = nil;
     [self clearSearch];
 }
@@ -378,6 +378,9 @@
     }
     if ([searchString isEqualToString:self.currentQuery]) {
         return;
+    }
+    if (self.backgroundView.hidden) {
+        [self.libraryWindow dismissLibraryContainers];
     }
 
     self.currentQuery = searchString;
