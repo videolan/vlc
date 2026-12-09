@@ -132,10 +132,13 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)loadView
 {
-    NSView * const pageHeader = [self makePageHeader];
     const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
     const BOOL containsAlbums = [item isKindOfClass:VLCMediaLibraryArtist.class] ||
                                 [item isKindOfClass:VLCMediaLibraryGenre.class];
+    const CGFloat headerLeadingInset = containsAlbums
+        ? VLCUIUnits.collectionViewSectionInsets.left
+        : VLCUIUnits.extraLargeSpacing;
+    NSView * const pageHeader = [self makePageHeaderWithLeadingInset:headerLeadingInset];
     NSView * const documentView = containsAlbums
         ? [self makeAlbumsGridWithHeader:pageHeader]
         : [self makeMediaTableDocumentWithHeader:pageHeader];
@@ -167,18 +170,17 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     [self updateContents];
 }
 
-- (NSView *)makePageHeader
+- (NSView *)makePageHeaderWithLeadingInset:(CGFloat)leadingInset
 {
     NSView * const pageHeader = [[NSView alloc] init];
     pageHeader.translatesAutoresizingMaskIntoConstraints = NO;
     NSStackView * const header = [self makeHeader];
     [pageHeader addSubview:header];
 
-    const CGFloat sideInset = VLCUIUnits.extraLargeSpacing;
     [NSLayoutConstraint activateConstraints:@[
         [header.topAnchor constraintEqualToAnchor:pageHeader.topAnchor],
-        [header.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:sideInset],
-        [header.trailingAnchor constraintEqualToAnchor:pageHeader.trailingAnchor constant:-sideInset],
+        [header.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:leadingInset],
+        [header.trailingAnchor constraintEqualToAnchor:pageHeader.trailingAnchor constant:-VLCUIUnits.extraLargeSpacing],
         [header.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor],
     ]];
     return pageHeader;
