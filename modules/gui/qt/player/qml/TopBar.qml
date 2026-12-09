@@ -270,7 +270,7 @@ FocusScope{
             visible: (root._showTopBar && root.resumeVisible === false)
 
             implicitHeight: VLCStyle.icon_banner + VLCStyle.margin_xxsmall * 2
-            implicitWidth: backBtn.implicitWidth + logo.implicitWidth + VLCStyle.margin_xxsmall
+            implicitWidth: backBtn.implicitWidth + (logo.visible ? logo.implicitWidth : 0.0) + VLCStyle.margin_xxsmall
 
             Widgets.IconToolButton {
                 id: backBtn
@@ -302,6 +302,8 @@ FocusScope{
                 anchors.leftMargin: VLCStyle.margin_xxsmall
 
                 color: theme.accent
+
+                visible: MainCtx.clientSideDecoration
             }
         }
 
