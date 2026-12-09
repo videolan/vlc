@@ -113,6 +113,11 @@
         items = self.parentMediaArray;
     }
 
+    return [self findItemIndexInParentMedia:items];
+}
+
+- (NSInteger)findItemIndexInParentMedia:(NSArray<VLCMediaLibraryMediaItem *> *)items
+{
     // We search by mediaItem, so we want to find the index of the item in the parent.
     // Specifically, the first media item. For a media item, we will just receive its self.
     // For other types, we will get the first item. Albums, genres, and artists all provide
@@ -122,6 +127,14 @@
     // cannot use these to search the list of audio media
 
     const int64_t itemId = self.item.firstMediaItem.libraryID;
+    const NSInteger position = self.positionInParent;
+    if (self.parentItem != nil &&
+        position >= 0 &&
+        (NSUInteger)position < items.count &&
+        items[(NSUInteger)position].libraryID == itemId) {
+        return position;
+    }
+
     return [items indexOfObjectPassingTest:^BOOL(VLCMediaLibraryMediaItem * const mediaItem,
                                                  const NSUInteger __unused idx,
                                                  BOOL * const __unused stop) {
@@ -271,16 +284,25 @@
     // If not then just queue all items
     __block BOOL startingPlayImmediately = playImmediately;
 
-    NSArray<VLCMediaLibraryMediaItem *> * const parentItems = self.parentMediaArray;
+    // Resolve a container row against the same current list that will be queued.
+    const BOOL hasExplicitContainer = self.parentItem != nil && self.parentType != VLCMediaLibraryParentGroupTypeUnknown;
+    NSArray<VLCMediaLibraryMediaItem *> * const parentItems = hasExplicitContainer ? self.parentItem.mediaItems
+                                                                                  : self.parentMediaArray;
     const NSUInteger parentItemCount = parentItems.count;
 
     if (parentItemCount == 0) {
-        [self playIndividualModeImmediately:playImmediately];
+        if (!hasExplicitContainer) {
+            [self playIndividualModeImmediately:playImmediately];
+        }
         return;
     }
 
-    const NSUInteger itemIndexInParent = self.itemIndexInParent;
-    const NSUInteger startingIndex = itemIndexInParent == NSNotFound ? 0 : itemIndexInParent;
+    const NSUInteger itemIndexInParent = hasExplicitContainer ? [self findItemIndexInParentMedia:parentItems]
+                                                              : self.itemIndexInParent;
+    const NSUInteger startingIndex = itemIndexInParent == NSNotFound && !hasExplicitContainer ? 0 : itemIndexInParent;
+    if (startingIndex >= parentItemCount) {
+        return;
+    }
 
     for (NSUInteger i = startingIndex; i < parentItemCount; i++) {
         VLCMediaLibraryMediaItem * const mediaItem = [parentItems objectAtIndex:i];

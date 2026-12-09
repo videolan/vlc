@@ -51,15 +51,25 @@
         return;
     }
 
-    VLCLibraryCollectionViewFlowLayout *collectionViewFlowLayout = (VLCLibraryCollectionViewFlowLayout*)collectionView.collectionViewLayout;
-    if(collectionViewFlowLayout) {
-        [collectionViewFlowLayout expandDetailSectionAtIndex:indexPath];
+    if (![collectionView.collectionViewLayout isKindOfClass:VLCLibraryCollectionViewFlowLayout.class]) {
+        return;
+    }
+
+    VLCLibraryCollectionViewFlowLayout * const layout =
+        (VLCLibraryCollectionViewFlowLayout *)collectionView.collectionViewLayout;
+    NSCollectionViewItem * const item = [collectionView itemAtIndexPath:indexPath];
+    if ([item isKindOfClass:VLCLibraryCollectionViewItem.class] &&
+        ((VLCLibraryCollectionViewItem *)item).canOpenContainer) {
+        [layout resetLayout];
+    } else {
+        [layout expandDetailSectionAtIndex:indexPath];
     }
 }
 
 - (void)collectionView:(NSCollectionView *)collectionView didDeselectItemsAtIndexPaths:(NSSet<NSIndexPath *> *)indexPaths
 {
-    if (collectionView.selectionIndexPaths.count > 0) {
+    if (collectionView.selectionIndexPaths.count > 0 ||
+        ![collectionView.collectionViewLayout isKindOfClass:VLCLibraryCollectionViewFlowLayout.class]) {
         return;
     }
 

@@ -34,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCInputNodePathControl;
 @class VLCLibraryAbstractSegmentViewController;
 @class VLCLibraryCollectionView;
+@class VLCLibraryRepresentedItem;
 @class VLCLibrarySortingMenuController;
 @class VLCPlayQueueController;
 @class VLCCustomEmptyLibraryBrowseButton;
@@ -85,11 +86,6 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 @property (readwrite, weak) IBOutlet NSTableView *audioLibrarySongsTableView;
 @property (readwrite, weak) IBOutlet NSScrollView *audioCollectionViewScrollView;
 @property (readwrite, weak) IBOutlet VLCLibraryCollectionView *audioLibraryCollectionView;
-@property (readwrite, weak) IBOutlet NSSplitView *audioLibraryGridModeSplitView;
-@property (readwrite, weak) IBOutlet NSScrollView *audioLibraryGridModeSplitViewListTableViewScrollView;
-@property (readwrite, weak) IBOutlet NSTableView *audioLibraryGridModeSplitViewListTableView;
-@property (readwrite, weak) IBOutlet NSScrollView *audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView;
-@property (readwrite, weak) IBOutlet VLCLibraryCollectionView *audioLibraryGridModeSplitViewListSelectionCollectionView;
 @property (readwrite, weak) IBOutlet NSView *mediaSourceView;
 // These two media source controls are held strongly due to their handling within the media source view controller.
 // Specifically, we do some custom handling to give them the glass background on macOS 26.0 and later; to avoid deallocation
@@ -139,6 +135,10 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 - (void)hideLoadingOverlay;
 
 - (void)displayLibraryView:(NSView *)view;
+- (BOOL)openLibraryContainer:(VLCLibraryRepresentedItem *)representedItem
+                    fromView:(NSView *)sourceView;
+- (void)goBackFromLibraryContainer;
+- (void)dismissLibraryContainers;
 - (void)displayLibraryPlaceholderViewWithImage:(NSImage *)image
                               usingConstraints:(NSArray<NSLayoutConstraint *> *)constraints
                              displayingMessage:(NSString *)message;

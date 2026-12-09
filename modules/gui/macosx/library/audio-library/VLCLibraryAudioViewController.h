@@ -50,11 +50,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly, weak) NSTableView *audioSongTableView;
 @property (readonly, weak) NSScrollView *audioCollectionViewScrollView;
 @property (readonly, weak) VLCLibraryCollectionView *audioLibraryCollectionView;
-@property (readonly, weak) NSSplitView *audioLibraryGridModeSplitView;
-@property (readonly, weak) NSScrollView *audioLibraryGridModeSplitViewListTableViewScrollView;
-@property (readonly, weak) NSTableView *audioLibraryGridModeSplitViewListTableView;
-@property (readonly, weak) NSScrollView *audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView;
-@property (readonly, weak) VLCLibraryCollectionView *audioLibraryGridModeSplitViewListSelectionCollectionView;
 
 @property (readonly) VLCLibraryAudioDataSource *audioDataSource;
 @property (readonly) VLCLibraryAudioGroupDataSource *audioGroupDataSource;

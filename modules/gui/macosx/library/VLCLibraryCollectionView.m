@@ -22,8 +22,12 @@
 
 #import "VLCLibraryCollectionView.h"
 
+#import <Carbon/Carbon.h>
+
+#import "library/VLCLibraryCollectionViewDataSource.h"
 #import "library/VLCLibraryCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
+#import "library/VLCLibraryWindow.h"
 
 #import "views/VLCUIUnits.h"
 
@@ -43,14 +47,25 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentSmaller = @"VLCLibraryCol
 
 - (void)keyDown:(NSEvent *)event
 {
-    if (![self.collectionViewLayout isKindOfClass:VLCLibraryCollectionViewFlowLayout.class] ||
-        ![self.delegate isKindOfClass:VLCLibraryCollectionViewDelegate.class] ||
-        !(event.modifierFlags & NSEventModifierFlagCommand)) {
+    const NSEventModifierFlags keyboardModifiers =
+        NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagShift;
+    const BOOL isEnterKey = event.keyCode == kVK_Return || event.keyCode == kVK_ANSI_KeypadEnter;
+    if (isEnterKey && !(event.modifierFlags & keyboardModifiers) && [self openSelectedContainer]) {
         return;
     }
 
-    const unichar key = [event.charactersIgnoringModifiers.lowercaseString characterAtIndex:0];
+    NSString * const characters = event.charactersIgnoringModifiers;
+    if (![self.collectionViewLayout isKindOfClass:VLCLibraryCollectionViewFlowLayout.class] ||
+        ![self.delegate isKindOfClass:VLCLibraryCollectionViewDelegate.class] ||
+        !(event.modifierFlags & NSEventModifierFlagCommand) ||
+        characters.length == 0) {
+        [super keyDown:event];
+        return;
+    }
+
+    const unichar key = [characters characterAtIndex:0];
     if (key != '+' && key != '-') {
+        [super keyDown:event];
         return;
     }
 
@@ -108,6 +123,29 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentSmaller = @"VLCLibraryCol
     [defaults setInteger:collectionViewAdjustment forKey:VLCLibraryCollectionViewItemAdjustmentKey];
     [NSNotificationCenter.defaultCenter postNotification:notification];
     [self.collectionViewLayout invalidateLayout];
+}
+
+- (BOOL)openSelectedContainer
+{
+    NSWindow * const window = self.window;
+    id const dataSource = self.dataSource;
+    NSSet<NSIndexPath *> * const selection = self.selectionIndexPaths;
+    if (selection.count != 1 ||
+        ![window isKindOfClass:VLCLibraryWindow.class] ||
+        ![dataSource conformsToProtocol:@protocol(VLCLibraryCollectionViewDataSource)]) {
+        return NO;
+    }
+
+    NSIndexPath * const indexPath = selection.anyObject;
+    if (indexPath.section >= self.numberOfSections ||
+        indexPath.item >= [self numberOfItemsInSection:indexPath.section]) {
+        return NO;
+    }
+
+    id<VLCLibraryCollectionViewDataSource> const libraryDataSource = dataSource;
+    VLCLibraryRepresentedItem * const item = [libraryDataSource representedItemsAtIndexPaths:selection
+                                                                           forCollectionView:self].firstObject;
+    return item != nil && [(VLCLibraryWindow *)window openLibraryContainer:item fromView:self];
 }
 
 @end

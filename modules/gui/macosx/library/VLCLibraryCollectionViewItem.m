@@ -28,12 +28,14 @@
 
 #import "library/VLCLibraryCollectionViewDataSource.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
+#import "library/VLCLibraryContainerViewController.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryMarkUnplayedButton.h"
 #import "library/VLCLibraryMenuController.h"
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryRepresentedItem.h"
+#import "library/VLCLibraryWindow.h"
 
 #import "views/VLCImageView.h"
 #import "views/VLCLinearProgressIndicator.h"
@@ -43,7 +45,7 @@
 
 NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewItemIdentifier";
 
-@interface VLCLibraryCollectionViewItem ()
+@interface VLCLibraryCollectionViewItem () <NSGestureRecognizerDelegate>
 {
     VLCLibraryMenuController *_menuController;
     NSLayoutConstraint *_videoImageViewAspectRatioConstraint;
@@ -90,6 +92,11 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
 
     [super awakeFromNib];
 
+    NSClickGestureRecognizer * const openGesture =
+        [[NSClickGestureRecognizer alloc] initWithTarget:self action:@selector(openContainerWithGesture:)];
+    openGesture.delegate = self;
+    [self.view addGestureRecognizer:openGesture];
+
     self.secondaryInfoTextField.textColor = NSColor.VLClibrarySubtitleColor;
     self.unplayedIndicatorTextField.stringValue = _NS("NEW");
     self.unplayedIndicatorTextField.font = [NSFont systemFontOfSize:NSFont.systemFontSize weight:NSFontWeightBold];
@@ -100,6 +107,10 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
 {
     [super prepareForReuse];
     _representedItem = nil;
+    self.view.accessibilityElement = NO;
+    self.view.accessibilityLabel = nil;
+    self.view.accessibilityRole = nil;
+    self.view.accessibilityCustomActions = nil;
     self.showsMarkUnplayedButton = NO;
     self.secondaryInfoTextField.stringValue = [NSString stringWithTime:0];
     self.progressIndicator.hidden = YES;
@@ -112,6 +123,19 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
         return;
     }
     _representedItem = representedItem;
+    const BOOL isContainer = [VLCLibraryContainerViewController canPresentLibraryItem:representedItem.item];
+    self.view.accessibilityElement = isContainer;
+    self.view.accessibilityLabel = isContainer ? representedItem.item.displayString : nil;
+    self.view.accessibilityRole = isContainer ? NSAccessibilityGroupRole : nil;
+    if (isContainer) {
+        NSAccessibilityCustomAction * const action =
+            [[NSAccessibilityCustomAction alloc] initWithName:_NS("Open")
+                                                       target:self
+                                                     selector:@selector(openContainer)];
+        self.view.accessibilityCustomActions = @[action];
+    } else {
+        self.view.accessibilityCustomActions = nil;
+    }
     [self updateMarkUnplayedButton];
     [self updateRepresentation];
 }
@@ -261,6 +285,48 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
 
 #pragma mark - actions
 
+- (BOOL)canOpenContainer
+{
+    return [self.collectionView.window isKindOfClass:VLCLibraryWindow.class] &&
+           [VLCLibraryContainerViewController canPresentLibraryItem:self.representedItem.item];
+}
+
+- (BOOL)openContainer
+{
+    if (!self.canOpenContainer) {
+        return NO;
+    }
+
+    NSCollectionView * const collectionView = self.collectionView;
+    VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow *)collectionView.window;
+    return [libraryWindow openLibraryContainer:self.representedItem fromView:collectionView];
+}
+
+- (void)openContainerWithGesture:(NSClickGestureRecognizer *)gesture
+{
+    if (gesture.state == NSGestureRecognizerStateEnded) {
+        [self openContainer];
+    }
+}
+
+- (BOOL)gestureRecognizer:(NSGestureRecognizer *)gestureRecognizer shouldAttemptToRecognizeWithEvent:(NSEvent *)event
+{
+    const NSEventModifierFlags selectionModifiers =
+        NSEventModifierFlagControl | NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption;
+    if (!self.canOpenContainer || (event.modifierFlags & selectionModifiers)) {
+        return NO;
+    }
+
+    NSView * const itemView = self.view;
+    const NSPoint location = [itemView.superview convertPoint:event.locationInWindow fromView:nil];
+    for (NSView *hit = [itemView hitTest:location]; hit != nil && hit != itemView; hit = hit.superview) {
+        if ([hit isKindOfClass:NSButton.class]) {
+            return NO;
+        }
+    }
+    return YES;
+}
+
 - (IBAction)markAsUnplayed:(NSButton *)sender
 {
     if (sender.hidden || !self.showsMarkUnplayedButton) {
@@ -318,6 +384,7 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
     }
     if (self.deselectWhenClickedIfSelected &&
         self.selected &&
+        !self.canOpenContainer &&
         [self.collectionView.dataSource conformsToProtocol:@protocol(VLCLibraryCollectionViewDataSource)]) {
         NSObject<VLCLibraryCollectionViewDataSource> * const libraryDataSource =
             (NSObject<VLCLibraryCollectionViewDataSource> *)self.collectionView.dataSource;

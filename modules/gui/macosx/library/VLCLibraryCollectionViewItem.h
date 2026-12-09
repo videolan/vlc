@@ -32,6 +32,7 @@ extern NSString *VLCLibraryCollectionViewItemIdentifier;
 
 @property (readwrite, strong, nonatomic, nullable) VLCLibraryRepresentedItem *representedItem;
 @property (readwrite, nonatomic) BOOL showsMarkUnplayedButton;
+@property (readonly, nonatomic) BOOL canOpenContainer;
 
 @end
 

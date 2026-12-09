@@ -94,7 +94,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
 
         [self setupAudioPlaceholderView];
         [self setupAudioCollectionView];
-        [self setupGridModeSplitView];
         [self setupAudioTableViews];
         [self setupAudioLibraryViews];
 
@@ -148,11 +147,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     _audioSongTableView = libraryWindow.audioLibrarySongsTableView;
     _audioCollectionViewScrollView = libraryWindow.audioCollectionViewScrollView;
     _audioLibraryCollectionView = libraryWindow.audioLibraryCollectionView;
-    _audioLibraryGridModeSplitView = libraryWindow.audioLibraryGridModeSplitView;
-    _audioLibraryGridModeSplitViewListTableViewScrollView = libraryWindow.audioLibraryGridModeSplitViewListTableViewScrollView;
-    _audioLibraryGridModeSplitViewListTableView = libraryWindow.audioLibraryGridModeSplitViewListTableView;
-    _audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView = libraryWindow.audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView;
-    _audioLibraryGridModeSplitViewListSelectionCollectionView = libraryWindow.audioLibraryGridModeSplitViewListSelectionCollectionView;
 }
 
 - (void)setupAudioDataSource
@@ -201,41 +195,9 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     _audioDataSource.songsTableView = _audioSongTableView;
     _audioSongTableView.dataSource = _audioDataSource;
 
-    _audioDataSource.gridModeListTableView = _audioLibraryGridModeSplitViewListTableView;
-    _audioLibraryGridModeSplitViewListTableView.dataSource = _audioDataSource;
-
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.dataSource = _audioGroupDataSource;
-    _audioGroupDataSource.collectionView = _audioLibraryGridModeSplitViewListSelectionCollectionView;
-
     _audioSongTableView.delegate = _audioLibraryTableViewDelegate;
 
     [_audioDataSource applySelectionForTableView:_audioCollectionSelectionTableView];
-}
-
-- (void)setupGridModeSplitView
-{
-    _audioLibraryGridModeSplitView.delegate = _splitViewDelegate;
-
-    _audioLibraryGridModeSplitViewListTableView.dataSource = _audioDataSource;
-    _audioLibraryGridModeSplitViewListTableView.delegate = _audioLibraryTableViewDelegate;
-
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.dataSource = _audioGroupDataSource;
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.delegate = _audioLibraryCollectionViewDelegate;
-
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.selectable = YES;
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.allowsMultipleSelection = YES;
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.allowsEmptySelection = YES;
-
-    VLCLibraryCollectionViewFlowLayout * const audioLibraryGridModeListSelectionCollectionViewLayout =
-        VLCLibraryCollectionViewFlowLayout.standardLayout;
-    _audioLibraryGridModeSplitViewListSelectionCollectionView.collectionViewLayout = audioLibraryGridModeListSelectionCollectionViewLayout;
-    audioLibraryGridModeListSelectionCollectionViewLayout.headerReferenceSize =
-        NSMakeSize(self.audioCollectionViewScrollView.documentView.frame.size.width, VLCLibraryHeaderViewHeight);
-
-    audioLibraryGridModeListSelectionCollectionViewLayout.sectionHeadersPinToVisibleBounds = YES;
-
-    [VLCLibraryAudioDataSource setupCollectionView:_audioLibraryGridModeSplitViewListSelectionCollectionView];
-    [VLCLibraryAudioGroupDataSource setupCollectionView:_audioLibraryGridModeSplitViewListSelectionCollectionView];
 }
 
 - (void)setupAudioPlaceholderView
@@ -274,7 +236,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
 - (void)setupAudioLibraryViews
 {
     _audioCollectionSelectionTableView.rowHeight = VLCUIUnits.mediumTableViewRowHeight;
-    _audioLibraryGridModeSplitViewListTableView.rowHeight = VLCUIUnits.mediumTableViewRowHeight;
     _audioGroupSelectionTableView.rowHeight = VLCLibraryAlbumTableCellView.defaultHeight;
 
     const NSEdgeInsets audioScrollViewContentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
@@ -290,14 +251,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     _audioGroupSelectionTableViewScrollView.automaticallyAdjustsContentInsets = NO;
     _audioGroupSelectionTableViewScrollView.contentInsets = VLCUIUnits.libraryViewScrollViewDetailListContentInsets;
     _audioGroupSelectionTableViewScrollView.scrollerInsets = audioScrollViewScrollerInsets;
-
-    _audioLibraryGridModeSplitViewListTableViewScrollView.automaticallyAdjustsContentInsets = NO;
-    _audioLibraryGridModeSplitViewListTableViewScrollView.contentInsets = audioScrollViewContentInsets;
-    _audioLibraryGridModeSplitViewListTableViewScrollView.scrollerInsets = audioScrollViewScrollerInsets;
-
-    _audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView.automaticallyAdjustsContentInsets = NO;
-    _audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView.contentInsets = VLCUIUnits.libraryViewScrollViewDetailGridContentInsets;
-    _audioLibraryGridModeSplitViewListSelectionCollectionViewScrollView.scrollerInsets = audioScrollViewScrollerInsets;
 
     // Songs table view needs bottom padding for controls bar
     const CGFloat controlsBarHeight = VLCUIUnits.libraryWindowControlsBarHeight;
@@ -341,25 +294,15 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
 - (void)hideAllViews
 {
     _audioLibrarySplitView.hidden = YES;
-    _audioLibraryGridModeSplitView.hidden = YES;
     _audioSongTableViewScrollView.hidden = YES;
     _audioCollectionViewScrollView.hidden = YES;
 }
 
 - (void)presentAudioGridModeView
 {
-    const VLCLibrarySegmentType selectedSegment = self.libraryWindow.librarySegmentType;
-    if (selectedSegment == VLCLibrarySongsMusicSubSegmentType ||
-        selectedSegment == VLCLibraryAlbumsMusicSubSegmentType) {
-
-        [_audioLibraryCollectionView deselectAll:self];
-        [(VLCLibraryCollectionViewFlowLayout *)_audioLibraryCollectionView.collectionViewLayout resetLayout];
-
-        _audioCollectionViewScrollView.hidden = NO;
-    } else {
-        _audioLibraryGridModeSplitView.hidden = NO;
-        [_splitViewDelegate resetDefaultSplitForSplitView:self.audioLibraryGridModeSplitView];
-    }
+    [_audioLibraryCollectionView deselectAll:self];
+    [(VLCLibraryCollectionViewFlowLayout *)_audioLibraryCollectionView.collectionViewLayout resetLayout];
+    _audioCollectionViewScrollView.hidden = NO;
 }
 
 - (void)presentAudioTableView
@@ -448,8 +391,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     NSTableView *targetMainTableView;
     if ([libraryItem isKindOfClass:VLCMediaLibraryMediaItem.class]) {
         targetMainTableView = self.audioSongTableView;
-    } else if ([self viewModeSegmentForCurrentLibrarySegment] == VLCLibraryGridViewModeSegment) {
-        targetMainTableView = self.audioLibraryGridModeSplitViewListTableView;
     } else {
         targetMainTableView = self.audioCollectionSelectionTableView;
     }
@@ -469,24 +410,25 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
         return;
     }
 
-    // If we are handling a library item that is shown in one of the split view modes,
-    // with a table view on the left and the collection view on the right, defer back
-    // to presentLibraryItemInTabelView
-    if ([libraryItem isKindOfClass:VLCMediaLibraryGenre.class] ||
-        [libraryItem isKindOfClass:VLCMediaLibraryArtist.class]) {
-        [self presentLibraryItemInTableView:libraryItem];
-    }
-
     NSIndexPath * const indexPathForLibraryItem = [self.audioDataSource indexPathForLibraryItem:libraryItem];
-    if (indexPathForLibraryItem) {
-        NSSet<NSIndexPath *> * const indexPathSet = [NSSet setWithObject:indexPathForLibraryItem];
-        NSCollectionView * const collectionView = self.audioLibraryCollectionView;
-        VLCLibraryCollectionViewFlowLayout * const expandableFlowLayout = (VLCLibraryCollectionViewFlowLayout *)collectionView.collectionViewLayout;
-
-        [collectionView selectItemsAtIndexPaths:indexPathSet
-                                 scrollPosition:NSCollectionViewScrollPositionTop];
-        [expandableFlowLayout expandDetailSectionAtIndex:indexPathForLibraryItem];
+    if (indexPathForLibraryItem == nil) {
+        return;
     }
+
+    NSSet<NSIndexPath *> * const indexPathSet = [NSSet setWithObject:indexPathForLibraryItem];
+    NSCollectionView * const collectionView = self.audioLibraryCollectionView;
+    [collectionView selectItemsAtIndexPaths:indexPathSet
+                             scrollPosition:NSCollectionViewScrollPositionTop];
+
+    VLCLibraryRepresentedItem * const representedItem =
+        [self.audioDataSource representedItemsAtIndexPaths:indexPathSet forCollectionView:collectionView].firstObject;
+    if (representedItem != nil && [self.libraryWindow openLibraryContainer:representedItem fromView:collectionView]) {
+        return;
+    }
+
+    VLCLibraryCollectionViewFlowLayout * const flowLayout =
+        (VLCLibraryCollectionViewFlowLayout *)collectionView.collectionViewLayout;
+    [flowLayout expandDetailSectionAtIndex:indexPathForLibraryItem];
 }
 
 - (void)presentLibraryItemWaitForDataSourceFinished:(nullable NSNotification *)aNotification
@@ -593,7 +535,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
                   fallbackDetail:(NSString *)fallbackDetail
 {
     if (tableView != self.audioCollectionSelectionTableView &&
-        tableView != self.audioLibraryGridModeSplitViewListTableView &&
         tableView != self.audioGroupSelectionTableView &&
         ![self.audioGroupDataSource.tableViews containsObject:tableView])
         return;
