@@ -34,6 +34,7 @@
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryContainerAlbumsDataSource.h"
+#import "library/VLCLibraryContainerArtworkView.h"
 #import "library/VLCLibraryContainerDocumentView.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryImageCache.h"
@@ -88,6 +89,8 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     NSTextField *_titleField;
     NSStackView *_detailsStack;
     VLCImageView *_artworkView;
+    NSLayoutConstraint *_artworkHeightConstraint;
+    CGFloat _headerActionsHeight;
     VLCLibraryContainerAlbumsDataSource *_albumsDataSource;
     VLCLibraryCollectionViewDelegate *_collectionViewDelegate;
     VLCLibraryContainerMediaItemsDataSource *_mediaItemsDataSource;
@@ -183,7 +186,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (NSStackView *)makeHeader
 {
-    _artworkView = [[VLCImageView alloc] init];
+    _artworkView = [[VLCLibraryContainerArtworkView alloc] init];
     _artworkView.contentGravity = VLCImageViewContentGravityResizeAspectFill;
     _artworkView.cropsImagesToRoundedCorners = YES;
     [_artworkView setAccessibilityElement:NO];
@@ -212,6 +215,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     queueButton.accessibilityLabel = queueButton.toolTip;
     NSStackView * const actions = [NSStackView stackViewWithViews:@[playButton, queueButton]];
     actions.spacing = VLCUIUnits.smallSpacing;
+    _headerActionsHeight = actions.fittingSize.height;
 
     NSStackView * const titles = [NSStackView stackViewWithViews:@[_titleField, _detailsStack, actions]];
     titles.orientation = NSUserInterfaceLayoutOrientationVertical;
@@ -223,9 +227,11 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     header.alignment = NSLayoutAttributeCenterY;
     header.spacing = VLCUIUnits.largeSpacing;
 
-    const CGFloat artworkSize = VLCUIUnits.largeIllustrationSize + VLCUIUnits.largeSpacing;
+    _artworkHeightConstraint = [_artworkView.heightAnchor constraintEqualToConstant:
+        _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * titles.spacing];
     [NSLayoutConstraint activateConstraints:@[
-        [_artworkView.widthAnchor constraintEqualToConstant:artworkSize],
+        _artworkHeightConstraint,
+        [_artworkView.heightAnchor constraintEqualToAnchor:titles.heightAnchor],
         [_artworkView.heightAnchor constraintEqualToAnchor:_artworkView.widthAnchor],
     ]];
     return header;
@@ -353,6 +359,16 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         [additionalDetails addObject:duration];
     }
     [self addDetail:[additionalDetails componentsJoinedByString:@" · "] action:NULL];
+    // Measure the controls independently of the horizontal stack's layout.
+    CGFloat headerHeight = _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * VLCUIUnits.mediumSpacing;
+    NSArray<NSView *> * const details = _detailsStack.arrangedSubviews;
+    for (NSView * const detail in details) {
+        headerHeight += detail.intrinsicContentSize.height;
+    }
+    if (details.count > 1) {
+        headerHeight += (details.count - 1) * _detailsStack.spacing;
+    }
+    _artworkHeightConstraint.constant = headerHeight;
 
     __weak typeof(self) weakSelf = self;
     [VLCLibraryImageCache thumbnailForLibraryItem:item
