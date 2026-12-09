@@ -321,6 +321,7 @@
     if (_libraryVideoDataSource == nil) {
         [self setupVideoDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryVideoDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryVideoDataSource;
@@ -347,6 +348,7 @@
     if (_libraryShowsDataSource == nil) {
         [self setupShowsDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = NSZeroSize;
     self.videoLibraryCollectionView.dataSource = self.libraryShowsDataSource;
 
     self.videoLibraryGroupsTableView.dataSource = self.libraryShowsDataSource;
@@ -385,6 +387,7 @@
     if (_libraryMoviesDataSource == nil) {
         [self setupMoviesDataSource];
     }
+    _collectionViewLayout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
     self.videoLibraryCollectionView.dataSource = self.libraryMoviesDataSource;
 
     self.videoLibraryGroupSelectionTableView.dataSource = self.libraryMoviesDataSource;

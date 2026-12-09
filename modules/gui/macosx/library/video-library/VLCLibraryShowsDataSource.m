@@ -22,7 +22,6 @@
 
 #import "VLCLibraryShowsDataSource.h"
 
-#import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryModel.h"
@@ -88,11 +87,6 @@
 {
     NSNumber * const showIdNumber = notification.object;
     [self applySnapshotForChangedItemID:showIdNumber.longLongValue isDeletion:YES];
-}
-
-- (NSString *)dataSourceTypeDisplayString
-{
-    return _NS("Show");
 }
 
 @end

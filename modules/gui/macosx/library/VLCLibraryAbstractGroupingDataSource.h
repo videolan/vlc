@@ -42,7 +42,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 // Required!
 @property (readonly) NSArray<id<VLCMediaLibraryItemProtocol>> *backingArray;
-@property (readonly, nullable) NSString *dataSourceTypeDisplayString;
 
 - (NSArray<id<VLCMediaLibraryItemProtocol>> *)sourceBackingArray;
 - (void)reloadData;

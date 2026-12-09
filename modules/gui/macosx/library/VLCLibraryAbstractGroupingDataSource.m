@@ -23,12 +23,9 @@
 #import "VLCLibraryAbstractGroupingDataSource.h"
 
 #import "extensions/NSPasteboardItem+VLCAdditions.h"
-#import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
-#import "library/VLCLibraryCollectionViewMediaItemSupplementaryDetailView.h"
-#import "library/VLCLibraryCollectionViewSupplementaryElementView.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryRepresentedItem.h"
 
@@ -97,13 +94,13 @@
     const NSUInteger newIndex = [newIDs indexOfObject:@(libraryID)];
 
     if (isDeletion) {
-        const BOOL canDeleteSection =
+        const BOOL canDeleteItem =
             oldIndex != NSNotFound &&
             newIndex == NSNotFound &&
             oldSnapshot.count == newSnapshot.count + 1 &&
             [self newIDs:newIDs equalOldIDs:oldIDs withoutID:@(libraryID)];
 
-        if (!canDeleteSection) {
+        if (!canDeleteItem) {
             [self reloadViewsWithSnapshot:newSnapshot
                    preservingSelectionRow:selectedRow
                            selectedItemID:selectedItemID];
@@ -112,21 +109,22 @@
 
         self.backingArraySnapshot = newSnapshot;
         [(VLCLibraryCollectionViewFlowLayout *)self.collectionView.collectionViewLayout resetLayout];
+        NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:oldIndex inSection:0];
         [self.collectionView performBatchUpdates:^{
-            [self.collectionView deleteSections:[NSIndexSet indexSetWithIndex:oldIndex]];
+            [self.collectionView deleteItemsAtIndexPaths:[NSSet setWithObject:indexPath]];
         } completionHandler:nil];
         [self reloadTableViewsPreservingSelectionItemID:selectedItemID
                                             fallbackRow:selectedRow];
         return;
     }
 
-    const BOOL canReloadSection =
+    const BOOL canReloadItem =
         oldIndex != NSNotFound &&
         newIndex != NSNotFound &&
         oldIndex == newIndex &&
         [oldIDs isEqualToArray:newIDs];
 
-    if (!canReloadSection) {
+    if (!canReloadItem) {
         [self reloadViewsWithSnapshot:newSnapshot
                preservingSelectionRow:selectedRow
                        selectedItemID:selectedItemID];
@@ -134,8 +132,9 @@
     }
 
     self.backingArraySnapshot = newSnapshot;
+    NSIndexPath * const indexPath = [NSIndexPath indexPathForItem:newIndex inSection:0];
     [self.collectionView performBatchUpdates:^{
-        [self.collectionView reloadSections:[NSIndexSet indexSetWithIndex:newIndex]];
+        [self.collectionView reloadItemsAtIndexPaths:[NSSet setWithObject:indexPath]];
     } completionHandler:nil];
     [self reloadTableViewsPreservingSelectionItemID:selectedItemID
                                         fallbackRow:selectedRow];
@@ -236,13 +235,19 @@
 
 - (NSInteger)numberOfSectionsInCollectionView:(NSCollectionView *)collectionView
 {
-    return self.backingArray.count;
+    return 1;
 }
 
 - (NSInteger)collectionView:(NSCollectionView *)collectionView
      numberOfItemsInSection:(NSInteger)section
 {
-    return self.backingArray[section].mediaItems.count;
+    return self.backingArray.count;
+}
+
+- (VLCLibraryCollectionViewItemAspectRatio)collectionView:(NSCollectionView *)collectionView
+                                    aspectRatioForSection:(NSInteger)section
+{
+    return VLCLibraryCollectionViewItemAspectRatioDefaultItem;
 }
 
 - (NSCollectionViewItem *)collectionView:(NSCollectionView *)collectionView
@@ -259,71 +264,24 @@
     return viewItem;
 }
 
-- (NSView *)collectionView:(NSCollectionView *)collectionView
-viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
-               atIndexPath:(NSIndexPath *)indexPath
-{
-    if([kind isEqualToString:NSCollectionElementKindSectionHeader]) {
-        VLCLibraryCollectionViewSupplementaryElementView * const sectionHeadingView =
-            [collectionView makeSupplementaryViewOfKind:kind
-                                         withIdentifier:VLCLibrarySupplementaryElementViewIdentifier
-                                           forIndexPath:indexPath];
-        const id<VLCMediaLibraryItemProtocol> item = self.backingArray[indexPath.section];
-        NSString *displayString = item.displayString;
-        if (displayString.length == 0) {
-            displayString = [NSString stringWithFormat:@"%@ %@", _NS("Unknown"), self.dataSourceTypeDisplayString];
-        }
-        sectionHeadingView.stringValue = displayString;
-        return sectionHeadingView;
-
-    } else if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind]) {
-        NSString * const viewIdentifier =
-            VLCLibraryCollectionViewMediaItemSupplementaryDetailViewIdentifier;
-        VLCLibraryCollectionViewMediaItemSupplementaryDetailView * const mediaItemDetailView =
-            [collectionView makeSupplementaryViewOfKind:kind
-                                         withIdentifier:viewIdentifier
-                                           forIndexPath:indexPath];
-        const id<VLCMediaLibraryItemProtocol> item = [self libraryItemAtIndexPath:indexPath
-                                                                forCollectionView:collectionView];
-        VLCLibraryRepresentedItem * const representedItem =
-            [[VLCLibraryRepresentedItem alloc] initWithItem:item parentType:self.currentParentType];
-
-        mediaItemDetailView.representedItem = representedItem;
-        mediaItemDetailView.selectedItem = [collectionView itemAtIndexPath:indexPath];
-        return mediaItemDetailView;
-    }
-
-    return nil;
-}
-
 - (id<VLCMediaLibraryItemProtocol>)libraryItemAtIndexPath:(NSIndexPath *)indexPath
                                         forCollectionView:(NSCollectionView *)collectionView
 {
-    const id<VLCMediaLibraryItemProtocol> item = self.backingArray[indexPath.section];
-    return item.mediaItems[indexPath.item];
+    NSArray<id<VLCMediaLibraryItemProtocol>> * const items = self.backingArray;
+    if (indexPath.section != 0 || (NSUInteger)indexPath.item >= items.count) {
+        return nil;
+    }
+    return items[indexPath.item];
 }
 
 - (NSIndexPath *)indexPathForLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
 {
-    if ([libraryItem isKindOfClass:self.backingArray.firstObject.class]) {
-        const NSInteger itemIndex = [self indexOfMediaItem:libraryItem.libraryID
-                                                   inArray:self.backingArray];
-        return itemIndex != NSNotFound ? [NSIndexPath indexPathForItem:0 inSection:itemIndex] : nil;
+    if (![libraryItem isKindOfClass:self.backingArray.firstObject.class]) {
+        return nil;
     }
 
-    __block NSInteger itemInternalMediaItemIndex = NSNotFound;
-    const NSInteger itemIndex =
-        [self.backingArray indexOfObjectPassingTest:^BOOL(const id<VLCMediaLibraryItemProtocol> item,
-                                                          const NSUInteger __unused idx,
-                                                          BOOL * const __unused stop) {
-            itemInternalMediaItemIndex =
-                [self indexOfMediaItem:libraryItem.libraryID inArray:item.mediaItems];
-            return itemInternalMediaItemIndex != NSNotFound;
-        }];
-
-    return itemIndex != NSNotFound
-        ? [NSIndexPath indexPathForItem:itemInternalMediaItemIndex inSection:itemIndex]
-        : nil;
+    const NSInteger itemIndex = [self rowForLibraryItem:libraryItem];
+    return itemIndex != NSNotFound ? [NSIndexPath indexPathForItem:itemIndex inSection:0] : nil;
 }
 
 - (NSArray<VLCLibraryRepresentedItem *> *)representedItemsAtIndexPaths:(NSSet<NSIndexPath *> *)indexPaths
@@ -335,6 +293,9 @@ viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
     for (NSIndexPath * const indexPath in indexPaths) {
         const id<VLCMediaLibraryItemProtocol> libraryItem =
             [self libraryItemAtIndexPath:indexPath forCollectionView:collectionView];
+        if (libraryItem == nil) {
+            continue;
+        }
         VLCLibraryRepresentedItem * const representedItem =
             [[VLCLibraryRepresentedItem alloc] initWithItem:libraryItem
                                                  parentType:self.currentParentType];
@@ -346,7 +307,7 @@ viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
 
 - (NSString *)supplementaryDetailViewKind
 {
-    return VLCLibraryCollectionViewMediaItemSupplementaryDetailViewKind;
+    return nil;
 }
 
 #pragma mark - Snapshot helpers
