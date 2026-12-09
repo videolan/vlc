@@ -348,25 +348,6 @@ static int ChainMouse( filter_t *p_filter, vlc_mouse_t *p_mouse,
     return filter_chain_MouseFilter( p_sys->p_chain, p_mouse, p_old );
 }
 
-static bool
-CheckFilterChroma( filter_t *p_filter, vlc_fourcc_t chroma, const char *name )
-{
-    filter_t *test = vlc_object_create( p_filter, sizeof(filter_t) );
-    if (test == NULL)
-        return false;
-
-    es_format_t fmt = p_filter->fmt_out;
-    fmt.i_codec = fmt.video.i_chroma = chroma;
-    test->fmt_in = fmt;
-    test->fmt_out = fmt;
-    test->psz_name = name;
-
-    test->p_module = vlc_filter_LoadModule( test, "video filter", name, true );
-    bool success = test->p_module != NULL;
-    vlc_filter_Delete( test );
-    return success;
-}
-
 static int BuildFilterChain( filter_t *p_filter )
 {
     filter_sys_t *p_sys = p_filter->p_sys;
@@ -388,13 +369,6 @@ static int BuildFilterChain( filter_t *p_filter )
     {
         const struct vlc_chroma_conv_result *res = &results[i];
         assert(res->chain_count >= 2);
-
-        /* Check first if the filter could accept the new output format. This
-         * might be faster to fail now than failing after creating the whole
-         * chroma chain */
-        if( !CheckFilterChroma( p_filter, res->chain[res->chain_count - 1],
-                                p_filter->psz_name ) )
-            continue;
 
         char *res_str = vlc_chroma_conv_result_ToString( res );
         if( res_str == NULL )
