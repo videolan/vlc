@@ -107,13 +107,23 @@
                     <imageCell key="cell" refusesFirstResponder="YES" imageScaling="proportionallyUpOrDown" id="viN-01-CEl"/>
                 </imageView>
                 <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="KVh-Zn-l7I">
-                    <rect key="frame" x="40" y="346" width="64" height="64"/>
-                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="libraryPlay" imagePosition="only" alignment="center" inset="2" id="oLK-Ll-w7g">
+                    <rect key="frame" x="88" y="330" width="32" height="32"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="libraryPlay" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="oLK-Ll-w7g">
                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                         <font key="font" metaFont="system"/>
                     </buttonCell>
                     <connections>
                         <action selector="playInstantly:" target="c22-O7-iKe" id="fHy-xk-J2G"/>
+                    </connections>
+                </button>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qeB-aR-y5F">
+                    <rect key="frame" x="88" y="394" width="32" height="32"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="ellipsis" imagePosition="only" alignment="center" inset="2" id="wKB-KX-xP1">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="addToPlayQueue:" target="c22-O7-iKe" id="JO4-xx-L53"/>
                     </connections>
                 </button>
             </subviews>
@@ -126,7 +136,13 @@
                         </userDefinedRuntimeAttribute>
                     </userDefinedRuntimeAttributes>
                 </constraint>
-                <constraint firstItem="KVh-Zn-l7I" firstAttribute="centerY" secondItem="Ydb-7n-5Cd" secondAttribute="centerY" id="AZI-Eo-9so"/>
+                <constraint firstItem="Ydb-7n-5Cd" firstAttribute="bottom" secondItem="KVh-Zn-l7I" secondAttribute="bottom" constant="4" id="AZI-Eo-9so" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
                 <constraint firstItem="kvo-td-z48" firstAttribute="top" secondItem="xJW-ps-ycn" secondAttribute="bottom" constant="4" id="BvS-ax-Ct6" customClass="VLCSpacingConstraint">
                     <userDefinedRuntimeAttributes>
                         <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
@@ -142,7 +158,13 @@
                     </userDefinedRuntimeAttributes>
                 </constraint>
                 <constraint firstItem="lyR-U9-HKd" firstAttribute="trailing" secondItem="Ydb-7n-5Cd" secondAttribute="trailing" id="MCe-hU-gES"/>
-                <constraint firstItem="KVh-Zn-l7I" firstAttribute="centerX" secondItem="Ydb-7n-5Cd" secondAttribute="centerX" id="Mnq-he-JXh"/>
+                <constraint firstItem="Ydb-7n-5Cd" firstAttribute="trailing" secondItem="KVh-Zn-l7I" secondAttribute="trailing" constant="4" id="Mnq-he-JXh" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
                 <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="xJW-ps-ycn" secondAttribute="trailing" constant="16" id="NhG-8C-EDX" customClass="VLCSpacingConstraint">
                     <userDefinedRuntimeAttributes>
                         <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
@@ -174,12 +196,27 @@
                     </userDefinedRuntimeAttributes>
                 </constraint>
                 <constraint firstItem="lyR-U9-HKd" firstAttribute="leading" secondItem="Ydb-7n-5Cd" secondAttribute="leading" id="nyg-Ve-PdR"/>
+                <constraint firstItem="qeB-aR-y5F" firstAttribute="top" secondItem="Ydb-7n-5Cd" secondAttribute="top" constant="4" id="p7C-iM-VAb" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
                 <constraint firstItem="dd9-b1-XEf" firstAttribute="trailing" secondItem="Ydb-7n-5Cd" secondAttribute="trailing" id="sFl-F3-GQN"/>
+                <constraint firstItem="Ydb-7n-5Cd" firstAttribute="trailing" secondItem="qeB-aR-y5F" secondAttribute="trailing" constant="4" id="uS4-Xo-XmV" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
                 <constraint firstAttribute="trailing" secondItem="cAS-FG-otl" secondAttribute="trailing" id="w5r-Yv-oeN"/>
                 <constraint firstItem="xJW-ps-ycn" firstAttribute="top" secondItem="Ydb-7n-5Cd" secondAttribute="top" id="xQf-rb-J0b"/>
                 <constraint firstItem="cAS-FG-otl" firstAttribute="leading" secondItem="c22-O7-iKe" secondAttribute="leading" id="zdo-e5-cek"/>
             </constraints>
             <connections>
+                <outlet property="addToPlayQueueButton" destination="qeB-aR-y5F" id="doW-V7-KtA"/>
                 <outlet property="albumNameTextField" destination="xJW-ps-ycn" id="nX9-SH-RZA"/>
                 <outlet property="artistNameTextButton" destination="kvo-td-z48" id="U94-du-RqP"/>
                 <outlet property="genreNameTextButton" destination="VRD-00-4LN" id="fqy-F2-oit"/>
@@ -193,6 +230,7 @@
         </customView>
     </objects>
     <resources>
+        <image name="ellipsis" width="17" height="3"/>
         <image name="libraryPlay" width="64" height="64"/>
         <namedColor name="VLCAccentColor">
             <color red="1" green="0.37999999523162842" blue="0.039999999105930328" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>

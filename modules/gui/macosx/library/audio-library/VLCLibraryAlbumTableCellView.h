@@ -48,11 +48,13 @@ extern NSString * const VLCLibraryAlbumTableCellTableViewColumnIdentifier;
 @property (readwrite, weak) IBOutlet NSTextField *summaryTextField;
 @property (readwrite, weak) IBOutlet NSTextField *yearTextField;
 @property (readwrite, weak) IBOutlet NSButton *playInstantlyButton;
+@property (readwrite, weak) IBOutlet NSButton *addToPlayQueueButton;
 
 @property (readonly) CGFloat height;
 @property (readwrite, assign, nonatomic) VLCLibraryRepresentedItem *representedItem;
 
 - (IBAction)playInstantly:(id)sender;
+- (IBAction)addToPlayQueue:(id)sender;
 - (IBAction)primaryDetailAction:(id)sender;
 - (IBAction)secondaryDetailAction:(id)sender;
 

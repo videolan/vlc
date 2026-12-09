@@ -184,7 +184,11 @@ static const CGFloat VLCLibraryInternalMediaItemIntercellSpacing = 2.;
     self.genreNameTextButton.font = NSFont.VLCLibrarySubsectionSubheaderFont;
     self.artistNameTextButton.action = @selector(primaryDetailAction:);
     self.genreNameTextButton.action = @selector(secondaryDetailAction:);
-    self.trackingView.viewToHide = self.playInstantlyButton;
+    self.trackingView.viewsToHide = @[self.playInstantlyButton, self.addToPlayQueueButton];
+    self.playInstantlyButton.toolTip = _NS("Play");
+    self.playInstantlyButton.accessibilityLabel = self.playInstantlyButton.toolTip;
+    self.addToPlayQueueButton.toolTip = _NS("Append to Play Queue");
+    self.addToPlayQueueButton.accessibilityLabel = self.addToPlayQueueButton.toolTip;
 
     if (@available(macOS 26.0, *)) {
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
@@ -192,14 +196,25 @@ static const CGFloat VLCLibraryInternalMediaItemIntercellSpacing = 2.;
         self.playInstantlyButton.bezelStyle = NSBezelStyleGlass;
         self.playInstantlyButton.borderShape = NSControlBorderShapeCircle;
         self.playInstantlyButton.image = [NSImage imageWithSystemSymbolName:@"play.fill" accessibilityDescription:nil];
-        self.playInstantlyButton.imageScaling = NSImageScaleProportionallyUpOrDown;
-        self.playInstantlyButton.controlSize = NSControlSizeExtraLarge;
-        [NSLayoutConstraint activateConstraints:@[
-            [self.playInstantlyButton.widthAnchor constraintEqualToConstant:VLCUIUnits.mediumPlaybackControlButtonSize],
-            [self.playInstantlyButton.heightAnchor constraintEqualToConstant:VLCUIUnits.mediumPlaybackControlButtonSize],
-        ]];
+        self.playInstantlyButton.imageScaling = NSImageScaleProportionallyDown;
+        self.playInstantlyButton.controlSize = NSControlSizeSmall;
+
+        self.addToPlayQueueButton.bordered = YES;
+        self.addToPlayQueueButton.bezelStyle = NSBezelStyleGlass;
+        self.addToPlayQueueButton.borderShape = NSControlBorderShapeCapsule;
+        self.addToPlayQueueButton.image = [NSImage imageWithSystemSymbolName:@"ellipsis" accessibilityDescription:nil];
+        self.addToPlayQueueButton.imageScaling = NSImageScaleProportionallyUpOrDown;
+        self.addToPlayQueueButton.controlSize = NSControlSizeSmall;
 #endif
     }
+
+    const CGFloat buttonSize = VLCUIUnits.smallPlaybackControlButtonSize;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.playInstantlyButton.widthAnchor constraintEqualToConstant:buttonSize],
+        [self.playInstantlyButton.heightAnchor constraintEqualToConstant:buttonSize],
+        [self.addToPlayQueueButton.widthAnchor constraintEqualToConstant:buttonSize],
+        [self.addToPlayQueueButton.heightAnchor constraintEqualToConstant:buttonSize],
+    ]];
 
     if (@available(macOS 10.14, *)) {
         self.artistNameTextButton.contentTintColor = NSColor.VLCAccentColor;
@@ -290,6 +305,7 @@ static const CGFloat VLCLibraryInternalMediaItemIntercellSpacing = 2.;
     self.summaryTextField.stringValue = @"";
     self.yearTextField.hidden = NO;
     self.playInstantlyButton.hidden = YES;
+    self.addToPlayQueueButton.hidden = YES;
 
     if (@available(macOS 10.14, *)) {
         self.artistNameTextButton.contentTintColor = NSColor.VLCAccentColor;
@@ -340,6 +356,11 @@ static const CGFloat VLCLibraryInternalMediaItemIntercellSpacing = 2.;
 - (IBAction)playInstantly:(id)sender
 {
     [self.representedItem play];
+}
+
+- (IBAction)addToPlayQueue:(id)sender
+{
+    [self.representedItem queue];
 }
 
 - (void)primaryDetailAction:(id)sender
