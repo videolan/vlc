@@ -124,6 +124,43 @@ static void vlc_ass_msg_handler(int level, const char *fmt, va_list va, void *da
     msg_GenericVa( p_dec, VLC_MSG_DBG, fmt, va );
 }
 
+static bool IsFontAttachment( const input_attachment_t *p_attach )
+{
+    /* Font media types from RFC 9559 (Matroska), section 21.2 */
+    static const char *const font_mimetypes[] = {
+        "font/sfnt",
+        "font/ttf",
+        "font/otf",
+        "font/collection",
+        "font/woff",
+        "font/woff2",
+        /* legacy media types */
+        "application/x-truetype-font",
+        "application/x-font-ttf",
+        "application/vnd.ms-opentype",
+        "application/font-sfnt",
+        "application/font-woff",
+        /* written by MKVToolNix, not (yet) listed in RFC 9559 */
+        "application/x-font-otf",
+    };
+    static const char *const font_exts[] = { ".ttf", ".otf", ".ttc" };
+
+    for( size_t i = 0; i < ARRAY_SIZE(font_mimetypes); i++ )
+        if( !strcasecmp( p_attach->psz_mime, font_mimetypes[i] ) )
+            return true;
+
+    /* Fallback on the extension, for files muxed with a wrong MIME type */
+    size_t i_len = strlen( p_attach->psz_name );
+    if( i_len > 4 )
+    {
+        const char *ext = p_attach->psz_name + i_len - 4;
+        for( size_t i = 0; i < ARRAY_SIZE(font_exts); i++ )
+            if( !strcasecmp( ext, font_exts[i] ) )
+                return true;
+    }
+    return false;
+}
+
 /*****************************************************************************
  * Create: Open libass decoder.
  *****************************************************************************/
@@ -174,21 +211,7 @@ static int Create( vlc_object_t *p_this )
     {
         input_attachment_t *p_attach = pp_attachments[k];
 
-        bool found = false;
-
-        /* Check mimetype*/
-        if( !strcasecmp( p_attach->psz_mime, "application/x-truetype-font" ) )
-            found = true;
-        /* Then extension */
-        else if( !found && strnlen( p_attach->psz_name, 4+1 ) > 4 )
-        {
-            char *ext = p_attach->psz_name + strlen( p_attach->psz_name ) - 4;
-
-            if( !strcasecmp( ext, ".ttf" ) || !strcasecmp( ext, ".otf" ) || !strcasecmp( ext, ".ttc" ) )
-                found = true;
-        }
-
-        if( found )
+        if( IsFontAttachment( p_attach ) )
         {
             msg_Dbg( p_dec, "adding embedded font %s", p_attach->psz_name );
 
