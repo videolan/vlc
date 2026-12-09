@@ -1,6 +1,6 @@
 # librist
 
-LIBRIST_VERSION := v0.2.20
+LIBRIST_VERSION := v0.2.21
 LIBRIST_URL := $(VIDEOLAN_GIT)/rist/librist/-/archive/$(LIBRIST_VERSION)/librist-$(LIBRIST_VERSION).tar.gz
 
 ifdef BUILD_NETWORK
@@ -47,7 +47,6 @@ $(TARBALLS)/librist-$(LIBRIST_VERSION).tar.gz:
 
 librist: librist-$(LIBRIST_VERSION).tar.gz .sum-librist
 	$(UNPACK)
-	$(APPLY) $(SRC)/librist/0001-crypto-use-bcrypt-on-Windows-to-generate-random-numb.patch
 	$(MOVE)
 
 .librist: librist crossfile.meson
