@@ -3,6 +3,7 @@ Changes between 3.0.24 and 3.0.25:
 
 Contrib:
  * Update libarchive to 3.8.11
+ * Update librist to 0.2.21
  * Update dav1d to 1.5.5
  * Update freetype to 2.15.0
  * Update fribidi to 1.0.18
