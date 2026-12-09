@@ -273,10 +273,12 @@ static NSString * const VLCLibraryWindowClearHistoryToolbarItemIdentifier =
 
 #pragma mark - convenience methods for hiding/showing and positioning certain toolbar items
 
-- (void)setForwardsBackwardsToolbarItemsVisible:(BOOL)visible
+- (void)setBackwardsToolbarItemVisible:(BOOL)backwardsVisible forwardsVisible:(BOOL)forwardsVisible
 {
-    if (!visible) {
+    if (!forwardsVisible) {
         [self hideToolbarItem:self.forwardsToolbarItem];
+    }
+    if (!backwardsVisible) {
         [self hideToolbarItem:self.backwardsToolbarItem];
         return;
     }
@@ -286,6 +288,9 @@ static NSString * const VLCLibraryWindowClearHistoryToolbarItemIdentifier =
                               self.toggleNavSidebarToolbarItem,
                               self.vlcIconToolbarItem]];
 
+    if (!forwardsVisible) {
+        return;
+    }
     [self insertToolbarItem:self.forwardsToolbarItem
                   inFrontOf:@[self.backwardsToolbarItem,
                               self.trackingSeparatorToolbarItem,
@@ -358,7 +363,9 @@ static NSString * const VLCLibraryWindowClearHistoryToolbarItemIdentifier =
 
 - (void)applyVisiblityFlags:(VLCLibraryWindowToolbarDisplayFlags)flags
 {
-    [self setForwardsBackwardsToolbarItemsVisible:flags & VLCLibraryWindowToolbarDisplayFlagNavigationButtons];
+    const BOOL forwardsVisible = (flags & VLCLibraryWindowToolbarDisplayFlagNavigationButtons) != 0;
+    const BOOL backwardsVisible = forwardsVisible || (flags & VLCLibraryWindowToolbarDisplayFlagBackButton) != 0;
+    [self setBackwardsToolbarItemVisible:backwardsVisible forwardsVisible:forwardsVisible];
     [self setSortOrderToolbarItemVisible:flags & VLCLibraryWindowToolbarDisplayFlagSortOrderButton];
     [self setLibrarySearchToolbarItemVisible:flags & VLCLibraryWindowToolbarDisplayFlagLibrarySearchBar];
     [self setViewModeToolbarItemVisible:flags & VLCLibraryWindowToolbarDisplayFlagToggleViewModeSegmentButton];

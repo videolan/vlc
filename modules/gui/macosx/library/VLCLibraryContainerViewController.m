@@ -85,7 +85,6 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 @interface VLCLibraryContainerViewController ()
 {
     __weak VLCLibraryWindow *_libraryWindow;
-    NSButton *_backButton;
     NSTextField *_titleField;
     NSStackView *_detailsStack;
     VLCImageView *_artworkView;
@@ -169,21 +168,13 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 {
     NSView * const pageHeader = [[NSView alloc] init];
     pageHeader.translatesAutoresizingMaskIntoConstraints = NO;
-    _backButton = [NSButton buttonWithTitle:_NS("Back") target:self action:@selector(goBack:)];
-    _backButton.image = [NSImage imageNamed:NSImageNameGoLeftTemplate];
-    _backButton.imagePosition = NSImageLeading;
-    _backButton.translatesAutoresizingMaskIntoConstraints = NO;
-
     NSStackView * const header = [self makeHeader];
-    [pageHeader addSubview:_backButton];
     [pageHeader addSubview:header];
 
     const CGFloat sideInset = VLCUIUnits.extraLargeSpacing;
     [NSLayoutConstraint activateConstraints:@[
-        [_backButton.topAnchor constraintEqualToAnchor:pageHeader.topAnchor],
-        [_backButton.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:sideInset],
-        [header.topAnchor constraintEqualToAnchor:_backButton.bottomAnchor constant:VLCUIUnits.largeSpacing],
-        [header.leadingAnchor constraintEqualToAnchor:_backButton.leadingAnchor],
+        [header.topAnchor constraintEqualToAnchor:pageHeader.topAnchor],
+        [header.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:sideInset],
         [header.trailingAnchor constraintEqualToAnchor:pageHeader.trailingAnchor constant:-sideInset],
         [header.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor],
     ]];
@@ -418,14 +409,8 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)focusContents
 {
-    NSWindow * const window = self.view.window;
-    [self.view.superview layoutSubtreeIfNeeded];
-    [window makeFirstResponder:_backButton.window == window ? _backButton : _albumsDataSource.collectionView];
-}
-
-- (void)goBack:(id)sender
-{
-    [_libraryWindow goBackFromLibraryContainer];
+    NSView * const contents = _tableView != nil ? (NSView *)_tableView : _albumsDataSource.collectionView;
+    [self.view.window makeFirstResponder:contents];
 }
 
 - (void)play:(id)sender

@@ -274,9 +274,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (void)updateToolbarDisplayFlags
 {
     NSParameterAssert([self.librarySegmentViewController conformsToProtocol:@protocol(VLCLibraryDynamicToolbarFlagsCapable)]);
-    id<VLCLibraryDynamicToolbarFlagsCapable> const capableViewController =
-        (id<VLCLibraryDynamicToolbarFlagsCapable>)self.librarySegmentViewController;
-    [self.toolbarDelegate applyVisiblityFlags:capableViewController.toolbarDisplayFlags];
+    [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
 }
 
 - (void)applyToolbarDisplayFlagsForSegment:(VLCLibrarySegment *)segment
@@ -288,6 +286,10 @@ static int ShowController(vlc_object_t * __unused p_this,
         flags = capableViewController.toolbarDisplayFlags;
     } else {
         flags = segment.toolbarDisplayFlags;
+    }
+    if (_libraryContainerViewControllers.count > 0) {
+        flags |= VLCLibraryWindowToolbarDisplayFlagBackButton;
+        self.backwardsNavigationButton.enabled = YES;
     }
     [self.toolbarDelegate applyVisiblityFlags:flags];
 }
@@ -391,6 +393,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         [self.libraryTargetView addSubview:page];
     }
     [page applyConstraintsToFillSuperview];
+    [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
     [controller focusContents];
 }
 
@@ -449,11 +452,15 @@ static int ShowController(vlc_object_t * __unused p_this,
 
 - (void)dismissLibraryContainers
 {
+    const BOOL hadContainer = _libraryContainerViewControllers != nil;
     [_libraryContainerViewControllers.lastObject.view removeFromSuperview];
     _libraryContainerRootView.hidden = NO;
     _libraryContainerViewControllers = nil;
     _libraryContainerRootView = nil;
     _libraryContainerSourceView = nil;
+    if (hadContainer) {
+        [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
+    }
 }
 
 - (void)displayLibraryPlaceholderViewWithImage:(NSImage *)image
@@ -611,6 +618,11 @@ static int ShowController(vlc_object_t * __unused p_this,
 
 - (IBAction)backwardsNavigationAction:(id)sender
 {
+    if (_libraryContainerViewControllers.count > 0) {
+        [self goBackFromLibraryContainer];
+        return;
+    }
+
     !self.embeddedVideoPlaybackActive
         ? [((VLCLibraryMediaSourceViewController *)self.librarySegmentViewController).navigationStack backwards]
         : [self disableVideoPlaybackAppearance];

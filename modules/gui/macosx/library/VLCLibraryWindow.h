@@ -137,7 +137,6 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 - (void)displayLibraryView:(NSView *)view;
 - (BOOL)openLibraryContainer:(VLCLibraryRepresentedItem *)representedItem
                     fromView:(NSView *)sourceView;
-- (void)goBackFromLibraryContainer;
 - (void)dismissLibraryContainers;
 - (void)displayLibraryPlaceholderViewWithImage:(NSImage *)image
                               usingConstraints:(NSArray<NSLayoutConstraint *> *)constraints
