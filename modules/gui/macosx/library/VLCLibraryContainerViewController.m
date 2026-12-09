@@ -27,11 +27,14 @@
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSScrollView+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
+#import "extensions/NSView+VLCAdditions.h"
 
 #import "library/VLCLibraryCollectionView.h"
 #import "library/VLCLibraryCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
+#import "library/VLCLibraryContainerAlbumsDataSource.h"
+#import "library/VLCLibraryContainerDocumentView.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryContainerMediaItemsDataSource.h"
@@ -43,7 +46,6 @@
 #import "library/VLCLibraryWindow.h"
 
 #import "library/audio-library/VLCLibraryAlbumTracksTableViewDelegate.h"
-#import "library/audio-library/VLCLibraryAudioGroupDataSource.h"
 #import "library/video-library/VLCLibraryShowEpisodeTableViewDelegate.h"
 
 #import "views/VLCImageView.h"
@@ -87,11 +89,12 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     NSTextField *_titleField;
     NSStackView *_detailsStack;
     VLCImageView *_artworkView;
-    VLCLibraryAudioGroupDataSource *_albumsDataSource;
+    VLCLibraryContainerAlbumsDataSource *_albumsDataSource;
     VLCLibraryCollectionViewDelegate *_collectionViewDelegate;
     VLCLibraryContainerMediaItemsDataSource *_mediaItemsDataSource;
     VLCLibraryTableViewDelegate *_tableViewDelegate;
     VLCLibraryTableView *_tableView;
+    NSLayoutConstraint *_mediaTableHeightConstraint;
 }
 @end
 
@@ -127,49 +130,64 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)loadView
 {
-    NSView * const view = [[NSView alloc] init];
+    NSView * const pageHeader = [self makePageHeader];
+    const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
+    const BOOL containsAlbums = [item isKindOfClass:VLCMediaLibraryArtist.class] ||
+                                [item isKindOfClass:VLCMediaLibraryGenre.class];
+    NSView * const documentView = containsAlbums
+        ? [self makeAlbumsGridWithHeader:pageHeader]
+        : [self makeMediaTableDocumentWithHeader:pageHeader];
+
+    NSEdgeInsets contentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
+    contentInsets.top += VLCUIUnits.mediumSpacing;
+    contentInsets.left = 0.;
+    contentInsets.right = 0.;
+    NSScrollView * const scrollView = [NSScrollView libraryScrollViewWithDocumentView:documentView
+                                                                        contentInsets:contentInsets];
+    NSEdgeInsets scrollerInsets = scrollView.scrollerInsets;
+    scrollerInsets.left = 0.;
+    scrollerInsets.right = 0.;
+    scrollView.scrollerInsets = scrollerInsets;
+    scrollView.drawsBackground = NO;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+
+    if (!containsAlbums) {
+        NSClipView * const clipView = scrollView.contentView;
+        [NSLayoutConstraint activateConstraints:@[
+            [documentView.topAnchor constraintEqualToAnchor:clipView.topAnchor],
+            [documentView.leadingAnchor constraintEqualToAnchor:clipView.leadingAnchor],
+            [documentView.trailingAnchor constraintEqualToAnchor:clipView.trailingAnchor],
+        ]];
+    }
+
+    self.view = scrollView;
+    [self updateContents];
+}
+
+- (NSView *)makePageHeader
+{
+    NSView * const pageHeader = [[NSView alloc] init];
+    pageHeader.translatesAutoresizingMaskIntoConstraints = NO;
     _backButton = [NSButton buttonWithTitle:_NS("Back") target:self action:@selector(goBack:)];
     _backButton.image = [NSImage imageNamed:NSImageNameGoLeftTemplate];
     _backButton.imagePosition = NSImageLeading;
     _backButton.translatesAutoresizingMaskIntoConstraints = NO;
 
     NSStackView * const header = [self makeHeader];
-    const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
-    const BOOL containsAlbums = [item isKindOfClass:VLCMediaLibraryArtist.class] ||
-                                [item isKindOfClass:VLCMediaLibraryGenre.class];
-    NSView * const documentView = containsAlbums ? [self makeAlbumsGrid] : [self makeMediaItemsTable];
+    [pageHeader addSubview:_backButton];
+    [pageHeader addSubview:header];
 
-    NSEdgeInsets contentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
-    const CGFloat headerTopInset = contentInsets.top + VLCUIUnits.mediumSpacing;
-    contentInsets.top = 0.;
-    NSScrollView * const scrollView = [NSScrollView libraryScrollViewWithDocumentView:documentView
-                                                                        contentInsets:contentInsets];
-    NSEdgeInsets scrollerInsets = scrollView.scrollerInsets;
-    scrollerInsets.top = 0.;
-    scrollView.scrollerInsets = scrollerInsets;
-    scrollView.drawsBackground = NO;
-    scrollView.hasVerticalScroller = YES;
-    scrollView.autohidesScrollers = YES;
-
-    [view addSubview:_backButton];
-    [view addSubview:header];
-    [view addSubview:scrollView];
-
-    const CGFloat headerSideInset = VLCUIUnits.extraLargeSpacing;
+    const CGFloat sideInset = VLCUIUnits.extraLargeSpacing;
     [NSLayoutConstraint activateConstraints:@[
-        [_backButton.topAnchor constraintEqualToAnchor:view.topAnchor constant:headerTopInset],
-        [_backButton.leadingAnchor constraintEqualToAnchor:view.leadingAnchor constant:headerSideInset],
+        [_backButton.topAnchor constraintEqualToAnchor:pageHeader.topAnchor],
+        [_backButton.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:sideInset],
         [header.topAnchor constraintEqualToAnchor:_backButton.bottomAnchor constant:VLCUIUnits.largeSpacing],
         [header.leadingAnchor constraintEqualToAnchor:_backButton.leadingAnchor],
-        [header.trailingAnchor constraintEqualToAnchor:view.trailingAnchor constant:-headerSideInset],
-        [scrollView.topAnchor constraintEqualToAnchor:header.bottomAnchor constant:VLCUIUnits.largeSpacing],
-        [scrollView.leadingAnchor constraintEqualToAnchor:view.leadingAnchor],
-        [scrollView.trailingAnchor constraintEqualToAnchor:view.trailingAnchor],
-        [scrollView.bottomAnchor constraintEqualToAnchor:view.bottomAnchor],
+        [header.trailingAnchor constraintEqualToAnchor:pageHeader.trailingAnchor constant:-sideInset],
+        [header.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor],
     ]];
-
-    self.view = view;
-    [self updateContents];
+    return pageHeader;
 }
 
 - (NSStackView *)makeHeader
@@ -222,30 +240,36 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     return header;
 }
 
-- (VLCLibraryCollectionView *)makeAlbumsGrid
+- (VLCLibraryCollectionView *)makeAlbumsGridWithHeader:(NSView *)pageHeader
 {
     VLCLibraryCollectionView * const grid = [[VLCLibraryCollectionView alloc] init];
     grid.collectionViewLayout = VLCLibraryCollectionViewFlowLayout.standardLayout;
     grid.selectable = YES;
     grid.backgroundColors = @[NSColor.clearColor];
     [grid registerClass:VLCLibraryCollectionViewItem.class forItemWithIdentifier:VLCLibraryCollectionViewItemIdentifier];
+    [grid registerClass:NSView.class forSupplementaryViewOfKind:NSCollectionElementKindSectionHeader withIdentifier:VLCLibraryContainerHeaderIdentifier];
 
     _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
     grid.delegate = _collectionViewDelegate;
-    _albumsDataSource = [[VLCLibraryAudioGroupDataSource alloc] init];
+    _albumsDataSource = [[VLCLibraryContainerAlbumsDataSource alloc] init];
+    _albumsDataSource.pageHeader = pageHeader;
     grid.dataSource = _albumsDataSource;
     _albumsDataSource.collectionView = grid;
     return grid;
 }
 
-- (VLCLibraryTableView *)makeMediaItemsTable
+- (NSView *)makeMediaTableDocumentWithHeader:(NSView *)pageHeader
 {
+    NSView * const documentView = [[VLCLibraryContainerDocumentView alloc] init];
+    documentView.translatesAutoresizingMaskIntoConstraints = NO;
     _tableView = [[VLCLibraryTableView alloc] init];
+    _tableView.translatesAutoresizingMaskIntoConstraints = NO;
     _tableView.headerView = nil;
     _tableView.backgroundColor = NSColor.clearColor;
     _tableView.allowsMultipleSelection = YES;
     _tableView.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
-    _tableView.autoresizingMask = NSViewWidthSizable;
+    _mediaTableHeightConstraint = [_tableView.heightAnchor constraintEqualToConstant:0.];
+    _mediaTableHeightConstraint.active = YES;
     [_tableView addTableColumn:[[NSTableColumn alloc] initWithIdentifier:@"mediaItem"]];
 
     const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
@@ -264,7 +288,19 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     _tableView.dataSource = _mediaItemsDataSource;
     _tableView.target = self;
     _tableView.doubleAction = @selector(playMediaItem:);
-    return _tableView;
+    [documentView addSubview:pageHeader];
+    [documentView addSubview:_tableView];
+    const CGFloat tableSideInset = VLCUIUnits.mediumSpacing;
+    [NSLayoutConstraint activateConstraints:@[
+        [pageHeader.topAnchor constraintEqualToAnchor:documentView.topAnchor],
+        [pageHeader.leadingAnchor constraintEqualToAnchor:documentView.leadingAnchor],
+        [pageHeader.trailingAnchor constraintEqualToAnchor:documentView.trailingAnchor],
+        [_tableView.topAnchor constraintEqualToAnchor:pageHeader.bottomAnchor constant:VLCUIUnits.largeSpacing],
+        [_tableView.leadingAnchor constraintEqualToAnchor:documentView.leadingAnchor constant:tableSideInset],
+        [_tableView.trailingAnchor constraintEqualToAnchor:documentView.trailingAnchor constant:-tableSideInset],
+        [_tableView.bottomAnchor constraintEqualToAnchor:documentView.bottomAnchor],
+    ]];
+    return documentView;
 }
 
 - (void)containerUpdated:(NSNotification *)notification
@@ -337,14 +373,23 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     }];
 
     if (_albumsDataSource != nil) {
+        VLCLibraryCollectionViewFlowLayout * const layout =
+            (VLCLibraryCollectionViewFlowLayout *)_albumsDataSource.collectionView.collectionViewLayout;
+        layout.headerReferenceSize = _albumsDataSource.pageHeader.fittingSize;
         _albumsDataSource.representedAudioGroup = (id<VLCMediaLibraryAudioGroupProtocol>)item;
     } else {
-        __weak VLCLibraryTableView * const weakTableView = _tableView;
         [_mediaItemsDataSource setRepresentedItem:item
                                    withCompletion:^{
-            [weakTableView reloadData];
+            [weakSelf reloadMediaTable];
         }];
     }
+}
+
+- (void)reloadMediaTable
+{
+    [_tableView reloadData];
+    const NSInteger lastRow = _tableView.numberOfRows - 1;
+    _mediaTableHeightConstraint.constant = lastRow >= 0 ? NSMaxY([_tableView rectOfRow:lastRow]) : 0.;
 }
 
 - (void)addDetail:(NSString *)detail action:(SEL)action
@@ -373,7 +418,9 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)focusContents
 {
-    [self.view.window makeFirstResponder:_backButton];
+    NSWindow * const window = self.view.window;
+    [self.view.superview layoutSubtreeIfNeeded];
+    [window makeFirstResponder:_backButton.window == window ? _backButton : _albumsDataSource.collectionView];
 }
 
 - (void)goBack:(id)sender

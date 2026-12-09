@@ -182,8 +182,12 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryDetailView.m \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryElementView.h \
 	gui/macosx/library/VLCLibraryCollectionViewSupplementaryElementView.m \
+	gui/macosx/library/VLCLibraryContainerAlbumsDataSource.h \
+	gui/macosx/library/VLCLibraryContainerAlbumsDataSource.m \
 	gui/macosx/library/VLCLibraryContainerViewController.h \
 	gui/macosx/library/VLCLibraryContainerViewController.m \
+	gui/macosx/library/VLCLibraryContainerDocumentView.h \
+	gui/macosx/library/VLCLibraryContainerDocumentView.m \
 	gui/macosx/library/VLCLibraryController.h \
 	gui/macosx/library/VLCLibraryController.m \
 	gui/macosx/library/VLCLibraryConnectableDataSource.h \
