@@ -71,7 +71,7 @@ static int Open (vlc_object_t *in)
 
     filter->fmt_out.audio.i_format = VLC_CODEC_FL32;
     filter->fmt_in.audio.i_format = VLC_CODEC_FL32;
-    filter->fmt_out.audio.i_physical_channels = AOUT_CHANS_STEREO | AOUT_CHAN_CENTER;
+    filter->fmt_out.audio.i_physical_channels = AOUT_CHANS_3_0;
     filter->fmt_out.audio.i_rate = filter->fmt_in.audio.i_rate;
     aout_FormatPrepare(&filter->fmt_in.audio);
     aout_FormatPrepare(&filter->fmt_out.audio);
