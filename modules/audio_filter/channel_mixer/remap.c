@@ -127,7 +127,7 @@ static const vlc_channel_mask valid_channels[] = {
     AOUT_CHANS_4_0_MIDDLE,
     AOUT_CHANS_5_0,
     AOUT_CHANS_5_0_MIDDLE,
-    AOUT_CHAN_CENTER | AOUT_CHAN_LFE,
+    AOUT_CHANS_1_0_1,
     AOUT_CHANS_2_1,
     AOUT_CHANS_3_1,
     AOUT_CHANS_2_1 | AOUT_CHAN_REARCENTER,

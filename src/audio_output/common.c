@@ -137,7 +137,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
     case AOUT_CHANS_5_0_MIDDLE:
         return "3F2M";
 
-    case AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
+    case AOUT_CHANS_1_0_1:
         return "Mono/LFE";
     case AOUT_CHANS_2_1:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
