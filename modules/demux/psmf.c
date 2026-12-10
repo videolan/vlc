@@ -203,7 +203,7 @@ static const vlc_channel_mask atrac3p_channel_layouts[] = {
     AOUT_CHANS_MONO,
     AOUT_CHANS_STEREO,
     AOUT_CHANS_3_0,
-    AOUT_CHANS_4_CENTER_REAR,
+    AOUT_CHANS_4_0,
     0,
     AOUT_CHANS_5_1,
     AOUT_CHANS_5_1 | AOUT_CHAN_REARCENTER,
