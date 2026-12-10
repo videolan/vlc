@@ -122,35 +122,30 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
             return "Dual-mono";
         return "Stereo";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER:
+    case AOUT_CHANS_3_0:
         return "3F";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER:
         return "2F1R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARCENTER:
+    case AOUT_CHANS_4_CENTER_REAR:
         return "3F1R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT:
+    case AOUT_CHANS_4_0:
         return "2F2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_4_0_MIDDLE:
         return "2F2M";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT:
+    case AOUT_CHANS_5_0:
         return "3F2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_5_0_MIDDLE:
         return "3F2M";
 
     case AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
         return "Mono/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_2_1:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
             return "Dolby/LFE";
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )
             return "Dual-mono/LFE";
          return "Stereo/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
+    case AOUT_CHANS_3_1:
         return "3F/LFE";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER
           | AOUT_CHAN_LFE:
@@ -158,14 +153,12 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
           | AOUT_CHAN_REARCENTER | AOUT_CHAN_LFE:
         return "3F1R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_4_1:
         return "2F2R/LFE";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
           | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
         return "2F2M/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_5_1:
         return "3F2R/LFE";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
           | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_REARCENTER
@@ -178,13 +171,9 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
           | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
           | AOUT_CHAN_MIDDLERIGHT:
         return "2F2M2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT:
+    case AOUT_CHANS_7_0:
         return "3F2M2R";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
-          | AOUT_CHAN_REARLEFT | AOUT_CHAN_REARRIGHT | AOUT_CHAN_MIDDLELEFT
-          | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_7_1:
         return "3F2M2R/LFE";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_CENTER
           | AOUT_CHAN_REARCENTER | AOUT_CHAN_MIDDLELEFT
