@@ -13,6 +13,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCLibraryArtworkViewTest.m \
 	gui/macosx/tests/VLCLibraryArtistTracksDataSourceTest.m \
 	gui/macosx/tests/VLCLibraryNavigationStackTest.m \
+	gui/macosx/tests/VLCLibraryContainerCollectionViewDelegateTest.m \
 	gui/macosx/tests/VLCCarouselViewTest.m \
 	gui/macosx/tests/VLCHexNumberFormatterTest.m \
 	gui/macosx/tests/NSStringHelpersTest.m \
@@ -61,8 +62,10 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowPersistentPreferences.m \
 	gui/macosx/extensions/NSPasteboardItem+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryCarouselView.m \
+	gui/macosx/library/VLCLibraryCollectionView.m \
 	gui/macosx/library/VLCLibraryCollectionViewDelegate.m \
 	gui/macosx/library/VLCLibraryCollectionViewFlowLayout.m \
+	gui/macosx/library/VLCLibraryContainerCollectionViewDelegate.m \
 	gui/macosx/library/VLCLibraryContainerArtworkView.m \
 	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
 	gui/macosx/library/VLCLibraryNavigationEntry.m \
@@ -189,6 +192,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCLibraryArtworkViewTest \
 	VLCLibraryArtistTracksDataSourceTest \
 	VLCLibraryNavigationStackTest \
+	VLCLibraryContainerCollectionViewDelegateTest \
 	VLCLibraryModelShowsTest \
 	VLCLibraryModelTitlesIntegrationTest \
 	VLCLibraryHomeMediaDataSourceTest \
