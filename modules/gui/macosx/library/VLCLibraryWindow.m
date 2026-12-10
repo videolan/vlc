@@ -50,6 +50,7 @@
 #import "library/VLCLibraryDynamicToolbarFlagsCapable.h"
 #import "library/VLCLibraryDynamicViewModeCapable.h"
 #import "library/VLCLibraryModel.h"
+#import "library/VLCLibraryNavigationStack.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySortingMenuController.h"
@@ -118,30 +119,12 @@ const CGFloat VLCLibraryWindowMinimalHeight = 307.;
 const NSUserInterfaceItemIdentifier VLCLibraryWindowIdentifier = @"VLCLibraryWindow";
 NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey = @"embeddedVideoPlaybackActive";
 
-@interface VLCLibraryNavigationEntry : NSObject
-
-@property (nonatomic, strong, nullable) NSView *originalView;
-@property (nonatomic, strong, nullable) VLCLibraryContainerViewController *controller;
-@property (nonatomic, weak, nullable) NSView *focusView;
-@property (nonatomic, readonly) NSView *view;
-
-@end
-
-@implementation VLCLibraryNavigationEntry
-
-- (NSView *)view
-{
-    return self.controller != nil ? self.controller.view : self.originalView;
-}
-
-@end
-
 @interface VLCLibraryWindow () <NSControlTextEditingDelegate>
 {
     NSInteger _currentSelectedViewModeSegment;
     VLCVideoWindowCommon *_temporaryAudioDecorativeWindow;
     NSView *_acquiredVideoView;
-    NSMutableArray<VLCLibraryNavigationEntry *> *_libraryNavigationStack;
+    VLCLibraryNavigationStack *_libraryNavigationStack;
 }
 
 @property NSTimer *searchInputTimer;
@@ -303,7 +286,7 @@ static int ShowController(vlc_object_t * __unused p_this,
     } else {
         flags = segment.toolbarDisplayFlags;
     }
-    if (_libraryNavigationStack.count > 1) {
+    if (_libraryNavigationStack.currentController != nil) {
         flags |= VLCLibraryWindowToolbarDisplayFlagBackButton;
         self.backwardsNavigationButton.enabled = YES;
     }
@@ -366,7 +349,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 
 - (void)displayLibraryView:(NSView *)view
 {
-    if (view == _libraryNavigationStack.firstObject.view) {
+    if (view == _libraryNavigationStack.originalView) {
         return;
     }
     [self dismissLibraryContainers];
@@ -396,37 +379,10 @@ static int ShowController(vlc_object_t * __unused p_this,
 #endif
 }
 
-- (void)showLibraryContainerPage
+- (void)updateLibraryContainerPresentation
 {
-    VLCLibraryNavigationEntry * const entry = _libraryNavigationStack.lastObject;
-    NSView * const page = entry.view;
-    page.translatesAutoresizingMaskIntoConstraints = NO;
-    if (self.loadingOverlayView.superview == self.libraryTargetView) {
-        [self.libraryTargetView addSubview:page
-                                positioned:NSWindowBelow
-                                relativeTo:self.loadingOverlayView];
-    } else {
-        [self.libraryTargetView addSubview:page];
-    }
-    [page applyConstraintsToFillSuperview];
     [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
-    [entry.controller focusContents];
-}
-
-- (void)goBackFromLibraryContainer
-{
-    [_libraryNavigationStack.lastObject.view removeFromSuperview];
-    [_libraryNavigationStack removeLastObject];
-    if (_libraryNavigationStack.count > 1) {
-        [self showLibraryContainerPage];
-        return;
-    }
-
-    NSView * const sourceView = _libraryNavigationStack.firstObject.focusView;
-    [self dismissLibraryContainers];
-    if (sourceView.window == self) {
-        [self makeFirstResponder:sourceView];
-    }
+    [(VLCLibraryContainerViewController *)_libraryNavigationStack.currentController focusContents];
 }
 
 - (BOOL)openLibraryContainer:(VLCLibraryRepresentedItem *)representedItem
@@ -435,51 +391,33 @@ static int ShowController(vlc_object_t * __unused p_this,
     NSView * const targetView = self.libraryTargetView;
     if (self.embeddedVideoPlaybackActive ||
         targetView == nil ||
-        sourceView == targetView ||
-        ![sourceView isDescendantOf:targetView] ||
         ![representedItem.item conformsToProtocol:@protocol(VLCMediaLibraryContainerItem)]) {
         return NO;
     }
 
-    if (_libraryNavigationStack.count == 0) {
-        NSView *rootView = sourceView;
-        while (rootView.superview != targetView) {
-            rootView = rootView.superview;
-        }
-        VLCLibraryNavigationEntry * const originalPage = [[VLCLibraryNavigationEntry alloc] init];
-        originalPage.originalView = rootView;
-        originalPage.focusView = sourceView;
-        _libraryNavigationStack = [NSMutableArray arrayWithObject:originalPage];
-        rootView.hidden = YES;
-    } else {
-        NSView * const currentPage = _libraryNavigationStack.lastObject.view;
-        if (![sourceView isDescendantOf:currentPage]) {
-            return NO;
-        }
-        [currentPage removeFromSuperview];
+    if (_libraryNavigationStack == nil) {
+        _libraryNavigationStack = [[VLCLibraryNavigationStack alloc] initWithTargetView:targetView
+                                                                     loadingOverlayView:self.loadingOverlayView];
     }
 
     VLCLibraryContainerViewController * const controller =
         [[VLCLibraryContainerViewController alloc] initWithRepresentedItem:representedItem
                                                              libraryWindow:self];
-    VLCLibraryNavigationEntry * const entry = [[VLCLibraryNavigationEntry alloc] init];
-    entry.controller = controller;
-    [_libraryNavigationStack addObject:entry];
-    [self showLibraryContainerPage];
+    if (![_libraryNavigationStack pushController:controller fromView:sourceView]) {
+        return NO;
+    }
+
+    [self updateLibraryContainerPresentation];
     return YES;
 }
 
 - (void)dismissLibraryContainers
 {
-    if (_libraryNavigationStack.count == 0) {
+    if (_libraryNavigationStack.currentController == nil) {
         return;
     }
-    if (_libraryNavigationStack.count > 1) {
-        [_libraryNavigationStack.lastObject.view removeFromSuperview];
-    }
-    _libraryNavigationStack.firstObject.view.hidden = NO;
-    _libraryNavigationStack = nil;
-    [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
+    [_libraryNavigationStack dismiss];
+    [self updateLibraryContainerPresentation];
 }
 
 - (void)displayLibraryPlaceholderViewWithImage:(NSImage *)image
@@ -637,8 +575,9 @@ static int ShowController(vlc_object_t * __unused p_this,
 
 - (IBAction)backwardsNavigationAction:(id)sender
 {
-    if (_libraryNavigationStack.count > 1) {
-        [self goBackFromLibraryContainer];
+    if (_libraryNavigationStack.currentController != nil) {
+        [_libraryNavigationStack goBack];
+        [self updateLibraryContainerPresentation];
         return;
     }
 
