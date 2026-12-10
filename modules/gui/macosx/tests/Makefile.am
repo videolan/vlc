@@ -15,6 +15,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCLibraryNavigationStackTest.m \
 	gui/macosx/tests/VLCLibraryContainerCollectionViewDelegateTest.m \
 	gui/macosx/tests/VLCLibrarySearchContainerNavigationTest.m \
+	gui/macosx/tests/VLCLibraryImageCacheTest.m \
 	gui/macosx/tests/VLCCarouselViewTest.m \
 	gui/macosx/tests/VLCHexNumberFormatterTest.m \
 	gui/macosx/tests/NSStringHelpersTest.m \
@@ -71,6 +72,8 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
 	gui/macosx/library/VLCLibraryNavigationEntry.m \
 	gui/macosx/library/VLCLibraryNavigationStack.m \
+	gui/macosx/library/VLCLibraryImageCache.m \
+	gui/macosx/library/VLCThumbnailRequest.m \
 	gui/macosx/extensions/NSArray+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryDataTypes.m \
 	gui/macosx/library/VLCInputItem.m \
@@ -136,8 +139,10 @@ VLCMacOSXTests_LDFLAGS = \
 	-Wl,-framework,XCTest \
 	-Wl,-framework,Foundation \
 	-Wl,-framework,Cocoa \
+	-Wl,-framework,CoreGraphics \
 	-Wl,-framework,CoreServices \
 	-Wl,-framework,CoreVideo \
+	-Wl,-framework,ImageIO \
 	-Wl,-framework,IOKit \
 	-Wl,-framework,QuartzCore
 
@@ -195,6 +200,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCLibraryNavigationStackTest \
 	VLCLibraryContainerCollectionViewDelegateTest \
 	VLCLibrarySearchContainerNavigationTest \
+	VLCLibraryImageCacheTest \
 	VLCLibraryModelShowsTest \
 	VLCLibraryModelTitlesIntegrationTest \
 	VLCLibraryHomeMediaDataSourceTest \

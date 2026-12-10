@@ -13,6 +13,7 @@
 
 #import <Cocoa/Cocoa.h>
 #import <vlc_interface.h>
+#import <vlc_preparser.h>
 
 #import "VLCInputItemTestSupport.h"
 
@@ -95,6 +96,11 @@ intf_thread_t *getIntf(void)
     return sInterfaceThread;
 }
 
+vlc_preparser_t *getThumbnailer(void)
+{
+    return NULL;
+}
+
 void VLCInputItemTestSetQuickLookImage(NSImage *image)
 {
     sQuickLookImage = image;
@@ -141,6 +147,7 @@ BOOL VLCInputItemTestDidReload(void)
 }
 
 @interface NSImage (VLCInputItemTestSupport)
++ (NSImage *)VLCNoArtImage;
 + (NSImage * _Nonnull)VLCSidebarMovieImage;
 + (NSImage * _Nonnull)VLCSidebarMusicImage;
 + (void)quickLookPreviewForLocalPath:(NSString *)path
@@ -169,6 +176,11 @@ BOOL VLCInputItemTestDidReload(void)
 @end
 
 @implementation NSImage (VLCInputItemTestSupport)
+
++ (NSImage *)VLCNoArtImage
+{
+    return [[NSImage alloc] initWithSize:NSMakeSize(1., 1.)];
+}
 
 + (NSImage *)VLCSidebarMovieImage
 {

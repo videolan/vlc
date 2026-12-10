@@ -23,6 +23,7 @@
 
 #import "extensions/NSString+Helpers.h"
 #import "library/VLCLibraryDataTypes.h"
+#import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryMarkUnplayedButton.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibraryTableCellView.h"
@@ -35,6 +36,13 @@
 - (void)setUp
 {
     [super setUp];
+    [self replaceClassMethod:@selector(thumbnailForLibraryItem:withCompletion:)
+                     onClass:VLCLibraryImageCache.class
+                   withBlock:^(id __unused cache,
+                               id<VLCMediaLibraryItemProtocol> __unused item,
+                               void (^completionHandler)(const NSImage *)) {
+        completionHandler([[NSImage alloc] initWithSize:NSMakeSize(1., 1.)]);
+    }];
     XCTestExpectation * const prepared = [self expectationWithDescription:@"Persisted library fixtures discovered"];
     __block BOOL ready = NO;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{

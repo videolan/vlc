@@ -64,6 +64,8 @@ const NSUInteger kVLCCompositeImageDefaultCompositedGridItemCount = 4;
     NSURLSession *_remoteArtworkSession;
 }
 
+- (instancetype)initWithThumbnailCacheDirectory:(nullable NSString *)thumbnailCacheDirectory;
+
 - (void)thumbnailRequest:(VLCThumbnailRequest *)request
      didFinishWithStatus:(int)status
                  results:(const bool *)results
@@ -175,6 +177,16 @@ static NSString *thumbnailHashForString(NSString *string)
 
 - (instancetype)init
 {
+    char * const cacheDirectory = config_GetUserDir(VLC_CACHE_DIR);
+    NSString * const thumbnailCacheDirectory = cacheDirectory != NULL
+        ? [NSString stringWithFormat:@"%s/macosx-thumbnails", cacheDirectory]
+        : nil;
+    free(cacheDirectory);
+    return [self initWithThumbnailCacheDirectory:thumbnailCacheDirectory];
+}
+
+- (instancetype)initWithThumbnailCacheDirectory:(NSString *)thumbnailCacheDirectory
+{
     self = [super init];
     if (self) {
         _imageCache = [[NSCache alloc] init];
@@ -197,12 +209,7 @@ static NSString *thumbnailHashForString(NSString *string)
         _remoteArtworkSession =
             [NSURLSession sessionWithConfiguration:remoteArtworkSessionConfiguration];
 
-        char * const cacheDirectory = config_GetUserDir(VLC_CACHE_DIR);
-        if (cacheDirectory != NULL) {
-            NSString * const thumbnailCacheDirectory =
-                [NSString stringWithFormat:@"%s/macosx-thumbnails", cacheDirectory];
-            free(cacheDirectory);
-
+        if (thumbnailCacheDirectory != nil) {
             NSError *error = nil;
             if ([NSFileManager.defaultManager createDirectoryAtPath:thumbnailCacheDirectory
                                         withIntermediateDirectories:YES
