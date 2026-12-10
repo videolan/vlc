@@ -39,7 +39,7 @@
     }
 
     NSTableRowView * const rowView = [[NSTableRowView alloc] init];
-    VLCLibraryHeaderView * const header = [[VLCLibraryHeaderView alloc] initWithFrame:NSZeroRect];
+    VLCLibraryHeaderView * const header = [[VLCLibraryHeaderView alloc] initWithFrame:NSZeroRect showsBackground:NO];
     header.translatesAutoresizingMaskIntoConstraints = NO;
     [header updateWithRepresentedItem:nil
                         fallbackTitle:[dataSource titleForRow:row]

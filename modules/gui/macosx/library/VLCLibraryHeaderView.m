@@ -83,9 +83,14 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
 
 - (instancetype)initWithFrame:(NSRect)frameRect
 {
+    return [self initWithFrame:frameRect showsBackground:YES];
+}
+
+- (instancetype)initWithFrame:(NSRect)frameRect showsBackground:(BOOL)showsBackground
+{
     self = [super initWithFrame:frameRect];
     if (self) {
-        [self commonInit];
+        [self commonInitShowingBackground:showsBackground];
     }
     return self;
 }
@@ -94,7 +99,7 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
 {
     self = [super initWithCoder:coder];
     if (self) {
-        [self commonInit];
+        [self commonInitShowingBackground:YES];
     }
     return self;
 }
@@ -104,35 +109,36 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
     self = [super initWithFrame:frameRect];
     if (self) {
         _internalPaddingAddedForContentView = internalPaddingAddedForContentView;
-        [self commonInit];
+        [self commonInitShowingBackground:YES];
     }
     return self;
 }
 
-- (void)commonInit
+- (void)commonInitShowingBackground:(BOOL)showsBackground
 {
     NSView *contentHostView = self;
     self.backgroundTopInset = VLCUIUnits.largeSpacing + VLCUIUnits.mediumSpacing;
     self.backgroundBottomInset = 0.f;
 
-    if (@available(macOS 10.14, *)) {
-        VLCVisualEffectView * const visualEffectView = [[VLCVisualEffectView alloc] initWithFrame:self.bounds];
-        visualEffectView.translatesAutoresizingMaskIntoConstraints = NO;
-        self.backgroundView = visualEffectView;
-        contentHostView = visualEffectView.contentView;
-        if (visualEffectView.usesGlassEffect) {
-            self.backgroundBottomInset = VLCUIUnits.largeSpacing + VLCUIUnits.mediumSpacing + VLCUIUnits.smallSpacing;
+    if (showsBackground) {
+        if (@available(macOS 10.14, *)) {
+            VLCVisualEffectView * const visualEffectView = [[VLCVisualEffectView alloc] initWithFrame:self.bounds];
+            visualEffectView.translatesAutoresizingMaskIntoConstraints = NO;
+            self.backgroundView = visualEffectView;
+            contentHostView = visualEffectView.contentView;
+            if (visualEffectView.usesGlassEffect) {
+                self.backgroundBottomInset = VLCUIUnits.largeSpacing + VLCUIUnits.mediumSpacing + VLCUIUnits.smallSpacing;
+            }
+        } else {
+            NSView * const fallbackBackgroundView = [[NSView alloc] initWithFrame:self.bounds];
+            fallbackBackgroundView.translatesAutoresizingMaskIntoConstraints = NO;
+            fallbackBackgroundView.wantsLayer = YES;
+            fallbackBackgroundView.layer.backgroundColor = NSColor.windowBackgroundColor.CGColor;
+            self.backgroundView = fallbackBackgroundView;
+            contentHostView = fallbackBackgroundView;
         }
-    } else {
-        NSView * const fallbackBackgroundView = [[NSView alloc] initWithFrame:self.bounds];
-        fallbackBackgroundView.translatesAutoresizingMaskIntoConstraints = NO;
-        fallbackBackgroundView.wantsLayer = YES;
-        fallbackBackgroundView.layer.backgroundColor = NSColor.windowBackgroundColor.CGColor;
-        self.backgroundView = fallbackBackgroundView;
-        contentHostView = fallbackBackgroundView;
+        [self addSubview:self.backgroundView];
     }
-
-    [self addSubview:self.backgroundView];
 
     self.titleField = [self buildLabelWithFont:NSFont.VLClibrarySectionHeaderFont
                                       textColor:NSColor.labelColor
@@ -190,6 +196,9 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
     self.layer.backgroundColor = NSColor.clearColor.CGColor;
     self.layer.masksToBounds = NO;
 
+    if (!showsBackground) {
+        return;
+    }
     if (@available(macOS 26.0, *)) {
     } else {
         self.backgroundView.layer.borderColor = NSColor.VLCSubtleBorderColor.CGColor;
@@ -208,6 +217,9 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
 
 - (void)updateBackgroundConstraints
 {
+    if (self.backgroundView == nil) {
+        return;
+    }
     if (!self.internalPaddingAddedForContentView) {
         [self.backgroundView applyConstraintsToFillSuperview];
         return;
