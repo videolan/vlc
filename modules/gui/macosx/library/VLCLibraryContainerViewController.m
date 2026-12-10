@@ -205,7 +205,23 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         [header.topAnchor constraintEqualToAnchor:pageHeader.topAnchor],
         [header.leadingAnchor constraintEqualToAnchor:pageHeader.leadingAnchor constant:leadingInset],
         [header.trailingAnchor constraintEqualToAnchor:pageHeader.trailingAnchor constant:-VLCUIUnits.extraLargeSpacing],
-        [header.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor],
+    ]];
+
+    if ([self.representedItem.item isKindOfClass:VLCMediaLibraryAlbum.class]) {
+        [header.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor].active = YES;
+        return pageHeader;
+    }
+
+    NSBox * const separator = [[NSBox alloc] init];
+    separator.boxType = NSBoxSeparator;
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    [pageHeader addSubview:separator];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [separator.topAnchor constraintEqualToAnchor:header.bottomAnchor constant:VLCUIUnits.largeSpacing],
+        [separator.leadingAnchor constraintEqualToAnchor:header.leadingAnchor],
+        [separator.trailingAnchor constraintEqualToAnchor:header.trailingAnchor],
+        [separator.bottomAnchor constraintEqualToAnchor:pageHeader.bottomAnchor],
     ]];
     return pageHeader;
 }
