@@ -216,8 +216,7 @@ static vlc_channel_mask dca_get_channels( uint8_t i_amode, bool b_lfe,
             i_physical_channels = AOUT_CHANS_6_0;
             break;
         case 0xC:
-            i_physical_channels = AOUT_CHANS_CENTER | AOUT_CHANS_FRONT
-                                | AOUT_CHANS_REAR;
+            i_physical_channels = AOUT_CHANS_6_0_BACK;
             break;
         case 0xD:
             i_physical_channels = AOUT_CHANS_7_0;
