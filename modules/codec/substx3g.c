@@ -701,12 +701,33 @@ static block_t *GetStylBlock( const text_segment_t *p_segment, size_t i_styles )
     return p_styl;
 }
 
+/* The text of every text region, one region per line */
+static text_segment_t *JoinRegions( subpicture_t *p_spu )
+{
+    text_segment_t *p_head = NULL, **pp_tail = &p_head;
+    subpicture_region_t *p_region;
+    vlc_spu_regions_foreach( p_region, &p_spu->regions )
+    {
+        if( !subpicture_region_IsText( p_region ) || p_region->p_text == NULL )
+            continue;
+        if( p_head != NULL )
+        {
+            *pp_tail = text_segment_New( "\n" );
+            if( *pp_tail == NULL )
+                break;
+            pp_tail = &(*pp_tail)->p_next;
+        }
+        *pp_tail = text_segment_Copy( p_region->p_text );
+        while( *pp_tail != NULL )
+            pp_tail = &(*pp_tail)->p_next;
+    }
+    return p_head;
+}
+
 static block_t * Encode( encoder_t *p_enc, subpicture_t *p_spu )
 {
     VLC_UNUSED(p_enc);
-    subpicture_region_t *p_region =
-        vlc_spu_regions_first_or_null(&p_spu->regions);
-    const text_segment_t *p_segments = p_region ? p_region->p_text : NULL;
+    text_segment_t *p_segments = JoinRegions( p_spu );
     size_t i_len = 0;
     size_t i_styles = 0;
 
@@ -720,7 +741,10 @@ static block_t * Encode( encoder_t *p_enc, subpicture_t *p_spu )
 
     block_t *p_block = block_Alloc( i_len + 2 );
     if( !p_block )
+    {
+        text_segment_ChainDelete( p_segments );
         return NULL;
+    }
 
     SetWBE(p_block->p_buffer, i_len);
     p_block->i_buffer = 2;
@@ -737,6 +761,7 @@ static block_t * Encode( encoder_t *p_enc, subpicture_t *p_spu )
 
     if( i_styles > 0 )
         p_block->p_next = GetStylBlock( p_segments, i_styles );
+    text_segment_ChainDelete( p_segments );
 
     return block_ChainGather( p_block );
 }
