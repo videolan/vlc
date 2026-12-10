@@ -442,8 +442,7 @@ static int OpenFilter( vlc_object_t *p_this )
     filter_sys_t *p_sys;
 
     /* Activate this filter only with stereo devices */
-    if( p_filter->fmt_out.audio.i_physical_channels
-            != (AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT) )
+    if( p_filter->fmt_out.audio.i_physical_channels != AOUT_CHANS_STEREO )
     {
         msg_Dbg( p_filter, "filter discarded (incompatible format)" );
         return VLC_EGENERIC;
