@@ -79,40 +79,52 @@ static block_t *Encode( encoder_t *p_enc, subpicture_t *p_spu )
     subpicture_region_t *p_region;
     block_t *p_block;
     size_t len = 0;
+    unsigned i_lines = 0;
 
     if( p_spu == NULL )
         return NULL;
 
-    p_region = vlc_spu_regions_first_or_null(&p_spu->regions);
-    if( ( p_region == NULL )
-     || (!subpicture_region_IsText( p_region ))
-     || ( p_region->p_text == NULL )
-     || ( p_region->p_text->psz_text == NULL) )
-        return NULL;
-
-    /* This should already be UTF-8 encoded, so not much effort... */
-    for( const text_segment_t *p_segment = p_region->p_text;
-                               p_segment; p_segment = p_segment->p_next )
+    /* one line per text region */
+    vlc_spu_regions_foreach( p_region, &p_spu->regions )
     {
-        if( p_segment->psz_text == NULL )
+        if( !subpicture_region_IsText( p_region ) || p_region->p_text == NULL )
             continue;
-        len += strlen( p_segment->psz_text );
+        if( i_lines++ > 0 )
+            len++;
+        for( const text_segment_t *p_segment = p_region->p_text;
+                                   p_segment; p_segment = p_segment->p_next )
+        {
+            if( p_segment->psz_text == NULL )
+                continue;
+            len += strlen( p_segment->psz_text );
+        }
     }
+    if( i_lines == 0 )
+        return NULL;
 
     p_block = block_Alloc( len + 1 );
     if( !p_block )
         return NULL;
 
+    /* This should already be UTF-8 encoded, so not much effort... */
     p_block->i_buffer = 0;
-    for( const text_segment_t *p_segment = p_region->p_text;
-                               p_segment; p_segment = p_segment->p_next )
+    i_lines = 0;
+    vlc_spu_regions_foreach( p_region, &p_spu->regions )
     {
-        if( p_segment->psz_text == NULL )
+        if( !subpicture_region_IsText( p_region ) || p_region->p_text == NULL )
             continue;
-        len = strlen( p_segment->psz_text );
-        memcpy( &p_block->p_buffer[p_block->i_buffer],
-                p_segment->psz_text, len );
-        p_block->i_buffer += len;
+        if( i_lines++ > 0 )
+            p_block->p_buffer[p_block->i_buffer++] = '\n';
+        for( const text_segment_t *p_segment = p_region->p_text;
+                                   p_segment; p_segment = p_segment->p_next )
+        {
+            if( p_segment->psz_text == NULL )
+                continue;
+            len = strlen( p_segment->psz_text );
+            memcpy( &p_block->p_buffer[p_block->i_buffer],
+                    p_segment->psz_text, len );
+            p_block->i_buffer += len;
+        }
     }
     p_block->p_buffer[p_block->i_buffer] = 0;
 
