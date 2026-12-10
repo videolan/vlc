@@ -218,6 +218,8 @@ void ExtendedDialog::saveConfig()
     for( QHash<QString, QVariant>::iterator i = hashConfig->begin();
          i != hashConfig->end(); ++i )
     {
+        if( !config_FindConfig( qtu(i.key()) ) )
+            continue;
         QVariant &value = i.value();
         switch( static_cast<QMetaType::Type>(value.typeId()) )
         {
