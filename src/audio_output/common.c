@@ -153,8 +153,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "3F1R/LFE";
     case AOUT_CHANS_4_1:
         return "2F2R/LFE";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT
-          | AOUT_CHAN_MIDDLELEFT | AOUT_CHAN_MIDDLERIGHT | AOUT_CHAN_LFE:
+    case AOUT_CHANS_4_1_MIDDLE:
         return "2F2M/LFE";
     case AOUT_CHANS_5_1:
         return "3F2R/LFE";
