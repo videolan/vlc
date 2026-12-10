@@ -136,7 +136,7 @@ FocusScope {
 
         _currentView.currentIndex = index
 
-        _currentView.currentItem.forceActiveFocus(Qt.MouseFocusReason)
+        setCurrentItemFocus(Qt.MouseFocusReason)
     }
 
     function onDoubleClicked(model, index) {

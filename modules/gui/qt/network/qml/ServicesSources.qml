@@ -109,7 +109,7 @@ Widgets.PageExt {
                 if (select)
                     grid.selectionModel.updateSelection(modifier, grid.currentIndex, index)
                 grid.currentIndex = index
-                grid.currentItem.forceActiveFocus(Qt.MouseFocusReason)
+                grid.setCurrentItemFocus(Qt.MouseFocusReason)
             }
 
             onContextMenuButtonClicked: (menuParent, globalMousePos) => {

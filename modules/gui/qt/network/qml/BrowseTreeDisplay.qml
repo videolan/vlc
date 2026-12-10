@@ -56,7 +56,9 @@ Widgets.PageExt {
         search: root.search
 
         Navigation.parentItem: root
-        Navigation.downItem: loader
+        Navigation.downAction: function() {
+            loader.setCurrentItemFocus(Qt.TabFocusReason)
+        }
 
         onBrowse: (tree, reason) => root.browse(tree, reason)
         onHomeButtonClicked: (reason) => root.homeButtonClicked(reason)
