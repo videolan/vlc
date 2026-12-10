@@ -756,76 +756,93 @@ static NSString *thumbnailHashForString(NSString *string)
                                         withCompletion:completionHandler];
 }
 
+- (void)compositeThumbnailForLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
+                          withCompletion:(void(^)(const NSImage *))completionHandler
+{
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
+        NSMutableSet<NSString *> * const seenMRLs = NSMutableSet.set;
+        NSMutableArray<VLCMediaLibraryMediaItem *> * const uniqueItems =
+            [NSMutableArray arrayWithCapacity:kVLCCompositeImageDefaultCompositedGridItemCount];
+
+        [libraryItem enumerateMediaItemsWithBlock:^(VLCMediaLibraryMediaItem * const item, BOOL * const stop) {
+            if (uniqueItems.count == (NSUInteger)kVLCCompositeImageDefaultCompositedGridItemCount) {
+                *stop = YES;
+                return;
+            }
+            NSString * const mrl = item.smallArtworkMRL;
+            if (mrl == nil || [seenMRLs containsObject:mrl]) {
+                return;
+            }
+            [seenMRLs addObject:mrl];
+            [uniqueItems addObject:item];
+        }];
+
+        if (uniqueItems.count == 0) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                completionHandler(self->_noArtImage);
+            });
+            return;
+        }
+
+        NSMutableArray<NSImage *> * const itemImages =
+            [NSMutableArray arrayWithCapacity:uniqueItems.count];
+        dispatch_group_t const group = dispatch_group_create();
+
+        for (VLCMediaLibraryMediaItem * const item in uniqueItems) {
+            dispatch_group_enter(group);
+            [self imageForLibraryItem:item withCompletion:^(const NSImage * thumbnail) {
+                NSImage * const mutableRef = (NSImage *)thumbnail;
+                if (mutableRef && ![mutableRef isEqual:self->_noArtImage]) {
+                    @synchronized (itemImages) {
+                        [itemImages addObject:mutableRef];
+                    }
+                }
+                dispatch_group_leave(group);
+            }];
+        }
+
+        dispatch_group_notify(group, dispatch_get_main_queue(), ^{
+            if (itemImages.count == 0) {
+                completionHandler(self->_noArtImage);
+                return;
+            }
+
+            const NSSize size = NSMakeSize(kVLCDesiredThumbnailWidth, kVLCDesiredThumbnailHeight);
+            NSArray<NSValue *> * const frames =
+                [NSImage framesForCompositeImageSquareGridWithImages:itemImages
+                                                                size:size
+                                                       gridItemCount:kVLCCompositeImageDefaultCompositedGridItemCount];
+            NSImage * const compositeImage =
+                [NSImage compositeImageWithImages:itemImages frames:frames size:size];
+
+            completionHandler(compositeImage);
+        });
+    });
+}
+
 + (void)thumbnailForLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
                  withCompletion:(void(^)(const NSImage *))completionHandler
 {
     VLCLibraryImageCache * const cache = [VLCLibraryImageCache sharedImageCache];
 
-    if (![libraryItem isKindOfClass:VLCMediaLibraryAlbum.class] &&
-        ![libraryItem isKindOfClass:VLCMediaLibraryMediaItem.class]) {
-
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
-            NSMutableSet<NSString *> * const seenMRLs = NSMutableSet.set;
-            NSMutableArray<VLCMediaLibraryMediaItem *> * const uniqueItems =
-                [NSMutableArray arrayWithCapacity:kVLCCompositeImageDefaultCompositedGridItemCount];
-
-            [libraryItem enumerateMediaItemsWithBlock:^(VLCMediaLibraryMediaItem * const item, BOOL * const stop) {
-                if (uniqueItems.count == (NSUInteger)kVLCCompositeImageDefaultCompositedGridItemCount) {
-                    *stop = YES;
-                    return;
-                }
-                NSString * const mrl = item.smallArtworkMRL;
-                if (mrl == nil || [seenMRLs containsObject:mrl]) {
-                    return;
-                }
-                [seenMRLs addObject:mrl];
-                [uniqueItems addObject:item];
-            }];
-
-            if (uniqueItems.count == 0) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    completionHandler(cache->_noArtImage);
-                });
-                return;
-            }
-
-            NSMutableArray<NSImage *> * const itemImages =
-                [NSMutableArray arrayWithCapacity:uniqueItems.count];
-            dispatch_group_t const group = dispatch_group_create();
-
-            for (VLCMediaLibraryMediaItem * const item in uniqueItems) {
-                dispatch_group_enter(group);
-                [cache imageForLibraryItem:item withCompletion:^(const NSImage * thumbnail) {
-                    NSImage * const mutableRef = (NSImage *)thumbnail;
-                    if (mutableRef && ![mutableRef isEqual:cache->_noArtImage]) {
-                        @synchronized (itemImages) {
-                            [itemImages addObject:mutableRef];
-                        }
-                    }
-                    dispatch_group_leave(group);
-                }];
-            }
-
-            dispatch_group_notify(group, dispatch_get_main_queue(), ^{
-                if (itemImages.count == 0) {
-                    completionHandler(cache->_noArtImage);
-                    return;
-                }
-
-                const NSSize size = NSMakeSize(kVLCDesiredThumbnailWidth, kVLCDesiredThumbnailHeight);
-                NSArray<NSValue *> * const frames =
-                    [NSImage framesForCompositeImageSquareGridWithImages:itemImages
-                                                                    size:size
-                                                           gridItemCount:kVLCCompositeImageDefaultCompositedGridItemCount];
-                NSImage * const compositeImage =
-                    [NSImage compositeImageWithImages:itemImages frames:frames size:size];
-
-                completionHandler(compositeImage);
-            });
-        });
-    } else {
+    if ([libraryItem isKindOfClass:VLCMediaLibraryAlbum.class] || [libraryItem isKindOfClass:VLCMediaLibraryMediaItem.class]) {
         [cache imageForLibraryItem:libraryItem withCompletion:completionHandler];
+        return;
     }
+
+    if ([libraryItem isKindOfClass:VLCMediaLibraryArtist.class] && libraryItem.smallArtworkGenerated && libraryItem.smallArtworkMRL.length > 0) {
+        [cache imageForLibraryItem:libraryItem
+                    withCompletion:^(const NSImage *thumbnail) {
+            if (thumbnail != nil && thumbnail != cache->_noArtImage) {
+                completionHandler(thumbnail);
+            } else {
+                [cache compositeThumbnailForLibraryItem:libraryItem withCompletion:completionHandler];
+            }
+        }];
+        return;
+    }
+
+    [cache compositeThumbnailForLibraryItem:libraryItem withCompletion:completionHandler];
 }
 
 @end
