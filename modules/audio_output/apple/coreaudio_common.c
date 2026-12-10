@@ -561,7 +561,7 @@ MapOutputLayout(audio_output_t *p_aout, audio_sample_format_t *fmt,
         fmt->i_physical_channels = AOUT_CHANS_MONO;
         msg_Dbg(p_aout, "output layout of AUHAL has 1 channel");
     }
-    else if (i_original == (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)
+    else if (i_original == AOUT_CHANS_STEREO
           || outlayout->mNumberChannelDescriptions < 3)
     {
         /* We only need Stereo or cannot output more than 2 channels */

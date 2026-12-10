@@ -116,7 +116,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "Right";
     case AOUT_CHAN_CENTER:
         return "Mono";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT:
+    case AOUT_CHANS_STEREO:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
             return "Dolby";
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DUALMONO )

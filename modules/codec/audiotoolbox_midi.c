@@ -269,7 +269,7 @@ static int Open(vlc_object_t *p_this)
     p_dec->fmt_out.audio.i_bitspersample = 32;
     p_dec->fmt_out.audio.i_rate = 44100;
     p_dec->fmt_out.audio.i_channels = 2;
-    p_dec->fmt_out.audio.i_physical_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT;
+    p_dec->fmt_out.audio.i_physical_channels = AOUT_CHANS_STEREO;
 
     if (decoder_UpdateAudioFormat(p_dec) < 0) {
         ret = VLC_EGENERIC;

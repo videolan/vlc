@@ -260,7 +260,7 @@ static int Open(vlc_object_t *p_this)
          * samples (ie. number of channels which are available in the
          * buffer, and positions).
          */
-        audiofmt.audio.i_physical_channels = AOUT_CHAN_RIGHT | AOUT_CHAN_LEFT;
+        audiofmt.audio.i_physical_channels = AOUT_CHANS_STEREO;
         /*
          * Please note that it may be completely arbitrary - buffers are not
          * obliged to contain a integral number of so-called "frames". It's

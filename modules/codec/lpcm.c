@@ -1059,7 +1059,7 @@ static int WidiHeader( unsigned *pi_rate,
     if( *pi_channels != 2 )
         return -1;
 
-    *pi_original_channels = AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT;
+    *pi_original_channels = AOUT_CHANS_STEREO;
 
     return 0;
 }
