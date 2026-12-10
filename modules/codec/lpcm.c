@@ -948,7 +948,7 @@ static int BdHeader( decoder_sys_t *p_sys,
         0, // unsupported
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,
-        AOUT_CHANS_FRONT | AOUT_CHAN_REARCENTER,
+        AOUT_CHANS_3_0_BACK,
         AOUT_CHANS_4_CENTER_REAR,
         AOUT_CHANS_4_0,
         AOUT_CHANS_5_0,

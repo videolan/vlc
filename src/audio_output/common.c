@@ -124,7 +124,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "Stereo";
     case AOUT_CHANS_3_0:
         return "3F";
-    case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_REARCENTER:
+    case AOUT_CHANS_3_0_BACK:
         return "2F1R";
     case AOUT_CHANS_4_CENTER_REAR:
         return "3F1R";
