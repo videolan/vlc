@@ -25,24 +25,27 @@
 #import "extensions/NSView+VLCAdditions.h"
 
 NSString * const VLCLibraryContainerHeaderIdentifier = @"VLCLibraryContainerHeader";
+NSString * const VLCLibraryContainerTracksIdentifier = @"VLCLibraryContainerTracks";
 
 @implementation VLCLibraryContainerAlbumsDataSource
 
 - (NSView *)collectionView:(NSCollectionView *)collectionView viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind atIndexPath:(NSIndexPath *)indexPath
 {
-    if (![kind isEqualToString:NSCollectionElementKindSectionHeader]) {
+    const BOOL isHeader = [kind isEqualToString:NSCollectionElementKindSectionHeader];
+    if (!isHeader && ![kind isEqualToString:NSCollectionElementKindSectionFooter]) {
         return [super collectionView:collectionView
    viewForSupplementaryElementOfKind:kind
                          atIndexPath:indexPath];
     }
-
+    NSView * const contents = isHeader ? self.pageHeader : self.trackList;
+    NSString * const identifier = isHeader ? VLCLibraryContainerHeaderIdentifier : VLCLibraryContainerTracksIdentifier;
     NSView * const reusableView =
         [collectionView makeSupplementaryViewOfKind:kind
-                                     withIdentifier:VLCLibraryContainerHeaderIdentifier
+                                     withIdentifier:identifier
                                        forIndexPath:indexPath];
-    if (self.pageHeader.superview != reusableView) {
-        [reusableView addSubview:self.pageHeader];
-        [self.pageHeader applyConstraintsToFillSuperview];
+    if (contents.superview != reusableView) {
+        [reusableView addSubview:contents];
+        [contents applyConstraintsToFillSuperview];
     }
     return reusableView;
 }

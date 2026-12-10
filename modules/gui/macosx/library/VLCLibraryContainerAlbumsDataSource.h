@@ -25,10 +25,12 @@
 NS_ASSUME_NONNULL_BEGIN
 
 extern NSString * const VLCLibraryContainerHeaderIdentifier;
+extern NSString * const VLCLibraryContainerTracksIdentifier;
 
 @interface VLCLibraryContainerAlbumsDataSource : VLCLibraryAudioGroupDataSource
 
 @property (nonatomic) NSView *pageHeader;
+@property (nonatomic, nullable) NSView *trackList;
 
 @end
 

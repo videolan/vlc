@@ -27,8 +27,10 @@
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSScrollView+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
-#import "extensions/NSView+VLCAdditions.h"
 
+#import "library/VLCLibraryAlbumDetailTracksTableViewDelegate.h"
+#import "library/VLCLibraryArtistTracksDataSource.h"
+#import "library/VLCLibraryArtistTracksTableDelegate.h"
 #import "library/VLCLibraryCollectionView.h"
 #import "library/VLCLibraryCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
@@ -42,11 +44,13 @@
 #import "library/VLCLibraryItemInternalMediaItemsDataSource.h"
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryRepresentedItem.h"
+#import "library/VLCLibrarySectionedTableViewDelegate.h"
+#import "library/VLCLibraryDetailTracksTableView.h"
 #import "library/VLCLibraryTableView.h"
 #import "library/VLCLibraryTableViewDelegate.h"
 #import "library/VLCLibraryWindow.h"
 
-#import "library/audio-library/VLCLibraryAlbumTracksTableViewDelegate.h"
+#import "library/audio-library/VLCLibrarySongTableCellView.h"
 #import "library/video-library/VLCLibraryShowEpisodeTableViewDelegate.h"
 
 #import "views/VLCImageView.h"
@@ -94,6 +98,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     VLCLibraryContainerAlbumsDataSource *_albumsDataSource;
     VLCLibraryCollectionViewDelegate *_collectionViewDelegate;
     VLCLibraryContainerMediaItemsDataSource *_mediaItemsDataSource;
+    VLCLibraryArtistTracksDataSource *_artistTracksDataSource;
     VLCLibraryTableViewDelegate *_tableViewDelegate;
     VLCLibraryTableView *_tableView;
     NSLayoutConstraint *_mediaTableHeightConstraint;
@@ -128,6 +133,25 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
                             object:nil];
     }
     return self;
+}
+
+- (void)dealloc
+{
+    if (_artistTracksDataSource != nil) {
+        [_albumsDataSource removeObserver:self forKeyPath:@"representedListOfAlbums"];
+    }
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary *)change
+                       context:(void *)context
+{
+    if (object == _albumsDataSource && [keyPath isEqualToString:@"representedListOfAlbums"]) {
+        [self reloadArtistTracks];
+    } else {
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+    }
 }
 
 - (void)loadView
@@ -233,7 +257,6 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * titles.spacing];
     [NSLayoutConstraint activateConstraints:@[
         _artworkHeightConstraint,
-        [_artworkView.heightAnchor constraintEqualToAnchor:titles.heightAnchor],
         [_artworkView.heightAnchor constraintEqualToAnchor:_artworkView.widthAnchor],
     ]];
     return header;
@@ -252,29 +275,116 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     grid.delegate = _collectionViewDelegate;
     _albumsDataSource = [[VLCLibraryContainerAlbumsDataSource alloc] init];
     _albumsDataSource.pageHeader = pageHeader;
+    if ([self.representedItem.item isKindOfClass:VLCMediaLibraryArtist.class]) {
+        [self setupArtistTracksForGrid:grid];
+    }
     grid.dataSource = _albumsDataSource;
     _albumsDataSource.collectionView = grid;
     return grid;
 }
 
+- (void)setupArtistTracksForGrid:(NSCollectionView *)grid
+{
+    [grid registerClass:NSView.class forSupplementaryViewOfKind:NSCollectionElementKindSectionFooter withIdentifier:VLCLibraryContainerTracksIdentifier];
+    _artistTracksDataSource = [[VLCLibraryArtistTracksDataSource alloc] init];
+    VLCLibrarySectionedTableViewDelegate * const delegate = [[VLCLibraryArtistTracksTableDelegate alloc] init];
+    delegate.cellViewIdentifier = VLCAudioLibrarySongCellIdentifier;
+    delegate.rowHeight = VLCLibraryInternalMediaItemRowHeight;
+    _tableViewDelegate = delegate;
+
+    _tableView = [[VLCLibraryDetailTracksTableView alloc] init];
+    _tableView.translatesAutoresizingMaskIntoConstraints = NO;
+    _tableView.headerView = nil;
+    _tableView.backgroundColor = NSColor.clearColor;
+    _tableView.floatsGroupRows = NO;
+    if (@available(macOS 11.0, *)) {
+        // The footer supplies the grid inset, so AppKit's menu outline can use the row edges.
+        _tableView.style = NSTableViewStyleFullWidth;
+    }
+    [_tableView addTableColumn:[[NSTableColumn alloc] initWithIdentifier:@"artistTrack"]];
+    _tableView.delegate = delegate;
+    _tableView.dataSource = _artistTracksDataSource;
+    _tableView.target = self;
+    _tableView.doubleAction = @selector(playMediaItem:);
+    NSView * const trackList = [[NSView alloc] init];
+    trackList.translatesAutoresizingMaskIntoConstraints = NO;
+    [trackList addSubview:_tableView];
+    NSCollectionViewFlowLayout * const layout = (NSCollectionViewFlowLayout *)grid.collectionViewLayout;
+    const NSEdgeInsets insets = layout.sectionInset;
+    [NSLayoutConstraint activateConstraints:@[
+        [_tableView.leadingAnchor constraintEqualToAnchor:trackList.leadingAnchor constant:insets.left],
+        [_tableView.trailingAnchor constraintEqualToAnchor:trackList.trailingAnchor constant:-insets.right],
+        [_tableView.topAnchor constraintEqualToAnchor:trackList.topAnchor],
+        [_tableView.bottomAnchor constraintEqualToAnchor:trackList.bottomAnchor],
+    ]];
+    _albumsDataSource.trackList = trackList;
+
+    [_albumsDataSource addObserver:self forKeyPath:@"representedListOfAlbums" options:0 context:NULL];
+}
+
+- (void)reloadArtistTracks
+{
+    NSArray<VLCMediaLibraryAlbum *> * const albums = _albumsDataSource.representedListOfAlbums;
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSMutableArray * const rows = NSMutableArray.array;
+        for (VLCMediaLibraryAlbum * const album in albums) {
+            NSArray<VLCMediaLibraryMediaItem *> * const tracks = album.mediaItems;
+            if (tracks.count == 0) {
+                continue;
+            }
+            [rows addObject:album.displayString ?: @""];
+            [tracks enumerateObjectsUsingBlock:^(VLCMediaLibraryMediaItem *track, NSUInteger position, BOOL * __unused stop) {
+                VLCLibraryRepresentedItem * const representedTrack =
+                    [[VLCLibraryRepresentedItem alloc] initWithItem:track
+                                                        parentType:VLCMediaLibraryParentGroupTypeAlbum
+                                                        parentItem:album
+                                                  positionInParent:position];
+                [rows addObject:representedTrack];
+            }];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [weakSelf displayArtistTrackRows:rows forAlbums:albums];
+        });
+    });
+}
+
+- (void)displayArtistTrackRows:(NSArray *)rows forAlbums:(NSArray<VLCMediaLibraryAlbum *> *)albums
+{
+    if (albums != _albumsDataSource.representedListOfAlbums) {
+        return;
+    }
+    _artistTracksDataSource.rows = rows;
+    [_tableView reloadData];
+    const NSInteger lastRow = _tableView.numberOfRows - 1;
+    VLCLibraryCollectionViewFlowLayout * const layout =
+        (VLCLibraryCollectionViewFlowLayout *)_albumsDataSource.collectionView.collectionViewLayout;
+    const CGFloat height = lastRow >= 0 ? NSMaxY([_tableView rectOfRow:lastRow]) : 0.;
+    layout.footerReferenceSize = NSMakeSize(0., height);
+}
+
 - (NSView *)makeMediaTableDocumentWithHeader:(NSView *)pageHeader
 {
+    const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
+    const BOOL isAlbum = [item isKindOfClass:VLCMediaLibraryAlbum.class];
     NSView * const documentView = [[VLCLibraryContainerDocumentView alloc] init];
     documentView.translatesAutoresizingMaskIntoConstraints = NO;
-    _tableView = [[VLCLibraryTableView alloc] init];
+    _tableView = isAlbum ? [[VLCLibraryDetailTracksTableView alloc] init] : [[VLCLibraryTableView alloc] init];
     _tableView.translatesAutoresizingMaskIntoConstraints = NO;
     _tableView.headerView = nil;
     _tableView.backgroundColor = NSColor.clearColor;
     _tableView.allowsMultipleSelection = YES;
-    _tableView.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
+    _tableView.columnAutoresizingStyle = isAlbum ? NSTableViewNoColumnAutoresizing : NSTableViewUniformColumnAutoresizingStyle;
     _mediaTableHeightConstraint = [_tableView.heightAnchor constraintEqualToConstant:0.];
     _mediaTableHeightConstraint.active = YES;
     [_tableView addTableColumn:[[NSTableColumn alloc] initWithIdentifier:@"mediaItem"]];
 
-    const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
-    if ([item isKindOfClass:VLCMediaLibraryAlbum.class]) {
-        _tableViewDelegate = [[VLCLibraryAlbumTracksTableViewDelegate alloc] init];
+    if (isAlbum) {
+        _tableViewDelegate = [[VLCLibraryAlbumDetailTracksTableViewDelegate alloc] init];
         _tableView.rowHeight = VLCLibraryInternalMediaItemRowHeight;
+        if (@available(macOS 11.0, *)) {
+            _tableView.style = NSTableViewStyleFullWidth;
+        }
     } else if ([item isKindOfClass:VLCMediaLibraryShow.class]) {
         _tableViewDelegate = [[VLCLibraryShowEpisodeTableViewDelegate alloc] init];
         _tableView.rowHeight = VLCUIUnits.videoLibraryTableViewRowHeight;
@@ -289,7 +399,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     _tableView.doubleAction = @selector(playMediaItem:);
     [documentView addSubview:pageHeader];
     [documentView addSubview:_tableView];
-    const CGFloat tableSideInset = VLCUIUnits.mediumSpacing;
+    const CGFloat tableSideInset = isAlbum ? VLCUIUnits.extraLargeSpacing : VLCUIUnits.mediumSpacing;
     [NSLayoutConstraint activateConstraints:@[
         [pageHeader.topAnchor constraintEqualToAnchor:documentView.topAnchor],
         [pageHeader.leadingAnchor constraintEqualToAnchor:documentView.leadingAnchor],
@@ -342,9 +452,11 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     NSString * const primaryDetail = item.primaryDetailString;
     NSString * const secondaryDetail = item.secondaryDetailString;
     [self addDetail:primaryDetail
-             action:item.primaryActionableDetail ? @selector(openPrimaryDetail:) : NULL];
+             action:item.primaryActionableDetail ? @selector(openPrimaryDetail:) : NULL
+               font:NSFont.VLCLibrarySubsectionHeaderFont];
     [self addDetail:secondaryDetail
-             action:item.secondaryActionableDetail ? @selector(openSecondaryDetail:) : NULL];
+             action:item.secondaryActionableDetail ? @selector(openSecondaryDetail:) : NULL
+               font:NSFont.VLCLibrarySubsectionSubheaderFont];
 
     NSString * const duration = item.durationString;
     NSMutableArray<NSString *> * const additionalDetails = NSMutableArray.array;
@@ -360,7 +472,11 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         ![duration isEqualToString:secondaryDetail]) {
         [additionalDetails addObject:duration];
     }
-    [self addDetail:[additionalDetails componentsJoinedByString:@" · "] action:NULL];
+    if (additionalDetails.count > 0) {
+        [_detailsStack addArrangedSubview:ContainerLabel([additionalDetails componentsJoinedByString:@" · "],
+                                                       NSFont.VLCLibrarySmallSubsectionSubheaderFont,
+                                                       NSColor.secondaryLabelColor)];
+    }
     // Measure the controls independently of the horizontal stack's layout.
     CGFloat headerHeight = _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * VLCUIUnits.mediumSpacing;
     NSArray<NSView *> * const details = _detailsStack.arrangedSubviews;
@@ -370,7 +486,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     if (details.count > 1) {
         headerHeight += (details.count - 1) * _detailsStack.spacing;
     }
-    _artworkHeightConstraint.constant = headerHeight;
+    _artworkHeightConstraint.constant = headerHeight + 4 * VLCUIUnits.largeSpacing;
 
     __weak typeof(self) weakSelf = self;
     [VLCLibraryImageCache thumbnailForLibraryItem:item
@@ -401,12 +517,11 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     _mediaTableHeightConstraint.constant = lastRow >= 0 ? NSMaxY([_tableView rectOfRow:lastRow]) : 0.;
 }
 
-- (void)addDetail:(NSString *)detail action:(SEL)action
+- (void)addDetail:(NSString *)detail action:(SEL)action font:(NSFont *)font
 {
     if (detail.length == 0) {
         return;
     }
-    NSFont * const font = NSFont.VLCLibrarySubsectionSubheaderFont;
     if (action == NULL) {
         [_detailsStack addArrangedSubview:ContainerLabel(detail, font, NSColor.secondaryLabelColor)];
         return;
@@ -427,7 +542,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)focusContents
 {
-    NSView * const contents = _tableView != nil ? (NSView *)_tableView : _albumsDataSource.collectionView;
+    NSView * const contents = _albumsDataSource != nil ? (NSView *)_albumsDataSource.collectionView : _tableView;
     [self.view.window makeFirstResponder:contents];
 }
 
@@ -443,7 +558,8 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 - (void)playMediaItem:(NSTableView *)tableView
 {
-    [[_mediaItemsDataSource representedItemAtRow:tableView.clickedRow forTableView:tableView] play];
+    id<VLCLibraryTableViewDataSource> const dataSource = (id<VLCLibraryTableViewDataSource>)tableView.dataSource;
+    [[dataSource representedItemAtRow:tableView.clickedRow forTableView:tableView] play];
 }
 
 - (void)openPrimaryDetail:(id)sender

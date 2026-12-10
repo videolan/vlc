@@ -135,6 +135,10 @@
 		5360E9A82C5CF6270046BA8B /* VLCLibraryAbstractGroupingDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 5360E9A72C5CF6270046BA8B /* VLCLibraryAbstractGroupingDataSource.m */; };
 		5362550D293FD639005D64FA /* VLCLibraryWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5362550C293FD639005D64FA /* VLCLibraryWindowController.m */; };
 		536283F0291146BC00640C15 /* VLCLibraryTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 536283DE291146BC00640C15 /* VLCLibraryTableView.m */; };
+		2D06C62194DC4533A34DBA03 /* VLCLibraryTrackRowView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D06C62194DC4533A34DBA02 /* VLCLibraryTrackRowView.m */; };
+		FFC643B8959B428D8DE94A03 /* VLCLibraryAlbumDetailTracksTableViewDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = FFC643B8959B428D8DE94A02 /* VLCLibraryAlbumDetailTracksTableViewDelegate.m */; };
+		67B96EEAA659438CBB51E603 /* VLCLibraryArtistTracksTableDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 67B96EEAA659438CBB51E602 /* VLCLibraryArtistTracksTableDelegate.m */; };
+		3DD4CF5E22BD46C48C0FB003 /* VLCLibraryDetailTracksTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 3DD4CF5E22BD46C48C0FB002 /* VLCLibraryDetailTracksTableView.m */; };
 		536283F1291146BC00640C15 /* VLCLibraryItemInternalMediaItemsDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 536283DF291146BC00640C15 /* VLCLibraryItemInternalMediaItemsDataSource.m */; };
 		F5889017DAC54738A2910603 /* VLCLibraryContainerMediaItemsDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = F5889017DAC54738A2910602 /* VLCLibraryContainerMediaItemsDataSource.m */; };
 		536283F2291146BC00640C15 /* VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.m in Sources */ = {isa = PBXBuildFile; fileRef = 536283E1291146BC00640C15 /* VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.m */; };
@@ -284,6 +288,7 @@
 		A656D005AF27421ABFD9CC5A /* VLCLibraryContainerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A656D004AF27421ABFD9CC5A /* VLCLibraryContainerViewController.m */; };
 		5EB6678ACA4A4C74BD83DD53 /* VLCLibraryContainerDocumentView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5EB6678ACA4A4C74BD83DD52 /* VLCLibraryContainerDocumentView.m */; };
 		EAE7A531224B432896CD3B93 /* VLCLibraryContainerArtworkView.m in Sources */ = {isa = PBXBuildFile; fileRef = EAE7A531224B432896CD3B92 /* VLCLibraryContainerArtworkView.m */; };
+		13A6B405F074418E95793613 /* VLCLibraryArtistTracksDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 13A6B405F074418E95793612 /* VLCLibraryArtistTracksDataSource.m */; };
 		7DC21A7422049A6600F98A02 /* VLCOpenInputMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DC21A7322049A6600F98A02 /* VLCOpenInputMetadata.m */; };
 		7DD2F5C52081B73B007EE187 /* VLCRemoteControlService.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DD2F5C42081B73B007EE187 /* VLCRemoteControlService.m */; };
 		7DE2F0442282C84A0040DD0A /* VLCLibraryAudioDataSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DE2F0432282C84A0040DD0A /* VLCLibraryAudioDataSource.m */; };
@@ -473,9 +478,17 @@
 		F5889017DAC54738A2910601 /* VLCLibraryContainerMediaItemsDataSource.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryContainerMediaItemsDataSource.h; sourceTree = "<group>"; };
 		536283DD291146BC00640C15 /* VLCLibrarySongTableCellView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibrarySongTableCellView.h; sourceTree = "<group>"; };
 		536283DE291146BC00640C15 /* VLCLibraryTableView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryTableView.m; sourceTree = "<group>"; };
+		2D06C62194DC4533A34DBA02 /* VLCLibraryTrackRowView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryTrackRowView.m; sourceTree = "<group>"; };
+		FFC643B8959B428D8DE94A02 /* VLCLibraryAlbumDetailTracksTableViewDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryAlbumDetailTracksTableViewDelegate.m; sourceTree = "<group>"; };
+		67B96EEAA659438CBB51E602 /* VLCLibraryArtistTracksTableDelegate.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryArtistTracksTableDelegate.m; sourceTree = "<group>"; };
+		3DD4CF5E22BD46C48C0FB002 /* VLCLibraryDetailTracksTableView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryDetailTracksTableView.m; sourceTree = "<group>"; };
 		536283DF291146BC00640C15 /* VLCLibraryItemInternalMediaItemsDataSource.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryItemInternalMediaItemsDataSource.m; sourceTree = "<group>"; };
 		F5889017DAC54738A2910602 /* VLCLibraryContainerMediaItemsDataSource.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryContainerMediaItemsDataSource.m; sourceTree = "<group>"; };
 		536283E0291146BC00640C15 /* VLCLibraryTableView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryTableView.h; sourceTree = "<group>"; };
+		2D06C62194DC4533A34DBA01 /* VLCLibraryTrackRowView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryTrackRowView.h; sourceTree = "<group>"; };
+		FFC643B8959B428D8DE94A01 /* VLCLibraryAlbumDetailTracksTableViewDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryAlbumDetailTracksTableViewDelegate.h; sourceTree = "<group>"; };
+		67B96EEAA659438CBB51E601 /* VLCLibraryArtistTracksTableDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryArtistTracksTableDelegate.h; sourceTree = "<group>"; };
+		3DD4CF5E22BD46C48C0FB001 /* VLCLibraryDetailTracksTableView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VLCLibraryDetailTracksTableView.h; sourceTree = "<group>"; };
 		536283E1291146BC00640C15 /* VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.m; sourceTree = "<group>"; };
 		536283E3291146BC00640C15 /* VLCLibraryCollectionViewMediaItemSupplementaryDetailView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryCollectionViewMediaItemSupplementaryDetailView.m; sourceTree = "<group>"; };
 		536283E5291146BC00640C15 /* VLCLibraryCollectionViewSupplementaryDetailView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryCollectionViewSupplementaryDetailView.m; sourceTree = "<group>"; };
@@ -975,6 +988,8 @@
 		5EB6678ACA4A4C74BD83DD52 /* VLCLibraryContainerDocumentView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryContainerDocumentView.m; sourceTree = "<group>"; };
 		EAE7A531224B432896CD3B91 /* VLCLibraryContainerArtworkView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCLibraryContainerArtworkView.h; sourceTree = "<group>"; };
 		EAE7A531224B432896CD3B92 /* VLCLibraryContainerArtworkView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryContainerArtworkView.m; sourceTree = "<group>"; };
+		13A6B405F074418E95793611 /* VLCLibraryArtistTracksDataSource.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCLibraryArtistTracksDataSource.h; sourceTree = "<group>"; };
+		13A6B405F074418E95793612 /* VLCLibraryArtistTracksDataSource.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryArtistTracksDataSource.m; sourceTree = "<group>"; };
 		7DC21A7222049A6600F98A02 /* VLCOpenInputMetadata.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCOpenInputMetadata.h; sourceTree = "<group>"; };
 		7DC21A7322049A6600F98A02 /* VLCOpenInputMetadata.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCOpenInputMetadata.m; sourceTree = "<group>"; };
 		7DD2F5C32081B73B007EE187 /* VLCRemoteControlService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCRemoteControlService.h; sourceTree = "<group>"; };
@@ -1626,6 +1641,8 @@
 				5EB6678ACA4A4C74BD83DD52 /* VLCLibraryContainerDocumentView.m */,
 				EAE7A531224B432896CD3B91 /* VLCLibraryContainerArtworkView.h */,
 				EAE7A531224B432896CD3B92 /* VLCLibraryContainerArtworkView.m */,
+				13A6B405F074418E95793611 /* VLCLibraryArtistTracksDataSource.h */,
+				13A6B405F074418E95793612 /* VLCLibraryArtistTracksDataSource.m */,
 				7DFBDCA62269E77400B700A5 /* VLCLibraryController.h */,
 				7DFBDCA72269E77500B700A5 /* VLCLibraryController.m */,
 				532CBCFD2C8E025F00899413 /* VLCLibraryDataSource.h */,
@@ -1679,7 +1696,15 @@
 				7DE2F0462282D5D10040DD0A /* VLCLibraryTableCellView.m */,
 				53ED473729CAF67F00795DB1 /* VLCLibraryTableCellViewProtocol.h */,
 				536283E0291146BC00640C15 /* VLCLibraryTableView.h */,
+				2D06C62194DC4533A34DBA01 /* VLCLibraryTrackRowView.h */,
+				FFC643B8959B428D8DE94A01 /* VLCLibraryAlbumDetailTracksTableViewDelegate.h */,
+				67B96EEAA659438CBB51E601 /* VLCLibraryArtistTracksTableDelegate.h */,
+				3DD4CF5E22BD46C48C0FB001 /* VLCLibraryDetailTracksTableView.h */,
 				536283DE291146BC00640C15 /* VLCLibraryTableView.m */,
+				2D06C62194DC4533A34DBA02 /* VLCLibraryTrackRowView.m */,
+				FFC643B8959B428D8DE94A02 /* VLCLibraryAlbumDetailTracksTableViewDelegate.m */,
+				67B96EEAA659438CBB51E602 /* VLCLibraryArtistTracksTableDelegate.m */,
+				3DD4CF5E22BD46C48C0FB002 /* VLCLibraryDetailTracksTableView.m */,
 				53D6664E2B6B82940042C03D /* VLCLibraryTableViewDataSource.h */,
 				53ED473429CA4F3400795DB1 /* VLCLibraryTableViewDelegate.h */,
 				53ED473529CA4F3400795DB1 /* VLCLibraryTableViewDelegate.m */,
@@ -2611,6 +2636,10 @@
 				7DE82E7922843781002D341A /* VLCLibraryAlbumTableCellView.m in Sources */,
 				7D67318622C8F4060000AD40 /* VLCMediaSourceCollectionViewItem.m in Sources */,
 				536283F0291146BC00640C15 /* VLCLibraryTableView.m in Sources */,
+				2D06C62194DC4533A34DBA03 /* VLCLibraryTrackRowView.m in Sources */,
+				FFC643B8959B428D8DE94A03 /* VLCLibraryAlbumDetailTracksTableViewDelegate.m in Sources */,
+				67B96EEAA659438CBB51E603 /* VLCLibraryArtistTracksTableDelegate.m in Sources */,
+				3DD4CF5E22BD46C48C0FB003 /* VLCLibraryDetailTracksTableView.m in Sources */,
 				5341F1502C983AF1003BDF0A /* VLCPlayerChapter.m in Sources */,
 				536BFD1929B181E100BD0776 /* VLCMainVideoViewOverlayView.m in Sources */,
 				536283F1291146BC00640C15 /* VLCLibraryItemInternalMediaItemsDataSource.m in Sources */,
@@ -2691,6 +2720,7 @@
 				A656D005AF27421ABFD9CC5A /* VLCLibraryContainerViewController.m in Sources */,
 				5EB6678ACA4A4C74BD83DD53 /* VLCLibraryContainerDocumentView.m in Sources */,
 				EAE7A531224B432896CD3B93 /* VLCLibraryContainerArtworkView.m in Sources */,
+				13A6B405F074418E95793613 /* VLCLibraryArtistTracksDataSource.m in Sources */,
 				1C3113A31E508C6900D4DD76 /* VLCCoreDialogProvider.m in Sources */,
 				6B2EFC631F281A0900F3C0EA /* VLCVolumeSliderCell.m in Sources */,
 				5387FFF52A15127100A3A70A /* NSWindow+VLCAdditions.m in Sources */,

@@ -36,6 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface VLCLibraryAudioGroupDataSource : NSObject <VLCLibraryTableViewDataSource, VLCLibraryCollectionViewDataSource>
 
 @property (readwrite, nonatomic, retain, nullable) id<VLCMediaLibraryAudioGroupProtocol> representedAudioGroup;
+@property (readonly, atomic, strong) NSArray<VLCMediaLibraryAlbum *> *representedListOfAlbums;
 @property (readwrite, atomic, retain) NSArray <NSTableView *> *tableViews;
 @property (readwrite, atomic, retain) NSCollectionView *collectionView;
 
