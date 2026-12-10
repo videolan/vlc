@@ -22,8 +22,14 @@
 
 #import "library/VLCLibrarySectionedTableViewDataSource.h"
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface VLCLibraryArtistTracksDataSource : NSObject <VLCLibrarySectionedTableViewDataSource>
 
-@property (nonatomic, copy) NSArray *rows;
+@property (nonatomic, copy, nullable) NSArray *rows;
+
++ (NSArray *)rowsForAlbums:(nullable NSArray<VLCMediaLibraryAlbum *> *)albums;
 
 @end
+
+NS_ASSUME_NONNULL_END

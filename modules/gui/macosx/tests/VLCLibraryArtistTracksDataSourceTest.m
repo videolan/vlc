@@ -25,16 +25,29 @@
 #import "library/VLCLibraryArtistTracksDataSource.h"
 #import "library/VLCLibraryRepresentedItem.h"
 
-static VLCMediaLibraryAlbum *ArtistTracksTestAlbum(int64_t libraryID, const char *title)
+@interface VLCArtistTracksTestAlbum : VLCMediaLibraryAlbum
+@property (nonatomic, copy) NSArray<VLCMediaLibraryMediaItem *> *testMediaItems;
+@end
+
+static VLCArtistTracksTestAlbum *ArtistTracksTestAlbum(int64_t libraryID, const char *title)
 {
     struct vlc_ml_album_t album = {
         .i_id = libraryID,
         .psz_title = (char *)title,
     };
-    return [[VLCMediaLibraryAlbum alloc] initWithAlbum:&album];
+    return [[VLCArtistTracksTestAlbum alloc] initWithAlbum:&album];
 }
 
-@interface VLCArtistTracksTestMediaItem : VLCAbstractMediaLibraryItem
+@implementation VLCArtistTracksTestAlbum
+
+- (NSArray<VLCMediaLibraryMediaItem *> *)mediaItems
+{
+    return self.testMediaItems ?: @[];
+}
+
+@end
+
+@interface VLCArtistTracksTestMediaItem : VLCMediaLibraryMediaItem
 @property (nonatomic) int64_t testLibraryID;
 @end
 
@@ -56,46 +69,50 @@ static VLCMediaLibraryAlbum *ArtistTracksTestAlbum(int64_t libraryID, const char
 {
     VLCLibraryArtistTracksDataSource * const source = [[VLCLibraryArtistTracksDataSource alloc] init];
     NSTableView * const table = [[NSTableView alloc] init];
-    VLCMediaLibraryAlbum * const firstAlbum = ArtistTracksTestAlbum(1, "First Album");
-    VLCMediaLibraryAlbum * const secondAlbum = ArtistTracksTestAlbum(2, "Second Album");
+    VLCArtistTracksTestAlbum * const firstAlbum = ArtistTracksTestAlbum(1, "First Album");
+    VLCArtistTracksTestAlbum * const secondAlbum = ArtistTracksTestAlbum(2, "Second Album");
+    VLCArtistTracksTestAlbum * const emptyAlbum = ArtistTracksTestAlbum(3, "Empty Album");
     VLCArtistTracksTestMediaItem * const firstMedia = [[VLCArtistTracksTestMediaItem alloc] init];
     VLCArtistTracksTestMediaItem * const secondMedia = [[VLCArtistTracksTestMediaItem alloc] init];
-    VLCLibraryRepresentedItem * const firstTrack =
-        [[VLCLibraryRepresentedItem alloc] initWithItem:firstMedia
-                                             parentType:VLCMediaLibraryParentGroupTypeAlbum
-                                             parentItem:firstAlbum
-                                       positionInParent:0];
-    VLCLibraryRepresentedItem * const secondTrack =
-        [[VLCLibraryRepresentedItem alloc] initWithItem:secondMedia
-                                             parentType:VLCMediaLibraryParentGroupTypeAlbum
-                                             parentItem:secondAlbum
-                                       positionInParent:1];
-    source.rows = @[firstAlbum, firstTrack, secondAlbum, secondTrack];
+    VLCArtistTracksTestMediaItem * const lastMedia = [[VLCArtistTracksTestMediaItem alloc] init];
+    firstAlbum.testMediaItems = @[firstMedia, secondMedia];
+    secondAlbum.testMediaItems = @[lastMedia];
+    source.rows = [VLCLibraryArtistTracksDataSource rowsForAlbums:@[firstAlbum, emptyAlbum, secondAlbum]];
 
-    XCTAssertEqual([source numberOfRowsInTableView:table], 4);
+    XCTAssertEqual([source numberOfRowsInTableView:table], 5);
     XCTAssertEqual(source.currentParentType, VLCMediaLibraryParentGroupTypeAlbum);
     XCTAssertTrue([source isHeaderRow:0]);
-    XCTAssertTrue([source isHeaderRow:2]);
+    XCTAssertTrue([source isHeaderRow:3]);
     XCTAssertEqualObjects([source titleForRow:0], @"First Album");
-    XCTAssertEqualObjects([source titleForRow:2], @"Second Album");
-    VLCLibraryRepresentedItem * const header = [source representedItemForHeaderRow:2];
+    XCTAssertEqualObjects([source titleForRow:3], @"Second Album");
+    VLCLibraryRepresentedItem * const header = [source representedItemForHeaderRow:3];
     XCTAssertEqual(header.item, secondAlbum);
     XCTAssertEqual(header.parentType, VLCMediaLibraryParentGroupTypeUnknown);
-    XCTAssertNil([source representedItemAtRow:2 forTableView:table]);
-    XCTAssertNil([source libraryItemAtRow:2 forTableView:table]);
+    XCTAssertNil([source representedItemAtRow:3 forTableView:table]);
+    XCTAssertNil([source libraryItemAtRow:3 forTableView:table]);
 
     XCTAssertFalse([source isHeaderRow:1]);
-    XCTAssertFalse([source isHeaderRow:3]);
-    XCTAssertEqualObjects([source titleForRow:3], @"");
-    XCTAssertNil([source representedItemForHeaderRow:3]);
+    XCTAssertFalse([source isHeaderRow:2]);
+    XCTAssertFalse([source isHeaderRow:4]);
+    XCTAssertEqualObjects([source titleForRow:4], @"");
+    XCTAssertNil([source representedItemForHeaderRow:4]);
     XCTAssertEqual([source libraryItemAtRow:1 forTableView:table], firstMedia);
-    XCTAssertEqual([source libraryItemAtRow:3 forTableView:table], secondMedia);
-    XCTAssertEqual([source representedItemAtRow:1 forTableView:table], firstTrack);
-    VLCLibraryRepresentedItem * const track = [source representedItemAtRow:3 forTableView:table];
-    XCTAssertEqual(track, secondTrack);
-    XCTAssertEqual(track.parentItem, secondAlbum);
-    XCTAssertEqual(track.parentType, VLCMediaLibraryParentGroupTypeAlbum);
-    XCTAssertEqual(track.positionInParent, 1);
+    XCTAssertEqual([source libraryItemAtRow:2 forTableView:table], secondMedia);
+    XCTAssertEqual([source libraryItemAtRow:4 forTableView:table], lastMedia);
+    VLCLibraryRepresentedItem * const secondTrack = [source representedItemAtRow:2 forTableView:table];
+    XCTAssertEqual(secondTrack.parentItem, firstAlbum);
+    XCTAssertEqual(secondTrack.parentType, VLCMediaLibraryParentGroupTypeAlbum);
+    XCTAssertEqual(secondTrack.positionInParent, 1);
+    VLCLibraryRepresentedItem * const lastTrack = [source representedItemAtRow:4 forTableView:table];
+    XCTAssertEqual(lastTrack.parentItem, secondAlbum);
+    XCTAssertEqual(lastTrack.positionInParent, 0);
+}
+
+- (void)testEmptyAlbumsGenerateNoRows
+{
+    VLCArtistTracksTestAlbum * const emptyAlbum = ArtistTracksTestAlbum(1, "Empty Album");
+    XCTAssertEqualObjects([VLCLibraryArtistTracksDataSource rowsForAlbums:@[emptyAlbum]], @[]);
+    XCTAssertEqualObjects([VLCLibraryArtistTracksDataSource rowsForAlbums:@[]], @[]);
 }
 
 - (void)testRejectsRowsOutsideTheSnapshot

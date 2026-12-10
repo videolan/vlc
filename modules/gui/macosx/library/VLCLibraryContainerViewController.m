@@ -320,22 +320,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     NSArray<VLCMediaLibraryAlbum *> * const albums = _albumsDataSource.representedListOfAlbums;
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSMutableArray * const rows = NSMutableArray.array;
-        for (VLCMediaLibraryAlbum * const album in albums) {
-            NSArray<VLCMediaLibraryMediaItem *> * const tracks = album.mediaItems;
-            if (tracks.count == 0) {
-                continue;
-            }
-            [rows addObject:album];
-            [tracks enumerateObjectsUsingBlock:^(VLCMediaLibraryMediaItem *track, NSUInteger position, BOOL * __unused stop) {
-                VLCLibraryRepresentedItem * const representedTrack =
-                    [[VLCLibraryRepresentedItem alloc] initWithItem:track
-                                                        parentType:VLCMediaLibraryParentGroupTypeAlbum
-                                                        parentItem:album
-                                                  positionInParent:position];
-                [rows addObject:representedTrack];
-            }];
-        }
+        NSArray * const rows = [VLCLibraryArtistTracksDataSource rowsForAlbums:albums];
         dispatch_async(dispatch_get_main_queue(), ^{
             [weakSelf displayArtistTrackRows:rows forAlbums:albums];
         });

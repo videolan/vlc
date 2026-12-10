@@ -27,6 +27,27 @@
 
 @implementation VLCLibraryArtistTracksDataSource
 
++ (NSArray *)rowsForAlbums:(NSArray<VLCMediaLibraryAlbum *> *)albums
+{
+    NSMutableArray * const rows = NSMutableArray.array;
+    for (VLCMediaLibraryAlbum * const album in albums) {
+        NSArray<VLCMediaLibraryMediaItem *> * const tracks = album.mediaItems;
+        if (tracks.count == 0) {
+            continue;
+        }
+        [rows addObject:album];
+        [tracks enumerateObjectsUsingBlock:^(VLCMediaLibraryMediaItem *track, NSUInteger position, BOOL * __unused stop) {
+            VLCLibraryRepresentedItem * const representedTrack =
+                [[VLCLibraryRepresentedItem alloc] initWithItem:track
+                                                     parentType:VLCMediaLibraryParentGroupTypeAlbum
+                                                     parentItem:album
+                                               positionInParent:position];
+            [rows addObject:representedTrack];
+        }];
+    }
+    return rows;
+}
+
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView
 {
     return self.rows.count;
