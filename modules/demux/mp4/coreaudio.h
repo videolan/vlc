@@ -409,7 +409,7 @@ static const struct CoreAudioTableEntry
     { CoreAudio_Layout_DVD_5,             pi_vlc_chan_order_CoreAudio, AOUT_CHANS_3_1_BACK },
     { CoreAudio_Layout_DVD_6,             pi_vlc_chan_order_CoreAudio, AOUT_CHANS_4_1 },
     { CoreAudio_Layout_DVD_10,            pi_vlc_chan_order_CoreAudio, AOUT_CHANS_3_1 },
-    { CoreAudio_Layout_DVD_11,            pi_vlc_chan_order_CoreAudio, AOUT_CHANS_3_1 | AOUT_CHAN_REARCENTER },
+    { CoreAudio_Layout_DVD_11,            pi_vlc_chan_order_CoreAudio, AOUT_CHANS_4_1_BACK },
     { CoreAudio_Layout_DVD_18,                    pi_vlc_chan_order_B, AOUT_CHANS_5_1 },
 
     { CoreAudio_Layout_AudioUnit_6_0,             pi_vlc_chan_order_B, AOUT_CHANS_6_0_BACK },
@@ -430,7 +430,7 @@ static const struct CoreAudioTableEntry
     { CoreAudio_Layout_AC3_3_1,                   pi_vlc_chan_order_C, AOUT_CHANS_4_CENTER_REAR },
     { CoreAudio_Layout_AC3_3_0_1,                 pi_vlc_chan_order_C, AOUT_CHANS_3_1 },
     { CoreAudio_Layout_AC3_2_1_1,                 pi_vlc_chan_order_C, AOUT_CHANS_3_1_BACK },
-    { CoreAudio_Layout_AC3_3_1_1,                 pi_vlc_chan_order_C, AOUT_CHANS_3_1 | AOUT_CHAN_REARCENTER },
+    { CoreAudio_Layout_AC3_3_1_1,                 pi_vlc_chan_order_C, AOUT_CHANS_4_1_BACK },
 
     { CoreAudio_Layout_EAC_6_0_A,                 pi_vlc_chan_order_C, AOUT_CHANS_6_0_BACK },
     { CoreAudio_Layout_EAC_7_0_A,                 pi_vlc_chan_order_C, AOUT_CHANS_7_0 },
@@ -449,7 +449,7 @@ static const struct CoreAudioTableEntry
     // { CoreAudio_Layout_EAC3_7_1_H,              pi_vlc_chan_order_EAC, },
 
     { CoreAudio_Layout_DTS_3_1,                                  NULL, AOUT_CHANS_3_1 },
-    { CoreAudio_Layout_DTS_4_1,                                  NULL, AOUT_CHANS_3_1 | AOUT_CHAN_REARCENTER },
+    { CoreAudio_Layout_DTS_4_1,                                  NULL, AOUT_CHANS_4_1_BACK },
     { CoreAudio_Layout_DTS_6_0_A,                                NULL, AOUT_CHANS_6_0 },
     // { CoreAudio_Layout_DTS_6_0_B,                                NULL,  },
     { CoreAudio_Layout_DTS_6_0_C,             pi_vlc_chan_order_DTS_C, AOUT_CHANS_6_0 },
