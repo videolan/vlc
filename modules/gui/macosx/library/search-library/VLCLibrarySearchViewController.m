@@ -323,9 +323,7 @@
     if (self.presentationContainer == nil) {
         return;
     }
-    if (self.backgroundView.hidden) {
-        [self.libraryWindow dismissLibraryContainers];
-    }
+    [self.libraryWindow dismissLibraryContainersFromView:self.backgroundView];
     [self.backgroundView removeFromSuperview];
     self.presentationContainer = nil;
     [self clearSearch];
@@ -379,9 +377,7 @@
     if ([searchString isEqualToString:self.currentQuery]) {
         return;
     }
-    if (self.backgroundView.hidden) {
-        [self.libraryWindow dismissLibraryContainers];
-    }
+    [self.libraryWindow dismissLibraryContainersFromView:self.backgroundView];
 
     self.currentQuery = searchString;
     [self updatePresentationForQuery:searchString];
@@ -405,6 +401,10 @@
 
 - (void)clearSearch
 {
+    if (self.presentationContainer != nil) {
+        [self.libraryWindow dismissLibraryContainersFromView:self.backgroundView];
+    }
+
     [self.searchDebounceTimer invalidate];
     self.searchDebounceTimer = nil;
     self.currentQuery = nil;

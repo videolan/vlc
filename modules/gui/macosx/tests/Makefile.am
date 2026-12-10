@@ -14,6 +14,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCLibraryArtistTracksDataSourceTest.m \
 	gui/macosx/tests/VLCLibraryNavigationStackTest.m \
 	gui/macosx/tests/VLCLibraryContainerCollectionViewDelegateTest.m \
+	gui/macosx/tests/VLCLibrarySearchContainerNavigationTest.m \
 	gui/macosx/tests/VLCCarouselViewTest.m \
 	gui/macosx/tests/VLCHexNumberFormatterTest.m \
 	gui/macosx/tests/NSStringHelpersTest.m \
@@ -193,6 +194,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCLibraryArtistTracksDataSourceTest \
 	VLCLibraryNavigationStackTest \
 	VLCLibraryContainerCollectionViewDelegateTest \
+	VLCLibrarySearchContainerNavigationTest \
 	VLCLibraryModelShowsTest \
 	VLCLibraryModelTitlesIntegrationTest \
 	VLCLibraryHomeMediaDataSourceTest \

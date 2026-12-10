@@ -411,6 +411,13 @@ static int ShowController(vlc_object_t * __unused p_this,
     return YES;
 }
 
+- (void)dismissLibraryContainersFromView:(NSView *)view
+{
+    if ([_libraryNavigationStack dismissFromView:view]) {
+        [self updateLibraryContainerPresentation];
+    }
+}
+
 - (void)dismissLibraryContainers
 {
     if (_libraryNavigationStack.currentController == nil) {

@@ -32,6 +32,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithTargetView:(NSView *)targetView loadingOverlayView:(nullable NSView *)loadingOverlayView;
 - (BOOL)pushController:(NSViewController *)controller fromView:(NSView *)sourceView;
 - (void)goBack;
+- (BOOL)dismissFromView:(NSView *)view;
 - (void)dismiss;
 
 @end

@@ -116,6 +116,16 @@
     }
 }
 
+- (BOOL)dismissFromView:(NSView *)view
+{
+    if (![_entries.firstObject.focusView isDescendantOf:view]) {
+        return NO;
+    }
+
+    [self dismiss];
+    return YES;
+}
+
 - (void)dismiss
 {
     [self.currentController.view removeFromSuperview];
