@@ -1647,7 +1647,6 @@ static text_segment_t * Eia608TextLine( struct eia608_screen *screen, int i_row 
     return p_segments_head;
 }
 
-/* Whether the displayed screen holds a caption */
 /* The automatic erasure of the caption on screen, once its stop has passed.
  * CTA-608-E Annex C.9 prefers that only the displayed memory be erased, so
  * the caption that the service is loading lives through it */
@@ -1655,6 +1654,7 @@ static void Eia608Expire( eia608_t *h )
 {
     Eia608EraseScreen( h, true );
 }
+/* Whether the displayed screen holds a caption */
 static bool Eia608IsDisplayed( const eia608_t *h )
 {
     for( int i = 0; i < EIA608_SCREEN_ROWS; i++ )
@@ -1772,6 +1772,8 @@ static eia608_status_t Eia608Parse( eia608_t *h, int i_channel_selected, const u
         /* XDS block / End of XDS block */
     }
     /* The pair belonged to the channel, whatever it did: the stream still
-     * carries data for it */
+     * carries data for it, unless it is Text mode data */
+    if( h->b_text )
+        return i_screen_status;
     return i_screen_status | EIA608_STATUS_DATA;
 }
