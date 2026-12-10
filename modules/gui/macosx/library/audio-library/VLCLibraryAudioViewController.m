@@ -27,7 +27,7 @@
 #import "extensions/NSWindow+VLCAdditions.h"
 
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryDataTypes.h"
@@ -68,7 +68,7 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     NSArray<NSImage *> *_placeholderImages;
     NSArray<NSString *> *_placeholderLabelStrings;
 
-    VLCLibraryCollectionViewDelegate *_audioLibraryCollectionViewDelegate;
+    VLCLibraryContainerCollectionViewDelegate *_audioLibraryCollectionViewDelegate;
     VLCLibraryAudioTableViewDelegate *_audioLibraryTableViewDelegate;
     VLCLibraryAudioGroupTableViewDelegate *_audioGroupLibraryTableViewDelegate;
     VLCLibraryTwoPaneSplitViewDelegate *_splitViewDelegate;
@@ -87,7 +87,6 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
         [self setupPropertiesFromLibraryWindow:libraryWindow];
         [self setupAudioDataSource];
 
-        _audioLibraryCollectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
         _audioLibraryTableViewDelegate = [[VLCLibraryAudioTableViewDelegate alloc] init];
         _audioGroupLibraryTableViewDelegate = [[VLCLibraryAudioGroupTableViewDelegate alloc] init];
         _splitViewDelegate = [[VLCLibraryTwoPaneSplitViewDelegate alloc] init];
@@ -164,6 +163,8 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
 {
     _audioDataSource.collectionView = _audioLibraryCollectionView;
     _audioLibraryCollectionView.dataSource = _audioDataSource;
+    _audioLibraryCollectionViewDelegate =
+        [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:_audioLibraryCollectionView];
     _audioLibraryCollectionView.delegate = _audioLibraryCollectionViewDelegate;
 
     _audioLibraryCollectionView.selectable = YES;
@@ -420,9 +421,7 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     [collectionView selectItemsAtIndexPaths:indexPathSet
                              scrollPosition:NSCollectionViewScrollPositionTop];
 
-    VLCLibraryRepresentedItem * const representedItem =
-        [self.audioDataSource representedItemsAtIndexPaths:indexPathSet forCollectionView:collectionView].firstObject;
-    if (representedItem != nil && [self.libraryWindow openLibraryContainer:representedItem fromView:collectionView]) {
+    if ([_audioLibraryCollectionViewDelegate collectionView:collectionView openContainerAtIndexPath:indexPathForLibraryItem]) {
         return;
     }
 

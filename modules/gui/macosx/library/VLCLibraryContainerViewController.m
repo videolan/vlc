@@ -32,7 +32,7 @@
 #import "library/VLCLibraryArtistTracksDataSource.h"
 #import "library/VLCLibraryArtistTracksTableDelegate.h"
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryContainerAlbumsDataSource.h"
@@ -288,7 +288,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     [grid registerClass:VLCLibraryCollectionViewItem.class forItemWithIdentifier:VLCLibraryCollectionViewItemIdentifier];
     [grid registerClass:NSView.class forSupplementaryViewOfKind:NSCollectionElementKindSectionHeader withIdentifier:VLCLibraryContainerHeaderIdentifier];
 
-    _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
+    _collectionViewDelegate = [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:grid];
     grid.delegate = _collectionViewDelegate;
     _albumsDataSource = [[VLCLibraryContainerAlbumsDataSource alloc] init];
     _albumsDataSource.pageHeader = pageHeader;

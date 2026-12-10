@@ -28,7 +28,7 @@
 #import "extensions/NSView+VLCAdditions.h"
 
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.h"
@@ -166,7 +166,7 @@
     NSCollectionView * const collectionView = self.favoritesLibraryCollectionView;
     collectionView.collectionViewLayout = _collectionViewLayout;
     
-    _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
+    _collectionViewDelegate = [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:collectionView];
     collectionView.delegate = _collectionViewDelegate;
     
     collectionView.selectable = YES;

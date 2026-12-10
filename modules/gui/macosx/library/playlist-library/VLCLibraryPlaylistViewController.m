@@ -28,7 +28,7 @@
 #import "extensions/NSView+VLCAdditions.h"
 
 #import "library/VLCLibraryCollectionView.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryHeaderCell.h"
@@ -117,8 +117,8 @@
 - (void)setupPlaylistCollectionView
 {
     _libraryView = [[NSView alloc] init];
-    _collectionViewDelegate = [[VLCLibraryCollectionViewDelegate alloc] init];
     _collectionView = [[VLCLibraryCollectionView alloc] init];
+    _collectionViewDelegate = [[VLCLibraryContainerCollectionViewDelegate alloc] initWithCollectionView:_collectionView];
 
     _collectionViewScrollView = [NSScrollView libraryScrollViewWithDocumentView:_collectionView];
 

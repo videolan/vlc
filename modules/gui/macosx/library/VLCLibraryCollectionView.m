@@ -22,12 +22,8 @@
 
 #import "VLCLibraryCollectionView.h"
 
-#import <Carbon/Carbon.h>
-
-#import "library/VLCLibraryCollectionViewDataSource.h"
-#import "library/VLCLibraryCollectionViewDelegate.h"
+#import "library/VLCLibraryContainerCollectionViewDelegate.h"
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
-#import "library/VLCLibraryWindow.h"
 
 #import "views/VLCUIUnits.h"
 
@@ -47,11 +43,12 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentSmaller = @"VLCLibraryCol
 
 - (void)keyDown:(NSEvent *)event
 {
-    const NSEventModifierFlags keyboardModifiers =
-        NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagShift;
-    const BOOL isEnterKey = event.keyCode == kVK_Return || event.keyCode == kVK_ANSI_KeypadEnter;
-    if (isEnterKey && !(event.modifierFlags & keyboardModifiers) && [self openSelectedContainer]) {
-        return;
+    if ([self.delegate isKindOfClass:VLCLibraryContainerCollectionViewDelegate.class]) {
+        VLCLibraryContainerCollectionViewDelegate * const delegate =
+            (VLCLibraryContainerCollectionViewDelegate *)self.delegate;
+        if ([delegate collectionView:self handleKeyDown:event]) {
+            return;
+        }
     }
 
     NSString * const characters = event.charactersIgnoringModifiers;
@@ -123,29 +120,6 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentSmaller = @"VLCLibraryCol
     [defaults setInteger:collectionViewAdjustment forKey:VLCLibraryCollectionViewItemAdjustmentKey];
     [NSNotificationCenter.defaultCenter postNotification:notification];
     [self.collectionViewLayout invalidateLayout];
-}
-
-- (BOOL)openSelectedContainer
-{
-    NSWindow * const window = self.window;
-    id const dataSource = self.dataSource;
-    NSSet<NSIndexPath *> * const selection = self.selectionIndexPaths;
-    if (selection.count != 1 ||
-        ![window isKindOfClass:VLCLibraryWindow.class] ||
-        ![dataSource conformsToProtocol:@protocol(VLCLibraryCollectionViewDataSource)]) {
-        return NO;
-    }
-
-    NSIndexPath * const indexPath = selection.anyObject;
-    if (indexPath.section >= self.numberOfSections ||
-        indexPath.item >= [self numberOfItemsInSection:indexPath.section]) {
-        return NO;
-    }
-
-    id<VLCLibraryCollectionViewDataSource> const libraryDataSource = dataSource;
-    VLCLibraryRepresentedItem * const item = [libraryDataSource representedItemsAtIndexPaths:selection
-                                                                           forCollectionView:self].firstObject;
-    return item != nil && [(VLCLibraryWindow *)window openLibraryContainer:item fromView:self];
 }
 
 @end

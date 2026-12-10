@@ -24,7 +24,6 @@
 
 #import "VLCLibraryCollectionViewDataSource.h"
 #import "VLCLibraryCollectionViewFlowLayout.h"
-#import "VLCLibraryCollectionViewItem.h"
 #import "VLCLibraryDataTypes.h"
 
 @implementation VLCLibraryCollectionViewDelegate
@@ -57,13 +56,16 @@
 
     VLCLibraryCollectionViewFlowLayout * const layout =
         (VLCLibraryCollectionViewFlowLayout *)collectionView.collectionViewLayout;
-    NSCollectionViewItem * const item = [collectionView itemAtIndexPath:indexPath];
-    if ([item isKindOfClass:VLCLibraryCollectionViewItem.class] &&
-        ((VLCLibraryCollectionViewItem *)item).canOpenContainer) {
-        [layout resetLayout];
-    } else {
+    if ([self collectionView:collectionView showsInlineDetailsForItemAtIndexPath:indexPath]) {
         [layout expandDetailSectionAtIndex:indexPath];
+    } else {
+        [layout resetLayout];
     }
+}
+
+- (BOOL)collectionView:(NSCollectionView *)collectionView showsInlineDetailsForItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    return YES;
 }
 
 - (void)collectionView:(NSCollectionView *)collectionView didDeselectItemsAtIndexPaths:(NSSet<NSIndexPath *> *)indexPaths

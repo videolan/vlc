@@ -32,6 +32,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readwrite, assign) NSSize staticItemSize;
 @property (readwrite, assign) VLCLibraryCollectionViewItemAspectRatio itemsAspectRatio;
 
+- (BOOL)collectionView:(NSCollectionView *)collectionView showsInlineDetailsForItemAtIndexPath:(NSIndexPath *)indexPath;
+
 @end
 
 NS_ASSUME_NONNULL_END
