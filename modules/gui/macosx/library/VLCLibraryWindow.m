@@ -421,7 +421,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         targetView == nil ||
         sourceView == targetView ||
         ![sourceView isDescendantOf:targetView] ||
-        ![VLCLibraryContainerViewController canPresentLibraryItem:representedItem.item]) {
+        ![representedItem.item conformsToProtocol:@protocol(VLCMediaLibraryContainerItem)]) {
         return NO;
     }
 

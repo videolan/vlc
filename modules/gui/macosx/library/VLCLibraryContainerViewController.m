@@ -42,7 +42,6 @@
 #import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryContainerMediaItemsDataSource.h"
 #import "library/VLCLibraryItemInternalMediaItemsDataSource.h"
-#import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryDetailTracksTableView.h"
@@ -55,26 +54,6 @@
 
 #import "views/VLCImageView.h"
 #import "views/VLCUIUnits.h"
-
-static NSString *ContainerChangeNotification(id<VLCMediaLibraryItemProtocol> item, BOOL isDeletion)
-{
-    if ([item isKindOfClass:VLCMediaLibraryAlbum.class]) {
-        return isDeletion ? VLCLibraryModelAlbumDeleted : VLCLibraryModelAlbumUpdated;
-    }
-    if ([item isKindOfClass:VLCMediaLibraryArtist.class]) {
-        return isDeletion ? VLCLibraryModelArtistDeleted : VLCLibraryModelArtistUpdated;
-    }
-    if ([item isKindOfClass:VLCMediaLibraryGenre.class]) {
-        return isDeletion ? VLCLibraryModelGenreDeleted : VLCLibraryModelGenreUpdated;
-    }
-    if ([item isKindOfClass:VLCMediaLibraryPlaylist.class]) {
-        return isDeletion ? VLCLibraryModelPlaylistDeleted : VLCLibraryModelPlaylistUpdated;
-    }
-    if ([item isKindOfClass:VLCMediaLibraryShow.class]) {
-        return isDeletion ? VLCLibraryModelShowDeleted : VLCLibraryModelShowUpdated;
-    }
-    return nil;
-}
 
 static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textColor)
 {
@@ -107,29 +86,26 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 
 @implementation VLCLibraryContainerViewController
 
-+ (BOOL)canPresentLibraryItem:(id<VLCMediaLibraryItemProtocol>)item
-{
-    return ContainerChangeNotification(item, NO) != nil;
-}
-
 - (instancetype)initWithRepresentedItem:(VLCLibraryRepresentedItem *)representedItem
                           libraryWindow:(VLCLibraryWindow *)libraryWindow
 {
-    NSParameterAssert([VLCLibraryContainerViewController canPresentLibraryItem:representedItem.item]);
+    NSParameterAssert([representedItem.item conformsToProtocol:@protocol(VLCMediaLibraryContainerItem)]);
     NSParameterAssert(libraryWindow != nil);
 
     self = [super initWithNibName:nil bundle:nil];
     if (self) {
         _representedItem = representedItem;
         _libraryWindow = libraryWindow;
+        id<VLCMediaLibraryContainerItem> const container =
+            (id<VLCMediaLibraryContainerItem>)representedItem.item;
         NSNotificationCenter * const notifications = NSNotificationCenter.defaultCenter;
         [notifications addObserver:self
                           selector:@selector(containerUpdated:)
-                              name:ContainerChangeNotification(representedItem.item, NO)
+                              name:container.containerUpdatedNotification
                             object:nil];
         [notifications addObserver:self
                           selector:@selector(containerDeleted:)
-                              name:ContainerChangeNotification(representedItem.item, YES)
+                              name:container.containerDeletedNotification
                             object:nil];
     }
     return self;

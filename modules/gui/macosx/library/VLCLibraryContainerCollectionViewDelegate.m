@@ -26,7 +26,6 @@
 
 #import "VLCLibraryCollectionViewDataSource.h"
 #import "VLCLibraryCollectionViewItem.h"
-#import "VLCLibraryContainerViewController.h"
 #import "VLCLibraryDataTypes.h"
 #import "VLCLibraryRepresentedItem.h"
 #import "VLCLibraryWindow.h"
@@ -62,7 +61,7 @@
     id<VLCLibraryCollectionViewDataSource> const libraryDataSource = dataSource;
     id<VLCMediaLibraryItemProtocol> const item = [libraryDataSource libraryItemAtIndexPath:indexPath
                                                                          forCollectionView:collectionView];
-    if (![VLCLibraryContainerViewController canPresentLibraryItem:item]) {
+    if (![item conformsToProtocol:@protocol(VLCMediaLibraryContainerItem)]) {
         return nil;
     }
 

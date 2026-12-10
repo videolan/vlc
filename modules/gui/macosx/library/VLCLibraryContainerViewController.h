@@ -26,13 +26,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class VLCLibraryRepresentedItem;
 @class VLCLibraryWindow;
-@protocol VLCMediaLibraryItemProtocol;
 
 @interface VLCLibraryContainerViewController : NSViewController
 
 @property (readonly, nonatomic) VLCLibraryRepresentedItem *representedItem;
-
-+ (BOOL)canPresentLibraryItem:(id<VLCMediaLibraryItemProtocol>)item;
 
 - (instancetype)initWithRepresentedItem:(VLCLibraryRepresentedItem *)representedItem
                           libraryWindow:(VLCLibraryWindow *)libraryWindow;

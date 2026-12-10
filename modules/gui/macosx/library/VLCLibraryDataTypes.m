@@ -26,6 +26,7 @@
 #import "extensions/NSString+Helpers.h"
 #import "library/VLCInputItem.h"
 #import "library/VLCLibraryController.h"
+#import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryNameCache.h"
 
 #import <vlc_media_library.h>
@@ -521,6 +522,16 @@ static NSString *genreArrayDisplayString(NSArray<VLCMediaLibraryGenre *> * const
     return artist;
 }
 
+- (NSNotificationName)containerUpdatedNotification
+{
+    return VLCLibraryModelArtistUpdated;
+}
+
+- (NSNotificationName)containerDeletedNotification
+{
+    return VLCLibraryModelArtistDeleted;
+}
+
 - (instancetype)initWithArtist:(struct vlc_ml_artist_t *)p_artist
 {
     self = [super init];
@@ -661,6 +672,16 @@ static NSString *genreArrayDisplayString(NSArray<VLCMediaLibraryGenre *> * const
     return album;
 }
 
+- (NSNotificationName)containerUpdatedNotification
+{
+    return VLCLibraryModelAlbumUpdated;
+}
+
+- (NSNotificationName)containerDeletedNotification
+{
+    return VLCLibraryModelAlbumDeleted;
+}
+
 - (instancetype)initWithAlbum:(struct vlc_ml_album_t *)p_album
 {
     self = [super init];
@@ -761,6 +782,16 @@ static NSString *genreArrayDisplayString(NSArray<VLCMediaLibraryGenre *> * const
 
 @synthesize numberOfTracks = _numberOfTracks;
 @synthesize favorited = _favorited;
+
+- (NSNotificationName)containerUpdatedNotification
+{
+    return VLCLibraryModelGenreUpdated;
+}
+
+- (NSNotificationName)containerDeletedNotification
+{
+    return VLCLibraryModelGenreDeleted;
+}
 
 - (instancetype)initWithGenre:(struct vlc_ml_genre_t *)p_genre
 {
@@ -1009,6 +1040,16 @@ static NSString *genreArrayDisplayString(NSArray<VLCMediaLibraryGenre *> * const
     }
 
     return [[VLCMediaLibraryPlaylist alloc] initWithPlaylist:p_playlist];
+}
+
+- (NSNotificationName)containerUpdatedNotification
+{
+    return VLCLibraryModelPlaylistUpdated;
+}
+
+- (NSNotificationName)containerDeletedNotification
+{
+    return VLCLibraryModelPlaylistDeleted;
 }
 
 - (instancetype)initWithPlaylist:(const struct vlc_ml_playlist_t * const)p_playlist
@@ -1954,6 +1995,16 @@ static NSString *genreArrayDisplayString(NSArray<VLCMediaLibraryGenre *> * const
 @end
 
 @implementation VLCMediaLibraryShow
+
+- (NSNotificationName)containerUpdatedNotification
+{
+    return VLCLibraryModelShowUpdated;
+}
+
+- (NSNotificationName)containerDeletedNotification
+{
+    return VLCLibraryModelShowDeleted;
+}
 
 + (nullable instancetype)showWithLibraryId:(const int64_t)libraryId
 {
