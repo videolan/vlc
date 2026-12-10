@@ -143,13 +143,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "3F2M";
 
     case AOUT_CHAN_CENTER | AOUT_CHAN_LFE:
-        if ( (p_format->i_physical_channels & AOUT_CHAN_CENTER)
-              || (p_format->i_physical_channels
-                   & (AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT)) )
-            return "Mono/LFE";
-        else if ( p_format->i_physical_channels & AOUT_CHAN_LEFT )
-            return "Left/LFE";
-        return "Right/LFE";
+        return "Mono/LFE";
     case AOUT_CHAN_LEFT | AOUT_CHAN_RIGHT | AOUT_CHAN_LFE:
         if ( p_format->i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
             return "Dolby/LFE";
