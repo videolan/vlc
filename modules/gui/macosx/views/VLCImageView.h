@@ -41,6 +41,7 @@ typedef NS_ENUM(NSInteger, VLCImageViewContentGravity) {
 
 @property (readwrite, nonatomic) VLCImageViewContentGravity contentGravity;
 @property (readwrite) BOOL cropsImagesToRoundedCorners;
+@property (readwrite, nonatomic) BOOL circularArtwork;
 
 - (void)setImageURL:(NSURL * _Nonnull)url placeholderImage:(NSImage * _Nullable)image;
 

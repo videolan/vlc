@@ -107,6 +107,7 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
 {
     [super prepareForReuse];
     _representedItem = nil;
+    self.mediaImageView.circularArtwork = NO;
     self.view.accessibilityElement = NO;
     self.view.accessibilityLabel = nil;
     self.view.accessibilityRole = nil;
@@ -221,6 +222,7 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
         return;
     }
     id<VLCMediaLibraryItemProtocol> const actualItem = libraryItem.item;
+    self.mediaImageView.circularArtwork = [actualItem isKindOfClass:VLCMediaLibraryArtist.class];
 
     self.mediaTitleTextField.stringValue = actualItem.displayString ?: @"";
     self.secondaryInfoTextField.stringValue = actualItem.primaryDetailString ?: @"";

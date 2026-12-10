@@ -231,6 +231,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     _artworkView = [[VLCLibraryContainerArtworkView alloc] init];
     _artworkView.contentGravity = VLCImageViewContentGravityResizeAspectFill;
     _artworkView.cropsImagesToRoundedCorners = YES;
+    _artworkView.circularArtwork = [self.representedItem.item isKindOfClass:VLCMediaLibraryArtist.class];
     [_artworkView setAccessibilityElement:NO];
 
     _titleField = ContainerLabel(@"", NSFont.VLCLibraryPageTitleFont, NSColor.labelColor);

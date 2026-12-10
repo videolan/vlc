@@ -76,6 +76,26 @@
     return self.layer.masksToBounds;
 }
 
+- (void)setCircularArtwork:(BOOL)circularArtwork
+{
+    if (_circularArtwork == circularArtwork) {
+        return;
+    }
+    _circularArtwork = circularArtwork;
+    if (!circularArtwork) {
+        self.layer.cornerRadius = self.cropsImagesToRoundedCorners ? VLCUIUnits.cornerRadius : 0.;
+    }
+    self.needsLayout = YES;
+}
+
+- (void)layout
+{
+    [super layout];
+    if (self.circularArtwork && self.cropsImagesToRoundedCorners) {
+        self.layer.cornerRadius = MIN(NSWidth(self.bounds), NSHeight(self.bounds)) / 2.;
+    }
+}
+
 - (void)updateBorderColor
 {
     self.layer.borderColor = self.shouldShowDarkAppearance ? NSColor.VLCDarkSubtleBorderColor.CGColor : NSColor.VLCLightSubtleBorderColor.CGColor;
