@@ -11,6 +11,7 @@ TESTS += $(macosx_gui_xctest_bundles)
 VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCAppKitMockingTestCase.m \
 	gui/macosx/tests/VLCLibraryArtworkViewTest.m \
+	gui/macosx/tests/VLCLibraryArtistTracksDataSourceTest.m \
 	gui/macosx/tests/VLCCarouselViewTest.m \
 	gui/macosx/tests/VLCHexNumberFormatterTest.m \
 	gui/macosx/tests/NSStringHelpersTest.m \
@@ -62,6 +63,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryCollectionViewDelegate.m \
 	gui/macosx/library/VLCLibraryCollectionViewFlowLayout.m \
 	gui/macosx/library/VLCLibraryContainerArtworkView.m \
+	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
 	gui/macosx/extensions/NSArray+VLCAdditions.m \
 	gui/macosx/library/VLCLibraryDataTypes.m \
 	gui/macosx/library/VLCInputItem.m \
@@ -182,6 +184,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCLibraryModelEventsTest \
 	VLCLibraryModelIntegrationTest \
 	VLCLibraryArtworkViewTest \
+	VLCLibraryArtistTracksDataSourceTest \
 	VLCLibraryModelShowsTest \
 	VLCLibraryModelTitlesIntegrationTest \
 	VLCLibraryHomeMediaDataSourceTest \
