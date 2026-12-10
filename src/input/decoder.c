@@ -668,8 +668,7 @@ static int ModuleThread_UpdateAudioFormat( decoder_t *p_dec )
         aout_FormatPrepare( &format );
 
         const int i_force_dolby = var_InheritInteger( p_dec, "force-dolby-surround" );
-        if( i_force_dolby &&
-            format.i_physical_channels == (AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT) )
+        if( i_force_dolby && format.i_physical_channels == AOUT_CHANS_STEREO )
         {
             if( i_force_dolby == 1 )
                 format.i_chan_mode |= AOUT_CHANMODE_DOLBYSTEREO;
