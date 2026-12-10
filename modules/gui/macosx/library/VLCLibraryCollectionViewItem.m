@@ -108,6 +108,7 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
     [super prepareForReuse];
     _representedItem = nil;
     self.mediaImageView.circularArtwork = NO;
+    self.highlightBox.cornerRadius = VLCUIUnits.cornerRadius;
     self.view.accessibilityElement = NO;
     self.view.accessibilityLabel = nil;
     self.view.accessibilityRole = nil;
@@ -196,9 +197,13 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
     self.markUnplayedButton = button;
 }
 
-- (void)setSelected:(BOOL)selected
+- (void)viewDidLayout
 {
-    [super setSelected:selected];
+    [super viewDidLayout];
+    const NSRect bounds = self.highlightBox.bounds;
+    self.highlightBox.cornerRadius = self.mediaImageView.circularArtwork
+        ? MIN(NSWidth(bounds), NSHeight(bounds)) / 2.
+        : VLCUIUnits.cornerRadius;
 }
 
 - (void)mediaItemThumbnailGenerated:(NSNotification *)aNotification
@@ -223,6 +228,7 @@ NSString *VLCLibraryCollectionViewItemIdentifier = @"VLCLibraryCollectionViewIte
     }
     id<VLCMediaLibraryItemProtocol> const actualItem = libraryItem.item;
     self.mediaImageView.circularArtwork = [actualItem isKindOfClass:VLCMediaLibraryArtist.class];
+    self.view.needsLayout = YES;
 
     self.mediaTitleTextField.stringValue = actualItem.displayString ?: @"";
     self.secondaryInfoTextField.stringValue = actualItem.primaryDetailString ?: @"";
