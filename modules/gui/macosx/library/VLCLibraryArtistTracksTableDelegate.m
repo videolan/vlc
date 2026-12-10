@@ -41,7 +41,7 @@
     NSTableRowView * const rowView = [[NSTableRowView alloc] init];
     VLCLibraryHeaderView * const header = [[VLCLibraryHeaderView alloc] initWithFrame:NSZeroRect showsBackground:NO];
     header.translatesAutoresizingMaskIntoConstraints = NO;
-    [header updateWithRepresentedItem:nil
+    [header updateWithRepresentedItem:[dataSource representedItemForHeaderRow:row]
                         fallbackTitle:[dataSource titleForRow:row]
                        fallbackDetail:nil];
     // Use the group row's edges instead of the table column's content inset.

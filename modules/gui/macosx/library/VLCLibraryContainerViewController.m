@@ -350,7 +350,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
             if (tracks.count == 0) {
                 continue;
             }
-            [rows addObject:album.displayString ?: @""];
+            [rows addObject:album];
             [tracks enumerateObjectsUsingBlock:^(VLCMediaLibraryMediaItem *track, NSUInteger position, BOOL * __unused stop) {
                 VLCLibraryRepresentedItem * const representedTrack =
                     [[VLCLibraryRepresentedItem alloc] initWithItem:track

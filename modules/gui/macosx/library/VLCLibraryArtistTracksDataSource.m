@@ -32,14 +32,33 @@
     return self.rows.count;
 }
 
+- (VLCMediaLibraryAlbum *)albumForHeaderRow:(NSInteger)row
+{
+    if (row < 0 || (NSUInteger)row >= self.rows.count) {
+        return nil;
+    }
+    id const item = self.rows[(NSUInteger)row];
+    return [item isKindOfClass:VLCMediaLibraryAlbum.class] ? item : nil;
+}
+
 - (BOOL)isHeaderRow:(NSInteger)row
 {
-    return row >= 0 && (NSUInteger)row < self.rows.count && [self.rows[(NSUInteger)row] isKindOfClass:NSString.class];
+    return [self albumForHeaderRow:row] != nil;
 }
 
 - (NSString *)titleForRow:(NSInteger)row
 {
-    return [self isHeaderRow:row] ? self.rows[(NSUInteger)row] : @"";
+    return [self albumForHeaderRow:row].displayString ?: @"";
+}
+
+- (VLCLibraryRepresentedItem *)representedItemForHeaderRow:(NSInteger)row
+{
+    VLCMediaLibraryAlbum * const album = [self albumForHeaderRow:row];
+    if (album == nil) {
+        return nil;
+    }
+    return [[VLCLibraryRepresentedItem alloc] initWithItem:album
+                                                parentType:VLCMediaLibraryParentGroupTypeUnknown];
 }
 
 - (VLCMediaLibraryParentGroupType)currentParentType
