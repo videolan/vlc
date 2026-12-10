@@ -644,9 +644,7 @@ static int VolumeMove(struct cli_client *cl, const char *const *args,
 {
     vlc_player_t *player = data;
     const char *psz_cmd = args[0];
-    const char *arg = count > 1 ? args[1] : "";
-
-    int i_nb_steps = atoi(arg);
+    int i_nb_steps = count > 1 ? atoi(args[1]) : 1;
 
     if( !strcmp(psz_cmd, "voldown") )
         i_nb_steps *= -1;
