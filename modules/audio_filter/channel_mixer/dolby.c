@@ -75,7 +75,7 @@ static int Create( vlc_object_t *p_this )
     filter_sys_t *p_sys;
 
     /* Validate audio filter format */
-    if ( p_filter->fmt_in.audio.i_physical_channels != (AOUT_CHAN_LEFT|AOUT_CHAN_RIGHT)
+    if ( p_filter->fmt_in.audio.i_physical_channels != AOUT_CHANS_STEREO
        || ! ( p_filter->fmt_in.audio.i_chan_mode & AOUT_CHANMODE_DOLBYSTEREO )
        || p_filter->fmt_out.audio.i_channels <= 2
        || ( p_filter->fmt_in.audio.i_chan_mode & ~AOUT_CHANMODE_DOLBYSTEREO )
