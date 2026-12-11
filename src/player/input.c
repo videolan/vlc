@@ -124,6 +124,9 @@ vlc_player_input_SeekByPos(struct vlc_player_input *input, double position,
     vlc_player_t *player = input->player;
     vlc_player_assert_seek_params(speed, whence);
 
+    if (input->eof_released)
+        return;
+
     /* Assert before we modify position internally, this only check that user
      * positions are correct. */
     if (whence != VLC_PLAYER_WHENCE_ABSOLUTE)
@@ -142,6 +145,7 @@ vlc_player_input_SeekByPos(struct vlc_player_input *input, double position,
         position = 1;
 
     vlc_player_UpdateTimerSeekState(player, VLC_TICK_INVALID, position);
+    input->eof_held = false;
 
     int ret = input_ControlPush(input->thread, INPUT_CONTROL_SET_POSITION,
         &(input_control_param_t) {
@@ -161,6 +165,9 @@ vlc_player_input_SeekByTime(struct vlc_player_input *input, vlc_tick_t time,
     vlc_player_t *player = input->player;
     vlc_player_assert_seek_params(speed, whence);
 
+    if (input->eof_released)
+        return;
+
     if (whence != VLC_PLAYER_WHENCE_ABSOLUTE)
         time += vlc_player_input_GetTime(input, true, vlc_tick_now());
 
@@ -168,6 +175,7 @@ vlc_player_input_SeekByTime(struct vlc_player_input *input, vlc_tick_t time,
         time = VLC_TICK_0;
 
     vlc_player_UpdateTimerSeekState(player, time, -1);
+    input->eof_held = false;
 
     int ret = input_ControlPush(input->thread, INPUT_CONTROL_SET_TIME,
         &(input_control_param_t) {
@@ -288,7 +296,7 @@ vlc_player_input_HandleState(struct vlc_player_input *input,
                precedence and is reported as ERROR. */
             if (input->error != VLC_PLAYER_ERROR_NONE)
                 reason = VLC_PLAYER_MEDIA_STOPPING_ERROR;
-            else if (!input->started)
+            else if (!input->started || input->eof_released)
                 reason = VLC_PLAYER_MEDIA_STOPPING_USER;
             else
                 reason = VLC_PLAYER_MEDIA_STOPPING_EOS;
@@ -1023,6 +1031,7 @@ input_thread_Events(input_thread_t *input_thread,
             if (player->play_and_pause)
             {
                 vlc_player_Pause(player);
+                input->eof_held = true;
                 handled = true;
             }
             else if (input->repeat > 0)
@@ -1252,6 +1261,8 @@ vlc_player_input_New(vlc_player_t *player, input_item_t *item)
     input->player = player;
     input->started = false;
     input->playing = false;
+    input->eof_held = false;
+    input->eof_released = false;
 
     input->state = VLC_PLAYER_STATE_STOPPED;
     input->error = VLC_PLAYER_ERROR_NONE;

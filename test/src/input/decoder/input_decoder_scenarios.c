@@ -773,6 +773,74 @@ static void interface_setup_resume_at_eof(intf_thread_t *intf)
     vlc_player_Unlock(player);
 }
 
+static void on_media_changed(vlc_player_t *player, input_item_t *media,
+                             void *data)
+{
+    (void)player; (void)media; (void)data;
+    vlc_sem_post(&scenario_data.wait_ready_to_flush);
+}
+
+static void on_stopping_by_user(vlc_player_t *player, input_item_t *media,
+                                enum vlc_player_media_stopping_reason reason,
+                                void *data)
+{
+    (void)player; (void)media;
+    assert(reason == VLC_PLAYER_MEDIA_STOPPING_USER);
+    *(vlc_tick_t *)data = vlc_tick_now();
+}
+
+static void switch_held_media(intf_thread_t *intf, bool seek_first)
+{
+    vlc_player_t *player = (vlc_player_t *)intf->p_sys;
+    static const struct vlc_player_cbs cbs = {
+        .on_current_media_changed = on_media_changed,
+        .on_stopping_current_media = on_stopping_by_user,
+    };
+    input_item_t *next = input_item_New("mock://length=100000000000", "next");
+    assert(next != NULL);
+
+    vlc_player_Lock(player);
+    wait_held_at_eof(player);
+    vlc_tick_t stopping = VLC_TICK_INVALID;
+    vlc_player_listener_id *listener = vlc_player_AddListener(player, &cbs, &stopping);
+    if (seek_first)
+        vlc_player_SetTime(player, VLC_TICK_0);
+    int ret = vlc_player_SetCurrentMedia(player, next);
+    assert(ret == VLC_SUCCESS);
+    if (!seek_first)
+    {
+        /* Once the switch is requested, neither seek may revive this input. */
+        vlc_player_SetTime(player, VLC_TICK_0);
+        vlc_player_SetPosition(player, 0.f);
+    }
+    while (vlc_player_GetCurrentMedia(player) != next)
+    {
+        vlc_player_Unlock(player);
+        vlc_sem_wait(&scenario_data.wait_ready_to_flush);
+        vlc_player_Lock(player);
+    }
+    vlc_player_RemoveListener(player, listener);
+    vlc_player_Unlock(player);
+    input_item_Release(next);
+
+    assert(stopping != VLC_TICK_INVALID);
+    if (!seek_first)
+        check_fade_eof(stopping);
+    vlc_sem_post(&scenario_data.wait_stop);
+}
+
+/* The held item has ended: its last picture fades out before the switch. */
+static void interface_setup_switch_held(intf_thread_t *intf)
+{
+    switch_held_media(intf, false);
+}
+
+/* The held item has left EOF: there is no last picture to fade out. */
+static void interface_setup_seek_and_switch(intf_thread_t *intf)
+{
+    switch_held_media(intf, true);
+}
+
 static const vlc_fourcc_t subpicture_chromas[] = {
     VLC_CODEC_RGBA, 0
 };
@@ -840,6 +908,28 @@ struct input_decoder_scenario input_decoder_scenarios[] =
     .player_setup_before_start = player_setup_play_and_pause,
     .interface_setup = interface_setup_resume_at_eof,
     .check_eof = check_fade_eof,
+},
+{
+    .name = "a media switch fades out an item held by play-and-pause",
+    .source = "mock://video_track_count=1;length=120000;video_frame_rate=60",
+    .item_option = ":video-fade-out=500",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_out,
+    .player_setup_before_start = player_setup_play_and_pause,
+    .interface_setup = interface_setup_switch_held,
+},
+{
+    .name = "a media switch cuts a held item that has left EOF",
+    .source = "mock://video_track_count=1;length=120000;video_frame_rate=60",
+    .item_option = ":video-fade-out=500",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_no_fade,
+    .player_setup_before_start = player_setup_play_and_pause,
+    .interface_setup = interface_setup_seek_and_switch,
 },
 {
     .name = "decoder is flushed",

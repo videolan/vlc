@@ -1107,7 +1107,23 @@ vlc_player_SetCurrentMedia(vlc_player_t *player, input_item_t *media)
 
     if (player->input)
     {
-        vlc_player_destructor_AddInput(player, player->input);
+        struct vlc_player_input *input = player->input;
+        if (media != NULL && input->eof_held)
+        {
+            vlc_value_t val = { .i_int = PLAYING_S };
+            int ret = input_ControlPushHelper(input->thread,
+                                              INPUT_CONTROL_SET_STATE, &val);
+            if (ret == VLC_SUCCESS)
+            {
+                /* Resumed, the held input ends by itself, after the fade-out of
+                 * its last picture if there is one: the media is opened when it
+                 * has stopped, like after an EOS. */
+                input->eof_held = false;
+                input->eof_released = true;
+                return VLC_SUCCESS;
+            }
+        }
+        vlc_player_destructor_AddInput(player, input);
         player->input = NULL;
     }
 
@@ -1377,6 +1393,7 @@ vlc_player_PreviousVideoFrame(vlc_player_t *player)
     struct vlc_player_input *input = vlc_player_get_input_locked(player);
     if (!input)
         return;
+    input->eof_held = false;
     input_ControlPushHelper(input->thread,
                             INPUT_CONTROL_SET_FRAME_PREVIOUS, NULL);
 }
