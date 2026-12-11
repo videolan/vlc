@@ -70,26 +70,26 @@ static const struct {
     vlc_channel_mask vlc_channel;
 } pi_channels_map[] =
 {
-    { AV_CH_FRONT_LEFT,        AOUT_CHAN_LEFT },
-    { AV_CH_FRONT_RIGHT,       AOUT_CHAN_RIGHT },
-    { AV_CH_FRONT_CENTER,      AOUT_CHAN_CENTER },
-    { AV_CH_LOW_FREQUENCY,     AOUT_CHAN_LFE },
-    { AV_CH_BACK_LEFT,         AOUT_CHAN_REARLEFT },
-    { AV_CH_BACK_RIGHT,        AOUT_CHAN_REARRIGHT },
-    { AV_CH_FRONT_LEFT_OF_CENTER, 0 },
+    { AV_CH_FRONT_LEFT,            AOUT_CHAN_LEFT },
+    { AV_CH_FRONT_RIGHT,           AOUT_CHAN_RIGHT },
+    { AV_CH_FRONT_CENTER,          AOUT_CHAN_CENTER },
+    { AV_CH_LOW_FREQUENCY,         AOUT_CHAN_LFE },
+    { AV_CH_BACK_LEFT,             AOUT_CHAN_REARLEFT },
+    { AV_CH_BACK_RIGHT,            AOUT_CHAN_REARRIGHT },
+    { AV_CH_FRONT_LEFT_OF_CENTER,  0 },
     { AV_CH_FRONT_RIGHT_OF_CENTER, 0 },
-    { AV_CH_BACK_CENTER,       AOUT_CHAN_REARCENTER },
-    { AV_CH_SIDE_LEFT,         AOUT_CHAN_MIDDLELEFT },
-    { AV_CH_SIDE_RIGHT,        AOUT_CHAN_MIDDLERIGHT },
-    { AV_CH_TOP_CENTER,        0 },
-    { AV_CH_TOP_FRONT_LEFT,    0 },
-    { AV_CH_TOP_FRONT_CENTER,  0 },
-    { AV_CH_TOP_FRONT_RIGHT,   0 },
-    { AV_CH_TOP_BACK_LEFT,     0 },
-    { AV_CH_TOP_BACK_CENTER,   0 },
-    { AV_CH_TOP_BACK_RIGHT,    0 },
-    { AV_CH_STEREO_LEFT,       0 },
-    { AV_CH_STEREO_RIGHT,      0 },
+    { AV_CH_BACK_CENTER,           AOUT_CHAN_REARCENTER },
+    { AV_CH_SIDE_LEFT,             AOUT_CHAN_MIDDLELEFT },
+    { AV_CH_SIDE_RIGHT,            AOUT_CHAN_MIDDLERIGHT },
+    { AV_CH_TOP_CENTER,            0 },
+    { AV_CH_TOP_FRONT_LEFT,        0 },
+    { AV_CH_TOP_FRONT_CENTER,      0 },
+    { AV_CH_TOP_FRONT_RIGHT,       0 },
+    { AV_CH_TOP_BACK_LEFT,         0 },
+    { AV_CH_TOP_BACK_CENTER,       0 },
+    { AV_CH_TOP_BACK_RIGHT,        0 },
+    { AV_CH_STEREO_LEFT,           0 }, // Left Total / Matrixed Stereo Left
+    { AV_CH_STEREO_RIGHT,          0 }, // Right Total / Matrixed Stereo Right
 };
 
 static inline void vlc_av_get_options(const char *psz_opts, AVDictionary** pp_dict)
