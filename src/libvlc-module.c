@@ -350,6 +350,11 @@ static const char *const ppsz_align_descriptions[] =
     "The wallpaper mode allows you to display the video as the desktop " \
     "background." )
 
+#define VIDEO_FADE_IN_TEXT N_("Fade-in duration (ms)")
+#define VIDEO_FADE_IN_LONGTEXT N_( \
+    "Fade the video in from black over 0 to 10000 ms. " \
+    "The default of 0 ms disables fade-in." )
+
 #define VIDEO_TITLE_SHOW_TEXT N_("Show media title on video")
 #define VIDEO_TITLE_SHOW_LONGTEXT N_( \
     "Display the title of the video on top of the movie.")
@@ -1708,6 +1713,9 @@ vlc_module_begin ()
     add_integer("disable-screensaver", 1, SS_TEXT, SS_LONGTEXT)
         change_integer_list(screensaver_values, screensaver_texts)
 
+    add_integer_with_range("video-fade-in", 0, 0, 10000,
+                           VIDEO_FADE_IN_TEXT, VIDEO_FADE_IN_LONGTEXT)
+        change_safe()
     add_bool( "video-title-show", true, VIDEO_TITLE_SHOW_TEXT,
               VIDEO_TITLE_SHOW_LONGTEXT )
         change_safe()

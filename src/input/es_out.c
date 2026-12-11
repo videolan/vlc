@@ -230,6 +230,7 @@ typedef struct
 
     /* Used for buffering */
     bool        b_buffering;
+    vlc_tick_t  i_video_fade_in; /* until the first buffering is done */
     vlc_tick_t  i_buffering_extra_initial;
     vlc_tick_t  i_buffering_extra_stream;
     vlc_tick_t  i_buffering_extra_system;
@@ -1277,6 +1278,7 @@ static void EsOutDecodersStopBuffering(es_out_sys_t *p_sys, bool b_forced)
     msg_Dbg( p_sys->p_input, "Stream buffering done (%d ms in %d ms)",
               (int)MS_FROM_VLC_TICK(i_stream_duration), (int)MS_FROM_VLC_TICK(i_system_duration) );
     p_sys->b_buffering = false;
+    p_sys->i_video_fade_in = 0;
     p_sys->i_preroll_end = -1;
     p_sys->i_prev_stream_level = -1;
 
@@ -2662,6 +2664,7 @@ static void EsOutCreateDecoder(es_out_sys_t *p_sys, es_out_id_t *p_es)
         .sout = priv->p_sout,
         .input_type = p_sys->input_type,
         .hw_dec = priv->hw_dec,
+        .video_fade_in = p_sys->i_video_fade_in,
         .cc_decoder = p_sys->cc_decoder,
         .cbs = &decoder_cbs,
         .cbs_data = p_es,
@@ -4495,6 +4498,8 @@ input_EsOutNew(input_thread_t *p_input, input_source_t *main_source, float rate,
     p_sys->b_rebuffering = false;
 
     p_sys->b_buffering = true;
+    p_sys->i_video_fade_in =
+        VLC_TICK_FROM_MS( var_InheritInteger( p_input, "video-fade-in" ) );
     p_sys->i_buffering_extra_initial = p_sys->i_buffering_extra_stream
                                      = p_sys->i_buffering_extra_system
                                      = VLC_TICK_INVALID;

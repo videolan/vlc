@@ -121,6 +121,7 @@ struct decoder_video
     enum vlc_vout_order vout_order;
     bool started;
     bool drained;
+    vlc_tick_t fade_in; /* until the first picture is queued */
 
     /* pool to use when the decoder doesn't use its own */
     struct picture_pool_t *out_pool;
@@ -798,6 +799,7 @@ static int ModuleThread_UpdateVideoFormat( decoder_t *p_dec, vlc_video_context *
         .vout = p_owner->video.vout, .clock = p_owner->p_clock,
         .str_id = p_owner->psz_id,
         .fmt = &p_dec->fmt_out.video,
+        .fade_in = p_owner->video.fade_in,
         .mouse_event = MouseEvent, .mouse_opaque = p_dec,
     };
     vlc_fifo_Unlock(p_owner->p_fifo);
@@ -1546,6 +1548,8 @@ static int ModuleThread_PlayVideo( vlc_input_decoder_t *p_owner, picture_t *p_pi
         return VLC_EGENERIC;
     }
 
+    p_owner->video.fade_in = 0;
+
     if (unlikely(p_owner->output_paused && p_owner->frames_countdown > 0))
     {
         p_owner->frames_countdown--;
@@ -2256,6 +2260,7 @@ CreateDecoder( vlc_object_t *p_parent, const struct vlc_input_decoder_cfg *cfg )
             p_owner->video.vout = NULL;
             p_owner->video.started = false;
             p_owner->video.drained = false;
+            p_owner->video.fade_in = cfg->video_fade_in;
             vlc_mutex_init( &p_owner->video.mouse_lock );
             p_owner->video.mouse_event = NULL;
             p_owner->video.mouse_opaque = NULL;

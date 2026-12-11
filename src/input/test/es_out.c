@@ -396,6 +396,8 @@ static void test_ctx_Init(struct test_ctx *ctx, float rate,
     var_Create(ctx->root, "mouse-pause-policy", VLC_VAR_STRING);
     var_SetString(ctx->root, "mouse-pause-policy", "auto");
 
+    var_Create(ctx->root, "video-fade-in", VLC_VAR_INTEGER);
+
     ctx->item = input_item_NewStream("mock://", "mock", 0);
 
     input_thread_private_t *priv = vlc_object_create(ctx->root, sizeof(*priv));
