@@ -40,10 +40,6 @@ ColumnLayout {
 
     property bool _update: true
 
-    // FIXME: Currently we are not updating the ShiftModifier status while dragging. This could be
-    //        fixed with a custom Slider based on a MouseArea.
-    property bool _shiftPressed: false
-
     property real _value: 1.0
 
     property real _minimum: 0.25
@@ -94,7 +90,7 @@ ColumnLayout {
 
         value = sliderToSpeed(value)
 
-        if (_shiftPressed === false) {
+        if (!slider.fineAdjustment) {
             for (let i = 0; i < _values.length; i++) {
                 const clamp = _values[i]
 
@@ -209,15 +205,25 @@ ColumnLayout {
 
         onValueChanged: root._applyPlayer(value)
 
-        MouseArea {
-            anchors.fill: parent
+        // Keep the last drag modifiers until the slider applies its release position.
+        property bool fineAdjustment: false
+        onPressedChanged: if (!pressed) fineAdjustment = false
 
+        PointHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedButtons: Qt.LeftButton
 
-            onPressed: (mouse) => {
-                mouse.accepted = false
+            onPointChanged: {
+                if (point.pressedButtons & Qt.LeftButton)
+                    slider.fineAdjustment = point.modifiers === Qt.ShiftModifier
+            }
+        }
 
-                root._shiftPressed = (mouse.modifiers === Qt.ShiftModifier)
+        PointHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+
+            onPointChanged: {
+                slider.fineAdjustment = point.modifiers === Qt.ShiftModifier
             }
         }
 
