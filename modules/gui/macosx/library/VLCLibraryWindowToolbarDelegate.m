@@ -26,6 +26,7 @@
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryController.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowSidebarRootViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
@@ -84,7 +85,7 @@ static BOOL IsContentScrolled(NSView *view)
 {
     NSToolbarItem *_clearHistoryToolbarItem;
     NSToolbarItem *_sectionTitleToolbarItem;
-    __weak NSView *_sectionContentView;
+    VLCLibraryPage *_sectionPage;
     NSString *_sectionTitle;
     NSUInteger _sectionTitleAnimationGeneration;
     BOOL _sectionTitleVisible;
@@ -170,16 +171,16 @@ static BOOL IsContentScrolled(NSView *view)
 
 #pragma mark - section title
 
-- (void)updateSectionTitle:(NSString *)title contentView:(NSView *)view
+- (void)updateSectionTitle:(NSString *)title page:(VLCLibraryPage *)page
 {
-    if (view != _sectionContentView) {
+    if (page.view != _sectionPage.view) {
         [self hideSectionTitleImmediately];
     }
     _sectionTitle = [title copy];
-    _sectionContentView = view;
+    _sectionPage = page;
     [self updateSectionTitleVisibility];
 
-    if (view != nil) {
+    if (page != nil) {
         // Some sections select their visible scroll view after installing the page.
         dispatch_async(dispatch_get_main_queue(), ^{
             [self updateSectionTitleVisibility];
@@ -190,7 +191,7 @@ static BOOL IsContentScrolled(NSView *view)
 - (void)scrollBoundsChanged:(NSNotification *)notification
 {
     NSView * const view = notification.object;
-    NSView * const contentView = _sectionContentView;
+    NSView * const contentView = _sectionPage.view;
     if (contentView != nil &&
         [view isKindOfClass:NSClipView.class] &&
         [view isDescendantOf:contentView]) {
@@ -229,7 +230,7 @@ static BOOL IsContentScrolled(NSView *view)
 
 - (void)updateSectionTitleVisibility
 {
-    NSView * const contentView = _sectionContentView;
+    NSView * const contentView = _sectionPage.view;
     VLCLibraryWindow * const window = self.libraryWindow;
     if (contentView == nil ||
         contentView.window != window ||
@@ -237,7 +238,7 @@ static BOOL IsContentScrolled(NSView *view)
         [self hideSectionTitleImmediately];
         return;
     }
-    if (!IsContentScrolled(contentView)) {
+    if (_sectionPage.showsPageTitle && !IsContentScrolled(contentView)) {
         [self setSectionTitleVisible:NO];
         return;
     }

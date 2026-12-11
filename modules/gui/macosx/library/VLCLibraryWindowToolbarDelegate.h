@@ -37,6 +37,7 @@ typedef NS_OPTIONS(NSUInteger, VLCLibraryWindowToolbarDisplayFlags) {
 
 extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 
+@class VLCLibraryPage;
 @class VLCLibraryWindow;
 
 @interface VLCLibraryWindowToolbarDelegate : NSObject<NSToolbarDelegate>
@@ -59,7 +60,7 @@ extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 
 - (IBAction)rendererControlAction:(id)sender;
 - (void)applyVisiblityFlags:(VLCLibraryWindowToolbarDisplayFlags)flags;
-- (void)updateSectionTitle:(NSString *)title contentView:(nullable NSView *)view;
+- (void)updateSectionTitle:(NSString *)title page:(nullable VLCLibraryPage *)page;
 
 @end
 

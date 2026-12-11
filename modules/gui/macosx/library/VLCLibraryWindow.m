@@ -51,6 +51,7 @@
 #import "library/VLCLibraryDynamicViewModeCapable.h"
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibraryNavigationStack.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySortingMenuController.h"
@@ -125,6 +126,7 @@ NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey = @"embeddedVide
     VLCVideoWindowCommon *_temporaryAudioDecorativeWindow;
     NSView *_acquiredVideoView;
     VLCLibraryNavigationStack *_libraryNavigationStack;
+    VLCLibraryPage *_displayedLibraryPage;
 }
 
 @property NSTimer *searchInputTimer;
@@ -279,7 +281,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (void)updateLibraryToolbarSectionTitle
 {
     if (self.embeddedVideoPlaybackActive) {
-        [self.toolbarDelegate updateSectionTitle:@"" contentView:nil];
+        [self.toolbarDelegate updateSectionTitle:@"" page:nil];
         return;
     }
 
@@ -287,7 +289,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         (VLCLibraryContainerViewController *)_libraryNavigationStack.currentController;
     if (container != nil) {
         [self.toolbarDelegate updateSectionTitle:container.representedItem.item.displayString
-                                     contentView:container.view];
+                                            page:container.libraryPage];
         return;
     }
 
@@ -305,8 +307,12 @@ static int ShowController(vlc_object_t * __unused p_this,
         }
     }
 
+    VLCLibraryPage *page = _displayedLibraryPage;
+    if (contentView != page.view) {
+        page = contentView != nil ? [[VLCLibraryPage alloc] initWithView:contentView showsPageTitle:NO] : nil;
+    }
     VLCLibrarySegment * const segment = [VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType];
-    [self.toolbarDelegate updateSectionTitle:segment.displayString contentView:contentView];
+    [self.toolbarDelegate updateSectionTitle:segment.displayString page:page];
 }
 
 - (void)applyToolbarDisplayFlagsForSegment:(VLCLibrarySegment *)segment
@@ -383,10 +389,17 @@ static int ShowController(vlc_object_t * __unused p_this,
 
 - (void)displayLibraryView:(NSView *)view
 {
+    [self displayLibraryPage:[[VLCLibraryPage alloc] initWithView:view showsPageTitle:NO]];
+}
+
+- (void)displayLibraryPage:(VLCLibraryPage *)page
+{
+    NSView * const view = page.view;
     if (view == _libraryNavigationStack.originalView) {
         return;
     }
     [self dismissLibraryContainers];
+    _displayedLibraryPage = page;
     self.splitViewController.libraryContentUnderlapsNavigationSidebar = view == self.homeLibraryView;
     view.translatesAutoresizingMaskIntoConstraints = NO;
     if ([self.libraryTargetView.subviews containsObject:self.loadingOverlayView]) {
@@ -482,6 +495,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (void)displayNoResultsMessage
 {
     [self dismissLibraryContainers];
+    _displayedLibraryPage = nil;
     self.splitViewController.libraryContentUnderlapsNavigationSidebar = NO;
     if (self.noResultsLabel == nil) {
         _noResultsLabel = [[VLCNoResultsLabel alloc] init];
@@ -775,7 +789,8 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (void)presentVideoView
 {
     [self dismissLibraryContainers];
-    [self.toolbarDelegate updateSectionTitle:@"" contentView:nil];
+    _displayedLibraryPage = nil;
+    [self.toolbarDelegate updateSectionTitle:@"" page:nil];
     self.splitViewController.libraryContentUnderlapsNavigationSidebar = NO;
     for (NSView *subview in _libraryTargetView.subviews) {
         [subview removeFromSuperview];

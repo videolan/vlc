@@ -34,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCInputNodePathControl;
 @class VLCLibraryAbstractSegmentViewController;
 @class VLCLibraryCollectionView;
+@class VLCLibraryPage;
 @class VLCLibraryRepresentedItem;
 @class VLCLibrarySortingMenuController;
 @class VLCPlayQueueController;
@@ -136,6 +137,7 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 - (void)hideLoadingOverlay;
 
 - (void)displayLibraryView:(NSView *)view;
+- (void)displayLibraryPage:(VLCLibraryPage *)page;
 - (BOOL)openLibraryContainer:(VLCLibraryRepresentedItem *)representedItem
                     fromView:(NSView *)sourceView;
 - (void)dismissLibraryContainersFromView:(NSView *)view;

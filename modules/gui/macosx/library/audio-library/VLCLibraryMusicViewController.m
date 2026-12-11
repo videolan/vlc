@@ -28,6 +28,7 @@
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryModel.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/audio-library/VLCLibraryMusicCarouselContainerView.h"
 #import "library/search-library/VLCLibrarySearchProvider.h"
@@ -49,7 +50,7 @@
 
 @implementation VLCLibraryMusicViewController
 {
-    NSScrollView *_scrollView;
+    VLCLibraryPage *_libraryPage;
     NSArray<VLCLibraryMusicCarouselContainerView *> *_carousels;
 }
 
@@ -177,16 +178,17 @@
     NSEdgeInsets contentInsets = VLCUIUnits.libraryViewScrollViewContentInsets;
     contentInsets.left = 0.;
     contentInsets.right = 0.;
-    _scrollView = [NSScrollView libraryScrollViewWithDocumentView:documentView
-                                                    contentInsets:contentInsets];
-    NSEdgeInsets scrollerInsets = _scrollView.scrollerInsets;
+    NSScrollView * const scrollView = [NSScrollView libraryScrollViewWithDocumentView:documentView
+                                                                        contentInsets:contentInsets];
+    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:YES];
+    NSEdgeInsets scrollerInsets = scrollView.scrollerInsets;
     scrollerInsets.left = 0.;
     scrollerInsets.right = 0.;
-    _scrollView.scrollerInsets = scrollerInsets;
-    _scrollView.hasVerticalScroller = YES;
-    _scrollView.autohidesScrollers = YES;
-    _scrollView.drawsBackground = NO;
-    NSClipView * const clipView = _scrollView.contentView;
+    scrollView.scrollerInsets = scrollerInsets;
+    scrollView.hasVerticalScroller = YES;
+    scrollView.autohidesScrollers = YES;
+    scrollView.drawsBackground = NO;
+    NSClipView * const clipView = scrollView.contentView;
 
     // The carousel scroll views and their arrows extend beyond the row edges.
     const CGFloat horizontalPadding = 2. * VLCUIUnits.mediumSpacing;
@@ -262,8 +264,8 @@
                                                       usingConstraints:self.placeholderImageViewSizeConstraints
                                                      displayingMessage:_NS("Your music will appear here.\nGo to the Browse section to add music you love.")];
         }
-    } else if (_scrollView.superview != self.libraryTargetView) {
-        [self.libraryWindow displayLibraryView:_scrollView];
+    } else if (_libraryPage.view.superview != self.libraryTargetView) {
+        [self.libraryWindow displayLibraryPage:_libraryPage];
     }
 }
 

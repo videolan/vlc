@@ -194,6 +194,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryContainerArtworkView.m \
 	gui/macosx/library/VLCLibraryArtistTracksDataSource.h \
 	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
+	gui/macosx/library/VLCLibraryPage.h \
+	gui/macosx/library/VLCLibraryPage.m \
 	gui/macosx/library/VLCLibraryNavigationEntry.h \
 	gui/macosx/library/VLCLibraryNavigationStack.h \
 	gui/macosx/library/VLCLibraryNavigationEntry.m \

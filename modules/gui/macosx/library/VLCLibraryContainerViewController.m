@@ -43,6 +43,7 @@
 #import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryContainerMediaItemsDataSource.h"
 #import "library/VLCLibraryItemInternalMediaItemsDataSource.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryDetailTracksTableView.h"
@@ -171,6 +172,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         ]];
     }
 
+    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:YES];
     self.view = scrollView;
     [self updateContents];
 }

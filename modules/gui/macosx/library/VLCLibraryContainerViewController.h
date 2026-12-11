@@ -24,12 +24,14 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class VLCLibraryPage;
 @class VLCLibraryRepresentedItem;
 @class VLCLibraryWindow;
 
 @interface VLCLibraryContainerViewController : NSViewController
 
 @property (readonly, nonatomic) VLCLibraryRepresentedItem *representedItem;
+@property (readonly, nonatomic, nullable) VLCLibraryPage *libraryPage;
 
 - (instancetype)initWithRepresentedItem:(VLCLibraryRepresentedItem *)representedItem
                           libraryWindow:(VLCLibraryWindow *)libraryWindow;
