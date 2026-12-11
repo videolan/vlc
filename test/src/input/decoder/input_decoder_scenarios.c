@@ -735,15 +735,12 @@ static void player_setup_play_and_pause(vlc_player_t *player)
     vlc_player_SetPlayAndPause(player, true);
 }
 
-/* The player holds the item at EOF: its last picture must not fade out. */
-static void interface_setup_play_and_pause(intf_thread_t *intf)
+static void wait_held_at_eof(vlc_player_t *player)
 {
-    vlc_player_t *player = (vlc_player_t *)intf->p_sys;
     static const struct vlc_player_cbs cbs = {
         .on_state_changed = on_state_paused,
     };
 
-    vlc_player_Lock(player);
     vlc_player_listener_id *listener = vlc_player_AddListener(player, &cbs, NULL);
     while (vlc_player_GetState(player) != VLC_PLAYER_STATE_PAUSED)
     {
@@ -752,8 +749,28 @@ static void interface_setup_play_and_pause(intf_thread_t *intf)
         vlc_player_Lock(player);
     }
     vlc_player_RemoveListener(player, listener);
+}
+
+/* The player holds the item at EOF: its last picture must not fade out. */
+static void interface_setup_play_and_pause(intf_thread_t *intf)
+{
+    vlc_player_t *player = (vlc_player_t *)intf->p_sys;
+
+    vlc_player_Lock(player);
+    wait_held_at_eof(player);
     vlc_player_Unlock(player);
     vlc_sem_post(&scenario_data.wait_stop);
+}
+
+/* Resuming the held item ends it: its last picture fades out first. */
+static void interface_setup_resume_at_eof(intf_thread_t *intf)
+{
+    vlc_player_t *player = (vlc_player_t *)intf->p_sys;
+
+    vlc_player_Lock(player);
+    wait_held_at_eof(player);
+    vlc_player_Resume(player);
+    vlc_player_Unlock(player);
 }
 
 static const vlc_fourcc_t subpicture_chromas[] = {
@@ -811,6 +828,18 @@ struct input_decoder_scenario input_decoder_scenarios[] =
     .display_prepare = display_prepare_no_fade,
     .player_setup_before_start = player_setup_play_and_pause,
     .interface_setup = interface_setup_play_and_pause,
+},
+{
+    .name = "resuming an item held by play-and-pause fades it out and ends it",
+    .source = "mock://video_track_count=1;length=120000;video_frame_rate=60",
+    .item_option = ":video-fade-out=500",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_out,
+    .player_setup_before_start = player_setup_play_and_pause,
+    .interface_setup = interface_setup_resume_at_eof,
+    .check_eof = check_fade_eof,
 },
 {
     .name = "decoder is flushed",

@@ -390,6 +390,8 @@ static void play_scenario(intf_thread_t *intf, struct input_decoder_scenario *sc
 
     if (scenario->check_eof == NULL)
         input_decoder_scenario_wait(intf, scenario);
+    else if (scenario->interface_setup != NULL)
+        scenario->interface_setup(intf);
 
     vlc_player_Lock(player);
     if (scenario->check_eof == NULL)

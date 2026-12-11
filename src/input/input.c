@@ -660,6 +660,7 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
 
     bool eof_signaled = false;
     bool eof_fading = false;
+    bool eof_resumed = false;
 
     demux_t *p_demux = input_priv(p_input)->master->p_demux;
     const bool b_can_demux = p_demux->ops != NULL ?
@@ -696,6 +697,7 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
 
                 eof_signaled = false;
                 eof_fading = false;
+                eof_resumed = false;
             }
             else if( !es_out_IsEmpty( input_priv(p_input)->p_es_out ) )
             {
@@ -716,7 +718,7 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                     eof_signaled = true;
                 }
                 else
-                    eof_handled = true;
+                    eof_handled = !eof_resumed;
 
                 if (eof_handled)
                     i_wakeup = -1;
@@ -773,11 +775,21 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                 break; /* Wake-up time reached */
             }
 
+            const bool resume = i_type == INPUT_CONTROL_SET_STATE
+                             && param.val.i_int == PLAYING_S;
+
             if( Control( p_input, i_type, param ) )
             {
                 if( ControlIsSeekRequest( i_type ) )
                     i_last_seek_mdate = vlc_tick_now();
                 i_intf_update = 0;
+            }
+
+            /* Nothing else ends an input that is resumed while held at EOF. */
+            if( eof_signaled && resume )
+            {
+                eof_resumed = true;
+                i_wakeup = 0;
             }
 
             /* Update the wakeup time */
