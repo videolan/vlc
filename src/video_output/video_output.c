@@ -104,6 +104,12 @@ typedef struct vout_thread_sys_t
     /* Statistics */
     vout_statistic_t statistic;
 
+    vlc_tick_t fade_in_pending;
+    vlc_tick_t fade_in_end;
+    vlc_tick_t fade_out_pending;
+    vlc_tick_t fade_out_end;
+    bool fade_queued;
+
     /* Subpicture unit */
     spu_t           *spu;
     vlc_blender_t   *spu_blend;
@@ -289,6 +295,26 @@ bool vout_IsEmpty(vout_thread_t *vout)
     bool empty = picture_fifo_IsEmpty(sys->decoder_fifo);
     picture_fifo_Unlock(sys->decoder_fifo);
     return empty;
+}
+
+void vout_FadeOut(vout_thread_t *vout, vlc_tick_t duration)
+{
+    vout_thread_sys_t *sys = VOUT_THREAD_TO_SYS(vout);
+    if (sys->spu == NULL)
+        return;
+
+    vout_control_Hold(&sys->control);
+    sys->fade_out_pending = duration;
+    vout_control_ReleaseAndWake(&sys->control);
+}
+
+bool vout_IsFadingOut(vout_thread_t *vout)
+{
+    vout_thread_sys_t *sys = VOUT_THREAD_TO_SYS(vout);
+    vout_control_Hold(&sys->control);
+    bool fading = sys->fade_out_pending || sys->fade_out_end != VLC_TICK_INVALID;
+    vout_control_Release(&sys->control);
+    return fading;
 }
 
 void vout_DisplayTitle(vout_thread_t *vout, const char *title)
@@ -1242,6 +1268,77 @@ static vlc_render_subpicture *RenderSPUs(vout_thread_sys_t *sys,
                       ignore_osd);
 }
 
+struct fade_updater
+{
+    vlc_tick_t duration;
+    bool out;
+};
+
+static void FadeUpdate(subpicture_t *subpic,
+                       const struct vlc_spu_updater_configuration *cfg)
+{
+    const struct fade_updater *fade = subpic->updater.sys;
+    vlc_tick_t elapsed = VLC_CLIP(cfg->pts - subpic->i_start, 0,
+                                  fade->duration);
+    int alpha = 255 * elapsed / fade->duration;
+    subpic->i_alpha = fade->out ? alpha : 255 - alpha;
+}
+
+static void FadeDestroy(subpicture_t *subpic)
+{
+    free(subpic->updater.sys);
+}
+
+static bool QueueFade(vout_thread_sys_t *sys, vlc_tick_t now,
+                      vlc_tick_t duration, bool fade_out)
+{
+    static const struct vlc_spu_updater_ops ops = {
+        .update = FadeUpdate,
+        .destroy = FadeDestroy,
+    };
+    struct fade_updater *fade = malloc(sizeof(*fade));
+    if (fade == NULL)
+        return false;
+    fade->duration = duration;
+    fade->out = fade_out;
+    subpicture_updater_t updater = { .ops = &ops, .sys = fade };
+    subpicture_t *subpic = subpicture_New(&updater);
+    if (subpic == NULL)
+    {
+        free(fade);
+        return false;
+    }
+
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = fmt.i_visible_width = 8;
+    fmt.i_height = fmt.i_visible_height = 8;
+    subpicture_region_t *region = subpicture_region_New(&fmt);
+    if (region == NULL)
+    {
+        subpicture_Delete(subpic);
+        return false;
+    }
+    const uint8_t rgba[] = { 0, 0, 0, 255 };
+    plane_t *plane = &region->p_picture->p[0];
+    for (int y = 0; y < plane->i_visible_lines; y++)
+        for (int x = 0; x < plane->i_visible_pitch; x += 4)
+            memcpy(plane->p_pixels + y * plane->i_pitch + x, rgba, 4);
+
+    region->b_absolute = true;
+    region->i_x = region->i_y = 0;
+    vlc_spu_regions_push(&subpic->regions, region);
+    subpic->i_original_picture_width = fmt.i_width;
+    subpic->i_original_picture_height = fmt.i_height;
+    subpic->i_channel = VOUT_SPU_CHANNEL_VIDEO_FADE;
+    subpic->i_start = now;
+    subpic->i_stop = fade_out ? VLC_TICK_INVALID : now + duration;
+    subpic->b_ephemer = fade_out;
+    spu_PutSubpicture(sys->spu, subpic);
+    sys->fade_queued = true;
+    return true;
+}
+
 static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
                             picture_t **out_pic,
                             vlc_render_subpicture **out_subpic)
@@ -1252,6 +1349,12 @@ static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
      * Get the rendering date for the current subpicture to be displayed.
      */
     vlc_tick_t system_now = vlc_tick_now();
+    if (sys->fade_in_pending)
+    {
+        if (QueueFade(sys, system_now, sys->fade_in_pending, false))
+            sys->fade_in_end = system_now + sys->fade_in_pending;
+        sys->fade_in_pending = 0;
+    }
     vlc_tick_t render_subtitle_date;
     if (sys->pause.is_on)
         render_subtitle_date = sys->pause.date;
@@ -1660,8 +1763,17 @@ static bool UpdateCurrentPicture(vout_thread_sys_t *sys)
 
 static vlc_tick_t RedisplayDelay(const vout_thread_sys_t *sys)
 {
-    VLC_UNUSED(sys);
-    return VOUT_REDISPLAY_DELAY;
+    if (sys->fade_out_end == VLC_TICK_INVALID || sys->displayed.current == NULL)
+        return VOUT_REDISPLAY_DELAY;
+
+    /* Step the fade-out like the fade-in, which runs on new pictures. */
+    const video_format_t *fmt = &sys->displayed.current->format;
+    if (fmt->i_frame_rate == 0 || fmt->i_frame_rate_base == 0)
+        return VOUT_REDISPLAY_DELAY;
+    /* A bogus frame rate must not make the vout render in a loop. */
+    return VLC_CLIP(vlc_tick_from_samples(fmt->i_frame_rate_base,
+                                          fmt->i_frame_rate),
+                    VLC_TICK_FROM_MS(4), VOUT_REDISPLAY_DELAY);
 }
 
 static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
@@ -1672,7 +1784,27 @@ static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
 
     UpdateDeinterlaceFilter(sys);
 
+    /* Present the opaque tile before letting the input observe completion. */
+    bool finish_fade = sys->fade_out_end != VLC_TICK_INVALID &&
+                       vlc_tick_now() >= sys->fade_out_end;
+    if (finish_fade)
+        sys->fade_out_end = VLC_TICK_INVALID;
+
     bool current_changed = UpdateCurrentPicture(sys);
+    if (sys->fade_out_pending && !current_changed && !sys->wait_interrupted
+     && !sys->pause.is_on && vout_IsEmpty(&sys->obj))
+    {
+        vlc_tick_t duration = sys->fade_out_pending;
+        sys->fade_out_pending = 0;
+        if (sys->displayed.current != NULL && sys->displayed.date != VLC_TICK_INVALID)
+        {
+            vlc_tick_t now = vlc_tick_now();
+            /* On a short item, overlapping the fades would brighten the
+             * picture again. Skip the fade-out in that case. */
+            if (now >= sys->fade_in_end && QueueFade(sys, now, duration, true))
+                sys->fade_out_end = now + duration;
+        }
+    }
     if (current_changed)
     {
         // next frame will still need some waiting before display, we don't need
@@ -1707,7 +1839,7 @@ static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
         *
         * So it will be done later.
         */
-        if (date_refresh > system_now) {
+        if (!finish_fade && date_refresh > system_now) {
             // nothing changed, wait until the next deadline or a control
             vlc_tick_t max_deadline = system_now + RedisplayDelay(sys);
             return __MIN(date_refresh, max_deadline);
@@ -1749,6 +1881,18 @@ static void vout_FlushUnlocked(vout_thread_sys_t *vout, bool below,
 {
     vout_thread_sys_t *sys = vout;
 
+    /* A later still picture only flushes pictures from its date on. */
+    if (below || date == VLC_TICK_INVALID)
+    {
+        sys->fade_in_end = VLC_TICK_INVALID;
+        sys->fade_out_pending = 0;
+        sys->fade_out_end = VLC_TICK_INVALID;
+        if (sys->fade_queued)
+        {
+            spu_ClearChannel(sys->spu, VOUT_SPU_CHANNEL_VIDEO_FADE);
+            sys->fade_queued = false;
+        }
+    }
     FilterFlush(vout, false); /* FIXME too much */
 
     picture_t *last = sys->displayed.decoded;
@@ -1954,6 +2098,11 @@ static int vout_Start(vout_thread_sys_t *vout, vlc_video_context *vctx, const vo
     vout_SetDisplayAspect(sys->display, dar);
     vlc_queuedmutex_unlock(&sys->display_lock);
 
+    sys->fade_in_pending = sys->spu ? cfg->fade_in : 0;
+    sys->fade_in_end = VLC_TICK_INVALID;
+    sys->fade_out_pending = 0;
+    sys->fade_out_end = VLC_TICK_INVALID;
+    sys->fade_queued = false;
     sys->displayed.current       = NULL;
     sys->displayed.decoded       = NULL;
     sys->displayed.date          = VLC_TICK_INVALID;

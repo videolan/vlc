@@ -49,6 +49,7 @@ typedef struct {
     vlc_clock_t          *clock;
     const char           *str_id;
     const video_format_t *fmt;
+    vlc_tick_t           fade_in;
     vlc_mouse_event      mouse_event;
     void                 *mouse_opaque;
 } vout_configuration_t;
@@ -254,6 +255,18 @@ void vout_DisplayTitle( vout_thread_t *p_vout, const char *psz_title );
  * This function will return true if no more pictures are to be displayed.
  */
 bool vout_IsEmpty( vout_thread_t *p_vout );
+
+/**
+ * Fade the last picture to black once it is displayed and the queue is
+ * empty. Skip the fade-out if the picture is still fading in. The fade
+ * does not start while paused, and a full flush cancels it.
+ */
+void vout_FadeOut(vout_thread_t *, vlc_tick_t duration);
+
+/**
+ * This function will return true while a fade-out is requested or running.
+ */
+bool vout_IsFadingOut(vout_thread_t *);
 
 void vout_SetSpuHighlight( vout_thread_t *p_vout, const vlc_spu_highlight_t * );
 
