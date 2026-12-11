@@ -106,6 +106,9 @@ enum es_out_query_private_e
     /* Set End Of Stream */
     ES_OUT_PRIV_SET_EOS,                            /* res=cannot fail */
 
+    /* Fade out the last video picture, fails when no fade-out is set */
+    ES_OUT_PRIV_FADE_OUT,                           /* res=can fail */
+
     /* Set a VBI/Teletext page */
     ES_OUT_PRIV_SET_VBI_PAGE,                       /* arg1=unsigned res=can fail */
 
@@ -323,6 +326,12 @@ es_out_Eos(struct vlc_input_es_out *out)
 {
     int i_ret = es_out_PrivControl(out, ES_OUT_PRIV_SET_EOS);
     assert( !i_ret );
+}
+
+static inline bool
+es_out_FadeOut(struct vlc_input_es_out *out)
+{
+    return es_out_PrivControl(out, ES_OUT_PRIV_FADE_OUT) == VLC_SUCCESS;
 }
 
 static inline int

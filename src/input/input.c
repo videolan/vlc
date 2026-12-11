@@ -659,6 +659,7 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
         ControlPause(p_input, vlc_tick_now(), true);
 
     bool eof_signaled = false;
+    bool eof_fading = false;
 
     demux_t *p_demux = input_priv(p_input)->master->p_demux;
     const bool b_can_demux = p_demux->ops != NULL ?
@@ -694,12 +695,15 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
                     i_intf_update = 0;
 
                 eof_signaled = false;
+                eof_fading = false;
             }
             else if( !es_out_IsEmpty( input_priv(p_input)->p_es_out ) )
             {
                 msg_Dbg( p_input, "waiting decoder fifos to empty" );
                 i_wakeup = vlc_tick_now() + INPUT_IDLE_SLEEP;
             }
+            else if( eof_fading )
+                break; /* The fade-out is over, or there was none */
             else
             {
                 bool eof_handled;
@@ -716,8 +720,17 @@ static void MainLoop( input_thread_t *p_input, bool b_interactive )
 
                 if (eof_handled)
                     i_wakeup = -1;
-                else
+                else if( !es_out_FadeOut( input_priv(p_input)->p_es_out ) )
                     break;
+                else
+                {
+                    /* Nothing holds the input at EOF: it ends once the last
+                     * picture has faded out. A decoder is not empty while it
+                     * fades out, so the input waits for it above, like for
+                     * the audio drain. When nothing fades, it ends at once. */
+                    eof_fading = true;
+                    i_wakeup = 0;
+                }
             }
 
             /* Update interface and statistics */

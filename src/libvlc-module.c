@@ -354,6 +354,10 @@ static const char *const ppsz_align_descriptions[] =
 #define VIDEO_FADE_IN_LONGTEXT N_( \
     "Fade the video in from black over 0 to 10000 ms. " \
     "The default of 0 ms disables fade-in." )
+#define VIDEO_FADE_OUT_TEXT N_("Fade-out duration (ms)")
+#define VIDEO_FADE_OUT_LONGTEXT N_( \
+    "Fade the last picture out to black over 0 to 10000 ms. " \
+    "The default of 0 ms disables fade-out." )
 
 #define VIDEO_TITLE_SHOW_TEXT N_("Show media title on video")
 #define VIDEO_TITLE_SHOW_LONGTEXT N_( \
@@ -1715,6 +1719,9 @@ vlc_module_begin ()
 
     add_integer_with_range("video-fade-in", 0, 0, 10000,
                            VIDEO_FADE_IN_TEXT, VIDEO_FADE_IN_LONGTEXT)
+        change_safe()
+    add_integer_with_range("video-fade-out", 0, 0, 10000,
+                           VIDEO_FADE_OUT_TEXT, VIDEO_FADE_OUT_LONGTEXT)
         change_safe()
     add_bool( "video-title-show", true, VIDEO_TITLE_SHOW_TEXT,
               VIDEO_TITLE_SHOW_LONGTEXT )

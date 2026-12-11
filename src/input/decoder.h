@@ -123,6 +123,12 @@ void vlc_input_decoder_StopWait( vlc_input_decoder_t * );
 bool vlc_input_decoder_IsEmpty( vlc_input_decoder_t * );
 
 /**
+ * This function fades out the last picture of a drained video decoder: the
+ * decoder is not empty until the fade is over. A flush cancels it.
+ */
+void vlc_input_decoder_FadeOut(vlc_input_decoder_t *, vlc_tick_t duration);
+
+/**
  * This function forces the display of the next picture
  */
 void vlc_input_decoder_FrameNext( vlc_input_decoder_t *p_dec );

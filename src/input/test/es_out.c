@@ -184,6 +184,11 @@ void vlc_input_decoder_Drain(vlc_input_decoder_t *owner)
     owner->drained = true;
 }
 
+void vlc_input_decoder_FadeOut(vlc_input_decoder_t *owner, vlc_tick_t duration)
+{
+    (void)owner; (void)duration;
+}
+
 void vlc_input_decoder_Flush(vlc_input_decoder_t *owner)
 {
     owner->flush_count++;
@@ -397,6 +402,7 @@ static void test_ctx_Init(struct test_ctx *ctx, float rate,
     var_SetString(ctx->root, "mouse-pause-policy", "auto");
 
     var_Create(ctx->root, "video-fade-in", VLC_VAR_INTEGER);
+    var_Create(ctx->root, "video-fade-out", VLC_VAR_INTEGER);
 
     ctx->item = input_item_NewStream("mock://", "mock", 0);
 

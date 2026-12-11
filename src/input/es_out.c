@@ -243,6 +243,7 @@ typedef struct
     int         i_prev_stream_level;
 
     unsigned    cc_decoder;
+    vlc_tick_t  video_fade_out;
 
     enum vlc_mouse_pause_policy mouse_pause_policy;
 
@@ -4360,6 +4361,16 @@ static int EsOutVaPrivControlLocked(es_out_sys_t *p_sys, input_source_t *source,
         EsOutDrain(p_sys);
         return VLC_SUCCESS;
     }
+    case ES_OUT_PRIV_FADE_OUT:
+    {
+        es_out_id_t *es;
+        if (p_sys->video_fade_out == 0)
+            return VLC_EGENERIC;
+        foreach_es_then_es_slaves(es)
+            if (es->fmt.i_cat == VIDEO_ES && es->p_dec != NULL)
+                vlc_input_decoder_FadeOut(es->p_dec, p_sys->video_fade_out);
+        return VLC_SUCCESS;
+    }
     case ES_OUT_PRIV_SET_VBI_PAGE:
     case ES_OUT_PRIV_SET_VBI_TRANSPARENCY:
     {
@@ -4480,6 +4491,8 @@ input_EsOutNew(input_thread_t *p_input, input_source_t *main_source, float rate,
                     "sub-track-id", "sub-track", "sub-language", "sub" );
 
     p_sys->cc_decoder = var_InheritInteger( p_input, "captions" );
+    p_sys->video_fade_out =
+        VLC_TICK_FROM_MS( var_InheritInteger( p_input, "video-fade-out" ) );
     p_sys->mouse_pause_policy = mouse_pause_policy_inherit(p_sys->p_input);
 
     p_sys->i_group_id = var_GetInteger( p_input, "program" );

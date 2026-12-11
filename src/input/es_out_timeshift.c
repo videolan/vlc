@@ -828,6 +828,7 @@ static int PrivControlLocked(struct vlc_input_es_out *p_tsout,
         return ControlLockedSetFramePrevious(p_sys, in);
     }
     case ES_OUT_PRIV_GET_GROUP_FORCED:
+    case ES_OUT_PRIV_FADE_OUT:
         return es_out_in_vaPrivControl( p_sys->p_out, in, i_query, args );
     /* Invalid queries for this es_out level */
     case ES_OUT_PRIV_SET_ES:

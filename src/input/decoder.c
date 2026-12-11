@@ -122,6 +122,7 @@ struct decoder_video
     bool started;
     bool drained;
     vlc_tick_t fade_in; /* until the first picture is queued */
+    vlc_tick_t fade_out; /* requested at EOF */
 
     /* pool to use when the decoder doesn't use its own */
     struct picture_pool_t *out_pool;
@@ -2263,6 +2264,7 @@ CreateDecoder( vlc_object_t *p_parent, const struct vlc_input_decoder_cfg *cfg )
             p_owner->video.started = false;
             p_owner->video.drained = false;
             p_owner->video.fade_in = cfg->video_fade_in;
+            p_owner->video.fade_out = 0;
             vlc_mutex_init( &p_owner->video.mouse_lock );
             p_owner->video.mouse_event = NULL;
             p_owner->video.mouse_opaque = NULL;
@@ -2735,7 +2737,9 @@ static bool vlc_input_decoder_IsDrainedLocked(vlc_input_decoder_t *owner)
     else if (owner->p_sout_input != NULL)
         return true;
     else if (owner->cat == VIDEO_ES && owner->video.vout != NULL)
-        return vout_IsEmpty(owner->video.vout);
+        return vout_IsEmpty(owner->video.vout)
+            && (!owner->video.fade_out || !owner->video.started ||
+                !vout_IsFadingOut(owner->video.vout));
     else if(owner->cat == AUDIO_ES && owner->audio.stream != NULL)
         return vlc_aout_stream_IsDrained( owner->audio.stream);
     else
@@ -2766,6 +2770,21 @@ bool vlc_input_decoder_IsEmpty( vlc_input_decoder_t * p_owner )
     vlc_fifo_Unlock( p_owner->p_fifo );
 
     return b_empty;
+}
+
+void vlc_input_decoder_FadeOut(vlc_input_decoder_t *owner, vlc_tick_t duration)
+{
+    assert(owner->cat == VIDEO_ES);
+    vlc_fifo_Lock(owner->p_fifo);
+    /* prev-frame: the flush of the next seek would not flush the vout, and so
+     * would not cancel the fade. */
+    if (!owner->video.fade_out && owner->video.drained && owner->video.started
+     && owner->frames_countdown != -1)
+    {
+        owner->video.fade_out = duration;
+        vout_FadeOut(owner->video.vout, duration);
+    }
+    vlc_fifo_Unlock(owner->p_fifo);
 }
 
 void vlc_input_decoder_Drain( vlc_input_decoder_t *p_owner )
@@ -2819,6 +2838,7 @@ void vlc_input_decoder_Flush( vlc_input_decoder_t *p_owner )
     else if( cat == VIDEO_ES )
     {
         p_owner->video.drained = false;
+        p_owner->video.fade_out = 0;
         if( p_owner->video.vout && p_owner->video.started
          && p_owner->frames_countdown != -1 )
         {
