@@ -455,6 +455,9 @@ bool MediaLibrary::Init()
         case medialibrary::InitializeResult::Failed:
             msg_Err( m_vlc_ml, "Medialibrary failed to initialize" );
             return false;
+        case medialibrary::InitializeResult::DbBusy:
+            msg_Err( m_vlc_ml, "Media database is locked" );
+            return false;
         case medialibrary::InitializeResult::DbReset:
             msg_Info( m_vlc_ml, "Database was reset" );
             break;
@@ -462,6 +465,9 @@ bool MediaLibrary::Init()
             msg_Dbg( m_vlc_ml, "MediaLibrary successfully initialized" );
             break;
         case medialibrary::InitializeResult::DbCorrupted:
+        case medialibrary::InitializeResult::DbMigrationFailed:
+        case medialibrary::InitializeResult::DbSchemaMismatch:
+        case medialibrary::InitializeResult::DbForeignKeyViolation:
         {
             auto res = vlc_dialog_wait_question(VLC_OBJECT( m_vlc_ml ),
                 VLC_DIALOG_QUESTION_NORMAL, _( "Ignore" ), _( "Recover" ),

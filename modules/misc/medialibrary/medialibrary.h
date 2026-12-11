@@ -237,7 +237,11 @@ public:
     void onSubscriptionsDeleted( std::set<int64_t> ) override {}
     void onSubscriptionNewMedia( std::set<int64_t> ) override {}
     void onSubscriptionCacheUpdated( int64_t ) override {}
+    void onSubscriptionArtworkReady( int64_t, bool ) override {}
     void onCacheIdleChanged( bool ) override {}
+    void onMediaCacheStarted( int64_t, medialibrary::CacheOperation ) override {}
+    void onMediaCacheCompleted( int64_t, medialibrary::CacheOperation,
+                                medialibrary::CacheStatus ) override {}
 };
 
 bool Convert( const medialibrary::IMedia* input, vlc_ml_media_t& output );
