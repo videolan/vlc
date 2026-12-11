@@ -23,6 +23,7 @@
 #import "VLCLibraryNavigationStack.h"
 
 #import "VLCLibraryNavigationEntry.h"
+#import "VLCLibraryPage.h"
 
 #import "extensions/NSView+VLCAdditions.h"
 
@@ -47,9 +48,24 @@
     return self;
 }
 
+- (VLCLibraryPage *)currentPage
+{
+    return _entries.lastObject.page;
+}
+
+- (VLCLibraryNavigationEntry *)originEntry
+{
+    for (VLCLibraryNavigationEntry * const entry in _entries.reverseObjectEnumerator) {
+        if (entry.controller == nil) {
+            return entry;
+        }
+    }
+    return nil;
+}
+
 - (NSView *)originalView
 {
-    return _entries.firstObject.originalView;
+    return self.currentController != nil ? self.originEntry.page.view : nil;
 }
 
 - (NSViewController *)currentController
@@ -57,39 +73,68 @@
     return _entries.lastObject.controller;
 }
 
-- (BOOL)pushController:(NSViewController *)controller fromView:(NSView *)sourceView
+- (void)replaceRootPage:(VLCLibraryPage *)page
 {
-    NSView * const targetView = _targetView;
-    if (targetView == nil || sourceView == targetView || ![sourceView isDescendantOf:targetView]) {
+    [self dismiss];
+    [_entries removeAllObjects];
+    if (page != nil) {
+        VLCLibraryNavigationEntry * const root = [[VLCLibraryNavigationEntry alloc] init];
+        root.page = page;
+        [_entries addObject:root];
+    }
+}
+
+- (void)pushOverlayPage:(VLCLibraryPage *)page
+{
+    [self dismiss];
+    VLCLibraryNavigationEntry * const entry = [[VLCLibraryNavigationEntry alloc] init];
+    entry.page = page;
+    entry.overlay = YES;
+    [_entries addObject:entry];
+}
+
+- (BOOL)dismissOverlayForView:(NSView *)view
+{
+    const NSUInteger index = [_entries indexOfObjectPassingTest:^BOOL(VLCLibraryNavigationEntry * const entry,
+                                                                       NSUInteger __unused index,
+                                                                       BOOL * __unused stop) {
+        return entry.overlay && entry.page.view == view;
+    }];
+    if (index == NSNotFound) {
         return NO;
     }
 
-    if (_entries.count == 0) {
-        // The grid can be nested in a page that also contains a search field.
-        // Hide the whole page, and keep the grid as the Back focus target.
-        NSView *originalView = sourceView;
-        while (originalView.superview != targetView) {
-            originalView = originalView.superview;
-        }
+    VLCLibraryNavigationEntry * const entry = _entries[index];
+    if (entry == self.originEntry) {
+        [self dismiss];
+    }
+    [_entries removeObjectAtIndex:index];
+    return YES;
+}
 
-        // Keep the original screen installed to preserve its selection and scroll position.
-        VLCLibraryNavigationEntry * const root = [[VLCLibraryNavigationEntry alloc] init];
-        root.originalView = originalView;
-        root.focusView = sourceView;
-        [_entries addObject:root];
-        originalView.hidden = YES;
+- (BOOL)pushController:(NSViewController *)controller
+        showsPageTitle:(BOOL)showsPageTitle
+              fromView:(NSView *)sourceView
+{
+    NSView * const currentView = self.currentPage.view;
+    NSView * const targetView = _targetView;
+    if (targetView == nil ||
+        currentView.superview != targetView ||
+        ![sourceView isDescendantOf:currentView]) {
+        return NO;
+    }
+
+    if (self.currentController == nil) {
+        // Keep the originating page installed to preserve its selection and scroll position.
+        _entries.lastObject.focusView = sourceView;
+        currentView.hidden = YES;
     } else {
-        NSView * const currentView = self.currentController.view;
-        // The hidden original page is still attached to the target.
-        // Only the active detail page can open another detail.
-        if (![sourceView isDescendantOf:currentView]) {
-            return NO;
-        }
         [currentView removeFromSuperview];
     }
 
     VLCLibraryNavigationEntry * const detail = [[VLCLibraryNavigationEntry alloc] init];
     detail.controller = controller;
+    detail.page = [[VLCLibraryPage alloc] initWithView:controller.view showsPageTitle:showsPageTitle];
     [_entries addObject:detail];
     [self showCurrentView];
     return YES;
@@ -101,24 +146,25 @@
         return;
     }
 
-    [self.currentController.view removeFromSuperview];
+    [self.currentPage.view removeFromSuperview];
     [_entries removeLastObject];
     if (self.currentController != nil) {
         [self showCurrentView];
         return;
     }
 
-    NSView * const focusView = _entries.firstObject.focusView;
-    [self dismiss];
+    self.currentPage.view.hidden = NO;
+    NSView * const focusView = _entries.lastObject.focusView;
+    _entries.lastObject.focusView = nil;
     NSWindow * const window = _targetView.window;
-    if (focusView.window == window) {
+    if (focusView != nil && focusView.window == window) {
         [window makeFirstResponder:focusView];
     }
 }
 
 - (BOOL)dismissFromView:(NSView *)view
 {
-    if (![_entries.firstObject.focusView isDescendantOf:view]) {
+    if (self.currentController == nil || ![self.originEntry.focusView isDescendantOf:view]) {
         return NO;
     }
 
@@ -128,16 +174,23 @@
 
 - (void)dismiss
 {
-    [self.currentController.view removeFromSuperview];
-    self.originalView.hidden = NO;
-    [_entries removeAllObjects];
+    if (self.currentController == nil) {
+        return;
+    }
+
+    [self.currentPage.view removeFromSuperview];
+    while (self.currentController != nil) {
+        [_entries removeLastObject];
+    }
+    self.currentPage.view.hidden = NO;
+    _entries.lastObject.focusView = nil;
 }
 
 - (void)showCurrentView
 {
     NSView * const targetView = _targetView;
     NSView * const overlay = _loadingOverlayView;
-    NSView * const view = self.currentController.view;
+    NSView * const view = self.currentPage.view;
     view.translatesAutoresizingMaskIntoConstraints = NO;
     if (overlay.superview == targetView) {
         [targetView addSubview:view

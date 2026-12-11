@@ -36,6 +36,7 @@
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibraryTableCellView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -429,7 +430,9 @@
     const NSInteger librarySegmentType = self.libraryWindow.librarySegmentType;
     const BOOL isShowsSegment = (librarySegmentType == VLCLibraryShowsVideoSubSegmentType);
 
-    [self.libraryWindow displayLibraryView:self.videoLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.videoLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
 
     if (viewModeSegment == VLCLibraryGridViewModeSegment) {
         self.videoLibrarySplitView.hidden = YES;

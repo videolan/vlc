@@ -72,6 +72,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/library/VLCLibraryArtistTracksDataSource.m \
 	gui/macosx/library/VLCLibraryNavigationEntry.m \
 	gui/macosx/library/VLCLibraryNavigationStack.m \
+	gui/macosx/library/VLCLibraryPage.m \
 	gui/macosx/library/VLCLibraryImageCache.m \
 	gui/macosx/library/VLCThumbnailRequest.m \
 	gui/macosx/extensions/NSArray+VLCAdditions.m \

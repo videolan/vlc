@@ -22,10 +22,17 @@
 
 #import <Cocoa/Cocoa.h>
 
+@class VLCLibraryPage;
+
+NS_ASSUME_NONNULL_BEGIN
+
 @interface VLCLibraryNavigationEntry : NSObject
 
-@property (nonatomic, strong, nullable) NSView *originalView;
+@property (nonatomic, strong) VLCLibraryPage *page;
+@property (nonatomic) BOOL overlay;
 @property (nonatomic, strong, nullable) NSViewController *controller;
 @property (nonatomic, weak, nullable) NSView *focusView;
 
 @end
+
+NS_ASSUME_NONNULL_END

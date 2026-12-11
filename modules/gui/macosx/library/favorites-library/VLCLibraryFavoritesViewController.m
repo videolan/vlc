@@ -43,6 +43,7 @@
 #import "library/VLCLibraryTableCellView.h"
 #import "library/VLCLibraryTableView.h"
 #import "library/VLCLibraryTwoPaneSplitViewDelegate.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -345,7 +346,9 @@
 
 - (void)presentFavoritesCollectionView
 {
-    [self.libraryWindow displayLibraryView:self.favoritesLibraryCollectionViewScrollView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.favoritesLibraryCollectionViewScrollView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
 }
 
 - (void)presentPlaceholderFavoritesView
@@ -357,7 +360,9 @@
 
 - (void)presentFavoritesLibraryView:(VLCLibraryViewModeSegment)viewModeSegment
 {
-    [self.libraryWindow displayLibraryView:self.favoritesLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.favoritesLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
     if (viewModeSegment == VLCLibraryGridViewModeSegment) {
         self.favoritesLibrarySplitView.hidden = YES;
         self.favoritesLibraryCollectionViewScrollView.hidden = NO;

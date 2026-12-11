@@ -23,6 +23,7 @@
 #import "VLCAppKitMockingTestCase.h"
 
 #import "library/VLCLibraryNavigationStack.h"
+#import "library/VLCLibraryPage.h"
 
 static const NSInteger VLCNavigationTestRowCount = 30;
 static const NSInteger VLCNavigationTestSelectedRow = 15;
@@ -39,6 +40,7 @@ static NSViewController *VLCNavigationTestController(void)
     NSWindow *_window;
     NSView *_targetView;
     NSView *_originalView;
+    VLCLibraryPage *_rootPage;
     NSView *_overlayView;
     NSScrollView *_scrollView;
     NSTableView *_tableView;
@@ -75,6 +77,8 @@ static NSViewController *VLCNavigationTestController(void)
     [_targetView addSubview:_overlayView];
     _overlayView.hidden = YES;
     _stack = [[VLCLibraryNavigationStack alloc] initWithTargetView:_targetView loadingOverlayView:_overlayView];
+    _rootPage = [[VLCLibraryPage alloc] initWithView:_originalView showsPageTitle:YES];
+    [_stack replaceRootPage:_rootPage];
 }
 
 - (void)tearDown
@@ -100,22 +104,28 @@ static NSViewController *VLCNavigationTestController(void)
     [firstPage.view addSubview:nestedSource];
     NSViewController * const secondPage = VLCNavigationTestController();
 
-    XCTAssertTrue([_stack pushController:firstPage fromView:_tableView]);
+    XCTAssertTrue([_stack pushController:firstPage showsPageTitle:NO fromView:_tableView]);
     XCTAssertEqual(_stack.originalView, _originalView);
     XCTAssertEqual(_stack.currentController, firstPage);
+    XCTAssertEqual(_stack.currentPage.view, firstPage.view);
+    XCTAssertFalse(_stack.currentPage.showsPageTitle);
     XCTAssertEqual(_originalView.superview, _targetView);
     XCTAssertTrue(_originalView.hidden);
     XCTAssertEqualObjects(_targetView.subviews, (@[_originalView, firstPage.view, _overlayView]));
 
-    XCTAssertTrue([_stack pushController:secondPage fromView:nestedSource]);
+    XCTAssertTrue([_stack pushController:secondPage showsPageTitle:YES fromView:nestedSource]);
     XCTAssertEqual(_stack.originalView, _originalView);
     XCTAssertEqual(_stack.currentController, secondPage);
+    XCTAssertEqual(_stack.currentPage.view, secondPage.view);
+    XCTAssertTrue(_stack.currentPage.showsPageTitle);
     XCTAssertNil(firstPage.view.superview);
     XCTAssertEqualObjects(_targetView.subviews, (@[_originalView, secondPage.view, _overlayView]));
 
     [_stack goBack];
     XCTAssertEqual(_stack.originalView, _originalView);
     XCTAssertEqual(_stack.currentController, firstPage);
+    XCTAssertEqual(_stack.currentPage.view, firstPage.view);
+    XCTAssertFalse(_stack.currentPage.showsPageTitle);
     XCTAssertNil(secondPage.view.superview);
     XCTAssertTrue(_originalView.hidden);
     XCTAssertEqualObjects(_targetView.subviews, (@[_originalView, firstPage.view, _overlayView]));
@@ -123,6 +133,7 @@ static NSViewController *VLCNavigationTestController(void)
     [_stack goBack];
     XCTAssertNil(_stack.originalView);
     XCTAssertNil(_stack.currentController);
+    XCTAssertEqual(_stack.currentPage, _rootPage);
     XCTAssertNil(firstPage.view.superview);
     XCTAssertFalse(_originalView.hidden);
     XCTAssertEqualObjects(_targetView.subviews, (@[_originalView, _overlayView]));
@@ -135,19 +146,20 @@ static NSViewController *VLCNavigationTestController(void)
 {
     NSViewController * const rejectedPage = VLCNavigationTestController();
     NSView * const detachedSource = [[NSView alloc] initWithFrame:NSZeroRect];
-    XCTAssertFalse([_stack pushController:rejectedPage fromView:detachedSource]);
-    XCTAssertFalse([_stack pushController:rejectedPage fromView:_targetView]);
+    XCTAssertFalse([_stack pushController:rejectedPage showsPageTitle:NO fromView:detachedSource]);
+    XCTAssertFalse([_stack pushController:rejectedPage showsPageTitle:NO fromView:_targetView]);
     XCTAssertNil(_stack.originalView);
+    XCTAssertEqual(_stack.currentPage, _rootPage);
     XCTAssertFalse(_originalView.hidden);
 
     NSViewController * const firstPage = VLCNavigationTestController();
     NSViewController * const secondPage = VLCNavigationTestController();
-    XCTAssertTrue([_stack pushController:firstPage fromView:_tableView]);
-    XCTAssertTrue([_stack pushController:secondPage fromView:firstPage.view]);
+    XCTAssertTrue([_stack pushController:firstPage showsPageTitle:NO fromView:_tableView]);
+    XCTAssertTrue([_stack pushController:secondPage showsPageTitle:NO fromView:firstPage.view]);
 
-    XCTAssertFalse([_stack pushController:rejectedPage fromView:firstPage.view]);
-    XCTAssertFalse([_stack pushController:rejectedPage fromView:_tableView]);
-    XCTAssertFalse([_stack pushController:rejectedPage fromView:_overlayView]);
+    XCTAssertFalse([_stack pushController:rejectedPage showsPageTitle:NO fromView:firstPage.view]);
+    XCTAssertFalse([_stack pushController:rejectedPage showsPageTitle:NO fromView:_tableView]);
+    XCTAssertFalse([_stack pushController:rejectedPage showsPageTitle:NO fromView:_overlayView]);
     XCTAssertNil(rejectedPage.view.superview);
     XCTAssertEqual(_stack.currentController, secondPage);
     XCTAssertEqualObjects(_targetView.subviews, (@[_originalView, secondPage.view, _overlayView]));
@@ -157,8 +169,8 @@ static NSViewController *VLCNavigationTestController(void)
 {
     NSViewController * const firstPage = VLCNavigationTestController();
     NSViewController * const secondPage = VLCNavigationTestController();
-    XCTAssertTrue([_stack pushController:firstPage fromView:_tableView]);
-    XCTAssertTrue([_stack pushController:secondPage fromView:firstPage.view]);
+    XCTAssertTrue([_stack pushController:firstPage showsPageTitle:NO fromView:_tableView]);
+    XCTAssertTrue([_stack pushController:secondPage showsPageTitle:NO fromView:firstPage.view]);
 
     [_stack dismiss];
     XCTAssertNil(_stack.originalView);
@@ -170,13 +182,16 @@ static NSViewController *VLCNavigationTestController(void)
     [_originalView removeFromSuperview];
     NSView * const replacementView = [[NSView alloc] initWithFrame:_targetView.bounds];
     [_targetView addSubview:replacementView positioned:NSWindowBelow relativeTo:_overlayView];
-    XCTAssertTrue([_stack pushController:firstPage fromView:replacementView]);
+    VLCLibraryPage * const replacementPage = [[VLCLibraryPage alloc] initWithView:replacementView showsPageTitle:NO];
+    [_stack replaceRootPage:replacementPage];
+    XCTAssertTrue([_stack pushController:firstPage showsPageTitle:NO fromView:replacementView]);
     XCTAssertEqual(_stack.originalView, replacementView);
     XCTAssertTrue(replacementView.hidden);
 
     [_stack goBack];
     XCTAssertNil(_stack.originalView);
     XCTAssertNil(_stack.currentController);
+    XCTAssertEqual(_stack.currentPage, replacementPage);
     XCTAssertFalse(replacementView.hidden);
     XCTAssertEqualObjects(_targetView.subviews, (@[replacementView, _overlayView]));
 }

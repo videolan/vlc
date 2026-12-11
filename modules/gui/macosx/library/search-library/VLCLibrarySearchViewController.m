@@ -40,6 +40,7 @@
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryTableCellView.h"
 #import "library/VLCLibraryTableView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -267,7 +268,9 @@
 
     const BOOL installPage = self.searchPage.superview != self.libraryTargetView;
     if (installPage) {
-        [self.libraryWindow displayLibraryView:self.searchPage];
+        VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.searchPage
+                                                            showsPageTitle:NO];
+        [self.libraryWindow displayLibraryPage:page];
     }
     [self presentInContainer:self.searchResultsView];
 
@@ -292,9 +295,17 @@
     }
 
     if (!alreadyPresented) {
-        [self.backgroundView removeFromSuperview];
-        [container addSubview:self.backgroundView];
-        [self.backgroundView applyConstraintsToFillSuperview];
+        if (self.backgroundView.superview == self.libraryTargetView) {
+            [self.libraryWindow dismissLibraryOverlayWithView:self.backgroundView];
+        } else {
+            [self.backgroundView removeFromSuperview];
+        }
+        if (container == self.libraryTargetView) {
+            [self.libraryWindow presentLibraryOverlayWithView:self.backgroundView];
+        } else {
+            [container addSubview:self.backgroundView];
+            [self.backgroundView applyConstraintsToFillSuperview];
+        }
     }
 
     if (self.dataSource.viewMode != viewMode) {
@@ -323,8 +334,12 @@
     if (self.presentationContainer == nil) {
         return;
     }
-    [self.libraryWindow dismissLibraryContainersFromView:self.backgroundView];
-    [self.backgroundView removeFromSuperview];
+    if (self.presentationContainer == self.libraryTargetView) {
+        [self.libraryWindow dismissLibraryOverlayWithView:self.backgroundView];
+    } else {
+        [self.libraryWindow dismissLibraryContainersFromView:self.backgroundView];
+        [self.backgroundView removeFromSuperview];
+    }
     self.presentationContainer = nil;
     [self clearSearch];
 }

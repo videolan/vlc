@@ -39,6 +39,7 @@
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibrarySegment.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 
 #import "main/VLCMain.h"
@@ -308,7 +309,9 @@
 
 - (void)presentMediaSourceView:(VLCLibrarySegmentType)viewSegment
 {
-    [self.libraryWindow displayLibraryView:self.mediaSourceView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.mediaSourceView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
     const BOOL isStreams = viewSegment != VLCLibraryBrowseSegmentType;
     _loadingOverlayView = [self currentLoadingOverlayInMediaSourceView];
 

@@ -36,6 +36,7 @@
 #import "library/VLCLibraryWindowNavigationSidebarViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 #import "library/VLCLibraryTwoPaneSplitViewDelegate.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -357,7 +358,9 @@ NSString *VLCLibraryPlaceholderAudioViewIdentifier = @"VLCLibraryPlaceholderAudi
     const BOOL hasResultsForCurrentSegment = self.audioDataSource.collectionToDisplayCount > 0;
 
     if (hasResultsForCurrentSegment) {
-        [self.libraryWindow displayLibraryView:self.audioLibraryView];
+        VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.audioLibraryView
+                                                            showsPageTitle:NO];
+        [self.libraryWindow displayLibraryPage:page];
         [self hideAllViews];
 
         const VLCLibraryViewModeSegment viewModeSegment = [self viewModeSegmentForCurrentLibrarySegment];

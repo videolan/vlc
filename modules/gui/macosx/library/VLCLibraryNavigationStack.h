@@ -24,13 +24,21 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class VLCLibraryPage;
+
 @interface VLCLibraryNavigationStack : NSObject
 
+@property (nonatomic, readonly, nullable) VLCLibraryPage *currentPage;
 @property (nonatomic, readonly, nullable) NSView *originalView;
 @property (nonatomic, readonly, nullable) NSViewController *currentController;
 
 - (instancetype)initWithTargetView:(NSView *)targetView loadingOverlayView:(nullable NSView *)loadingOverlayView;
-- (BOOL)pushController:(NSViewController *)controller fromView:(NSView *)sourceView;
+- (void)replaceRootPage:(nullable VLCLibraryPage *)page;
+- (void)pushOverlayPage:(VLCLibraryPage *)page;
+- (BOOL)dismissOverlayForView:(NSView *)view;
+- (BOOL)pushController:(NSViewController *)controller
+        showsPageTitle:(BOOL)showsPageTitle
+              fromView:(NSView *)sourceView;
 - (void)goBack;
 - (BOOL)dismissFromView:(NSView *)view;
 - (void)dismiss;

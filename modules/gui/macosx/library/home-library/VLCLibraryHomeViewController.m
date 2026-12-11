@@ -29,6 +29,7 @@
 #import "library/VLCLibraryModel.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibraryTableCellView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 
 #import "library/audio-library/VLCLibraryAudioViewController.h"
@@ -191,7 +192,9 @@
 
 - (void)presentHomeLibraryView
 {
-    [self.libraryWindow displayLibraryView:self.homeLibraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.homeLibraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
     self.homeLibraryStackViewScrollView.hidden = NO;
     [self.stackViewController reloadData];
 }

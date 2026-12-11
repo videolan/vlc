@@ -36,6 +36,7 @@
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryTableView.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 #import "library/history-library/VLCLibraryHistoryDataSource.h"
@@ -190,7 +191,9 @@
     if (_dataSource.sections.count > 0) {
         NSScrollView * const selectedView = _dataSource.tableViewActive ? _tableScrollView : _scrollView;
         if (selectedView.superview != self.libraryTargetView) {
-            [self.libraryWindow displayLibraryView:selectedView];
+            VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:selectedView
+                                                                showsPageTitle:NO];
+            [self.libraryWindow displayLibraryPage:page];
         }
     } else if (_dataSource.libraryModel.filterString.length > 0) {
         [self.libraryWindow displayNoResultsMessage];

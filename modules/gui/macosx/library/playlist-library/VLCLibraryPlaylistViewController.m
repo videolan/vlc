@@ -38,6 +38,7 @@
 #import "library/VLCLibraryTableCellView.h"
 #import "library/VLCLibraryTableView.h"
 #import "library/VLCLibraryTwoPaneSplitViewDelegate.h"
+#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
 
@@ -258,7 +259,9 @@
     const BOOL gridMode = viewModeSegment == VLCLibraryGridViewModeSegment;
     self.listViewSplitView.hidden = gridMode;
     self.collectionViewScrollView.hidden = !gridMode;
-    [self.libraryWindow displayLibraryView:self.libraryView];
+    VLCLibraryPage * const page = [[VLCLibraryPage alloc] initWithView:self.libraryView
+                                                        showsPageTitle:NO];
+    [self.libraryWindow displayLibraryPage:page];
 
     if (!gridMode) {
         [self.splitViewDelegate resetDefaultSplitForSplitView:self.listViewSplitView];

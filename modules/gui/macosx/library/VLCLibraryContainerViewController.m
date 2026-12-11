@@ -43,7 +43,6 @@
 #import "library/VLCLibraryImageCache.h"
 #import "library/VLCLibraryContainerMediaItemsDataSource.h"
 #import "library/VLCLibraryItemInternalMediaItemsDataSource.h"
-#import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySectionedTableViewDelegate.h"
 #import "library/VLCLibraryDetailTracksTableView.h"
@@ -172,7 +171,6 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         ]];
     }
 
-    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:_titleField != nil];
     self.view = scrollView;
     [self updateContents];
 }
@@ -240,10 +238,15 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     return artworkContainer;
 }
 
+- (BOOL)showsPageTitle
+{
+    return ![self.representedItem.item isKindOfClass:VLCMediaLibraryPlaylist.class];
+}
+
 - (NSStackView *)makeHeader
 {
     NSView * const artwork = [self makeHeaderArtwork];
-    if (![self.representedItem.item isKindOfClass:VLCMediaLibraryPlaylist.class]) {
+    if (self.showsPageTitle) {
         _titleField = ContainerLabel(@"", NSFont.VLCLibraryPageTitleFont, NSColor.labelColor);
     }
     _detailsStack = [[NSStackView alloc] init];
