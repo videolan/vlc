@@ -119,7 +119,7 @@ static unsigned ChannelConfigurationToVLC(uint8_t i_channel)
         1,  // AOUT_CHANS_MONO
         2,  // AOUT_CHANS_2_0
         3,  // AOUT_CHANS_3_0
-        4,  // AOUT_CHANS_4_CENTER_REAR
+        4,  // AOUT_CHANS_4_0_BACK
         5,  // AOUT_CHANS_5_0
         6,  // AOUT_CHANS_5_1
         8,  // 7.1 Front

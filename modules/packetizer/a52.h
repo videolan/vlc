@@ -384,7 +384,7 @@ static inline int vlc_a52_header_Parse( vlc_a52_header_t *p_header,
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,
         AOUT_CHANS_3_0_BACK,                     /* 2F1R */
-        AOUT_CHANS_4_CENTER_REAR,                /* 3F1R */
+        AOUT_CHANS_4_0_BACK,                     /* 3F1R */
         AOUT_CHANS_4_0,
         AOUT_CHANS_5_0,
     };

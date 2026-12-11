@@ -204,7 +204,7 @@ static int OpenEncoder(vlc_object_t *p_this)
     case 1: mode = MODE_1; channel_config = AOUT_CHANS_MONO; break;
     case 2: mode = MODE_2; channel_config = AOUT_CHANS_STEREO; break;
     case 3: mode = MODE_1_2; channel_config = AOUT_CHANS_3_0; break;
-    case 4: mode = MODE_1_2_1; channel_config = AOUT_CHANS_4_CENTER_REAR; break;
+    case 4: mode = MODE_1_2_1; channel_config = AOUT_CHANS_4_0_BACK; break;
     case 5: mode = MODE_1_2_2; channel_config = AOUT_CHANS_5_0; break;
     case 6: mode = MODE_1_2_2_1; channel_config = AOUT_CHANS_5_1; break;
     case 8: mode = MODE_1_2_2_2_1; channel_config = AOUT_CHANS_7_1; break;

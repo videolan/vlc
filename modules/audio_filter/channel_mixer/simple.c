@@ -286,7 +286,7 @@ static int OpenFilter( vlc_object_t *p_this )
         return VLC_EGENERIC;
 
     const bool b_input_6_1 = input == AOUT_CHANS_6_1_MIDDLE;
-    const bool b_input_4_center_rear = input == AOUT_CHANS_4_CENTER_REAR;
+    const bool b_input_4_center_rear = input == AOUT_CHANS_4_0_BACK;
 
     input &= ~AOUT_CHAN_LFE;
 

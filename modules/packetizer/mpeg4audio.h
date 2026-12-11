@@ -92,7 +92,7 @@ static const vlc_channel_mask MPEG4_asc_channelsbyindex[] =
 
     AOUT_CHANS_3_0, // 2.1ch 3.0
 
-    AOUT_CHANS_4_CENTER_REAR, // 4ch 3.1
+    AOUT_CHANS_4_0_BACK, // 4ch 3.1
 
     AOUT_CHANS_5_0, // 5ch 3.2
 

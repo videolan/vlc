@@ -126,7 +126,7 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "3F";
     case AOUT_CHANS_3_0_BACK:
         return "2F1R";
-    case AOUT_CHANS_4_CENTER_REAR:
+    case AOUT_CHANS_4_0_BACK:
         return "3F1R";
     case AOUT_CHANS_4_0:
         return "2F2R";
