@@ -524,6 +524,8 @@ flatpak-repo:
         - ostree commit --repo=repo --canonical-permissions --branch=screenshots/x86_64 build-x86_64/files/share/app-info/media
         #- ostree commit --repo=repo --canonical-permissions --branch=screenshots/aarch64 build-aarch64/files/share/app-info/media
         - flatpak-builder-lint --exceptions --exceptions-repo stable repo repo || true
+        - mkdir -p repo/summaries
+        - mv repo/*.gz repo/summaries/ 2>/dev/null || true
     artifacts:
         paths:
           - repo
