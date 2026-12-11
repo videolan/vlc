@@ -191,7 +191,7 @@ static void ComputeChannelOperations( filter_sys_t * p_data,
 }
 
 static int Init( vlc_object_t *p_this, filter_sys_t * p_data,
-                 unsigned int i_nb_channels, uint32_t i_physical_channels,
+                 unsigned int i_nb_channels, vlc_channel_mask i_physical_channels,
                  unsigned int i_rate )
 {
     double d_x = var_InheritInteger( p_this, "headphone-dim" );

@@ -149,7 +149,7 @@ static int Start (audio_output_t *aout, audio_sample_format_t *restrict fmt)
     sys->rate = par.rate;
 
     /* Channel map */
-    unsigned chans;
+    vlc_channel_mask chans;
     switch (par.pchan)
     {
         case 1:
