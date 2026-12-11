@@ -324,6 +324,17 @@ static int OpenSoutFilter(vlc_object_t *obj)
     return VLC_SUCCESS;
 };
 
+static void on_stopping(vlc_player_t *player, input_item_t *media,
+                        enum vlc_player_media_stopping_reason reason, void *data)
+{
+    (void)player; (void)media;
+    if (input_decoder_scenarios[current_scenario].check_eof)
+    {
+        assert(reason == VLC_PLAYER_MEDIA_STOPPING_EOS);
+        *(vlc_tick_t *)data = vlc_tick_now();
+    }
+}
+
 static void on_state_changed(vlc_player_t *player, enum vlc_player_state state, void *opaque)
 {
     (void)player; (void)state; (void) opaque;
@@ -363,29 +374,39 @@ static void play_scenario(intf_thread_t *intf, struct input_decoder_scenario *sc
 
     static const struct vlc_player_cbs player_cbs = {
         .on_state_changed = on_state_changed,
+        .on_stopping_current_media = on_stopping,
         .on_track_list_changed = on_track_list_changed,
     };
 
     vlc_player_Lock(player);
+    vlc_tick_t eof = VLC_TICK_INVALID;
     vlc_player_listener_id *listener =
-        vlc_player_AddListener(player, &player_cbs, NULL);
+        vlc_player_AddListener(player, &player_cbs, &eof);
     vlc_player_SetCurrentMedia(player, media);
     if (scenario->player_setup_before_start != NULL)
         scenario->player_setup_before_start(player);
     vlc_player_Start(player);
     vlc_player_Unlock(player);
 
-    input_decoder_scenario_wait(intf, scenario);
+    if (scenario->check_eof == NULL)
+        input_decoder_scenario_wait(intf, scenario);
 
     vlc_player_Lock(player);
-    vlc_player_Stop(player);
+    if (scenario->check_eof == NULL)
+        vlc_player_Stop(player);
 
-    while (vlc_player_GetState(player) != VLC_PLAYER_STATE_STOPPED)
+    while ((scenario->check_eof && eof == VLC_TICK_INVALID) ||
+           vlc_player_GetState(player) != VLC_PLAYER_STATE_STOPPED)
         vlc_player_CondWait(player, &player_cond);
 
     vlc_player_RemoveListener(player, listener);
     vlc_player_Unlock(player);
 
+    if (scenario->check_eof != NULL)
+    {
+        assert(eof != VLC_TICK_INVALID);
+        scenario->check_eof(eof);
+    }
     input_decoder_scenario_check(scenario);
 
     vlc_player_Delete(player);
