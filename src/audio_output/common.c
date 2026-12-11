@@ -157,6 +157,8 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "2F2M/LFE";
     case AOUT_CHANS_5_1:
         return "3F2R/LFE";
+    case AOUT_CHANS_6_0_BACK:
+        return "3F3R";
     case AOUT_CHANS_6_1_BACK:
         return "3F3R/LFE";
     case AOUT_CHANS_5_1_MIDDLE:
@@ -169,6 +171,8 @@ const char * aout_FormatPrintChannels( const audio_sample_format_t * p_format )
         return "3F2M2R/LFE";
     case AOUT_CHANS_6_1_MIDDLE:
         return "3F2M1R/LFE";
+    case AOUT_CHANS_8_0:
+        return "3F2M3R";
     case AOUT_CHANS_8_1:
         return "3F2M3R/LFE";
     }
