@@ -98,7 +98,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="749" height="107"/>
                                 <subviews>
                                     <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="f4v-2z-dQ1" customClass="VLCTimeField">
-                                        <rect key="frame" x="652" y="20" width="79" height="14"/>
+                                        <rect key="frame" x="652" y="73" width="79" height="14"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="75" id="8Zz-X6-yY1"/>
                                         </constraints>
@@ -108,7 +108,7 @@
                                         </buttonCell>
                                     </button>
                                     <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="5ii-yU-6Zp">
-                                        <rect key="frame" x="18" y="63" width="145" height="21"/>
+                                        <rect key="frame" x="18" y="24" width="145" height="21"/>
                                         <textFieldCell key="cell" controlSize="small" lineBreakMode="truncatingTail" allowsUndo="NO" sendsActionOnEndEditing="YES" placeholderString="No details to show" usesSingleLineMode="YES" id="k9I-DK-CEe">
                                             <font key="font" textStyle="title2" name=".SFNS-Regular"/>
                                             <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
@@ -116,7 +116,7 @@
                                         </textFieldCell>
                                     </textField>
                                     <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qNZ-Fh-W8i" customClass="VLCPlaybackProgressSlider">
-                                        <rect key="frame" x="20" y="39" width="709" height="15"/>
+                                        <rect key="frame" x="20" y="53" width="709" height="15"/>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="15" id="xm6-li-LpC"/>
                                         </constraints>
@@ -131,7 +131,7 @@
                                                 <integer value="2"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
-                                        <rect key="frame" x="207" y="59" width="522" height="28"/>
+                                        <rect key="frame" x="207" y="20" width="522" height="28"/>
                                         <subviews>
                                             <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="4" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" horizontalHuggingPriority="1000" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Y8F-hr-iaW" customClass="VLCStackView">
                                                 <userDefinedRuntimeAttributes>
@@ -322,7 +322,7 @@
                                         </customSpacing>
                                     </stackView>
                                     <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="3ri-8b-8mw" customClass="VLCTimeField">
-                                        <rect key="frame" x="18" y="20" width="79" height="14"/>
+                                        <rect key="frame" x="18" y="73" width="79" height="14"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="75" id="S9v-aM-nfL"/>
                                         </constraints>
@@ -334,7 +334,7 @@
                                 </subviews>
                                 <constraints>
                                     <constraint firstItem="f4v-2z-dQ1" firstAttribute="trailing" secondItem="qNZ-Fh-W8i" secondAttribute="trailing" id="0DA-7x-5iR"/>
-                                    <constraint firstAttribute="bottom" secondItem="3ri-8b-8mw" secondAttribute="bottom" constant="16" id="2r5-04-JeD" customClass="VLCSpacingConstraint">
+                                    <constraint firstAttribute="bottom" secondItem="sJu-ZK-5QH" secondAttribute="bottom" constant="16" id="2r5-04-JeD" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="3"/>
@@ -343,14 +343,14 @@
                                     </constraint>
                                     <constraint firstItem="5ii-yU-6Zp" firstAttribute="leading" secondItem="qNZ-Fh-W8i" secondAttribute="leading" id="3nZ-hw-Q10"/>
                                     <constraint firstItem="sJu-ZK-5QH" firstAttribute="trailing" secondItem="qNZ-Fh-W8i" secondAttribute="trailing" id="A0O-Nw-jLo"/>
-                                    <constraint firstItem="f4v-2z-dQ1" firstAttribute="top" secondItem="qNZ-Fh-W8i" secondAttribute="bottom" constant="4" id="CT6-59-4xB" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="f4v-2z-dQ1" firstAttribute="bottom" secondItem="qNZ-Fh-W8i" secondAttribute="top" constant="-4" id="CT6-59-4xB" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="1"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="top" secondItem="1GA-GG-Sdx" secondAttribute="top" constant="16" id="V0e-id-yQj" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="top" secondItem="1GA-GG-Sdx" secondAttribute="top" constant="16" id="V0e-id-yQj" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="3"/>
@@ -379,7 +379,7 @@
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="top" secondItem="qNZ-Fh-W8i" secondAttribute="bottom" constant="4" id="jze-EU-1TL" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="bottom" secondItem="qNZ-Fh-W8i" secondAttribute="top" constant="-4" id="jze-EU-1TL" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="1"/>
@@ -387,7 +387,7 @@
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
                                     <constraint firstItem="5ii-yU-6Zp" firstAttribute="centerY" secondItem="sJu-ZK-5QH" secondAttribute="centerY" id="pQq-HL-JgY"/>
-                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="bottom" secondItem="qNZ-Fh-W8i" secondAttribute="top" constant="-4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="top" secondItem="qNZ-Fh-W8i" secondAttribute="bottom" constant="4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="1"/>
