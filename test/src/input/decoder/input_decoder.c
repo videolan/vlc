@@ -217,11 +217,9 @@ static int OpenCcDecoder(vlc_object_t *obj)
 static void DisplayPrepare(vout_display_t *vd, picture_t *picture,
         const struct vlc_render_subpicture *subpic, vlc_tick_t date)
 {
-    (void)vd; (void)subpic; (void)date;
-
     struct input_decoder_scenario *scenario = &input_decoder_scenarios[current_scenario];
     assert(scenario->display_prepare != NULL);
-    scenario->display_prepare(vd, picture);
+    scenario->display_prepare(vd, picture, subpic, date);
 }
 
 static int OpenDisplay(vout_display_t *vd, video_format_t *fmtp, vlc_video_context *context)

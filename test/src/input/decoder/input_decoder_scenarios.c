@@ -282,9 +282,10 @@ static int decoder_decode_trigger_reload(decoder_t *dec, picture_t *pic)
     return VLCDEC_SUCCESS;
 }
 
-static void display_prepare_signal(vout_display_t *vd, picture_t *pic)
+static void display_prepare_signal(vout_display_t *vd, picture_t *pic,
+                                   const vlc_render_subpicture *subpic, vlc_tick_t date)
 {
-    (void)vd;
+    (void)vd; (void)subpic; (void)date;
 
     if (pic->context == NULL)
         return;
@@ -503,9 +504,10 @@ static int cc_decoder_decode(decoder_t *dec, vlc_frame_t *in)
     return cc_decoder_decode_common(dec, in, cc_block_decoded);
 }
 
-static void display_prepare_noop(vout_display_t *vd, picture_t *pic)
+static void display_prepare_noop(vout_display_t *vd, picture_t *pic,
+                                 const vlc_render_subpicture *subpic, vlc_tick_t date)
 {
-    (void)vd; (void) pic;
+    (void)vd; (void)pic; (void)subpic; (void)date;
 }
 
 static void cc_text_renderer_render(filter_t *filter, const subpicture_region_t *region_in)
