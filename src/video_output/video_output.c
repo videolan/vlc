@@ -1658,6 +1658,12 @@ static bool UpdateCurrentPicture(vout_thread_sys_t *sys)
     return true;
 }
 
+static vlc_tick_t RedisplayDelay(const vout_thread_sys_t *sys)
+{
+    VLC_UNUSED(sys);
+    return VOUT_REDISPLAY_DELAY;
+}
+
 static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
 {
     vout_thread_sys_t *sys = vout;
@@ -1690,7 +1696,7 @@ static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
     else if (likely(sys->displayed.date != VLC_TICK_INVALID))
     {
         // next date we need to display again the current picture
-        vlc_tick_t date_refresh = sys->displayed.date + VOUT_REDISPLAY_DELAY - GetRenderDelay(sys);
+        vlc_tick_t date_refresh = sys->displayed.date + RedisplayDelay(sys) - GetRenderDelay(sys);
         const vlc_tick_t system_now = vlc_tick_now();
         /* FIXME/XXX we must redisplay the last decoded picture (because
         * of potential vout updated, or filters update or SPU update)
@@ -1703,14 +1709,14 @@ static vlc_tick_t DisplayPicture(vout_thread_sys_t *vout)
         */
         if (date_refresh > system_now) {
             // nothing changed, wait until the next deadline or a control
-            vlc_tick_t max_deadline = system_now + VOUT_REDISPLAY_DELAY;
+            vlc_tick_t max_deadline = system_now + RedisplayDelay(sys);
             return __MIN(date_refresh, max_deadline);
         }
         RenderPicture(vout, RENDER_PICTURE_FORCED);
     }
 
     // wait until the next deadline or a control
-    return vlc_tick_now() + VOUT_REDISPLAY_DELAY;
+    return vlc_tick_now() + RedisplayDelay(sys);
 }
 
 void vout_ChangePause(vout_thread_t *vout, bool is_paused, vlc_tick_t date)
