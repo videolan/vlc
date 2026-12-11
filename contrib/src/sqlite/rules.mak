@@ -14,6 +14,12 @@ SQLITE_CONF = --prefix="$(PREFIX)" --build="$(BUILD)" --host="$(HOST)" \
 # force build FTS3 used by the medialibrary, otherwise it may crash
 SQLITE_CONF += --enable-fts3
 
+# Disable unused features.
+SQLITE_CONF += CFLAGS="$(CFLAGS) $(AUTOTOOLS_CFLAGS) \
+	-DSQLITE_DEFAULT_MEMSTATUS=0 -DSQLITE_OMIT_SHARED_CACHE \
+	-DSQLITE_OMIT_PROGRESS_CALLBACK -DSQLITE_OMIT_DECLTYPE \
+	-DSQLITE_OMIT_DEPRECATED"
+
 $(TARBALLS)/sqlite-autoconf-$(SQLITE_VERSION).tar.gz:
 ifdef HAVE_WINSTORE
 	$(error "sqlite no longer supported in UWP")
