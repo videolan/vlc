@@ -455,7 +455,6 @@ static bool FindEglConfig(vlc_gl_t* gl, bool need_alpha)
         EGL_RED_SIZE, 8,
         EGL_GREEN_SIZE, 8,
         EGL_BLUE_SIZE, 8,
-        EGL_BUFFER_SIZE, 32,
         EGL_ALPHA_SIZE, need_alpha ? 8 : 0,
         EGL_RENDERABLE_TYPE, gl->api_type == VLC_OPENGL_ES2 ? EGL_OPENGL_ES2_BIT : EGL_OPENGL_BIT,
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
