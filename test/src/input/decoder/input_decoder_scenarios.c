@@ -42,6 +42,11 @@ static struct scenario_data
     vlc_sem_t wait_stop;
     vlc_sem_t wait_ready_to_flush;
     struct vlc_video_context *decoder_vctx;
+    vlc_tick_t first_render;
+    int alpha;
+    bool saw_partial;
+    vlc_tick_t black_date;
+    vlc_tick_t fading_pts;
     bool skip_decoder;
     bool has_reload;
     bool stream_out_sent;
@@ -69,6 +74,14 @@ static void decoder_i420_800_600(decoder_t *dec)
 static void decoder_i420_800_600_update(decoder_t *dec)
 {
     decoder_fixed_size(dec, VLC_CODEC_I420, 800, 600);
+    int ret = decoder_UpdateVideoOutput(dec, NULL);
+    assert(ret == VLC_SUCCESS);
+}
+
+static void decoder_i420_update_twice(decoder_t *dec)
+{
+    decoder_i420_800_600_update(dec);
+    decoder_fixed_size(dec, VLC_CODEC_I420, 400, 300);
     int ret = decoder_UpdateVideoOutput(dec, NULL);
     assert(ret == VLC_SUCCESS);
 }
@@ -609,6 +622,140 @@ static void cc_text_renderer_render_608_02(filter_t *filter,
     vlc_sem_post(&scenario_data.wait_stop);
 }
 
+static int fade_alpha(vout_display_t *vd, const vlc_render_subpicture *subpic)
+{
+    if (subpic == NULL || subpic->regions.size == 0)
+        return -1;
+
+    assert(subpic->regions.size == 1);
+    const struct subpicture_region_rendered *region = subpic->regions.data[0];
+    assert(vd->place->width > 8 && vd->place->height > 8);
+    assert(region->place.width == vd->place->width);
+    assert(region->place.height == vd->place->height);
+    assert(region->place.x == vd->place->x && region->place.y == vd->place->y);
+    const picture_t *tile = region->p_picture;
+    assert(tile->format.i_chroma == VLC_CODEC_RGBA);
+    for (int y = 0; y < tile->p[0].i_visible_lines; ++y)
+        for (int x = 0; x < tile->p[0].i_visible_pitch; x += 4)
+            assert(memcmp(tile->p[0].p_pixels + y * tile->p[0].i_pitch + x,
+                          (uint8_t[]){ 0, 0, 0, 255 }, 4) == 0);
+    return region->i_alpha;
+}
+
+static void display_prepare_fade_in(vout_display_t *vd, picture_t *pic,
+                                    const vlc_render_subpicture *subpic, vlc_tick_t date)
+{
+    int alpha = fade_alpha(vd, subpic);
+    if (scenario_data.first_render == VLC_TICK_INVALID)
+    {
+        assert(pic->b_force && alpha >= 250);
+        scenario_data.first_render = date;
+    }
+    else
+    {
+        assert(alpha <= scenario_data.alpha);
+        if (alpha > 0 && alpha < 250)
+            scenario_data.saw_partial = true;
+        if (alpha == -1)
+        {
+            assert(scenario_data.saw_partial);
+            assert(date - scenario_data.first_render >= VLC_TICK_FROM_MS(450));
+            vlc_sem_post(&scenario_data.wait_stop);
+        }
+    }
+    scenario_data.alpha = alpha;
+}
+
+static void display_prepare_fade_out(vout_display_t *vd, picture_t *pic,
+                                     const vlc_render_subpicture *subpic, vlc_tick_t date)
+{
+    int alpha = fade_alpha(vd, subpic);
+    if (alpha < 0)
+    {
+        assert(scenario_data.first_render == VLC_TICK_INVALID);
+        return;
+    }
+    if (scenario_data.first_render == VLC_TICK_INVALID)
+    {
+        assert(alpha < 64);
+        scenario_data.first_render = date;
+        scenario_data.fading_pts = pic->date;
+    }
+    /* No other picture comes once the fade has started. */
+    assert(pic->date == scenario_data.fading_pts);
+    assert(alpha >= scenario_data.alpha);
+    if (alpha == 255 && scenario_data.alpha != 255)
+        scenario_data.black_date = vlc_tick_now();
+    scenario_data.alpha = alpha;
+    if (alpha > 0 && alpha < 224)
+    {
+        scenario_data.saw_partial = true;
+        vlc_sem_post(&scenario_data.wait_ready_to_flush);
+    }
+}
+
+static void check_fade_eof(vlc_tick_t eof)
+{
+    assert(scenario_data.saw_partial);
+    assert(scenario_data.alpha == 255);
+    assert(scenario_data.black_date != VLC_TICK_INVALID);
+    assert(scenario_data.black_date <= eof);
+}
+
+static void display_prepare_fade_seek(vout_display_t *vd, picture_t *pic,
+                                      const vlc_render_subpicture *subpic, vlc_tick_t date)
+{
+    if (scenario_data.saw_partial && pic->date < scenario_data.fading_pts)
+    {
+        assert(fade_alpha(vd, subpic) < 0);
+        vlc_sem_post(&scenario_data.wait_stop);
+        return;
+    }
+    display_prepare_fade_out(vd, pic, subpic, date);
+}
+
+static void on_state_paused(vlc_player_t *player,
+                            enum vlc_player_state state, void *data)
+{
+    (void)player; (void)data;
+    if (state == VLC_PLAYER_STATE_PAUSED)
+        vlc_sem_post(&scenario_data.wait_ready_to_flush);
+}
+
+static void display_prepare_no_fade(vout_display_t *vd, picture_t *pic,
+                                    const vlc_render_subpicture *subpic,
+                                    vlc_tick_t date)
+{
+    (void)pic; (void)date;
+    assert(fade_alpha(vd, subpic) < 0);
+}
+
+static void player_setup_play_and_pause(vlc_player_t *player)
+{
+    vlc_player_SetPlayAndPause(player, true);
+}
+
+/* The player holds the item at EOF: its last picture must not fade out. */
+static void interface_setup_play_and_pause(intf_thread_t *intf)
+{
+    vlc_player_t *player = (vlc_player_t *)intf->p_sys;
+    static const struct vlc_player_cbs cbs = {
+        .on_state_changed = on_state_paused,
+    };
+
+    vlc_player_Lock(player);
+    vlc_player_listener_id *listener = vlc_player_AddListener(player, &cbs, NULL);
+    while (vlc_player_GetState(player) != VLC_PLAYER_STATE_PAUSED)
+    {
+        vlc_player_Unlock(player);
+        vlc_sem_wait(&scenario_data.wait_ready_to_flush);
+        vlc_player_Lock(player);
+    }
+    vlc_player_RemoveListener(player, listener);
+    vlc_player_Unlock(player);
+    vlc_sem_post(&scenario_data.wait_stop);
+}
+
 static const vlc_fourcc_t subpicture_chromas[] = {
     VLC_CODEC_RGBA, 0
 };
@@ -616,6 +763,56 @@ static const vlc_fourcc_t subpicture_chromas[] = {
 #define source_800_600 "mock://video_track_count=1;length=100000000000;video_width=800;video_height=600"
 struct input_decoder_scenario input_decoder_scenarios[] =
 {{
+    .name = "fade in on the forced first picture",
+    .source = source_800_600,
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_in,
+    .item_option = ":video-fade-in=500",
+},
+{
+    .name = "fade in after a vout restart before the first picture",
+    .source = source_800_600,
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_update_twice,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_in,
+    .item_option = ":video-fade-in=500",
+},
+{
+    .name = "fade out on the last picture before EOF",
+    .source = "mock://video_track_count=1;length=800000;video_frame_rate=60",
+    .item_option = ":video-fade-out=500",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_out,
+    .check_eof = check_fade_eof,
+},
+{
+    .name = "seek cancels an ongoing fade-out",
+    .source = "mock://video_track_count=1;length=1200000",
+    /* Outlasts a late interface thread; the seek cancels the fade anyway. */
+    .item_option = ":video-fade-out=10000",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_fade_seek,
+    .interface_setup = interface_setup_check_flush,
+},
+{
+    .name = "play-and-pause holds the last picture without fading it out",
+    .source = "mock://video_track_count=1;length=800000;video_frame_rate=60",
+    .item_option = ":video-fade-out=500",
+    .subpicture_chromas = subpicture_chromas,
+    .decoder_setup = decoder_i420_800_600_update,
+    .decoder_decode = decoder_decode,
+    .display_prepare = display_prepare_no_fade,
+    .player_setup_before_start = player_setup_play_and_pause,
+    .interface_setup = interface_setup_play_and_pause,
+},
+{
     .name = "decoder is flushed",
     .source = source_800_600,
     .decoder_setup = decoder_i420_800_600,
@@ -767,6 +964,10 @@ size_t input_decoder_scenarios_count = ARRAY_SIZE(input_decoder_scenarios);
 
 void input_decoder_scenario_init(void)
 {
+    scenario_data.first_render = VLC_TICK_INVALID;
+    scenario_data.saw_partial = false;
+    scenario_data.alpha = -1;
+    scenario_data.black_date = VLC_TICK_INVALID;
     scenario_data.decoder_vctx = NULL;
     scenario_data.skip_decoder = false;
     scenario_data.has_reload = false;
