@@ -172,13 +172,6 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
     _audioDecorativeView = [VLCMainVideoViewAudioMediaDecorativeView fromNibWithOwner:self];
     _audioDecorativeView.translatesAutoresizingMaskIntoConstraints = NO;
 
-    if (!self.classic) {
-        // Only set up button constraints for standard layout
-        _bottomButtonStackViewConstraint =
-            [self.bottomBarView.topAnchor constraintEqualToAnchor:self.centralControlsStackView.bottomAnchor];
-        [self updateLyricsInsets];
-    }
-
     VLCPlayerController * const controller =
         VLCMain.sharedInstance.playQueueController.playerController;
     [self updateDecorativeViewVisibilityOnControllerChange:controller];
@@ -350,23 +343,9 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
     if (decorativeViewVisible) {
         [self setAutohideControls:NO];
-        self.centerButtonStackInViewConstraint.active = NO;
-        self.bottomButtonStackViewConstraint.active = YES;
-        self.prevButtonSizeConstraint.constant = VLCUIUnits.smallPlaybackControlButtonSize;
-        self.playButtonSizeConstraint.constant = VLCUIUnits.smallPlaybackControlButtonSize;
-        self.nextButtonSizeConstraint.constant = VLCUIUnits.smallPlaybackControlButtonSize;
-        self.jumpBackwardButtonSizeConstraint.constant = VLCUIUnits.smallPlaybackControlButtonSize;
-        self.jumpForwardButtonSizeConstraint.constant = VLCUIUnits.smallPlaybackControlButtonSize;
         [self applyAudioDecorativeViewForegroundCoverArtViewConstraints];
     } else {
         [self setAutohideControls:!self.classic];
-        self.bottomButtonStackViewConstraint.active = NO;
-        self.centerButtonStackInViewConstraint.active = YES;
-        self.prevButtonSizeConstraint.constant = VLCUIUnits.mediumPlaybackControlButtonSize;
-        self.playButtonSizeConstraint.constant = VLCUIUnits.largePlaybackControlButtonSize;
-        self.nextButtonSizeConstraint.constant = VLCUIUnits.mediumPlaybackControlButtonSize;
-        self.jumpBackwardButtonSizeConstraint.constant = VLCUIUnits.mediumPlaybackControlButtonSize;
-        self.jumpForwardButtonSizeConstraint.constant = VLCUIUnits.mediumPlaybackControlButtonSize;
     }
 }
 
@@ -382,7 +361,7 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
     NSView * const foregroundCoverArtView = self.audioDecorativeView.foregroundCoverArtView;
     [NSLayoutConstraint activateConstraints:@[
-        [self.centralControlsStackView.topAnchor constraintGreaterThanOrEqualToAnchor:foregroundCoverArtView.bottomAnchor constant:VLCUIUnits.largeSpacing],
+        [self.bottomBarView.topAnchor constraintGreaterThanOrEqualToAnchor:foregroundCoverArtView.bottomAnchor constant:VLCUIUnits.largeSpacing],
         [self.fakeTitleBar.bottomAnchor constraintLessThanOrEqualToAnchor:foregroundCoverArtView.topAnchor constant:-VLCUIUnits.largeSpacing]
     ]];
 }
@@ -452,12 +431,12 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
 - (BOOL)mouseOnControls
 {
-    NSPoint mousePos = [self.view.window mouseLocationOutsideOfEventStream];
+    const NSPoint mousePos = [self.view.window mouseLocationOutsideOfEventStream];
+    const NSPoint bottomBarPoint = [self.bottomBarView convertPoint:mousePos fromView:nil];
 
-    return [_centralControlsStackView mouse:mousePos inRect:_centralControlsStackView.frame] ||
-        [_controlsBar.bottomBarView mouse:mousePos inRect: _controlsBar.bottomBarView.frame] ||
-        [_returnButton mouse:mousePos inRect: _returnButton.frame] ||
-        [_playQueueButton mouse:mousePos inRect: _playQueueButton.frame];
+    return [self.bottomBarView mouse:bottomBarPoint inRect:self.bottomBarView.bounds]
+        || [_returnButton mouse:mousePos inRect:_returnButton.frame]
+        || [_playQueueButton mouse:mousePos inRect:_playQueueButton.frame];
 }
 
 - (void)stopAutohideTimer

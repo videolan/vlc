@@ -42,7 +42,6 @@ extern NSString * const VLCUseClassicVideoPlayerLayoutKey;
 @property (readwrite, weak) IBOutlet NSBox *mainControlsView;
 @property (readwrite, weak) IBOutlet VLCMainVideoViewOverlayView *overlayView;
 @property (readwrite, weak) IBOutlet NSView *bottomBarView;
-@property (readwrite, weak) IBOutlet NSStackView *centralControlsStackView;
 @property (readwrite, strong) IBOutlet VLCMainVideoViewControlsBar *controlsBar;
 @property (readwrite, weak) IBOutlet NSButton *returnButton;
 @property (readwrite, weak) IBOutlet NSButton *playQueueButton;
@@ -57,14 +56,6 @@ extern NSString * const VLCUseClassicVideoPlayerLayoutKey;
 @property (readwrite, weak) IBOutlet NSImageView *floatOnTopIndicatorImageView;
 @property (readwrite, weak) IBOutlet NSView *classicViewBottomBarContainerView;
 
-@property (readwrite, weak) IBOutlet NSLayoutConstraint *playButtonSizeConstraint;
-@property (readwrite, weak) IBOutlet NSLayoutConstraint *prevButtonSizeConstraint;
-@property (readwrite, weak) IBOutlet NSLayoutConstraint *nextButtonSizeConstraint;
-@property (readwrite, weak) IBOutlet NSLayoutConstraint *jumpBackwardButtonSizeConstraint;
-@property (readwrite, weak) IBOutlet NSLayoutConstraint *jumpForwardButtonSizeConstraint;
-
-@property (readwrite, strong) IBOutlet NSLayoutConstraint *centerButtonStackInViewConstraint;
-@property (readonly) NSLayoutConstraint *bottomButtonStackViewConstraint;
 @property (readonly) NSLayoutConstraint *videoViewBottomToViewConstraint;
 
 @property (readonly, strong) VLCMainVideoViewAudioMediaDecorativeView *audioDecorativeView;
