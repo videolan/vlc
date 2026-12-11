@@ -107,6 +107,8 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
     NSTimer *_hideControlsTimer;
     NSLayoutConstraint *_returnButtonBottomConstraint;
     NSLayoutConstraint *_playQueueButtonBottomConstraint;
+    NSLayoutConstraint *_playbackTitleLeftConstraint;
+    NSArray<NSLayoutConstraint *> *_playbackTitleButtonConstraints;
     PIPViewController *_pipViewController;
     PIPVoutViewController *_voutViewController;
 
@@ -187,6 +189,9 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
     self.loadingIndicator.hidden = YES;
     self.fakeTitleBar.material = NSVisualEffectMaterialTitlebar;
     self.fakeTitleBar.cornerRadius = 0;
+    if (!self.classic) {
+        [self setupPlaybackTitle];
+    }
 
     BOOL floatOnTopActive = NO;
     VLCVideoWindowCommon * const window = (VLCVideoWindowCommon *)self.view.window;
@@ -248,6 +253,42 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
             [self.bottomBarView addSubview:controlsBackgroundView positioned:NSWindowBelow relativeTo:self.bottomBarView.subviews.firstObject];
             [controlsBackgroundView applyConstraintsToFillSuperview];
         }
+    }
+}
+
+- (void)setupPlaybackTitle
+{
+    NSTextField * const title = [NSTextField labelWithString:@""];
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+    title.font = [NSFont titleBarFontOfSize:0];
+    title.alignment = NSTextAlignmentCenter;
+    title.maximumNumberOfLines = 1;
+    title.lineBreakMode = NSLineBreakByTruncatingTail;
+    [title setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow
+                                    forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    NSView * const titleBarContent = self.fakeTitleBar.contentView;
+    [titleBarContent addSubview:title];
+    self.controlsBar.playingItemDisplayField = title;
+
+    _playbackTitleLeftConstraint = [title.leftAnchor constraintGreaterThanOrEqualToAnchor:titleBarContent.leftAnchor];
+    _playbackTitleLeftConstraint.priority = NSLayoutPriorityDefaultHigh;
+
+    [NSLayoutConstraint activateConstraints:@[
+        [title.centerXAnchor constraintEqualToAnchor:self.fakeTitleBar.centerXAnchor],
+        [title.centerYAnchor constraintEqualToAnchor:self.fakeTitleBar.centerYAnchor],
+        [title.widthAnchor constraintGreaterThanOrEqualToConstant:0],
+        _playbackTitleLeftConstraint
+    ]];
+
+    _playbackTitleButtonConstraints = @[
+        [title.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.returnButton.trailingAnchor
+                                                         constant:VLCUIUnits.mediumSpacing],
+        [title.trailingAnchor constraintLessThanOrEqualToAnchor:self.playQueueButton.leadingAnchor
+                                                       constant:-VLCUIUnits.mediumSpacing]
+    ];
+    for (NSLayoutConstraint * const constraint in _playbackTitleButtonConstraints) {
+        constraint.priority = NSLayoutPriorityDefaultHigh;
     }
 }
 
@@ -535,6 +576,9 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
     _returnButton.hidden = !displayLibraryControls;
     _playQueueButton.hidden = !displayLibraryControls;
+    for (NSLayoutConstraint * const constraint in _playbackTitleButtonConstraints) {
+        constraint.active = displayLibraryControls;
+    }
 }
 
 - (void)updatePlayQueueToggleState
@@ -588,6 +632,10 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
 
     _fakeTitleBarHeightConstraint.constant = windowFullscreen ? 0 : windowTitlebarHeight;
 
+    const NSRect windowButtonBox = [self windowButtonsRect];
+    _playbackTitleLeftConstraint.constant = NSMaxX(windowButtonBox) + VLCUIUnits.mediumSpacing;
+    self.controlsBar.playingItemDisplayField.hidden = !placeInFakeToolbar || windowTitlebarHeight <= 0;
+
     if (!self.displayLibraryControls) {
         return;
     }
@@ -631,7 +679,6 @@ NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerL
     }
 
     const CGFloat realButtonSpace = (windowTitlebarHeight - _playQueueButton.cell.cellSize.height) / 2;
-    const NSRect windowButtonBox = [self windowButtonsRect];
 
     _returnButtonLeadingConstraint.constant = placeInFakeToolbar ? windowButtonBox.size.width + VLCUIUnits.mediumSpacing + realButtonSpace : VLCUIUnits.largeSpacing;
     _playQueueButtonTrailingConstraint.constant = placeInFakeToolbar ? realButtonSpace: VLCUIUnits.largeSpacing;
