@@ -99,16 +99,23 @@ struct audio_format_t
     uint8_t      i_channels; /* must be <=32 */
 };
 
-/* Values available for audio channels */
-#define AOUT_CHAN_CENTER            0x1
-#define AOUT_CHAN_LEFT              0x2
-#define AOUT_CHAN_RIGHT             0x4
-#define AOUT_CHAN_REARCENTER        0x10
-#define AOUT_CHAN_REARLEFT          0x20
-#define AOUT_CHAN_REARRIGHT         0x40
-#define AOUT_CHAN_MIDDLELEFT        0x100
-#define AOUT_CHAN_MIDDLERIGHT       0x200
-#define AOUT_CHAN_LFE               0x1000
+/* Values available for audio channels with their ECMA-407 / IEC 62574 names */
+#define AOUT_CHAN_FRONT_CENTER              (1ULL << 0)  ///< C - FC
+#define AOUT_CHAN_FRONT_LEFT                (1ULL << 1)  ///< L - FL
+#define AOUT_CHAN_FRONT_RIGHT               (1ULL << 2)  ///< R - FR
+#define AOUT_CHAN_REARCENTER                (1ULL << 4)  ///< Cs - BC
+#define AOUT_CHAN_REARLEFT                  (1ULL << 5)  ///< Ls - LS
+#define AOUT_CHAN_REARRIGHT                 (1ULL << 6)  ///< Rs - RS
+#define AOUT_CHAN_SIDE_LEFT                 (1ULL << 8)  ///< Lss - SiL - SL
+#define AOUT_CHAN_SIDE_RIGHT                (1ULL << 9)  ///< Rss - SiR - SR
+#define AOUT_CHAN_FRONT_LFE_LEFT            (1ULL << 12) ///< LFE - LFE1
+
+#define AOUT_CHAN_LEFT              AOUT_CHAN_FRONT_LEFT
+#define AOUT_CHAN_RIGHT             AOUT_CHAN_FRONT_RIGHT
+#define AOUT_CHAN_CENTER            AOUT_CHAN_FRONT_CENTER
+#define AOUT_CHAN_MIDDLELEFT        AOUT_CHAN_SIDE_LEFT
+#define AOUT_CHAN_MIDDLERIGHT       AOUT_CHAN_SIDE_RIGHT
+#define AOUT_CHAN_LFE               AOUT_CHAN_FRONT_LFE_LEFT
 
 #define AOUT_CHANS_MONO   (AOUT_CHAN_CENTER)
 #define AOUT_CHANS_FRONT  (AOUT_CHAN_LEFT       | AOUT_CHAN_RIGHT)
