@@ -26,6 +26,7 @@
 #import "extensions/NSFont+VLCAdditions.h"
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSScrollView+VLCAdditions.h"
+#import "extensions/NSView+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryAlbumDetailTracksTableViewDelegate.h"
@@ -52,8 +53,12 @@
 #import "library/audio-library/VLCLibrarySongTableCellView.h"
 #import "library/video-library/VLCLibraryShowEpisodeTableViewDelegate.h"
 
+#import "main/CompatibilityFixes.h"
+
 #import "views/VLCImageView.h"
 #import "views/VLCUIUnits.h"
+
+static const CGFloat ArtworkShadowOpacity = 0.22;
 
 static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textColor)
 {
@@ -174,6 +179,9 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 {
     NSView * const pageHeader = [[NSView alloc] init];
     pageHeader.translatesAutoresizingMaskIntoConstraints = NO;
+    if (@available(macOS 14.0, *)) {
+        pageHeader.clipsToBounds = NO;
+    }
     NSStackView * const header = [self makeHeader];
     [pageHeader addSubview:header];
 
@@ -202,14 +210,37 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     return pageHeader;
 }
 
-- (NSStackView *)makeHeader
+- (NSView *)makeHeaderArtwork
 {
+    const id<VLCMediaLibraryItemProtocol> item = self.representedItem.item;
+    const BOOL isArtist = [item isKindOfClass:VLCMediaLibraryArtist.class];
     _artworkView = [[VLCLibraryContainerArtworkView alloc] init];
     _artworkView.contentGravity = VLCImageViewContentGravityResizeAspectFill;
     _artworkView.cropsImagesToRoundedCorners = YES;
-    _artworkView.circularArtwork = [self.representedItem.item isKindOfClass:VLCMediaLibraryArtist.class];
+    _artworkView.circularArtwork = isArtist;
     [_artworkView setAccessibilityElement:NO];
 
+    NSShadow * const shadow = [[NSShadow alloc] init];
+    shadow.shadowBlurRadius = VLCUIUnits.smallSpacing;
+    shadow.shadowOffset = NSMakeSize(0., -VLCUIUnits.extraSmallSpacing);
+    shadow.shadowColor = [NSColor colorWithWhite:0. alpha:ArtworkShadowOpacity];
+
+    // Pin the artwork to all edges so the wrapper cannot absorb the header's extra width.
+    NSView * const artworkContainer = [[NSView alloc] init];
+    artworkContainer.wantsLayer = YES;
+    if (@available(macOS 14.0, *)) {
+        artworkContainer.clipsToBounds = NO;
+    }
+    artworkContainer.shadow = shadow;
+    _artworkView.translatesAutoresizingMaskIntoConstraints = NO;
+    [artworkContainer addSubview:_artworkView];
+    [_artworkView applyConstraintsToFillSuperview];
+    return artworkContainer;
+}
+
+- (NSStackView *)makeHeader
+{
+    NSView * const artwork = [self makeHeaderArtwork];
     _titleField = ContainerLabel(@"", NSFont.VLCLibraryPageTitleFont, NSColor.labelColor);
     _detailsStack = [[NSStackView alloc] init];
     _detailsStack.orientation = NSUserInterfaceLayoutOrientationVertical;
@@ -241,8 +272,11 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     titles.alignment = NSLayoutAttributeLeading;
     titles.spacing = VLCUIUnits.mediumSpacing;
 
-    NSStackView * const header = [NSStackView stackViewWithViews:@[_artworkView, titles]];
+    NSStackView * const header = [NSStackView stackViewWithViews:@[artwork, titles]];
     header.translatesAutoresizingMaskIntoConstraints = NO;
+    if (@available(macOS 14.0, *)) {
+        header.clipsToBounds = NO;
+    }
     header.alignment = NSLayoutAttributeCenterY;
     header.spacing = VLCUIUnits.largeSpacing;
 
