@@ -131,6 +131,7 @@ extern NSString * const VLCLibraryWindowEmbeddedVideoPlaybackActiveKey;
 - (void)updateFilterString;
 - (void)clearFilterString;
 - (void)updateToolbarDisplayFlags;
+- (void)updateLibraryToolbarSectionTitle;
 - (void)showLoadingOverlay;
 - (void)hideLoadingOverlay;
 

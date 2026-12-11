@@ -276,6 +276,39 @@ static int ShowController(vlc_object_t * __unused p_this,
     [self applyToolbarDisplayFlagsForSegment:[VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType]];
 }
 
+- (void)updateLibraryToolbarSectionTitle
+{
+    if (self.embeddedVideoPlaybackActive) {
+        [self.toolbarDelegate updateSectionTitle:@"" contentView:nil];
+        return;
+    }
+
+    VLCLibraryContainerViewController * const container =
+        (VLCLibraryContainerViewController *)_libraryNavigationStack.currentController;
+    if (container != nil) {
+        [self.toolbarDelegate updateSectionTitle:container.representedItem.item.displayString
+                                     contentView:container.view];
+        return;
+    }
+
+    NSView *contentView = self.libraryTargetView.subviews.firstObject;
+    if ([self.librarySegmentViewController isKindOfClass:VLCLibrarySearchOverviewController.class]) {
+        VLCLibrarySearchOverviewController * const overview =
+            (VLCLibrarySearchOverviewController *)self.librarySegmentViewController;
+        if (overview.isShowingSearchOverlay) {
+            for (NSView * const view in self.libraryTargetView.subviews.reverseObjectEnumerator) {
+                if (view != self.loadingOverlayView && !view.hidden) {
+                    contentView = view;
+                    break;
+                }
+            }
+        }
+    }
+
+    VLCLibrarySegment * const segment = [VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType];
+    [self.toolbarDelegate updateSectionTitle:segment.displayString contentView:contentView];
+}
+
 - (void)applyToolbarDisplayFlagsForSegment:(VLCLibrarySegment *)segment
 {
     VLCLibraryWindowToolbarDisplayFlags flags;
@@ -291,6 +324,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         self.backwardsNavigationButton.enabled = YES;
     }
     [self.toolbarDelegate applyVisiblityFlags:flags];
+    [self updateLibraryToolbarSectionTitle];
 }
 
 - (void)setViewForSelectedSegment
@@ -377,6 +411,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         [snowView applyConstraintsToFillSuperview];
     }
 #endif
+    [self updateLibraryToolbarSectionTitle];
 }
 
 - (void)updateLibraryContainerPresentation
@@ -463,6 +498,7 @@ static int ShowController(vlc_object_t * __unused p_this,
         [self.noResultsLabel.centerXAnchor constraintEqualToAnchor:self.libraryTargetView.centerXAnchor],
         [self.noResultsLabel.centerYAnchor constraintEqualToAnchor:self.libraryTargetView.centerYAnchor]
     ]];
+    [self updateLibraryToolbarSectionTitle];
 }
 
 - (void)presentLibraryItem:(id<VLCMediaLibraryItemProtocol>)libraryItem
@@ -739,6 +775,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 - (void)presentVideoView
 {
     [self dismissLibraryContainers];
+    [self.toolbarDelegate updateSectionTitle:@"" contentView:nil];
     self.splitViewController.libraryContentUnderlapsNavigationSidebar = NO;
     for (NSView *subview in _libraryTargetView.subviews) {
         [subview removeFromSuperview];
@@ -832,6 +869,7 @@ static int ShowController(vlc_object_t * __unused p_this,
     [self willChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
     _embeddedVideoPlaybackActive = NO;
     [self didChangeValueForKey:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey];
+    [self updateLibraryToolbarSectionTitle];
 
     if (self.presentLoadingOverlayOnVideoPlaybackHide) {
         [self showLoadingOverlay];

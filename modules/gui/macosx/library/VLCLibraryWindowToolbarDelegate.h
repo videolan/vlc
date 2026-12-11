@@ -59,6 +59,7 @@ extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 
 - (IBAction)rendererControlAction:(id)sender;
 - (void)applyVisiblityFlags:(VLCLibraryWindowToolbarDisplayFlags)flags;
+- (void)updateSectionTitle:(NSString *)title contentView:(nullable NSView *)view;
 
 @end
 

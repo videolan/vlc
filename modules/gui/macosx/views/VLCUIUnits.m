@@ -385,6 +385,11 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentKey = @"VLCLibraryCollect
     return 0;
 }
 
++ (const CGFloat)libraryToolbarSectionTitleMaximumWidth
+{
+    return 240.;
+}
+
 + (const NSEdgeInsets)libraryViewScrollViewContentInsets
 {
     const CGFloat toolbarHeight = VLCUIUnits.libraryWindowContentSafeTopInset;

@@ -438,6 +438,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
                                                       positionInParent:representedItem.positionInParent];
     if (self.isViewLoaded) {
         [self updateContents];
+        [_libraryWindow updateLibraryToolbarSectionTitle];
     }
 }
 

@@ -127,6 +127,7 @@ extern NSString * const VLCLibraryCollectionViewItemAdjustmentKey;
 @property (class, readonly) const NSEdgeInsets libraryViewScrollViewScrollerInsets;
 
 @property (class, readonly) const CGFloat libraryWindowContentSafeTopInset;
+@property (class, readonly) const CGFloat libraryToolbarSectionTitleMaximumWidth;
 
 @property (class, readonly) const CGFloat controlsFadeAnimationDuration;
 
