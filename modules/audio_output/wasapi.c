@@ -575,15 +575,15 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
 static unsigned vlc_CheckWaveOrder (const WAVEFORMATEX *restrict wf,
                                     uint8_t *restrict table)
 {
-    uint32_t mask = 0;
+    vlc_channel_mask mask = 0;
 
     if (wf->wFormatTag == WAVE_FORMAT_EXTENSIBLE)
     {
         const WAVEFORMATEXTENSIBLE *wfe = (void *)wf;
 
-        mask = wfe->dwChannelMask;
+        mask = windowsSpeakersToVLC(wfe->dwChannelMask);
     }
-    return aout_CheckChannelReorder(pi_channels_in, pi_channels_wfex, mask, table);
+    return aout_CheckChannelReorder(NULL, vlc_wave_channel_order, mask, table);
 }
 
 static void Stop(aout_stream_t *s)
