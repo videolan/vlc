@@ -312,7 +312,8 @@ static int ShowController(vlc_object_t * __unused p_this,
         page = contentView != nil ? [[VLCLibraryPage alloc] initWithView:contentView showsPageTitle:NO] : nil;
     }
     VLCLibrarySegment * const segment = [VLCLibrarySegment segmentWithSegmentType:self.librarySegmentType];
-    [self.toolbarDelegate updateSectionTitle:segment.displayString page:page];
+    NSString * const title = [self.librarySegmentViewController toolbarSectionTitleForView:contentView];
+    [self.toolbarDelegate updateSectionTitle:title ?: segment.displayString page:page];
 }
 
 - (void)applyToolbarDisplayFlagsForSegment:(VLCLibrarySegment *)segment

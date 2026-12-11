@@ -172,7 +172,7 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
         ]];
     }
 
-    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:YES];
+    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:_titleField != nil];
     self.view = scrollView;
     [self updateContents];
 }
@@ -243,7 +243,9 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
 - (NSStackView *)makeHeader
 {
     NSView * const artwork = [self makeHeaderArtwork];
-    _titleField = ContainerLabel(@"", NSFont.VLCLibraryPageTitleFont, NSColor.labelColor);
+    if (![self.representedItem.item isKindOfClass:VLCMediaLibraryPlaylist.class]) {
+        _titleField = ContainerLabel(@"", NSFont.VLCLibraryPageTitleFont, NSColor.labelColor);
+    }
     _detailsStack = [[NSStackView alloc] init];
     _detailsStack.orientation = NSUserInterfaceLayoutOrientationVertical;
     _detailsStack.alignment = NSLayoutAttributeLeading;
@@ -269,7 +271,10 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     actions.spacing = VLCUIUnits.smallSpacing;
     _headerActionsHeight = actions.fittingSize.height;
 
-    NSStackView * const titles = [NSStackView stackViewWithViews:@[_titleField, _detailsStack, actions]];
+    NSArray<NSView *> * const textAndActions = _titleField != nil
+        ? @[_titleField, _detailsStack, actions]
+        : @[_detailsStack, actions];
+    NSStackView * const titles = [NSStackView stackViewWithViews:textAndActions];
     titles.orientation = NSUserInterfaceLayoutOrientationVertical;
     titles.alignment = NSLayoutAttributeLeading;
     titles.spacing = VLCUIUnits.mediumSpacing;
@@ -282,8 +287,9 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
     header.alignment = NSLayoutAttributeCenterY;
     header.spacing = VLCUIUnits.largeSpacing;
 
+    const CGFloat titleHeight = _titleField != nil ? _titleField.intrinsicContentSize.height + titles.spacing : 0.;
     _artworkHeightConstraint = [_artworkView.heightAnchor constraintEqualToConstant:
-        _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * titles.spacing];
+        titleHeight + _headerActionsHeight + titles.spacing];
     [NSLayoutConstraint activateConstraints:@[
         _artworkHeightConstraint,
         [_artworkView.heightAnchor constraintEqualToAnchor:_artworkView.widthAnchor],
@@ -493,7 +499,10 @@ static NSTextField *ContainerLabel(NSString *text, NSFont *font, NSColor *textCo
                                                        NSColor.secondaryLabelColor)];
     }
     // Measure the controls independently of the horizontal stack's layout.
-    CGFloat headerHeight = _titleField.intrinsicContentSize.height + _headerActionsHeight + 2 * VLCUIUnits.mediumSpacing;
+    CGFloat headerHeight = _headerActionsHeight + VLCUIUnits.mediumSpacing;
+    if (_titleField != nil) {
+        headerHeight += _titleField.intrinsicContentSize.height + VLCUIUnits.mediumSpacing;
+    }
     NSArray<NSView *> * const details = _detailsStack.arrangedSubviews;
     for (NSView * const detail in details) {
         headerHeight += detail.intrinsicContentSize.height;

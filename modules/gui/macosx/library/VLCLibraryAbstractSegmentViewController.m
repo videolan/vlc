@@ -40,4 +40,9 @@
     return self;
 }
 
+- (NSString *)toolbarSectionTitleForView:(NSView * __unused)view
+{
+    return nil;
+}
+
 @end

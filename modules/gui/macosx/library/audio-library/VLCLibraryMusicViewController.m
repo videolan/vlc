@@ -22,7 +22,6 @@
 
 #import "VLCLibraryMusicViewController.h"
 
-#import "extensions/NSFont+VLCAdditions.h"
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSScrollView+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
@@ -167,10 +166,6 @@
     stackView.detachesHiddenViews = YES;
     stackView.spacing = VLCUIUnits.largeSpacing;
 
-    NSTextField * const titleLabel = [NSTextField labelWithString:_NS("Music")];
-    titleLabel.font = NSFont.VLCLibraryPageTitleFont;
-    [stackView addArrangedSubview:titleLabel];
-
     NSView * const documentView = [[VLCLibraryMusicDocumentView alloc] init];
     documentView.translatesAutoresizingMaskIntoConstraints = NO;
     [documentView addSubview:stackView];
@@ -180,7 +175,7 @@
     contentInsets.right = 0.;
     NSScrollView * const scrollView = [NSScrollView libraryScrollViewWithDocumentView:documentView
                                                                         contentInsets:contentInsets];
-    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:YES];
+    _libraryPage = [[VLCLibraryPage alloc] initWithView:scrollView showsPageTitle:NO];
     NSEdgeInsets scrollerInsets = scrollView.scrollerInsets;
     scrollerInsets.left = 0.;
     scrollerInsets.right = 0.;

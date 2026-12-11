@@ -28,7 +28,6 @@
 #import "library/VLCLibraryCollectionViewFlowLayout.h"
 #import "library/VLCLibraryCollectionViewItem.h"
 #import "library/VLCLibraryCollectionViewMediaItemListSupplementaryDetailView.h"
-#import "library/VLCLibraryCollectionViewSupplementaryElementView.h"
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryMasterDetailViewTableViewDelegate.h"
@@ -333,18 +332,12 @@ typedef NS_ENUM(NSInteger, VLCLibraryDataSourceCacheAction) {
 {
     [collectionView registerClass:VLCLibraryCollectionViewItem.class
             forItemWithIdentifier:VLCLibraryCollectionViewItemIdentifier];
-    [collectionView registerClass:VLCLibraryCollectionViewSupplementaryElementView.class
-       forSupplementaryViewOfKind:NSCollectionElementKindSectionHeader
-                   withIdentifier:VLCLibrarySupplementaryElementViewIdentifier];
 
     NSNib * const supplementaryDetailView =
         [[NSNib alloc] initWithNibNamed:@"VLCLibraryCollectionViewMediaItemListSupplementaryDetailView" bundle:nil];
     [collectionView registerNib:supplementaryDetailView
       forSupplementaryViewOfKind:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind
                   withIdentifier:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewIdentifier];
-
-    NSCollectionViewFlowLayout * const layout = collectionView.collectionViewLayout;
-    layout.headerReferenceSize = VLCLibraryCollectionViewSupplementaryElementView.defaultHeaderSize;
 
     collectionView.dataSource = self;
     [collectionView reloadData];
@@ -380,13 +373,7 @@ typedef NS_ENUM(NSInteger, VLCLibraryDataSourceCacheAction) {
 viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
                atIndexPath:(NSIndexPath *)indexPath
 {
-    if([kind isEqualToString:NSCollectionElementKindSectionHeader]) {
-        VLCLibraryCollectionViewSupplementaryElementView * const sectionHeadingView = [collectionView makeSupplementaryViewOfKind:kind withIdentifier:VLCLibrarySupplementaryElementViewIdentifier forIndexPath:indexPath];
-
-        sectionHeadingView.stringValue = _NS("Playlists");
-        return sectionHeadingView;
-
-    } else if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind]) {
+    if ([kind isEqualToString:VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewKind]) {
         NSString * const supplementaryDetailViewIdentifier =
             VLCLibraryCollectionViewMediaItemListSupplementaryDetailViewIdentifier;
         VLCLibraryCollectionViewMediaItemListSupplementaryDetailView * const supplementaryDetailView =
@@ -489,7 +476,7 @@ viewForSupplementaryElementOfKind:(NSCollectionViewSupplementaryElementKind)kind
     if (selectedRow < 0 || (NSUInteger)selectedRow >= self.playlists.count) {
         [self.headerDelegate updateHeaderForTableView:detailTableView
                                   withRepresentedItem:nil
-                                        fallbackTitle:_NS("Playlists")
+                                        fallbackTitle:@""
                                        fallbackDetail:_NS("Select a playlist")];
         return;
     }

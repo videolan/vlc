@@ -35,6 +35,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readonly, weak) NSTextField *placeholderLabel;
 
 - (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow;
+- (nullable NSString *)toolbarSectionTitleForView:(nullable NSView *)view;
 
 @end
 

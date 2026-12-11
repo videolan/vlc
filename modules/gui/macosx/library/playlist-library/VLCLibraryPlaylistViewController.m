@@ -53,7 +53,7 @@
 
 #import "windows/video/VLCMainVideoViewController.h"
 
-@interface VLCLibraryPlaylistViewController ()
+@interface VLCLibraryPlaylistViewController () <VLCLibraryGroupHeaderDelegate>
 {
     NSArray<NSLayoutConstraint *> *_internalPlaceholderImageViewSizeConstraints;
 }
@@ -138,7 +138,7 @@
     _detailTableView = [[VLCLibraryTableView alloc] init];
     _listViewSplitView = [[NSSplitView alloc] init];
 
-    self.dataSource.headerDelegate = _tableViewDelegate;
+    self.dataSource.headerDelegate = self;
 
     self.listViewSplitView.translatesAutoresizingMaskIntoConstraints = NO;
     self.masterTableView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -169,8 +169,7 @@
                         forIdentifier:@"VLCLibraryTableViewCellIdentifier"];
 
     _detailTableHeaderView = [VLCLibraryHeaderView paddedHeaderView];
-
-    self.tableViewDelegate.detailTableHeaderView = self.detailTableHeaderView;
+    _detailTableHeaderView.hidesTitle = YES;
 
     self.masterTableView.headerView = nil;
     self.masterTableView.allowsEmptySelection = NO;
@@ -254,19 +253,38 @@
 
 - (void)presentPlaylistLibraryView
 {
-    [self.libraryWindow displayLibraryView:self.libraryView];
     const VLCLibraryViewModeSegment viewModeSegment =
         VLCLibraryWindowPersistentPreferences.sharedInstance.playlistLibraryViewMode;
+    const BOOL gridMode = viewModeSegment == VLCLibraryGridViewModeSegment;
+    self.listViewSplitView.hidden = gridMode;
+    self.collectionViewScrollView.hidden = !gridMode;
+    [self.libraryWindow displayLibraryView:self.libraryView];
 
-    if (viewModeSegment == VLCLibraryGridViewModeSegment) {
-        self.listViewSplitView.hidden = YES;
-        self.collectionViewScrollView.hidden = NO;
-    } else {
-        self.listViewSplitView.hidden = NO;
-        self.collectionViewScrollView.hidden = YES;
+    if (!gridMode) {
         [self.splitViewDelegate resetDefaultSplitForSplitView:self.listViewSplitView];
         [self.dataSource updateHeaderInTableView:self.detailTableView
                               forMasterSelection:self.masterTableView];
+    }
+}
+
+- (NSString *)toolbarSectionTitleForView:(NSView *)view
+{
+    if (view != self.libraryView || self.listViewSplitView.hidden) {
+        return nil;
+    }
+    return [self.dataSource parentItemForTableView:self.detailTableView].displayString;
+}
+
+- (void)updateHeaderForTableView:(NSTableView *)tableView
+             withRepresentedItem:(VLCLibraryRepresentedItem *)representedItem
+                   fallbackTitle:(NSString *)fallbackTitle
+                  fallbackDetail:(NSString *)fallbackDetail
+{
+    if (tableView == self.detailTableView) {
+        [self.detailTableHeaderView updateWithRepresentedItem:representedItem
+                                                fallbackTitle:fallbackTitle
+                                               fallbackDetail:fallbackDetail];
+        [self.libraryWindow updateLibraryToolbarSectionTitle];
     }
 }
 

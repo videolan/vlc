@@ -285,6 +285,16 @@ NSString * const VLCLibraryHeaderViewIdentifier = @"VLCLibraryHeaderView";
     return button;
 }
 
+- (BOOL)hidesTitle
+{
+    return self.titleField.hidden;
+}
+
+- (void)setHidesTitle:(BOOL)hidesTitle
+{
+    self.titleField.hidden = hidesTitle;
+}
+
 - (void)setRepresentedItem:(VLCLibraryRepresentedItem *)representedItem
 {
     _representedItem = representedItem;
