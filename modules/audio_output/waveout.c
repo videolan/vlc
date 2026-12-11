@@ -522,8 +522,8 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
     }
 
     sys->chans_to_reorder =
-        aout_CheckChannelReorder( pi_channels_in, pi_channels_wfex,
-                                  waveformat.dwChannelMask,
+        aout_CheckChannelReorder( NULL, vlc_wave_channel_order,
+                                  i_channels,
                                   sys->chan_table );
     if( sys->chans_to_reorder )
         msg_Dbg( p_aout, "channel reordering needed" );
