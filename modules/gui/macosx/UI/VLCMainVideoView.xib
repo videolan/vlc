@@ -32,6 +32,7 @@
                 <outlet property="transportButtonStack" destination="sJu-ZK-5QH" id="transport-buttons-outlet"/>
                 <outlet property="transportHeightConstraint" destination="transport-host-height" id="transport-height-outlet"/>
                 <outlet property="transportPreferredWidthConstraint" destination="preferred-transport-width" id="transport-width-outlet"/>
+                <outlet property="transportWidthWithEdgeControlsConstraint" destination="transport-width-with-edge-controls" id="transport-width-with-edge-controls-outlet"/>
                 <outlet property="playButtonWidthConstraint" destination="OHb-xJ-sqM" id="transport-play-width-outlet"/>
                 <outlet property="view" destination="WRu-Ic-lQK" id="B9p-x5-Kd8"/>
                 <outlet property="voutContainingView" destination="MTR-ds-I8o" id="cim-tb-1lO"/>
@@ -505,7 +506,6 @@
                                         </subviews>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="56" id="PBr-t4-eKn"/>
-                                            <constraint firstAttribute="height" constant="32" id="playback-rate-height"/>
                                             <constraint firstItem="GHq-pt-nIe" firstAttribute="leading" secondItem="playback-rate-host" secondAttribute="leading" id="playback-rate-leading"/>
                                             <constraint firstItem="GHq-pt-nIe" firstAttribute="top" secondItem="playback-rate-host" secondAttribute="top" id="playback-rate-top"/>
                                             <constraint firstAttribute="trailing" secondItem="GHq-pt-nIe" secondAttribute="trailing" id="playback-rate-trailing"/>
@@ -554,6 +554,7 @@
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
                                     <constraint firstItem="playback-rate-host" firstAttribute="centerY" secondItem="trailing-playback-host" secondAttribute="centerY" id="playback-speed-center"/>
+                                    <constraint firstItem="playback-rate-host" firstAttribute="height" secondItem="trailing-playback-host" secondAttribute="height" id="playback-rate-height"/>
                                     <constraint firstItem="transport-controls-host" firstAttribute="top" secondItem="seek-controls-host" secondAttribute="bottom" constant="4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">

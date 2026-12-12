@@ -57,6 +57,11 @@
 NSString * const VLCUseClassicVideoPlayerLayoutKey = @"VLCUseClassicVideoPlayerLayoutKey";
 
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+static CGFloat VLCPlaybackTransportHorizontalPadding(void)
+{
+    return VLCUIUnits.mediumPlaybackControlButtonSize - VLCUIUnits.smallPlaybackControlButtonSize;
+}
+
 API_AVAILABLE(macos(26.0))
 static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *content)
 {
@@ -136,6 +141,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 @property (readwrite, weak) IBOutlet NSStackView *transportButtonStack;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *transportHeightConstraint;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *transportPreferredWidthConstraint;
+@property (readwrite, weak) IBOutlet NSLayoutConstraint *transportWidthWithEdgeControlsConstraint;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *playButtonWidthConstraint;
 @property (readwrite, weak) IBOutlet NSStackView *leadingPlaybackControls;
 @property (readwrite, weak) IBOutlet NSView *leadingPlaybackSpacer;
@@ -333,7 +339,10 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     self.playButtonWidthConstraint.constant = playButtonSize;
     self.transportHeightConstraint.constant = playButtonSize;
     self.transportPreferredWidthConstraint.constant = playButtonSize
-        + (playbackButtons.views.count - 1) * (controlSize + playbackButtons.spacing);
+        + (playbackButtons.views.count - 1) * (controlSize + playbackButtons.spacing)
+        + VLCPlaybackTransportHorizontalPadding();
+    const CGFloat minimumSideWidth = controlSize + 2 * VLCUIUnits.smallSpacing;
+    self.transportWidthWithEdgeControlsConstraint.constant = -2 * minimumSideWidth;
 
     [playButton.widthAnchor constraintGreaterThanOrEqualToConstant:controlSize].active = YES;
 
@@ -373,17 +382,21 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     NSLayoutXAxisAnchor * const contentEdge = leading ? content.leadingAnchor : content.trailingAnchor;
     NSLayoutXAxisAnchor * const innerGlassEdge = leading ? glass.trailingAnchor : glass.leadingAnchor;
     NSLayoutXAxisAnchor * const visibleControlsEdge = leading ? spacer.leadingAnchor : spacer.trailingAnchor;
+    const CGFloat inset = VLCUIUnits.smallSpacing;
+    for (NSView * const view in stack.arrangedSubviews) {
+        [stack setCustomSpacing:inset afterView:view];
+    }
 
-    // Keep the full resize width available to the stack, but stop the glass at its empty spacer.
+    // The spacing beside the spacer provides the inner inset. Reserve the outer inset when laying out the stack.
     [NSLayoutConstraint activateConstraints:@[
-        [stack.widthAnchor constraintEqualToAnchor:host.widthAnchor],
-        [stackEdge constraintEqualToAnchor:contentEdge],
+        [stack.widthAnchor constraintEqualToAnchor:host.widthAnchor constant:-inset],
+        [stackEdge constraintEqualToAnchor:contentEdge constant:leading ? inset : -inset],
         [stack.centerYAnchor constraintEqualToAnchor:content.centerYAnchor],
         [glassEdge constraintEqualToAnchor:hostEdge],
         [innerGlassEdge constraintEqualToAnchor:visibleControlsEdge],
         [glass.topAnchor constraintEqualToAnchor:host.topAnchor],
         [glass.bottomAnchor constraintEqualToAnchor:host.bottomAnchor],
-        [glass.heightAnchor constraintEqualToConstant:VLCUIUnits.smallPlaybackControlButtonSize]
+        [glass.heightAnchor constraintEqualToConstant:VLCUIUnits.smallPlaybackControlButtonSize + 2 * inset]
     ]];
 }
 
@@ -403,11 +416,15 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     _transportGlassWidthConstraint = [glass.widthAnchor constraintEqualToConstant:0];
     _transportGlassWidthConstraint.priority = NSLayoutPriorityDefaultHigh;
     [self updateTransportGlassWidthExcludingViews:@[]];
+    const CGFloat horizontalPadding = VLCPlaybackTransportHorizontalPadding();
+    NSLayoutConstraint * const paddedWidth = [stack.widthAnchor constraintEqualToAnchor:host.widthAnchor constant:-horizontalPadding];
+    paddedWidth.priority = NSLayoutPriorityRequired - 1;
 
-    // Keep the full layout width for restoring detached buttons as the window grows.
+    // Size the stack from the host so it can restore detached buttons as the window grows.
     [NSLayoutConstraint activateConstraints:@[
-        [stack.widthAnchor constraintEqualToAnchor:host.widthAnchor],
-        [self.controlsBar.playButton.widthAnchor constraintLessThanOrEqualToAnchor:host.widthAnchor],
+        paddedWidth,
+        [stack.widthAnchor constraintLessThanOrEqualToAnchor:host.widthAnchor],
+        [self.controlsBar.playButton.widthAnchor constraintLessThanOrEqualToAnchor:stack.widthAnchor],
         [stack.centerXAnchor constraintEqualToAnchor:content.centerXAnchor],
         [stack.centerYAnchor constraintEqualToAnchor:content.centerYAnchor],
         [glass.centerXAnchor constraintEqualToAnchor:host.centerXAnchor],
@@ -425,8 +442,10 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     NSMutableSet<NSView *> * const detached = [NSMutableSet setWithArray:stack.detachedViews];
     [detached addObjectsFromArray:views];
     const NSUInteger visibleCount = MAX((NSInteger)stack.views.count - (NSInteger)detached.count, 1);
+    const CGFloat horizontalPadding = visibleCount > 1 ? VLCPlaybackTransportHorizontalPadding() : 0;
     _transportGlassWidthConstraint.constant = VLCUIUnits.mediumPlaybackControlButtonSize
-        + (visibleCount - 1) * (VLCUIUnits.smallPlaybackControlButtonSize + stack.spacing);
+        + (visibleCount - 1) * (VLCUIUnits.smallPlaybackControlButtonSize + stack.spacing)
+        + horizontalPadding;
 }
 
 - (void)stackView:(NSStackView *)stackView willDetachViews:(NSArray<NSView *> *)views
