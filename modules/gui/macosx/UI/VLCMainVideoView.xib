@@ -50,6 +50,7 @@
                 <outlet property="fullscreenButton" destination="dYZ-ri-Kra" id="Cw2-BS-QG9"/>
                 <outlet property="jumpBackwardButton" destination="AXA-01-AU8" id="gfa-Yt-ezI"/>
                 <outlet property="jumpForwardButton" destination="aAq-uE-mLW" id="M7n-mW-tNe"/>
+                <outlet property="lyricsButton" destination="playback-lyrics-button" id="playback-lyrics-outlet"/>
                 <outlet property="muteVolumeButton" destination="afi-4d-rQk" id="y6R-6o-2OM"/>
                 <outlet property="overflowButton" destination="playback-overflow-button" id="playback-overflow-outlet"/>
                 <outlet property="pipButton" destination="yEi-SZ-SIS" id="vFi-Ln-9lT"/>
@@ -233,6 +234,16 @@
                                                     <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="subtitles-container">
                                                         <rect key="frame" x="151" y="2.0" width="45" height="28"/>
                                                         <subviews>
+                                                            <button hidden="YES" horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="playback-lyrics-button" customClass="VLCImageButton">
+                                                                <rect key="frame" x="0.0" y="0.0" width="45" height="28"/>
+                                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="music.note.list" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="playback-lyrics-cell" customClass="VLCPlaybackButtonCell">
+                                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                                    <font key="font" metaFont="system"/>
+                                                                </buttonCell>
+                                                                <connections>
+                                                                    <action selector="toggleLyrics:" target="3" id="playback-lyrics-action"/>
+                                                                </connections>
+                                                            </button>
                                                             <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="YTl-LZ-WDe" customClass="VLCImageButton">
                                                                 <rect key="frame" x="0.0" y="0.0" width="45" height="28"/>
                                                                 <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="text.bubble" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="1qF-LY-LkO" customClass="VLCPlaybackButtonCell">
@@ -246,8 +257,10 @@
                                                         </subviews>
                                                         <visibilityPriorities>
                                                             <integer value="1000"/>
+                                                            <integer value="1000"/>
                                                         </visibilityPriorities>
                                                         <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
                                                             <real value="3.4028234663852886e+38"/>
                                                         </customSpacing>
                                                     </stackView>

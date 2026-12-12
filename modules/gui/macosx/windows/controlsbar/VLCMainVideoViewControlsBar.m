@@ -218,13 +218,17 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
                                name:VLCPlayerCurrentMediaItemChanged
                              object:nil];
     [notificationCenter addObserver:self
-                           selector:@selector(updateLyricsButton:)
+                           selector:@selector(updateAudioOnlyButtons:)
                                name:VLCPlayerShowLyricsChanged
                              object:nil];
     [notificationCenter addObserver:self
-                           selector:@selector(updateLyricsButton:)
+                           selector:@selector(updateAudioOnlyButtons:)
                                name:VLCPlayerLyricsAvailableChanged
                              object:nil];
+    [notificationCenter addObserver:self
+                           selector:@selector(updateAudioOnlyButtons:)
+                               name:VLCPlayerTrackListChanged
+                             object:_playerController];
     [notificationCenter addObserver:self
                            selector:@selector(fullscreenChanged:)
                                name:VLCPlayerFullscreenChanged
@@ -238,7 +242,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [super update];
     [self updateFloatOnTopButton];
     [self updatePlaybackRateButton];
-    [self updateLyricsButton:nil];
+    [self updateAudioOnlyButtons:nil];
 }
 
 - (void)floatOnTopChanged:(NSNotification *)notification
@@ -251,19 +255,22 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [self updateFloatOnTopButton];
 }
 
-- (void)updateLyricsButton:(NSNotification *)notification
+- (void)updateAudioOnlyButtons:(NSNotification *)notification
 {
-    const BOOL lyricsAvailable = _playerController.lyricsAvailable;
+    const BOOL audioOnly = _playerController.currentMediaIsAudioOnly;
+    const BOOL lyricsAvailable = audioOnly && _playerController.lyricsAvailable;
+    const BOOL showingLyrics = lyricsAvailable && _playerController.showLyrics;
+    self.subtitlesButton.hidden = audioOnly;
+    self.lyricsButton.hidden = !audioOnly;
     self.lyricsButton.enabled = lyricsAvailable;
-    self.lyricsButton.hidden = !_playerController.currentMediaIsAudioOnly && !lyricsAvailable;
-    self.lyricsButton.state = _playerController.showLyrics ? NSControlStateValueOn : NSControlStateValueOff;
+    self.lyricsButton.state = showingLyrics ? NSControlStateValueOn : NSControlStateValueOff;
 
     if (@available(macOS 26.0, *)) {
         self.lyricsButton.bezelColor =
-            _playerController.showLyrics ? NSColor.controlAccentColor : nil;
+            showingLyrics ? NSColor.controlAccentColor : nil;
     } else if (@available(macOS 10.14, *)) {
         self.lyricsButton.contentTintColor =
-            _playerController.showLyrics ? NSColor.controlAccentColor : nil;
+            showingLyrics ? NSColor.controlAccentColor : nil;
     }
 }
 
@@ -566,18 +573,6 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
         [buttons addObject:bookmarks];
     }
 
-    const BOOL lyricsAvailable = _playerController.lyricsAvailable;
-    if (audioOnly || lyricsAvailable) {
-        NSButton * const lyrics = [self overflowButtonWithTitle:_NS("Lyrics")
-                                                         symbol:@"quote.bubble"
-                                                  fallbackImage:NSImageNameListViewTemplate
-                                                     buttonType:NSButtonTypePushOnPushOff
-                                                         action:@selector(toggleLyrics:)];
-        lyrics.enabled = lyricsAvailable;
-        lyrics.state = _playerController.showLyrics ? NSControlStateValueOn : NSControlStateValueOff;
-        [buttons addObject:lyrics];
-    }
-
     NSButton * const floatOnTop = [self overflowButtonWithTitle:_NS("Float on Top")
                                                          symbol:@"pin"
                                                   fallbackImage:NSImageNameActionTemplate
@@ -702,13 +697,12 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [_overflowPopover close];
     const BOOL currentItemIsAudio = _playerController.currentMediaIsAudioOnly;
     self.videoButton.hidden = currentItemIsAudio;
-    self.subtitlesButton.hidden = currentItemIsAudio;
 
     if (!VLCMain.sharedInstance.libraryController.shouldUseMediaLibrary) {
         self.bookmarksButton.hidden = YES;
     }
 
-    [self updateLyricsButton:nil];
+    [self updateAudioOnlyButtons:nil];
 }
 
 - (void)playerStateUpdated:(NSNotification *)notification

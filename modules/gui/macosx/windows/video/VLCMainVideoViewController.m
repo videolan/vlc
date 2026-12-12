@@ -314,6 +314,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
         self.controlsBar.forwardButton,
         self.controlsBar.muteVolumeButton,
         self.controlsBar.audioButton,
+        self.controlsBar.lyricsButton,
         self.controlsBar.subtitlesButton,
         self.controlsBar.pipButton,
         self.controlsBar.fullscreenButton,
