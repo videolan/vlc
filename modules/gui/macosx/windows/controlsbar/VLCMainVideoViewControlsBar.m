@@ -23,6 +23,7 @@
 #import "VLCMainVideoViewControlsBar.h"
 #import "VLCPlaybackSettingsPopoverController.h"
 
+#import "extensions/NSAnimationContext+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
 
 #import "library/VLCLibraryController.h"
@@ -38,6 +39,8 @@
 #import "windows/video/VLCMainVideoViewController.h"
 #import "windows/video/VLCVideoOutputProvider.h"
 #import "windows/video/VLCVideoWindowCommon.h"
+
+static const NSTimeInterval VLCOverflowResizeFrameInterval = 1.0 / 60.0;
 
 static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
 {
@@ -112,6 +115,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     VLCPlayerController *_playerController;
     NSPopover *_playbackSettingsPopover;
     NSPopover *_overflowPopover;
+    NSTimer *_overflowResizeTimer;
     __weak NSPopover *_anchoredPopover;
     __weak NSButton *_popoverAnchor;
 }
@@ -406,6 +410,10 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 
 - (void)popoverWillClose:(NSNotification *)notification
 {
+    if (notification.object == _overflowPopover) {
+        [_overflowResizeTimer invalidate];
+        _overflowResizeTimer = nil;
+    }
     if (notification.object == _anchoredPopover) {
         [_popoverAnchor highlight:NO];
         _anchoredPopover = nil;
@@ -596,15 +604,82 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 
 - (void)setOverflowContentViewController:(NSViewController *)controller
 {
-    NSView * const page = controller.view;
-    const NSSize contentSize = page.fittingSize;
-    page.frame = (NSRect){NSZeroPoint, contentSize};
+    [_overflowResizeTimer invalidate];
+    _overflowResizeTimer = nil;
 
-    const BOOL animates = _overflowPopover.animates;
-    _overflowPopover.animates = NO;
-    _overflowPopover.contentViewController = controller;
-    _overflowPopover.contentSize = contentSize;
-    _overflowPopover.animates = animates;
+    NSPopover * const popover = _overflowPopover;
+    NSView * const page = controller.view;
+    const NSSize targetSize = page.fittingSize;
+    const NSSize startSize = popover.contentSize;
+    const BOOL animates = popover.animates;
+    const BOOL fadesIn = popover.shown && animates && !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+    const BOOL resizes = fadesIn && !NSEqualSizes(startSize, targetSize);
+    page.frame = (NSRect){NSZeroPoint, targetSize};
+    if (fadesIn) {
+        page.wantsLayer = YES;
+        page.alphaValue = 0.0;
+    }
+    if (!resizes) {
+        popover.animates = NO;
+        popover.contentViewController = controller;
+        popover.contentSize = targetSize;
+        popover.animates = animates;
+        if (fadesIn) {
+            [self fadeInOverflowPage:page];
+        }
+        return;
+    }
+
+    // Resize the empty popover so neither page is laid out at an intermediate size.
+    NSViewController * const emptyController = [[NSViewController alloc] init];
+    emptyController.view = [[NSView alloc] initWithFrame:(NSRect){NSZeroPoint, startSize}];
+    popover.animates = NO;
+    popover.contentViewController = emptyController;
+    popover.contentSize = startSize;
+    popover.animates = animates;
+
+    const NSTimeInterval duration = VLCUIUnits.controlsFadeAnimationDuration / 2;
+    const NSTimeInterval startTime = NSProcessInfo.processInfo.systemUptime;
+    __weak VLCMainVideoViewControlsBar * const weakSelf = self;
+    void (^const resize)(NSTimer *) = ^(NSTimer *timer) {
+        VLCMainVideoViewControlsBar * const controlsBar = weakSelf;
+        if (controlsBar == nil || !popover.shown || popover.contentViewController != emptyController) {
+            [timer invalidate];
+            return;
+        }
+        const NSTimeInterval elapsed = NSProcessInfo.processInfo.systemUptime - startTime;
+        const CGFloat progress = MIN(elapsed / duration, 1.0);
+        const BOOL finished = progress >= 1.0;
+        // Ease in and out while tracking elapsed time independently of timer delivery.
+        const CGFloat fraction = progress * progress * (3.0 - 2.0 * progress);
+        const CGFloat width = startSize.width + fraction * (targetSize.width - startSize.width);
+        const CGFloat height = startSize.height + fraction * (targetSize.height - startSize.height);
+        const BOOL animatesDuringResize = popover.animates;
+        popover.animates = NO;
+        if (finished) {
+            popover.contentViewController = controller;
+        }
+        popover.contentSize = finished ? targetSize : NSMakeSize(width, height);
+        popover.animates = animatesDuringResize;
+        if (finished) {
+            [timer invalidate];
+            controlsBar->_overflowResizeTimer = nil;
+            [controlsBar fadeInOverflowPage:page];
+        }
+    };
+    _overflowResizeTimer = [NSTimer timerWithTimeInterval:VLCOverflowResizeFrameInterval repeats:YES block:resize];
+    [NSRunLoop.mainRunLoop addTimer:_overflowResizeTimer forMode:NSRunLoopCommonModes];
+}
+
+- (void)fadeInOverflowPage:(NSView *)page
+{
+    const NSTimeInterval duration = VLCUIUnits.controlsFadeAnimationDuration / 2;
+    [page layoutSubtreeIfNeeded];
+    [NSAnimationContext runAnimationRespectingPreferencesWithDuration:duration
+                                                              changes:^(__unused NSAnimationContext *context) {
+        [page.animator setAlphaValue:1.0];
+    }
+                                                    completionHandler:nil];
 }
 
 - (IBAction)toggleFloatOnTop:(id)sender
