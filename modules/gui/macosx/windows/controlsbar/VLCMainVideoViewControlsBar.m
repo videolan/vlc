@@ -33,15 +33,20 @@
 #import "playqueue/VLCPlayQueueController.h"
 #import "playqueue/VLCPlayerController.h"
 
+#import "views/VLCUIUnits.h"
+
 #import "windows/video/VLCMainVideoViewController.h"
 #import "windows/video/VLCVideoOutputProvider.h"
 #import "windows/video/VLCVideoWindowCommon.h"
 
-@interface VLCMainVideoViewControlsBar ()
+@interface VLCMainVideoViewControlsBar () <NSPopoverDelegate>
 {
     VLCPlayQueueController *_playQueueController;
     VLCPlayerController *_playerController;
     NSPopover *_playbackSettingsPopover;
+    NSPopover *_overflowPopover;
+    __weak NSPopover *_anchoredPopover;
+    __weak NSButton *_popoverAnchor;
 }
 
 @property (readonly) NSImageSymbolConfiguration *mainButtonsSymbolConfig API_AVAILABLE(macos(26.0));
@@ -78,35 +83,41 @@
     self.pipButton.toolTip = _NS("Picture in Picture");
     self.pipButton.accessibilityLabel = self.pipButton.toolTip;
 
+    self.overflowButton.toolTip = _NS("More Controls");
+    self.overflowButton.accessibilityLabel = self.overflowButton.toolTip;
+    self.overflowButton.image = self.overflowButton.image ?: [NSImage imageNamed:NSImageNameActionTemplate];
+
     if (@available(macOS 26.0, *)) {
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
-        _mainButtonsSymbolConfig = [NSImageSymbolConfiguration configurationWithPaletteColors:@[NSColor.whiteColor]];
+        if (self.overflowButton == nil) {
+            _mainButtonsSymbolConfig = [NSImageSymbolConfiguration configurationWithPaletteColors:@[NSColor.whiteColor]];
 
-        NSPointerArray * const buttons = NSPointerArray.weakObjectsPointerArray;
-        [buttons addPointer:(__bridge void *)self.playButton];
-        [buttons addPointer:(__bridge void *)self.backwardButton];
-        [buttons addPointer:(__bridge void *)self.forwardButton];
-        [buttons addPointer:(__bridge void *)self.jumpBackwardButton];
-        [buttons addPointer:(__bridge void *)self.jumpForwardButton];
-        [buttons addPointer:(__bridge void *)self.bookmarksButton];
-        [buttons addPointer:(__bridge void *)self.subtitlesButton];
-        [buttons addPointer:(__bridge void *)self.audioButton];
-        [buttons addPointer:(__bridge void *)self.videoButton];
-        [buttons addPointer:(__bridge void *)self.lyricsButton];
-        [buttons addPointer:(__bridge void *)self.fullscreenButton];
-        [buttons addPointer:(__bridge void *)self.floatOnTopButton];
-        [buttons addPointer:(__bridge void *)self.playbackRateButton];
-        [buttons addPointer:(__bridge void *)self.pipButton];
-        [buttons addPointer:(__bridge void *)self.muteVolumeButton];
-        [buttons compact];
-        
-        for (NSButton * const button in buttons) {
-            button.bordered = YES;
-            button.borderShape = NSControlBorderShapeCapsule;
-            button.bezelStyle = NSBezelStyleGlass;
-            button.layer = [CALayer layer];
-            button.image = [button.image imageWithSymbolConfiguration:_mainButtonsSymbolConfig];
-            button.alternateImage = [button.alternateImage imageWithSymbolConfiguration:_mainButtonsSymbolConfig];
+            NSPointerArray * const buttons = NSPointerArray.weakObjectsPointerArray;
+            [buttons addPointer:(__bridge void *)self.playButton];
+            [buttons addPointer:(__bridge void *)self.backwardButton];
+            [buttons addPointer:(__bridge void *)self.forwardButton];
+            [buttons addPointer:(__bridge void *)self.jumpBackwardButton];
+            [buttons addPointer:(__bridge void *)self.jumpForwardButton];
+            [buttons addPointer:(__bridge void *)self.bookmarksButton];
+            [buttons addPointer:(__bridge void *)self.subtitlesButton];
+            [buttons addPointer:(__bridge void *)self.audioButton];
+            [buttons addPointer:(__bridge void *)self.videoButton];
+            [buttons addPointer:(__bridge void *)self.lyricsButton];
+            [buttons addPointer:(__bridge void *)self.fullscreenButton];
+            [buttons addPointer:(__bridge void *)self.floatOnTopButton];
+            [buttons addPointer:(__bridge void *)self.playbackRateButton];
+            [buttons addPointer:(__bridge void *)self.pipButton];
+            [buttons addPointer:(__bridge void *)self.muteVolumeButton];
+            [buttons compact];
+
+            for (NSButton * const button in buttons) {
+                button.bordered = YES;
+                button.borderShape = NSControlBorderShapeCapsule;
+                button.bezelStyle = NSBezelStyleGlass;
+                button.layer = [CALayer layer];
+                button.image = [button.image imageWithSymbolConfiguration:_mainButtonsSymbolConfig];
+                button.alternateImage = [button.alternateImage imageWithSymbolConfiguration:_mainButtonsSymbolConfig];
+            }
         }
 #endif
     }
@@ -187,7 +198,7 @@
 
 - (vout_thread_t *)windowVoutThread
 {
-    NSWindow * const window = self.floatOnTopButton.window;
+    NSWindow * const window = (self.floatOnTopButton ?: self.overflowButton).window;
     if ([window isKindOfClass:VLCVideoWindowCommon.class]) {
         vout_thread_t * const p_vout =
             ((VLCVideoWindowCommon *)window).videoViewController.voutView.voutThread;
@@ -198,6 +209,10 @@
 
 - (void)updateFloatOnTopButton
 {
+    if (self.floatOnTopButton == nil) {
+        return;
+    }
+
     vout_thread_t * const voutThread = [self windowVoutThread];
     if (voutThread == NULL) {
         return;
@@ -228,6 +243,13 @@
     self.playbackRateButton.title = [VLCPlaybackRatePopoverController displayStringForRate:_playerController.playbackRate];
     self.playbackRateButton.enabled = _playerController.rateChangable;
 
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+    // Let AppKit choose the title color for the modern glass button.
+    if (self.overflowButton != nil) {
+        return;
+    }
+#endif
+
     if (@available(macOS 26.0, *)) {
         NSMutableAttributedString * const colorTitle = [[NSMutableAttributedString alloc] initWithAttributedString:self.playbackRateButton.attributedTitle];
         const NSRange titleRange = NSMakeRange(0, colorTitle.length);
@@ -243,7 +265,8 @@
 
 - (IBAction)openBookmarks:(id)sender
 {
-    [self togglePlaybackSettingsForButton:self.bookmarksButton controllerClass:VLCBookmarksPopoverController.class];
+    [self togglePlaybackSettingsForButton:self.bookmarksButton ?: self.overflowButton
+                          controllerClass:VLCBookmarksPopoverController.class];
 }
 
 - (IBAction)openSubtitlesMenu:(id)sender
@@ -262,6 +285,7 @@
         return;
     }
 
+    [_overflowPopover close];
     const BOOL sameSettings = [_playbackSettingsPopover.contentViewController isKindOfClass:controllerClass];
     if (_playbackSettingsPopover.shown) {
         if (!sameSettings) {
@@ -282,17 +306,113 @@
     _playbackSettingsPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
     VLCPlaybackSettingsPopoverController * const controller =
         (VLCPlaybackSettingsPopoverController *)_playbackSettingsPopover.contentViewController;
+    [self trackPopover:_playbackSettingsPopover anchoredToButton:button];
     [controller showPopover:_playbackSettingsPopover relativeToView:button];
 }
 
-- (BOOL)playbackSettingsPopoverShown
+- (void)trackPopover:(NSPopover *)popover anchoredToButton:(NSButton *)button
 {
-    return _playbackSettingsPopover.shown;
+    if (self.overflowButton == nil) {
+        return;
+    }
+
+    [_popoverAnchor highlight:NO];
+    _anchoredPopover = popover;
+    _popoverAnchor = button;
+    popover.delegate = self;
+}
+
+- (void)popoverDidShow:(NSNotification *)notification
+{
+    // A popover can open before AppKit finishes clearing the button's press highlight.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (notification.object == self->_anchoredPopover) {
+            [self->_popoverAnchor highlight:YES];
+        }
+    });
+}
+
+- (void)popoverWillClose:(NSNotification *)notification
+{
+    if (notification.object == _anchoredPopover) {
+        [_popoverAnchor highlight:NO];
+        _anchoredPopover = nil;
+        _popoverAnchor = nil;
+    }
+}
+
+- (BOOL)playbackSettingsShown
+{
+    return _playbackSettingsPopover.shown || _overflowPopover.shown;
 }
 
 - (IBAction)openVideoMenu:(id)sender
 {
-    [self togglePlaybackSettingsForButton:self.videoButton controllerClass:VLCVideoPopoverController.class];
+    [self togglePlaybackSettingsForButton:self.videoButton ?: self.overflowButton
+                          controllerClass:VLCVideoPopoverController.class];
+}
+
+- (IBAction)showOverflowPopover:(id)sender
+{
+    NSButton * const button = self.overflowButton;
+    if (button.window == nil) {
+        return;
+    }
+    if (_overflowPopover.shown) {
+        [_overflowPopover close];
+        return;
+    }
+
+    [_playbackSettingsPopover close];
+    NSStackView * const controls = [NSStackView stackViewWithViews:@[]];
+    controls.orientation = NSUserInterfaceLayoutOrientationVertical;
+    controls.alignment = NSLayoutAttributeLeading;
+    controls.spacing = VLCUIUnits.mediumSpacing;
+    const CGFloat inset = VLCUIUnits.largeSpacing;
+    controls.edgeInsets = NSEdgeInsetsMake(inset, inset, inset, inset);
+
+    const BOOL audioOnly = _playerController.currentMediaIsAudioOnly;
+    if (!audioOnly) {
+        NSButton * const video = [NSButton buttonWithTitle:_NS("Video") target:self action:@selector(openVideoMenu:)];
+        [controls addArrangedSubview:video];
+    }
+
+    VLCLibraryController * const libraryController = VLCMain.sharedInstance.libraryController;
+    if (libraryController.shouldUseMediaLibrary) {
+        NSButton * const bookmarks = [NSButton buttonWithTitle:_NS("Bookmarks") target:self action:@selector(openBookmarks:)];
+        bookmarks.enabled = libraryController.libraryModel != nil;
+        [controls addArrangedSubview:bookmarks];
+    }
+
+    const BOOL lyricsAvailable = _playerController.lyricsAvailable;
+    if (audioOnly || lyricsAvailable) {
+        NSButton * const lyrics = [NSButton checkboxWithTitle:_NS("Lyrics") target:self action:@selector(toggleLyrics:)];
+        lyrics.enabled = lyricsAvailable;
+        lyrics.state = _playerController.showLyrics ? NSControlStateValueOn : NSControlStateValueOff;
+        [controls addArrangedSubview:lyrics];
+    }
+
+    NSButton * const floatOnTop = [NSButton checkboxWithTitle:_NS("Float on Top") target:self action:@selector(toggleFloatOnTop:)];
+    vout_thread_t * const voutThread = [self windowVoutThread];
+    floatOnTop.enabled = voutThread != NULL && !_playerController.fullscreen;
+    if (voutThread != NULL) {
+        floatOnTop.state = var_GetBool(voutThread, "video-on-top") ? NSControlStateValueOn : NSControlStateValueOff;
+        vout_Release(voutThread);
+    }
+    [controls addArrangedSubview:floatOnTop];
+
+    NSViewController * const contentController = [[NSViewController alloc] init];
+    contentController.view = controls;
+    _overflowPopover = [[NSPopover alloc] init];
+    _overflowPopover.behavior = NSPopoverBehaviorTransient;
+    _overflowPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+    _overflowPopover.contentViewController = contentController;
+    _overflowPopover.contentSize = controls.fittingSize;
+    const NSRectEdge edge = button.isFlipped ? NSMinYEdge : NSMaxYEdge;
+    [self trackPopover:_overflowPopover anchoredToButton:button];
+    [_overflowPopover showRelativeToRect:button.bounds
+                                  ofView:button
+                           preferredEdge:edge];
 }
 
 - (IBAction)toggleFloatOnTop:(id)sender
@@ -312,6 +432,7 @@
 
 - (void)updateAvailableButtons:(id)sender
 {
+    [_overflowPopover close];
     const BOOL currentItemIsAudio = _playerController.currentMediaIsAudioOnly;
     self.videoButton.hidden = currentItemIsAudio;
     self.subtitlesButton.hidden = currentItemIsAudio;
@@ -327,8 +448,28 @@
 {
     [super playerStateUpdated:notification];
     if (@available(macOS 26.0, *)) {
-        if (self.mainButtonsSymbolConfig == nil)
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+        if (self.overflowButton != nil) {
+            const BOOL playing = _playerController.playerState == VLC_PLAYER_STATE_PLAYING;
+            NSString * const name = playing ? @"pause.circle.fill" : @"play.circle.fill";
+            NSImage * const image = [NSImage imageWithSystemSymbolName:name
+                                              accessibilityDescription:self.playButton.toolTip];
+            const CGFloat symbolSize = VLCUIUnits.mediumPlaybackControlButtonSize - VLCUIUnits.mediumSpacing;
+            NSImageSymbolConfiguration * const size = [NSImageSymbolConfiguration configurationWithPointSize:symbolSize
+                                                                                                      weight:NSFontWeightRegular];
+            NSImageSymbolConfiguration * const palette = [NSImageSymbolConfiguration configurationWithPaletteColors:@[
+                NSColor.blackColor,
+                NSColor.whiteColor
+            ]];
+            NSImageSymbolConfiguration * const configuration = [palette configurationByApplyingConfiguration:size];
+            self.playButton.image = [image imageWithSymbolConfiguration:configuration];
+            self.playButton.alternateImage = self.playButton.image;
             return;
+        }
+#endif
+        if (self.mainButtonsSymbolConfig == nil) {
+            return;
+        }
         self.playButton.image = [self.playButton.image imageWithSymbolConfiguration:self.mainButtonsSymbolConfig];
         self.playButton.alternateImage = [self.playButton.alternateImage imageWithSymbolConfiguration:self.mainButtonsSymbolConfig];
     }

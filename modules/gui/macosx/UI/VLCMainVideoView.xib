@@ -17,12 +17,22 @@
                 <outlet property="loadingIndicator" destination="xOQ-YR-iAc" id="CtX-Yo-UX2"/>
                 <outlet property="mainControlsView" destination="D4V-Zd-qvB" id="KwM-ya-ETn"/>
                 <outlet property="overlayView" destination="FGS-tq-54S" id="RSC-7m-N0y"/>
+                <outlet property="playbackRateHost" destination="playback-rate-host" id="playback-rate-host-outlet"/>
                 <outlet property="playQueueButton" destination="Drq-if-dw4" id="BZe-Cr-mzZ"/>
                 <outlet property="playQueueButtonTopConstraint" destination="VyM-t4-y6F" id="V94-GS-KcS"/>
                 <outlet property="playQueueButtonTrailingConstraint" destination="rWa-NJ-Aju" id="tzU-Iz-CXl"/>
                 <outlet property="returnButton" destination="UoQ-34-Pox" id="nyY-OF-9zj"/>
                 <outlet property="returnButtonLeadingConstraint" destination="BkP-RA-uxn" id="CsI-gH-SYp"/>
                 <outlet property="returnButtonTopConstraint" destination="0l2-eC-67c" id="78K-sz-kmV"/>
+                <outlet property="leadingPlaybackControls" destination="leading-playback-controls" id="leading-playback-controls-outlet"/>
+                <outlet property="leadingPlaybackSpacer" destination="leading-playback-spacer" id="leading-playback-spacer-outlet"/>
+                <outlet property="trailingPlaybackControls" destination="trailing-playback-controls" id="trailing-playback-controls-outlet"/>
+                <outlet property="trailingPlaybackSpacer" destination="trailing-playback-spacer" id="trailing-playback-spacer-outlet"/>
+                <outlet property="seekControlsStack" destination="seek-controls-stack" id="seek-controls-stack-outlet"/>
+                <outlet property="transportButtonStack" destination="sJu-ZK-5QH" id="transport-buttons-outlet"/>
+                <outlet property="transportHeightConstraint" destination="transport-host-height" id="transport-height-outlet"/>
+                <outlet property="transportPreferredWidthConstraint" destination="preferred-transport-width" id="transport-width-outlet"/>
+                <outlet property="playButtonWidthConstraint" destination="OHb-xJ-sqM" id="transport-play-width-outlet"/>
                 <outlet property="view" destination="WRu-Ic-lQK" id="B9p-x5-Kd8"/>
                 <outlet property="voutContainingView" destination="MTR-ds-I8o" id="cim-tb-1lO"/>
                 <outlet property="voutView" destination="mAS-4a-RS8" id="GeX-XO-HYC"/>
@@ -34,15 +44,13 @@
             <connections>
                 <outlet property="audioButton" destination="cja-ZG-8LF" id="96C-CC-iV7"/>
                 <outlet property="backwardButton" destination="V9d-hX-iyg" id="ZFn-jn-7OB"/>
-                <outlet property="bookmarksButton" destination="4tZ-52-1q9" id="dAN-YB-YZ5"/>
                 <outlet property="detailLabel" destination="5ii-yU-6Zp" id="ves-8e-T8E"/>
-                <outlet property="floatOnTopButton" destination="8jZ-hd-YVq" id="x53-4o-LsM"/>
                 <outlet property="forwardButton" destination="sF5-Z0-bef" id="H6w-Le-NAK"/>
                 <outlet property="fullscreenButton" destination="dYZ-ri-Kra" id="Cw2-BS-QG9"/>
                 <outlet property="jumpBackwardButton" destination="AXA-01-AU8" id="gfa-Yt-ezI"/>
                 <outlet property="jumpForwardButton" destination="aAq-uE-mLW" id="M7n-mW-tNe"/>
-                <outlet property="lyricsButton" destination="Lyr-Ics-Btn" id="Lyr-Ics-Out"/>
                 <outlet property="muteVolumeButton" destination="afi-4d-rQk" id="y6R-6o-2OM"/>
+                <outlet property="overflowButton" destination="playback-overflow-button" id="playback-overflow-outlet"/>
                 <outlet property="pipButton" destination="yEi-SZ-SIS" id="vFi-Ln-9lT"/>
                 <outlet property="playButton" destination="PCC-8a-sVF" id="ddT-ZM-Jhz"/>
                 <outlet property="playbackRateButton" destination="GHq-pt-nIe" id="k0k-fd-Vz5"/>
@@ -50,7 +58,6 @@
                 <outlet property="timeField" destination="3ri-8b-8mw" id="f0i-Gh-R8V"/>
                 <outlet property="timeSlider" destination="qNZ-Fh-W8i" id="Fkk-fj-s5Q"/>
                 <outlet property="trailingTimeField" destination="f4v-2z-dQ1" id="AXX-AU-lF0"/>
-                <outlet property="videoButton" destination="95O-Oc-zrQ" id="7KZ-ye-fSx"/>
                 <outlet property="volumeSlider" destination="fKc-2d-Uu6" id="2pU-fH-Afo"/>
             </connections>
         </customObject>
@@ -88,141 +95,405 @@
                                 <rect key="frame" x="0.0" y="0.0" width="749" height="480"/>
                             </customView>
                             <customView translatesAutoresizingMaskIntoConstraints="NO" id="1GA-GG-Sdx">
-                                <rect key="frame" x="0.0" y="0.0" width="749" height="111"/>
+                                <rect key="frame" x="0.0" y="0.0" width="749" height="127"/>
                                 <subviews>
-                                    <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="f4v-2z-dQ1" customClass="VLCTimeField">
-                                        <rect key="frame" x="652" y="77" width="79" height="14"/>
-                                        <constraints>
-                                            <constraint firstAttribute="width" constant="75" id="8Zz-X6-yY1"/>
-                                        </constraints>
-                                        <buttonCell key="cell" type="push" title="0:00" bezelStyle="regularSquare" imagePosition="overlaps" alignment="right" controlSize="small" borderStyle="border" inset="2" id="FlV-4J-8Jc">
-                                            <font key="font" metaFont="smallSystem"/>
-                                            <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
-                                        </buttonCell>
-                                    </button>
-                                    <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qNZ-Fh-W8i" customClass="VLCPlaybackProgressSlider">
-                                        <rect key="frame" x="20" y="57" width="709" height="15"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="15" id="xm6-li-LpC"/>
-                                        </constraints>
-                                        <sliderCell key="cell" controlSize="small" continuous="YES" state="on" alignment="left" maxValue="1" tickMarkPosition="above" sliderType="linear" id="dZM-dm-qvL" customClass="VLCPlaybackProgressSliderCell"/>
-                                        <connections>
-                                            <action selector="timeSliderAction:" target="3" id="W32-wA-rN9"/>
-                                        </connections>
-                                    </slider>
-                                    <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="4" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" horizontalClippingResistancePriority="750" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sJu-ZK-5QH" customClass="VLCStackView">
+                                    <stackView distribution="fill" orientation="vertical" alignment="centerX" spacing="4" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="seek-controls-section" customClass="VLCStackView">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="1"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
-                                        <rect key="frame" x="20" y="20" width="709" height="32"/>
+                                        <rect key="frame" x="20" y="57" width="709" height="50"/>
                                         <subviews>
-                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="AXA-01-AU8" customClass="VLCImageButton">
-                                                <rect key="frame" x="0" y="0.0" width="32" height="32"/>
-                                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="arrow.trianglehead.counterclockwise" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="BGU-Ew-pvq">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="32" id="Xh5-1i-dxH"/>
-                                                    <constraint firstAttribute="width" secondItem="AXA-01-AU8" secondAttribute="height" multiplier="1:1" id="lgn-JT-8Qk"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="jumpBackward:" target="3" id="Kkq-12-jbm"/>
-                                                </connections>
-                                            </button>
-                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="V9d-hX-iyg" customClass="VLCImageButton">
-                                                <rect key="frame" x="37" y="0.0" width="32" height="32"/>
-                                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="backward.fill" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="fFm-ZG-R1p">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="32" id="XBm-GM-29d"/>
-                                                    <constraint firstAttribute="width" secondItem="V9d-hX-iyg" secondAttribute="height" multiplier="1:1" id="mjk-wN-72b"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="bwd:" target="3" id="nDS-qm-Htv"/>
-                                                </connections>
-                                            </button>
-                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="PCC-8a-sVF" customClass="VLCImageButton">
-                                                <rect key="frame" x="74" y="0.0" width="32" height="32"/>
-                                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="play.fill" catalog="system" imagePosition="only" alignment="center" alternateImage="VLCPauseTemplate" imageScaling="proportionallyUpOrDown" inset="2" id="Jk0-sw-EOp">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267136324741" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" secondItem="PCC-8a-sVF" secondAttribute="height" multiplier="1:1" id="2jF-Y0-kn3"/>
-                                                    <constraint firstAttribute="width" constant="32" id="OHb-xJ-sqM"/>
-                                                </constraints>
-                                                <userDefinedRuntimeAttributes>
-                                                    <userDefinedRuntimeAttribute type="boolean" keyPath="toggle" value="YES"/>
-                                                </userDefinedRuntimeAttributes>
-                                                <connections>
-                                                    <action selector="play:" target="3" id="owy-mi-Djp"/>
-                                                </connections>
-                                            </button>
-                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="sF5-Z0-bef" customClass="VLCImageButton">
-                                                <rect key="frame" x="111" y="0.0" width="32" height="32"/>
-                                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="forward.fill" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="I4n-VO-oYa">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="32" id="M5n-CD-fd3"/>
-                                                    <constraint firstAttribute="width" secondItem="sF5-Z0-bef" secondAttribute="height" multiplier="1:1" id="b5c-td-Idb"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="fwd:" target="3" id="uPX-Xa-CwO"/>
-                                                </connections>
-                                            </button>
-                                            <button translatesAutoresizingMaskIntoConstraints="NO" id="aAq-uE-mLW" customClass="VLCImageButton">
-                                                <rect key="frame" x="148" y="0.0" width="32" height="32"/>
-                                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="arrow.trianglehead.clockwise" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="V5z-Pf-hj2">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="32" id="OBA-WG-jaz"/>
-                                                    <constraint firstAttribute="width" secondItem="aAq-uE-mLW" secondAttribute="height" multiplier="1:1" id="eMl-LK-UdE"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="jumpForward:" target="3" id="5yg-na-tAR"/>
-                                                </connections>
-                                            </button>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="detail-container">
-                                                <rect key="frame" x="184" y="6" width="0.0" height="21"/>
+                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="5ii-yU-6Zp">
+                                                <rect key="frame" x="282" y="36" width="145" height="14"/>
+                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="truncatingTail" allowsUndo="NO" sendsActionOnEndEditing="YES" placeholderString="No details to show" usesSingleLineMode="YES" id="k9I-DK-CEe">
+                                                    <font key="font" metaFont="smallSystem"/>
+                                                    <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                                </textFieldCell>
+                                            </textField>
+                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="seek-controls-host">
+                                                <rect key="frame" x="0.0" y="0.0" width="709" height="32"/>
                                                 <subviews>
-                                                    <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="5ii-yU-6Zp">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="0.0" height="21"/>
-                                                        <textFieldCell key="cell" controlSize="small" lineBreakMode="truncatingTail" allowsUndo="NO" sendsActionOnEndEditing="YES" placeholderString="No details to show" usesSingleLineMode="YES" id="k9I-DK-CEe">
-                                                            <font key="font" textStyle="title2" name=".SFNS-Regular"/>
-                                                            <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
-                                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                        </textFieldCell>
-                                                    </textField>
+                                                    <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="4" horizontalClippingResistancePriority="750" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="seek-controls-stack" customClass="VLCStackView">
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                                                                <integer value="1"/>
+                                                            </userDefinedRuntimeAttribute>
+                                                        </userDefinedRuntimeAttributes>
+                                                        <rect key="frame" x="0.0" y="0.0" width="709" height="32"/>
+                                                        <subviews>
+                                                            <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="3ri-8b-8mw" customClass="VLCTimeField">
+                                                                <rect key="frame" x="12" y="9" width="30" height="14"/>
+                                                                <buttonCell key="cell" type="push" title="0:00" bezelStyle="regularSquare" imagePosition="overlaps" alignment="left" controlSize="small" borderStyle="border" inset="2" id="0ya-Dd-ecT">
+                                                                    <font key="font" metaFont="smallSystem"/>
+                                                                    <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                                </buttonCell>
+                                                            </button>
+                                                            <slider verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="qNZ-Fh-W8i" customClass="VLCPlaybackProgressSlider">
+                                                                <rect key="frame" x="46" y="8.5" width="617" height="15"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="24" priority="900" id="seek-slider-minimum-width"/>
+                                                                    <constraint firstAttribute="height" constant="15" id="xm6-li-LpC"/>
+                                                                </constraints>
+                                                                <sliderCell key="cell" controlSize="small" continuous="YES" state="on" alignment="left" maxValue="1" tickMarkPosition="above" sliderType="linear" id="dZM-dm-qvL" customClass="VLCPlaybackProgressSliderCell"/>
+                                                                <connections>
+                                                                    <action selector="timeSliderAction:" target="3" id="W32-wA-rN9"/>
+                                                                </connections>
+                                                            </slider>
+                                                            <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="f4v-2z-dQ1" customClass="VLCTimeField">
+                                                                <rect key="frame" x="667" y="9" width="30" height="14"/>
+                                                                <buttonCell key="cell" type="push" title="0:00" bezelStyle="regularSquare" imagePosition="overlaps" alignment="right" controlSize="small" borderStyle="border" inset="2" id="FlV-4J-8Jc">
+                                                                    <font key="font" metaFont="smallSystem"/>
+                                                                    <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                                </buttonCell>
+                                                            </button>
+                                                        </subviews>
+                                                        <visibilityPriorities>
+                                                            <integer value="900"/>
+                                                            <integer value="1000"/>
+                                                            <integer value="900"/>
+                                                        </visibilityPriorities>
+                                                        <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                        </customSpacing>
+                                                    </stackView>
+                                                </subviews>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="32" id="seek-capsule-height"/>
+                                                    <constraint firstItem="seek-controls-stack" firstAttribute="leading" secondItem="seek-controls-host" secondAttribute="leading" id="seek-stack-leading"/>
+                                                    <constraint firstAttribute="trailing" secondItem="seek-controls-stack" secondAttribute="trailing" id="seek-stack-trailing"/>
+                                                    <constraint firstItem="seek-controls-stack" firstAttribute="top" secondItem="seek-controls-host" secondAttribute="top" id="seek-stack-top"/>
+                                                    <constraint firstAttribute="bottom" secondItem="seek-controls-stack" secondAttribute="bottom" id="seek-stack-bottom"/>
+                                                </constraints>
+                                            </customView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="5ii-yU-6Zp" firstAttribute="width" relation="lessThanOrEqual" secondItem="seek-controls-section" secondAttribute="width" id="seek-detail-width"/>
+                                            <constraint firstItem="seek-controls-host" firstAttribute="width" secondItem="seek-controls-section" secondAttribute="width" id="seek-capsule-width"/>
+                                        </constraints>
+                                        <visibilityPriorities>
+                                            <integer value="1000"/>
+                                            <integer value="1000"/>
+                                        </visibilityPriorities>
+                                        <customSpacing>
+                                            <real value="3.4028234663852886e+38"/>
+                                            <real value="3.4028234663852886e+38"/>
+                                        </customSpacing>
+                                    </stackView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="leading-playback-host">
+                                        <rect key="frame" x="20" y="20" width="196" height="32"/>
+                                        <subviews>
+                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="4" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" horizontalClippingResistancePriority="750" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="leading-playback-controls" customClass="VLCStackView">
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                                                        <integer value="1"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                                <rect key="frame" x="0.0" y="0.0" width="196" height="32"/>
+                                                <subviews>
+                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="afi-4d-rQk" customClass="VLCImageButton">
+                                                        <rect key="frame" x="0" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="volume.3.fill" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="POe-ne-XtP" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" secondItem="afi-4d-rQk" secondAttribute="height" multiplier="1:1" id="1JT-8w-PUo"/>
+                                                            <constraint firstAttribute="width" constant="32" id="mute-button-width"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="volumeAction:" target="3" id="GOu-6c-pg9"/>
+                                                        </connections>
+                                                    </button>
+                                                    <slider horizontalCompressionResistancePriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fKc-2d-Uu6" customClass="VLCVolumeSlider">
+                                                        <rect key="frame" x="36" y="10.0" width="64" height="12"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="60" id="cWg-Fr-x0Z"/>
+                                                        </constraints>
+                                                        <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="512" doubleValue="50" tickMarkPosition="above" sliderType="linear" id="Gp6-7o-lvj" customClass="VLCVolumeSliderCell"/>
+                                                        <connections>
+                                                            <action selector="volumeAction:" target="3" id="soW-Fc-H3Y"/>
+                                                        </connections>
+                                                    </slider>
+                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cja-ZG-8LF" customClass="VLCImageButton">
+                                                        <rect key="frame" x="104" y="2.0" width="43" height="28"/>
+                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="waveform" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="5em-Cm-yoF" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <connections>
+                                                            <action selector="openAudioMenu:" target="3" id="hHT-Oc-wgF"/>
+                                                        </connections>
+                                                    </button>
+                                                    <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="subtitles-container">
+                                                        <rect key="frame" x="151" y="2.0" width="45" height="28"/>
+                                                        <subviews>
+                                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="YTl-LZ-WDe" customClass="VLCImageButton">
+                                                                <rect key="frame" x="0.0" y="0.0" width="45" height="28"/>
+                                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="text.bubble" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="1qF-LY-LkO" customClass="VLCPlaybackButtonCell">
+                                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                                    <font key="font" metaFont="system"/>
+                                                                </buttonCell>
+                                                                <connections>
+                                                                    <action selector="openSubtitlesMenu:" target="3" id="X6e-aG-mVF"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                        <visibilityPriorities>
+                                                            <integer value="1000"/>
+                                                        </visibilityPriorities>
+                                                        <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                        </customSpacing>
+                                                    </stackView>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="leading-playback-spacer">
+                                                        <rect key="frame" x="0.0" y="16" width="0.0" height="0.0"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="leading-playback-spacer-height"/>
+                                                        </constraints>
+                                                    </customView>
                                                 </subviews>
                                                 <visibilityPriorities>
+                                                    <integer value="980"/>
+                                                    <integer value="900"/>
+                                                    <integer value="970"/>
+                                                    <integer value="960"/>
                                                     <integer value="1000"/>
                                                 </visibilityPriorities>
                                                 <customSpacing>
                                                     <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="0.0"/>
+                                                    <real value="3.4028234663852886e+38"/>
                                                 </customSpacing>
                                             </stackView>
-                                            <customView translatesAutoresizingMaskIntoConstraints="NO" id="controls-row-spacer">
-                                                <rect key="frame" x="200" y="0.0" width="0.0" height="32"/>
-                                            </customView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="leading-playback-controls" firstAttribute="leading" secondItem="leading-playback-host" secondAttribute="leading" id="leading-host-leading"/>
+                                            <constraint firstAttribute="trailing" secondItem="leading-playback-controls" secondAttribute="trailing" id="leading-host-trailing"/>
+                                            <constraint firstItem="leading-playback-controls" firstAttribute="top" secondItem="leading-playback-host" secondAttribute="top" id="leading-host-top"/>
+                                            <constraint firstAttribute="bottom" secondItem="leading-playback-controls" secondAttribute="bottom" id="leading-host-bottom"/>
+                                        </constraints>
+                                    </customView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="transport-controls-host">
+                                        <rect key="frame" x="286.5" y="20" width="176" height="32"/>
+                                        <subviews>
+                                            <stackView distribution="equalSpacing" orientation="horizontal" alignment="centerY" spacing="4" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" horizontalClippingResistancePriority="750" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sJu-ZK-5QH" customClass="VLCStackView">
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                                                        <integer value="1"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                                <rect key="frame" x="0.0" y="0.0" width="176" height="32"/>
+                                                <subviews>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="V9d-hX-iyg" customClass="VLCImageButton">
+                                                        <rect key="frame" x="0" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="backward.fill" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="fFm-ZG-R1p" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="32" id="XBm-GM-29d"/>
+                                                            <constraint firstAttribute="width" secondItem="V9d-hX-iyg" secondAttribute="height" multiplier="1:1" id="mjk-wN-72b"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="bwd:" target="3" id="nDS-qm-Htv"/>
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="AXA-01-AU8" customClass="VLCImageButton">
+                                                        <rect key="frame" x="36" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="arrow.trianglehead.counterclockwise" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="BGU-Ew-pvq" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="32" id="Xh5-1i-dxH"/>
+                                                            <constraint firstAttribute="width" secondItem="AXA-01-AU8" secondAttribute="height" multiplier="1:1" id="lgn-JT-8Qk"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="jumpBackward:" target="3" id="Kkq-12-jbm"/>
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="PCC-8a-sVF" customClass="VLCImageButton">
+                                                        <rect key="frame" x="72" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="play.fill" catalog="system" imagePosition="only" alignment="center" alternateImage="VLCPauseTemplate" imageScaling="proportionallyUpOrDown" inset="2" id="Jk0-sw-EOp" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267136324741" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" secondItem="PCC-8a-sVF" secondAttribute="height" multiplier="1:1" id="2jF-Y0-kn3"/>
+                                                            <constraint firstAttribute="width" constant="32" priority="999" id="OHb-xJ-sqM"/>
+                                                        </constraints>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="boolean" keyPath="toggle" value="YES"/>
+                                                        </userDefinedRuntimeAttributes>
+                                                        <connections>
+                                                            <action selector="play:" target="3" id="owy-mi-Djp"/>
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="aAq-uE-mLW" customClass="VLCImageButton">
+                                                        <rect key="frame" x="108" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="arrow.trianglehead.clockwise" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="V5z-Pf-hj2" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="32" id="OBA-WG-jaz"/>
+                                                            <constraint firstAttribute="width" secondItem="aAq-uE-mLW" secondAttribute="height" multiplier="1:1" id="eMl-LK-UdE"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="jumpForward:" target="3" id="5yg-na-tAR"/>
+                                                        </connections>
+                                                    </button>
+                                                    <button translatesAutoresizingMaskIntoConstraints="NO" id="sF5-Z0-bef" customClass="VLCImageButton">
+                                                        <rect key="frame" x="144" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="forward.fill" catalog="system" imagePosition="only" alignment="center" continuous="YES" imageScaling="proportionallyUpOrDown" inset="2" id="I4n-VO-oYa" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <color key="contentTintColor" red="0.99999600649999998" green="1" blue="1" alpha="0.85338267140000001" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="32" id="M5n-CD-fd3"/>
+                                                            <constraint firstAttribute="width" secondItem="sF5-Z0-bef" secondAttribute="height" multiplier="1:1" id="b5c-td-Idb"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="fwd:" target="3" id="uPX-Xa-CwO"/>
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                                <visibilityPriorities>
+                                                    <integer value="980"/>
+                                                    <integer value="940"/>
+                                                    <integer value="1000"/>
+                                                    <integer value="940"/>
+                                                    <integer value="980"/>
+                                                </visibilityPriorities>
+                                                <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                </customSpacing>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="32" id="transport-host-height"/>
+                                            <constraint firstItem="sJu-ZK-5QH" firstAttribute="leading" secondItem="transport-controls-host" secondAttribute="leading" id="transport-host-leading"/>
+                                            <constraint firstAttribute="trailing" secondItem="sJu-ZK-5QH" secondAttribute="trailing" id="transport-host-trailing"/>
+                                            <constraint firstItem="sJu-ZK-5QH" firstAttribute="top" secondItem="transport-controls-host" secondAttribute="top" id="transport-host-top"/>
+                                            <constraint firstAttribute="bottom" secondItem="sJu-ZK-5QH" secondAttribute="bottom" id="transport-host-bottom"/>
+                                        </constraints>
+                                    </customView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="trailing-playback-host">
+                                        <rect key="frame" x="592" y="20" width="137" height="32"/>
+                                        <subviews>
+                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" spacing="4" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" horizontalClippingResistancePriority="750" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="trailing-playback-controls" customClass="VLCStackView">
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                                                        <integer value="1"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                                <rect key="frame" x="0.0" y="0.0" width="137" height="32"/>
+                                                <subviews>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="trailing-playback-spacer">
+                                                        <rect key="frame" x="0.0" y="16" width="0.0" height="0.0"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" id="trailing-playback-spacer-height"/>
+                                                        </constraints>
+                                                    </customView>
+                                                    <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="picture-in-picture-container">
+                                                        <rect key="frame" x="0.0" y="2.0" width="48" height="28"/>
+                                                        <subviews>
+                                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="yEi-SZ-SIS" customClass="VLCImageButton">
+                                                                <rect key="frame" x="0.0" y="0.0" width="48" height="28"/>
+                                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="pip.enter" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Q7p-GS-7p0" customClass="VLCPlaybackButtonCell">
+                                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                                    <font key="font" metaFont="system"/>
+                                                                </buttonCell>
+                                                                <connections>
+                                                                    <action selector="onPipButtonClick:" target="3" id="2Yi-Jo-2No"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                        <visibilityPriorities>
+                                                            <integer value="1000"/>
+                                                        </visibilityPriorities>
+                                                        <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                        </customSpacing>
+                                                    </stackView>
+                                                    <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fullscreen-container">
+                                                        <rect key="frame" x="52" y="2.0" width="43" height="28"/>
+                                                        <subviews>
+                                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="dYZ-ri-Kra" customClass="VLCImageButton">
+                                                                <rect key="frame" x="0.0" y="0.0" width="43" height="28"/>
+                                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="arrow.up.left.and.arrow.down.right" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Z8g-js-0W6" customClass="VLCPlaybackButtonCell">
+                                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                                    <font key="font" metaFont="system"/>
+                                                                </buttonCell>
+                                                                <connections>
+                                                                    <action selector="fullscreen:" target="3" id="0Kk-UV-WtF"/>
+                                                                </connections>
+                                                            </button>
+                                                        </subviews>
+                                                        <visibilityPriorities>
+                                                            <integer value="1000"/>
+                                                        </visibilityPriorities>
+                                                        <customSpacing>
+                                                            <real value="3.4028234663852886e+38"/>
+                                                        </customSpacing>
+                                                    </stackView>
+                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="playback-overflow-button" customClass="VLCImageButton">
+                                                        <rect key="frame" x="99" y="0.0" width="32" height="32"/>
+                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="ellipsis" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="playback-overflow-cell" customClass="VLCPlaybackButtonCell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" changeBackground="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="32" id="playback-overflow-width"/>
+                                                            <constraint firstAttribute="width" secondItem="playback-overflow-button" secondAttribute="height" multiplier="1:1" id="playback-overflow-square"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <action selector="showOverflowPopover:" target="3" id="show-playback-overflow"/>
+                                                        </connections>
+                                                    </button>
+                                                </subviews>
+                                                <visibilityPriorities>
+                                                    <integer value="1000"/>
+                                                    <integer value="910"/>
+                                                    <integer value="950"/>
+                                                    <integer value="990"/>
+                                                </visibilityPriorities>
+                                                <customSpacing>
+                                                    <real value="0.0"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                </customSpacing>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="trailing-playback-controls" firstAttribute="leading" secondItem="trailing-playback-host" secondAttribute="leading" id="trailing-host-leading"/>
+                                            <constraint firstAttribute="trailing" secondItem="trailing-playback-controls" secondAttribute="trailing" id="trailing-host-trailing"/>
+                                            <constraint firstItem="trailing-playback-controls" firstAttribute="top" secondItem="trailing-playback-host" secondAttribute="top" id="trailing-host-top"/>
+                                            <constraint firstAttribute="bottom" secondItem="trailing-playback-controls" secondAttribute="bottom" id="trailing-host-bottom"/>
+                                        </constraints>
+                                    </customView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="playback-rate-host">
+                                        <rect key="frame" x="532" y="20" width="56" height="32"/>
+                                        <subviews>
                                             <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="500" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="GHq-pt-nIe" customClass="VLCImageButton">
-                                                <rect key="frame" x="188" y="0.0" width="62" height="28"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="62" id="PBr-t4-eKn"/>
-                                                </constraints>
+                                                <rect key="frame" x="0.0" y="0.0" width="56" height="32"/>
                                                 <buttonCell key="cell" type="recessed" title="1.0x" bezelStyle="recessed" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="pUr-pW-j5a">
                                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
                                                     <font key="font" metaFont="systemBold" size="12"/>
@@ -231,277 +502,59 @@
                                                     <action selector="openPlaybackRate:" target="3" id="tLQ-DO-783"/>
                                                 </connections>
                                             </button>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="video-options-container">
-                                                <rect key="frame" x="255" y="0.0" width="47" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="95O-Oc-zrQ" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="47" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="photo.tv" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="dnH-S4-sBc">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="openVideoMenu:" target="3" id="pOh-qk-4IK"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="cja-ZG-8LF" customClass="VLCImageButton">
-                                                <rect key="frame" x="307" y="0.0" width="43" height="28"/>
-                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="waveform" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="5em-Cm-yoF">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="openAudioMenu:" target="3" id="hHT-Oc-wgF"/>
-                                                </connections>
-                                            </button>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="subtitles-container">
-                                                <rect key="frame" x="355" y="0.0" width="45" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="YTl-LZ-WDe" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="45" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="text.bubble" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="1qF-LY-LkO">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="openSubtitlesMenu:" target="3" id="X6e-aG-mVF"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lyrics-container">
-                                                <rect key="frame" x="405" y="0.0" width="45" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Lyr-Ics-Btn" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="45" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="music.note.list" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Lyr-Ics-Cel">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="toggleLyrics:" target="3" id="Lyr-Ics-Con"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bookmarks-container">
-                                                <rect key="frame" x="455" y="0.0" width="42" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="4tZ-52-1q9" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="42" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="bookmark.fill" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="bGc-fn-jgQ">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="openBookmarks:" target="3" id="o6m-9M-L4U"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="8jZ-hd-YVq" customClass="VLCImageButton">
-                                                <rect key="frame" x="502" y="0.0" width="47" height="28"/>
-                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="play.rectangle.on.rectangle" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="fyV-F5-ogO">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <connections>
-                                                    <action selector="toggleFloatOnTop:" target="3" id="BvH-qi-jx1"/>
-                                                </connections>
-                                            </button>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="picture-in-picture-container">
-                                                <rect key="frame" x="554" y="0.0" width="48" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="yEi-SZ-SIS" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="48" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="pip.enter" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Q7p-GS-7p0">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="onPipButtonClick:" target="3" id="2Yi-Jo-2No"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <stackView distribution="fill" orientation="horizontal" alignment="centerY" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fullscreen-container">
-                                                <rect key="frame" x="607" y="0.0" width="43" height="28"/>
-                                                <subviews>
-                                                    <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="dYZ-ri-Kra" customClass="VLCImageButton">
-                                                        <rect key="0.0" x="0.0" y="0.0" width="43" height="28"/>
-                                                        <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="arrow.up.left.and.arrow.down.right" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Z8g-js-0W6">
-                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                            <font key="font" metaFont="system"/>
-                                                        </buttonCell>
-                                                        <connections>
-                                                            <action selector="fullscreen:" target="3" id="0Kk-UV-WtF"/>
-                                                        </connections>
-                                                    </button>
-                                                </subviews>
-                                                <visibilityPriorities>
-                                                    <integer value="1000"/>
-                                                </visibilityPriorities>
-                                                <customSpacing>
-                                                    <real value="3.4028234663852886e+38"/>
-                                                </customSpacing>
-                                            </stackView>
-                                            <button horizontalCompressionResistancePriority="1000" wantsLayer="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="afi-4d-rQk" customClass="VLCImageButton">
-                                                <rect key="frame" x="655" y="0.0" width="28" height="28"/>
-                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="volume.3.fill" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="POe-ne-XtP">
-                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
-                                                    <font key="font" metaFont="system"/>
-                                                </buttonCell>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" secondItem="afi-4d-rQk" secondAttribute="height" multiplier="1:1" id="1JT-8w-PUo"/>
-                                                    <constraint firstAttribute="width" constant="32" id="mute-button-width"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="volumeAction:" target="3" id="GOu-6c-pg9"/>
-                                                </connections>
-                                            </button>
-                                            <slider horizontalCompressionResistancePriority="1000" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="fKc-2d-Uu6" customClass="VLCVolumeSlider">
-                                                <rect key="frame" x="688" y="8" width="80" height="12"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="80" id="cWg-Fr-x0Z"/>
-                                                </constraints>
-                                                <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="512" doubleValue="50" tickMarkPosition="above" sliderType="linear" id="Gp6-7o-lvj" customClass="VLCVolumeSliderCell"/>
-                                                <connections>
-                                                    <action selector="volumeAction:" target="3" id="soW-Fc-H3Y"/>
-                                                </connections>
-                                            </slider>
                                         </subviews>
-                                        <visibilityPriorities>
-                                            <integer value="940"/>
-                                            <integer value="980"/>
-                                            <integer value="1000"/>
-                                            <integer value="980"/>
-                                            <integer value="940"/>
-                                            <integer value="800"/>
-                                            <integer value="1000"/>
-                                            <integer value="930"/>
-                                            <integer value="910"/>
-                                            <integer value="950"/>
-                                            <integer value="950"/>
-                                            <integer value="900"/>
-                                            <integer value="900"/>
-                                            <integer value="900"/>
-                                            <integer value="920"/>
-                                            <integer value="970"/>
-                                            <integer value="960"/>
-                                            <integer value="905"/>
-                                        </visibilityPriorities>
-                                        <customSpacing>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                            <real value="3.4028234663852886e+38"/>
-                                        </customSpacing>
-                                    </stackView>
-                                    <button wantsLayer="YES" focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="3ri-8b-8mw" customClass="VLCTimeField">
-                                        <rect key="frame" x="18" y="77" width="79" height="14"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="75" id="S9v-aM-nfL"/>
+                                            <constraint firstAttribute="width" constant="56" id="PBr-t4-eKn"/>
+                                            <constraint firstAttribute="height" constant="32" id="playback-rate-height"/>
+                                            <constraint firstItem="GHq-pt-nIe" firstAttribute="leading" secondItem="playback-rate-host" secondAttribute="leading" id="playback-rate-leading"/>
+                                            <constraint firstItem="GHq-pt-nIe" firstAttribute="top" secondItem="playback-rate-host" secondAttribute="top" id="playback-rate-top"/>
+                                            <constraint firstAttribute="trailing" secondItem="GHq-pt-nIe" secondAttribute="trailing" id="playback-rate-trailing"/>
+                                            <constraint firstAttribute="bottom" secondItem="GHq-pt-nIe" secondAttribute="bottom" id="playback-rate-bottom"/>
                                         </constraints>
-                                        <buttonCell key="cell" type="push" title="0:00" bezelStyle="regularSquare" imagePosition="overlaps" alignment="left" controlSize="small" borderStyle="border" inset="2" id="0ya-Dd-ecT">
-                                            <font key="font" metaFont="smallSystem"/>
-                                            <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
-                                        </buttonCell>
-                                    </button>
+                                    </customView>
                                 </subviews>
                                 <constraints>
-                                    <constraint firstItem="f4v-2z-dQ1" firstAttribute="trailing" secondItem="qNZ-Fh-W8i" secondAttribute="trailing" id="0DA-7x-5iR"/>
-                                    <constraint firstAttribute="bottom" secondItem="sJu-ZK-5QH" secondAttribute="bottom" constant="16" id="2r5-04-JeD" customClass="VLCSpacingConstraint">
+                                    <constraint firstAttribute="bottom" secondItem="transport-controls-host" secondAttribute="bottom" constant="16" id="2r5-04-JeD" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="3"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="leading" secondItem="qNZ-Fh-W8i" secondAttribute="leading" id="3nZ-hw-Q10"/>
-                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="trailing" secondItem="qNZ-Fh-W8i" secondAttribute="trailing" id="A0O-Nw-jLo"/>
-                                    <constraint firstItem="f4v-2z-dQ1" firstAttribute="bottom" secondItem="qNZ-Fh-W8i" secondAttribute="top" constant="-4" id="CT6-59-4xB" customClass="VLCSpacingConstraint">
-                                        <userDefinedRuntimeAttributes>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                                <integer value="1"/>
-                                            </userDefinedRuntimeAttribute>
-                                        </userDefinedRuntimeAttributes>
-                                    </constraint>
-                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="top" secondItem="1GA-GG-Sdx" secondAttribute="top" constant="16" id="V0e-id-yQj" customClass="VLCSpacingConstraint">
-                                        <userDefinedRuntimeAttributes>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                                <integer value="3"/>
-                                            </userDefinedRuntimeAttribute>
-                                        </userDefinedRuntimeAttributes>
-                                    </constraint>
-                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="leading" secondItem="qNZ-Fh-W8i" secondAttribute="leading" id="WfQ-8B-O7I"/>
-                                    <constraint firstAttribute="trailing" secondItem="qNZ-Fh-W8i" secondAttribute="trailing" constant="16" id="YDi-aH-oOI" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="leading-playback-host" firstAttribute="leading" secondItem="seek-controls-host" secondAttribute="leading" id="3nZ-hw-Q10"/>
+                                    <constraint firstItem="trailing-playback-host" firstAttribute="trailing" secondItem="seek-controls-host" secondAttribute="trailing" id="A0O-Nw-jLo"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="centerX" secondItem="seek-controls-host" secondAttribute="centerX" id="center-transport-controls"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="width" constant="176" priority="850" id="preferred-transport-width"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="width" relation="lessThanOrEqual" secondItem="seek-controls-host" secondAttribute="width" id="transport-width-limit"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="width" relation="greaterThanOrEqual" constant="32" priority="950" id="transport-minimum-width"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="width" relation="lessThanOrEqual" secondItem="seek-controls-host" secondAttribute="width" constant="-72" priority="900" id="transport-width-with-edge-controls"/>
+                                    <constraint firstItem="leading-playback-host" firstAttribute="trailing" secondItem="transport-controls-host" secondAttribute="leading" id="space-leading-controls"/>
+                                    <constraint firstItem="trailing-playback-host" firstAttribute="leading" secondItem="transport-controls-host" secondAttribute="trailing" id="space-trailing-controls"/>
+                                    <constraint firstItem="leading-playback-host" firstAttribute="centerY" secondItem="transport-controls-host" secondAttribute="centerY" id="align-leading-controls"/>
+                                    <constraint firstItem="trailing-playback-host" firstAttribute="centerY" secondItem="transport-controls-host" secondAttribute="centerY" id="align-trailing-controls"/>
+                                    <constraint firstItem="seek-controls-section" firstAttribute="top" secondItem="1GA-GG-Sdx" secondAttribute="top" constant="16" id="V0e-id-yQj" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="3"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="qNZ-Fh-W8i" firstAttribute="leading" secondItem="1GA-GG-Sdx" secondAttribute="leading" constant="16" id="gYg-Ig-cLg" customClass="VLCSpacingConstraint">
+                                    <constraint firstAttribute="trailing" secondItem="seek-controls-section" secondAttribute="trailing" constant="16" id="YDi-aH-oOI" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="3"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="3ri-8b-8mw" firstAttribute="bottom" secondItem="qNZ-Fh-W8i" secondAttribute="top" constant="-4" id="jze-EU-1TL" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="seek-controls-section" firstAttribute="leading" secondItem="1GA-GG-Sdx" secondAttribute="leading" constant="16" id="gYg-Ig-cLg" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                                <integer value="1"/>
+                                                <integer value="3"/>
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
-                                    <constraint firstItem="sJu-ZK-5QH" firstAttribute="top" secondItem="qNZ-Fh-W8i" secondAttribute="bottom" constant="4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
+                                    <constraint firstItem="playback-rate-host" firstAttribute="centerY" secondItem="trailing-playback-host" secondAttribute="centerY" id="playback-speed-center"/>
+                                    <constraint firstItem="transport-controls-host" firstAttribute="top" secondItem="seek-controls-host" secondAttribute="bottom" constant="4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
                                                 <integer value="1"/>
@@ -634,15 +687,13 @@
         <image name="arrow.trianglehead.counterclockwise" catalog="system" width="15" height="17"/>
         <image name="arrow.up.left.and.arrow.down.right" catalog="system" width="16" height="15"/>
         <image name="backward.fill" catalog="system" width="20" height="12"/>
-        <image name="bookmark.fill" catalog="system" width="14" height="16"/>
         <image name="forward.fill" catalog="system" width="20" height="12"/>
-        <image name="photo.tv" catalog="system" width="19" height="15"/>
         <image name="pin.fill" catalog="system" width="19" height="22"/>
         <image name="pip.enter" catalog="system" width="20" height="16"/>
         <image name="play.fill" catalog="system" width="12" height="13"/>
-        <image name="play.rectangle.on.rectangle" catalog="system" width="19" height="15"/>
         <image name="text.bubble" catalog="system" width="17" height="16"/>
         <image name="volume.3.fill" catalog="system" width="22" height="15"/>
         <image name="waveform" catalog="system" width="15" height="16"/>
+        <image name="ellipsis" catalog="system"/>
     </resources>
 </document>
