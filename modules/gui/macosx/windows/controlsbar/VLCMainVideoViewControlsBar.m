@@ -39,6 +39,45 @@
 #import "windows/video/VLCVideoOutputProvider.h"
 #import "windows/video/VLCVideoWindowCommon.h"
 
+static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
+{
+    const NSUInteger columnCount = 3;
+    NSMutableArray<NSArray<NSView *> *> * const rows = [NSMutableArray array];
+    for (NSUInteger index = 0; index < buttons.count; index += columnCount) {
+        const NSUInteger count = MIN(columnCount, buttons.count - index);
+        [rows addObject:[buttons subarrayWithRange:NSMakeRange(index, count)]];
+    }
+
+    CGFloat tileWidth = VLCUIUnits.largePlaybackControlButtonSize;
+    for (NSButton * const button in buttons) {
+        tileWidth = MAX(tileWidth, ceil(button.fittingSize.width) + VLCUIUnits.smallSpacing);
+    }
+
+    NSGridView * const grid = [NSGridView gridViewWithViews:rows];
+    grid.translatesAutoresizingMaskIntoConstraints = NO;
+    grid.xPlacement = NSGridCellPlacementFill;
+    grid.yPlacement = NSGridCellPlacementFill;
+    grid.columnSpacing = VLCUIUnits.smallSpacing;
+    grid.rowSpacing = VLCUIUnits.smallSpacing;
+    for (NSInteger column = 0; column < grid.numberOfColumns; ++column) {
+        [grid columnAtIndex:column].width = tileWidth;
+    }
+    for (NSInteger row = 0; row < grid.numberOfRows; ++row) {
+        [grid rowAtIndex:row].height = VLCUIUnits.mediumPlaybackControlButtonSize;
+    }
+
+    NSView * const content = [[NSView alloc] initWithFrame:NSZeroRect];
+    [content addSubview:grid];
+    const CGFloat inset = VLCUIUnits.mediumSpacing;
+    [NSLayoutConstraint activateConstraints:@[
+        [grid.leadingAnchor constraintEqualToAnchor:content.leadingAnchor constant:inset],
+        [grid.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-inset],
+        [grid.topAnchor constraintEqualToAnchor:content.topAnchor constant:inset],
+        [grid.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-inset]
+    ]];
+    return content;
+}
+
 @interface VLCMainVideoViewControlsBar () <NSPopoverDelegate>
 {
     VLCPlayQueueController *_playQueueController;
@@ -352,6 +391,38 @@
                           controllerClass:VLCVideoPopoverController.class];
 }
 
+- (NSButton *)overflowButtonWithTitle:(NSString *)title
+                               symbol:(NSString *)symbol
+                        fallbackImage:(NSImageName)fallbackImage
+                           buttonType:(NSButtonType)buttonType
+                               action:(SEL)action
+{
+    NSButton * const button = [NSButton buttonWithTitle:title target:self action:action];
+    [button setButtonType:buttonType];
+    button.bezelStyle = NSBezelStyleRegularSquare;
+    button.controlSize = NSControlSizeSmall;
+    button.bordered = YES;
+    button.showsBorderOnlyWhileMouseInside = YES;
+    button.imagePosition = NSImageAbove;
+    button.imageHugsTitle = YES;
+    button.alignment = NSTextAlignmentCenter;
+    button.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightMedium];
+    button.toolTip = title;
+    if (@available(macOS 11.0, *)) {
+        NSImage * const image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
+        NSImageSymbolConfiguration * const size = [NSImageSymbolConfiguration configurationWithPointSize:VLCUIUnits.smallIconSize
+                                                                                                  weight:NSFontWeightRegular];
+        button.image = [image imageWithSymbolConfiguration:size];
+    }
+    button.image = button.image ?: [NSImage imageNamed:fallbackImage];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+    if (@available(macOS 26.0, *)) {
+        button.borderShape = NSControlBorderShapeRoundedRectangle;
+    }
+#endif
+    return button;
+}
+
 - (IBAction)showOverflowPopover:(id)sender
 {
     NSButton * const button = self.overflowButton;
@@ -364,43 +435,55 @@
     }
 
     [_playbackSettingsPopover close];
-    NSStackView * const controls = [NSStackView stackViewWithViews:@[]];
-    controls.orientation = NSUserInterfaceLayoutOrientationVertical;
-    controls.alignment = NSLayoutAttributeLeading;
-    controls.spacing = VLCUIUnits.mediumSpacing;
-    const CGFloat inset = VLCUIUnits.largeSpacing;
-    controls.edgeInsets = NSEdgeInsetsMake(inset, inset, inset, inset);
+    NSMutableArray<NSButton *> * const buttons = [NSMutableArray array];
 
     const BOOL audioOnly = _playerController.currentMediaIsAudioOnly;
     if (!audioOnly) {
-        NSButton * const video = [NSButton buttonWithTitle:_NS("Video") target:self action:@selector(openVideoMenu:)];
-        [controls addArrangedSubview:video];
+        NSButton * const video = [self overflowButtonWithTitle:_NS("Video")
+                                                        symbol:@"video"
+                                                 fallbackImage:NSImageNameSlideshowTemplate
+                                                    buttonType:NSButtonTypeMomentaryPushIn
+                                                        action:@selector(openVideoMenu:)];
+        [buttons addObject:video];
     }
 
     VLCLibraryController * const libraryController = VLCMain.sharedInstance.libraryController;
     if (libraryController.shouldUseMediaLibrary) {
-        NSButton * const bookmarks = [NSButton buttonWithTitle:_NS("Bookmarks") target:self action:@selector(openBookmarks:)];
+        NSButton * const bookmarks = [self overflowButtonWithTitle:_NS("Bookmarks")
+                                                            symbol:@"bookmark"
+                                                     fallbackImage:NSImageNameBookmarksTemplate
+                                                        buttonType:NSButtonTypeMomentaryPushIn
+                                                            action:@selector(openBookmarks:)];
         bookmarks.enabled = libraryController.libraryModel != nil;
-        [controls addArrangedSubview:bookmarks];
+        [buttons addObject:bookmarks];
     }
 
     const BOOL lyricsAvailable = _playerController.lyricsAvailable;
     if (audioOnly || lyricsAvailable) {
-        NSButton * const lyrics = [NSButton checkboxWithTitle:_NS("Lyrics") target:self action:@selector(toggleLyrics:)];
+        NSButton * const lyrics = [self overflowButtonWithTitle:_NS("Lyrics")
+                                                         symbol:@"quote.bubble"
+                                                  fallbackImage:NSImageNameListViewTemplate
+                                                     buttonType:NSButtonTypePushOnPushOff
+                                                         action:@selector(toggleLyrics:)];
         lyrics.enabled = lyricsAvailable;
         lyrics.state = _playerController.showLyrics ? NSControlStateValueOn : NSControlStateValueOff;
-        [controls addArrangedSubview:lyrics];
+        [buttons addObject:lyrics];
     }
 
-    NSButton * const floatOnTop = [NSButton checkboxWithTitle:_NS("Float on Top") target:self action:@selector(toggleFloatOnTop:)];
+    NSButton * const floatOnTop = [self overflowButtonWithTitle:_NS("Float on Top")
+                                                         symbol:@"pin"
+                                                  fallbackImage:NSImageNameActionTemplate
+                                                     buttonType:NSButtonTypePushOnPushOff
+                                                         action:@selector(toggleFloatOnTop:)];
     vout_thread_t * const voutThread = [self windowVoutThread];
     floatOnTop.enabled = voutThread != NULL && !_playerController.fullscreen;
     if (voutThread != NULL) {
         floatOnTop.state = var_GetBool(voutThread, "video-on-top") ? NSControlStateValueOn : NSControlStateValueOff;
         vout_Release(voutThread);
     }
-    [controls addArrangedSubview:floatOnTop];
+    [buttons addObject:floatOnTop];
 
+    NSView * const controls = VLCPlaybackOverflowGrid(buttons);
     NSViewController * const contentController = [[NSViewController alloc] init];
     contentController.view = controls;
     _overflowPopover = [[NSPopover alloc] init];
