@@ -35,6 +35,7 @@
 #import "playqueue/VLCPlayerController.h"
 
 #import "views/VLCUIUnits.h"
+#import "views/VLCVolumeSlider.h"
 
 #import "windows/video/VLCMainVideoViewController.h"
 #import "windows/video/VLCVideoOutputProvider.h"
@@ -118,6 +119,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     NSTimer *_overflowResizeTimer;
     __weak NSPopover *_anchoredPopover;
     __weak NSButton *_popoverAnchor;
+    __weak NSSlider *_overflowVolumeSlider;
 }
 
 @property (readonly) NSImageSymbolConfiguration *mainButtonsSymbolConfig API_AVAILABLE(macos(26.0));
@@ -338,6 +340,11 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 
 - (IBAction)openPlaybackRate:(id)sender
 {
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCPlaybackRatePopoverController.class
+                                      title:_NS("Playback Speed")]) {
+        return;
+    }
     [self togglePlaybackSettingsForButton:self.playbackRateButton controllerClass:VLCPlaybackRatePopoverController.class];
 }
 
@@ -354,11 +361,21 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 
 - (IBAction)openSubtitlesMenu:(id)sender
 {
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCSubtitlesPopoverController.class
+                                      title:_NS("Subtitles")]) {
+        return;
+    }
     [self togglePlaybackSettingsForButton:self.subtitlesButton controllerClass:VLCSubtitlesPopoverController.class];
 }
 
 - (IBAction)openAudioMenu:(id)sender
 {
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCAudioPopoverController.class
+                                      title:_NS("Audio")]) {
+        return;
+    }
     [self togglePlaybackSettingsForButton:self.audioButton controllerClass:VLCAudioPopoverController.class];
 }
 
@@ -511,7 +528,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     button.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightMedium];
     button.toolTip = title;
     if (@available(macOS 11.0, *)) {
-        NSImage * const image = [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil];
+        NSImage * const image = symbol.length > 0 ? [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil] : nil;
         NSImageSymbolConfiguration * const size = [NSImageSymbolConfiguration configurationWithPointSize:VLCUIUnits.smallIconSize
                                                                                                   weight:NSFontWeightRegular];
         button.image = [image imageWithSymbolConfiguration:size];
@@ -546,6 +563,53 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [_overflowPopover showRelativeToRect:button.bounds
                                   ofView:button
                            preferredEdge:edge];
+}
+
+- (void)addOverflowButtonForControl:(NSButton *)control
+                              title:(NSString *)title
+                          toButtons:(NSMutableArray<NSButton *> *)buttons
+{
+    if (control == nil) {
+        return;
+    }
+
+    const BOOL isJump = control == self.jumpBackwardButton || control == self.jumpForwardButton;
+    const BOOL isSpeed = control == self.playbackRateButton;
+    const BOOL hiddenForSpace = (!control.hidden && control.window == nil) || (isJump && control.hidden) || (isSpeed && control.isHiddenOrHasHiddenAncestor);
+    if (!hiddenForSpace) {
+        return;
+    }
+
+    const BOOL isMute = control == self.muteVolumeButton;
+    const NSButtonType type = control == self.lyricsButton ? NSButtonTypePushOnPushOff : NSButtonTypeMomentaryPushIn;
+    const SEL action = isMute ? @selector(toggleOverflowMute:) : control.action;
+    NSButton * const button = [self overflowButtonWithTitle:title
+                                                    symbol:isSpeed ? @"speedometer" : @""
+                                             fallbackImage:NSImageNameActionTemplate
+                                                buttonType:type
+                                                    action:action];
+    button.target = isMute ? self : control.target;
+    button.image = control.image ?: button.image;
+    button.enabled = control.enabled;
+    button.state = control.state;
+    [buttons addObject:button];
+}
+
+- (void)toggleOverflowMute:(id)sender
+{
+    [self volumeAction:self.muteVolumeButton];
+}
+
+- (void)updateVolumeSlider:(NSNotification *)notification
+{
+    [super updateVolumeSlider:notification];
+    _overflowVolumeSlider.floatValue = self.volumeSlider.floatValue;
+    _overflowVolumeSlider.enabled = self.volumeSlider.enabled;
+}
+
+- (void)setOverflowVolume:(NSSlider *)sender
+{
+    _playerController.volume = sender.floatValue;
 }
 
 - (void)showOverflowControls
@@ -586,11 +650,45 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     }
     [buttons addObject:floatOnTop];
 
+    [self addOverflowButtonForControl:self.playbackRateButton title:_NS("Playback Speed") toButtons:buttons];
+    [self addOverflowButtonForControl:self.audioButton title:_NS("Audio") toButtons:buttons];
+    [self addOverflowButtonForControl:self.subtitlesButton title:_NS("Subtitles") toButtons:buttons];
+    [self addOverflowButtonForControl:self.lyricsButton title:_NS("Lyrics") toButtons:buttons];
+    [self addOverflowButtonForControl:self.muteVolumeButton title:_NS("Mute") toButtons:buttons];
+    [self addOverflowButtonForControl:self.backwardButton title:_NS("Previous") toButtons:buttons];
+    [self addOverflowButtonForControl:self.jumpBackwardButton title:_NS("Jump Backward") toButtons:buttons];
+    [self addOverflowButtonForControl:self.jumpForwardButton title:_NS("Jump Forward") toButtons:buttons];
+    [self addOverflowButtonForControl:self.forwardButton title:_NS("Next") toButtons:buttons];
+    [self addOverflowButtonForControl:self.pipButton title:_NS("Picture in Picture") toButtons:buttons];
+    [self addOverflowButtonForControl:self.fullscreenButton title:_NS("Fullscreen") toButtons:buttons];
+
     NSString * const title = _NS("More Controls");
     NSStackView * const controls = VLCPlaybackOverflowPage(title, nil);
     NSView * const grid = VLCPlaybackOverflowGrid(buttons);
     [controls addArrangedSubview:grid];
     [grid.widthAnchor constraintEqualToAnchor:controls.widthAnchor].active = YES;
+    if (self.volumeSlider != nil && self.volumeSlider.window == nil) {
+        VLCVolumeSlider * const volumeSlider = self.volumeSlider;
+        NSSlider * const slider = [NSSlider sliderWithValue:volumeSlider.doubleValue
+                                                   minValue:volumeSlider.minValue
+                                                   maxValue:volumeSlider.maxValue
+                                                     target:self
+                                                     action:@selector(setOverflowVolume:)];
+        slider.continuous = YES;
+        slider.enabled = volumeSlider.enabled;
+        NSString * const volumeTitle = _NS("Volume");
+        slider.accessibilityLabel = volumeTitle;
+        NSTextField * const label = [NSTextField labelWithString:volumeTitle];
+        NSStackView * const volume = [NSStackView stackViewWithViews:@[label, slider]];
+        volume.distribution = NSStackViewDistributionFill;
+        volume.alignment = NSLayoutAttributeCenterY;
+        volume.spacing = VLCUIUnits.smallSpacing;
+        const CGFloat inset = VLCUIUnits.mediumSpacing;
+        volume.edgeInsets = NSEdgeInsetsMake(0, inset, inset, inset);
+        [controls addArrangedSubview:volume];
+        [volume.widthAnchor constraintEqualToAnchor:controls.widthAnchor].active = YES;
+        _overflowVolumeSlider = slider;
+    }
     NSViewController * const contentController = [[NSViewController alloc] init];
     contentController.title = title;
     contentController.view = controls;
