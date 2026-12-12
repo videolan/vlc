@@ -311,13 +311,17 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
     return grid;
 }
 
-- (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor
+- (void)prepareForPopover:(NSPopover *)popover relativeToView:(NSView *)anchor
 {
-    NSView * const contentView = self.view;
     self.popover = popover;
     self.anchor = anchor;
     [self refresh];
+}
 
+- (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor
+{
+    NSView * const contentView = self.view;
+    [self prepareForPopover:popover relativeToView:anchor];
     popover.contentSize = contentView.fittingSize;
     const NSRectEdge edge = anchor.isFlipped ? NSMinYEdge : NSMaxYEdge;
     [popover showRelativeToRect:anchor.bounds
@@ -327,9 +331,14 @@ static NSNumberFormatter *AdjustmentFormatter(double minimum, double maximum, NS
 
 - (void)playbackChanged:(NSNotification *)notification
 {
-    if (self.popover.shown) {
+    if (self.isPopoverVisible) {
         [self refresh];
     }
+}
+
+- (BOOL)isPopoverVisible
+{
+    return self.popover.shown && self.popover.contentViewController == self;
 }
 
 - (vout_thread_t *)videoOutput
@@ -905,7 +914,9 @@ static const NSInteger WindowSizeFitSegment = ARRAY_SIZE(WindowSizeScales);
 - (void)toggleAdvanced:(NSButton *)sender
 {
     [self updateAdvancedRows];
-    self.popover.contentSize = self.view.fittingSize;
+    if (self.isPopoverVisible) {
+        self.popover.contentSize = self.view.fittingSize;
+    }
 }
 
 - (void)refreshVideoTracksWithVideo:(BOOL)hasVideo
@@ -1213,7 +1224,7 @@ static const NSInteger WindowSizeFitSegment = ARRAY_SIZE(WindowSizeScales);
 
 - (void)updateAddButton:(NSNotification *)notification
 {
-    if (notification != nil && !self.popover.shown) {
+    if (notification != nil && !self.isPopoverVisible) {
         return;
     }
     const BOOL enabled = _dataSource.canAddBookmark && self.playerController.seekable;
@@ -1239,7 +1250,7 @@ static const NSInteger WindowSizeFitSegment = ARRAY_SIZE(WindowSizeScales);
     const NSUInteger hiddenRows = count - MIN(count, maximumVisibleRows);
     // The table's fitting height includes AppKit's padding around the rows.
     _scrollHeight.constant = _table.fittingSize.height - hiddenRows * rowSpacing;
-    if (self.popover.shown) {
+    if (self.isPopoverVisible) {
         self.popover.contentSize = self.view.fittingSize;
     }
 }

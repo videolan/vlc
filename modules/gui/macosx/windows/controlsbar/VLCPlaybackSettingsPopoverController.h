@@ -29,6 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface VLCPlaybackSettingsPopoverController : NSViewController
 
 - (instancetype)initWithPlayerController:(VLCPlayerController *)playerController;
+- (void)prepareForPopover:(NSPopover *)popover relativeToView:(NSView *)anchor;
 - (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor;
 
 @end

@@ -78,6 +78,34 @@ static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
     return content;
 }
 
+static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButton)
+{
+    NSTextField * const label = [NSTextField labelWithString:title];
+    label.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
+    label.lineBreakMode = NSLineBreakByTruncatingTail;
+    label.toolTip = title;
+
+    NSStackView * const header = [NSStackView stackViewWithViews:backButton ? @[backButton, label] : @[label]];
+    header.alignment = NSLayoutAttributeCenterY;
+    header.spacing = VLCUIUnits.smallSpacing;
+    const CGFloat horizontalInset = VLCUIUnits.mediumSpacing;
+    const CGFloat verticalInset = VLCUIUnits.smallSpacing;
+    header.edgeInsets = NSEdgeInsetsMake(verticalInset, horizontalInset, verticalInset, horizontalInset);
+
+    NSBox * const separator = [[NSBox alloc] initWithFrame:NSZeroRect];
+    separator.boxType = NSBoxSeparator;
+    NSStackView * const page = [NSStackView stackViewWithViews:@[header, separator]];
+    page.orientation = NSUserInterfaceLayoutOrientationVertical;
+    page.alignment = NSLayoutAttributeLeading;
+    page.spacing = 0;
+    [NSLayoutConstraint activateConstraints:@[
+        [header.heightAnchor constraintGreaterThanOrEqualToConstant:VLCUIUnits.smallPlaybackControlButtonSize],
+        [header.widthAnchor constraintEqualToAnchor:page.widthAnchor],
+        [separator.widthAnchor constraintEqualToAnchor:page.widthAnchor]
+    ]];
+    return page;
+}
+
 @interface VLCMainVideoViewControlsBar () <NSPopoverDelegate>
 {
     VLCPlayQueueController *_playQueueController;
@@ -304,6 +332,11 @@ static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
 
 - (IBAction)openBookmarks:(id)sender
 {
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCBookmarksPopoverController.class
+                                      title:_NS("Bookmarks")]) {
+        return;
+    }
     [self togglePlaybackSettingsForButton:self.bookmarksButton ?: self.overflowButton
                           controllerClass:VLCBookmarksPopoverController.class];
 }
@@ -387,8 +420,62 @@ static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
 
 - (IBAction)openVideoMenu:(id)sender
 {
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCVideoPopoverController.class
+                                      title:_NS("Video")]) {
+        return;
+    }
     [self togglePlaybackSettingsForButton:self.videoButton ?: self.overflowButton
                           controllerClass:VLCVideoPopoverController.class];
+}
+
+- (BOOL)showOverflowSettingsForSender:(id)sender
+                      controllerClass:(Class)controllerClass
+                                title:(NSString *)title
+{
+    NSButton * const anchor = self.overflowButton;
+    if (!_overflowPopover.shown
+        || anchor.window == nil
+        || ![sender isKindOfClass:NSView.class]
+        || ![sender isDescendantOf:_overflowPopover.contentViewController.view]) {
+        return NO;
+    }
+
+    NSImage *image = nil;
+    if (@available(macOS 11.0, *)) {
+        image = [NSImage imageWithSystemSymbolName:@"chevron.backward" accessibilityDescription:nil];
+    }
+    if (image == nil) {
+        const BOOL rightToLeft = anchor.userInterfaceLayoutDirection == NSUserInterfaceLayoutDirectionRightToLeft;
+        image = [NSImage imageNamed:rightToLeft ? NSImageNameGoRightTemplate : NSImageNameGoLeftTemplate];
+    }
+
+    NSButton * const backButton = [NSButton buttonWithImage:image target:self action:@selector(backToOverflowControls:)];
+    backButton.bezelStyle = NSBezelStyleRoundRect;
+    backButton.bordered = YES;
+    backButton.controlSize = NSControlSizeSmall;
+    backButton.showsBorderOnlyWhileMouseInside = YES;
+    backButton.toolTip = _NS("Back");
+    backButton.accessibilityLabel = backButton.toolTip;
+
+    VLCPlaybackSettingsPopoverController * const controller = [[controllerClass alloc] initWithPlayerController:_playerController];
+    controller.title = title;
+    NSView * const settings = controller.view;
+    NSStackView * const page = VLCPlaybackOverflowPage(title, backButton);
+    // Detach the old root from the responder chain before embedding it in the page.
+    controller.view = page;
+    [page addArrangedSubview:settings];
+    [settings.widthAnchor constraintEqualToAnchor:page.widthAnchor].active = YES;
+    [controller prepareForPopover:_overflowPopover relativeToView:anchor];
+    [self setOverflowContentViewController:controller];
+    return YES;
+}
+
+- (void)backToOverflowControls:(id)sender
+{
+    if (_overflowPopover.shown) {
+        [self showOverflowControls];
+    }
 }
 
 - (NSButton *)overflowButtonWithTitle:(NSString *)title
@@ -435,6 +522,19 @@ static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
     }
 
     [_playbackSettingsPopover close];
+    _overflowPopover = [[NSPopover alloc] init];
+    _overflowPopover.behavior = NSPopoverBehaviorTransient;
+    _overflowPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+    [self showOverflowControls];
+    const NSRectEdge edge = button.isFlipped ? NSMinYEdge : NSMaxYEdge;
+    [self trackPopover:_overflowPopover anchoredToButton:button];
+    [_overflowPopover showRelativeToRect:button.bounds
+                                  ofView:button
+                           preferredEdge:edge];
+}
+
+- (void)showOverflowControls
+{
     NSMutableArray<NSButton *> * const buttons = [NSMutableArray array];
 
     const BOOL audioOnly = _playerController.currentMediaIsAudioOnly;
@@ -483,19 +583,28 @@ static NSView *VLCPlaybackOverflowGrid(NSArray<NSButton *> *buttons)
     }
     [buttons addObject:floatOnTop];
 
-    NSView * const controls = VLCPlaybackOverflowGrid(buttons);
+    NSString * const title = _NS("More Controls");
+    NSStackView * const controls = VLCPlaybackOverflowPage(title, nil);
+    NSView * const grid = VLCPlaybackOverflowGrid(buttons);
+    [controls addArrangedSubview:grid];
+    [grid.widthAnchor constraintEqualToAnchor:controls.widthAnchor].active = YES;
     NSViewController * const contentController = [[NSViewController alloc] init];
+    contentController.title = title;
     contentController.view = controls;
-    _overflowPopover = [[NSPopover alloc] init];
-    _overflowPopover.behavior = NSPopoverBehaviorTransient;
-    _overflowPopover.animates = !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
-    _overflowPopover.contentViewController = contentController;
-    _overflowPopover.contentSize = controls.fittingSize;
-    const NSRectEdge edge = button.isFlipped ? NSMinYEdge : NSMaxYEdge;
-    [self trackPopover:_overflowPopover anchoredToButton:button];
-    [_overflowPopover showRelativeToRect:button.bounds
-                                  ofView:button
-                           preferredEdge:edge];
+    [self setOverflowContentViewController:contentController];
+}
+
+- (void)setOverflowContentViewController:(NSViewController *)controller
+{
+    NSView * const page = controller.view;
+    const NSSize contentSize = page.fittingSize;
+    page.frame = (NSRect){NSZeroPoint, contentSize};
+
+    const BOOL animates = _overflowPopover.animates;
+    _overflowPopover.animates = NO;
+    _overflowPopover.contentViewController = controller;
+    _overflowPopover.contentSize = contentSize;
+    _overflowPopover.animates = animates;
 }
 
 - (IBAction)toggleFloatOnTop:(id)sender
