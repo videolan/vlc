@@ -276,6 +276,11 @@
     // Update verything post-init
     [self update];
 
+    // The overlay uses stack visibility priorities and has no controls-bar width outlet.
+    if (self.bottomBarView == nil) {
+        return;
+    }
+
     _jumpBackwardButtonOriginalWidth = self.jumpBackwardButtonWidthConstraint.constant;
     _jumpForwardButtonOriginalWidth = self.jumpForwardButtonWidthConstraint.constant;
     _jumpBackwardButtonOriginalSpacing = self.jumpBackwardButtonSpacingConstraint.constant;

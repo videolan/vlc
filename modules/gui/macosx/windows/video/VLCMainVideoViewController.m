@@ -477,6 +477,14 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 
 - (void)setupTransportButtonStack
 {
+    if (@available(macOS 11.0, *)) {
+        NSImageSymbolConfiguration * const jumpIconSize =
+            [NSImageSymbolConfiguration configurationWithPointSize:VLCUIUnits.mediumIconSize
+                                                            weight:NSFontWeightRegular];
+        self.controlsBar.jumpBackwardButton.symbolConfiguration = jumpIconSize;
+        self.controlsBar.jumpForwardButton.symbolConfiguration = jumpIconSize;
+    }
+
     NSStackView * const stack = self.transportButtonStack;
     NSArray<NSView *> * const buttons = stack.arrangedSubviews;
     // Keep the buttons together when the stack detaches a pair at smaller widths.
