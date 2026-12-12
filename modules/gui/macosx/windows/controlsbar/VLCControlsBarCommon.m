@@ -269,8 +269,7 @@
     self.artworkImageView.contentGravity = VLCImageViewContentGravityResize;
 
     if (!NSClassFromString(@"PIPViewController")) {
-        self.pipButtonWidthConstraint.constant = 0;
-        self.pipButton.hidden = YES;
+        self.pipButton.enabled = NO;
     }
 
     // Update verything post-init

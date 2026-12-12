@@ -199,8 +199,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     _playerController = _playQueueController.playerController;
 
     VLCLibraryController * const libraryController = VLCMain.sharedInstance.libraryController;
-    self.bookmarksButton.hidden = !libraryController.shouldUseMediaLibrary;
-    self.bookmarksButton.enabled = libraryController.libraryModel != nil;
+    self.bookmarksButton.enabled = libraryController.shouldUseMediaLibrary && libraryController.libraryModel != nil;
 
     NSNotificationCenter * const notificationCenter = NSNotificationCenter.defaultCenter;
     [notificationCenter addObserver:self
@@ -627,15 +626,13 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     }
 
     VLCLibraryController * const libraryController = VLCMain.sharedInstance.libraryController;
-    if (libraryController.shouldUseMediaLibrary) {
-        NSButton * const bookmarks = [self overflowButtonWithTitle:_NS("Bookmarks")
-                                                            symbol:@"bookmark"
-                                                     fallbackImage:NSImageNameBookmarksTemplate
-                                                        buttonType:NSButtonTypeMomentaryPushIn
-                                                            action:@selector(openBookmarks:)];
-        bookmarks.enabled = libraryController.libraryModel != nil;
-        [buttons addObject:bookmarks];
-    }
+    NSButton * const bookmarks = [self overflowButtonWithTitle:_NS("Bookmarks")
+                                                        symbol:@"bookmark"
+                                                 fallbackImage:NSImageNameBookmarksTemplate
+                                                    buttonType:NSButtonTypeMomentaryPushIn
+                                                        action:@selector(openBookmarks:)];
+    bookmarks.enabled = libraryController.shouldUseMediaLibrary && libraryController.libraryModel != nil;
+    [buttons addObject:bookmarks];
 
     NSButton * const floatOnTop = [self overflowButtonWithTitle:_NS("Float on Top")
                                                          symbol:@"pin"
@@ -796,9 +793,8 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     const BOOL currentItemIsAudio = _playerController.currentMediaIsAudioOnly;
     self.videoButton.hidden = currentItemIsAudio;
 
-    if (!VLCMain.sharedInstance.libraryController.shouldUseMediaLibrary) {
-        self.bookmarksButton.hidden = YES;
-    }
+    VLCLibraryController * const libraryController = VLCMain.sharedInstance.libraryController;
+    self.bookmarksButton.enabled = libraryController.shouldUseMediaLibrary && libraryController.libraryModel != nil;
 
     [self updateAudioOnlyButtons:nil];
 }
