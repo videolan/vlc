@@ -177,6 +177,10 @@ static const char *const remoteBrowseDescription = "Remote Browse";
                                                        (__bridge void *)self,
                                                        NO);
         _category = category;
+        [NSNotificationCenter.defaultCenter addObserver:self
+                                               selector:@selector(applicationWillTerminate:)
+                                                   name:NSApplicationWillTerminateNotification
+                                                 object:nil];
     }
     return self;
 }
@@ -312,6 +316,19 @@ static const char *const remoteBrowseDescription = "Remote Browse";
         }
     }
     return self;
+}
+
+- (void)applicationWillTerminate:(NSNotification *)notification
+{
+    if (_p_mediaSource != NULL) {
+        if (_p_treeListenerID) {
+            vlc_media_tree_RemoveListener(_p_mediaSource->tree,
+                                          _p_treeListenerID);
+            _p_treeListenerID = NULL;
+        }
+        vlc_media_source_Release(_p_mediaSource);
+        _p_mediaSource = NULL;
+    }
 }
 
 - (void)dealloc
@@ -623,6 +640,10 @@ static const char *const remoteBrowseDescription = "Remote Browse";
 
 - (VLCInputNode *)rootNode
 {
+    if (_p_mediaSource == NULL) {
+        return nil;
+    }
+
     VLCInputNode *inputNode = nil;
     if (_p_mediaSource->description == localDevicesDescription || _p_mediaSource->description == myFoldersDescription) {
         // Since it is a manually constructed tree, we skip the locking
