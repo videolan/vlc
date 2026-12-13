@@ -514,8 +514,9 @@ ShareEnum(stream_t *access, input_item_node_t *p_node)
          iinfo < ctr_count && ret == VLC_SUCCESS; ++iinfo)
     {
 #if defined(LIBSMB2_SRVSVC_V2)
-        const char *name = ctr->netname;
-        uint32_t type = ctr->type;
+        struct smb2_share_info_1 *info = &ctr[iinfo];
+        const char *name = info->netname;
+        uint32_t type = info->type;
 #elif defined(LIBSMB2_SHARE_ENUM_V2)
        struct srvsvc_SHARE_INFO_1 *info = &ctr->Buffer->share_info_1[iinfo];
        const char *name = info->netname.utf8;
