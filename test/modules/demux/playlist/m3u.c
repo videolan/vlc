@@ -170,11 +170,13 @@ NOPURI(0)"\n"
 "#EXTINF:-1,name1\n"
 NOPURI(1)"\n"
 "#EXTINF:-1,name2\n"
-NOPURI(2)"\n";
+NOPURI(2)"\n"
+"#EXTINF:-1 tvg-id=\"id3\"tvg-logo=\"logo3\"group-title=\"group3\":user-agent=\"agent3\",name3\n"
+NOPURI(3)"\n";
 
 static int check2(const char *run, const input_item_node_t *p_node)
 {
-    EXPECT(p_node->i_children == 3);
+    EXPECT(p_node->i_children == 4);
     const char *p = vlc_meta_Get(p_node->p_item->p_meta, vlc_meta_Title);
     EXPECT(p && !strcmp(p, "playlist0"));
 
@@ -199,6 +201,15 @@ static int check2(const char *run, const input_item_node_t *p_node)
     EXPECT(!strcmp("name2", p_item->psz_name));
     p = vlc_meta_Get(p_item->p_meta, vlc_meta_Publisher);
     EXPECT(p && !strcmp("group1", p));
+
+    p_item = p_node->pp_children[3]->p_item;
+    EXPECT(p_item->psz_name && p_item->psz_uri);
+    EXPECT(!strcmp(NOPURI(3), p_item->psz_uri));
+    EXPECT(!strcmp("name3", p_item->psz_name));
+    p = vlc_meta_Get(p_item->p_meta, vlc_meta_Publisher);
+    EXPECT(p && !strcmp("group3", p));
+    p = vlc_meta_Get(p_item->p_meta, vlc_meta_ArtworkURL);
+    EXPECT(p && !strcmp("logo3", p));
 
     return 0;
 }
