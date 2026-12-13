@@ -29,6 +29,20 @@ vlc_modules += {
 #     'plugin_dir' : 'control',
 # }
 
+# LIRC infrared remote control
+lirc_lib = cc.find_library('lirc_client', has_headers: ['lirc/lirc_client.h'],
+    required: get_option('lirc'))
+if lirc_lib.found() and cc.has_function('lirc_init',
+        prefix: '#include <lirc/lirc_client.h>', dependencies: lirc_lib,
+        required: get_option('lirc'))
+    vlc_modules += {
+        'name' : 'lirc',
+        'sources' : files('lirc.c'),
+        'dependencies' : [lirc_lib],
+        'plugin_dir' : 'control',
+    }
+endif
+
 # Remote control
 vlc_modules += {
     'name' : 'rc',
