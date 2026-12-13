@@ -553,7 +553,7 @@ option('aribsub',
 option('telx',
     type : 'feature',
     value : 'auto',
-    description : 'Teletext decoding support (conflicting with zvbi, default enabled if zvbi is absent)')
+    description : 'Built-in Teletext subtitle decoder')
 
 option('zvbi',
     type : 'feature',

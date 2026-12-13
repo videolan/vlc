@@ -387,7 +387,7 @@ vlc_modules += {
 }
 
 # zvbi
-use_zvbi = zvbi_dep.found() and get_option('zvbi').enabled()
+use_zvbi = zvbi_dep.found() and get_option('zvbi').allowed()
 vlc_modules += {
     'name' : 'zvbi',
     'sources' : files('zvbi.c'),
@@ -401,7 +401,7 @@ vlc_modules += {
     'name' : 'telx',
     'sources' : files('telx.c'),
     'plugin_dir' : 'codec',
-    'enabled' : not use_zvbi and get_option('telx').enabled(),
+    'enabled' : get_option('telx').allowed(),
 }
 
 # textst
