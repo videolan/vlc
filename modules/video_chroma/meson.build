@@ -34,6 +34,14 @@ vlc_modules += {
 }
 
 vlc_modules += {
+    'name' : 'gst_mem',
+    'sources' : files('gst_mem.c', '../codec/gstreamer/gstcopypicture.c'),
+    'dependencies' : gst_deps,
+    'plugin_dir' : 'video_chroma',
+    'enabled' : have_gst_decode,
+}
+
+vlc_modules += {
     'name' : 'i420_rgb',
     'sources' : files(
         'i420_rgb.c',

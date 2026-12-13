@@ -69,6 +69,14 @@ pulse_dep = dependency('libpulse', version: '>= 6.0', required: get_option('puls
 # ALSA
 alsa_dep = dependency('alsa', version: '>= 1.0.24', required: get_option('alsa'))
 
+# GStreamer video decoder, chroma conversion and OpenGL interop
+gst_option = get_option('gst-decode')
+gst_app_dep = dependency('gstreamer-app-1.0', required: gst_option)
+gst_video_dep = dependency('gstreamer-video-1.0', required: gst_option)
+gst_allocators_dep = dependency('gstreamer-allocators-1.0', required: gst_option)
+gst_deps = [gst_app_dep, gst_video_dep, gst_allocators_dep]
+have_gst_decode = gst_app_dep.found() and gst_video_dep.found() and gst_allocators_dep.found()
+
 # Linux DVB scanner and MPEG-TS demuxer and muxer
 libdvbpsi_dep = dependency('libdvbpsi', version: '>= 1.2.0', required: get_option('libdvbpsi'))
 

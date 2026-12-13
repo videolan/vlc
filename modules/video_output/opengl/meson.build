@@ -173,6 +173,14 @@ vlc_modules += {
     'enabled' : have_win_desktop and opengl32_lib.found() and dxva2_dep.found() and not missing_win_glew,
 }
 
+vlc_modules += {
+    'name' : 'glinterop_gst_mem',
+    'sources' : files('interop_gst_mem.c'),
+    'dependencies' : [gst_deps, opengl_dep, egl_dep],
+    'plugin_dir' : 'video_output',
+    'enabled' : have_gst_decode and opengl_dep.found() and egl_dep.found(),
+}
+
 # glinterop_vaapi - VAAPI (E)GL interop
 vlc_modules += {
     'name' : 'glinterop_vaapi',

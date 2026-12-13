@@ -220,6 +220,11 @@ option('libva',
     value: 'auto',
     description: 'VAAPI GPU decoding support (libVA)')
 
+option('gst-decode',
+    type: 'feature',
+    value: 'auto',
+    description: 'GStreamer video decoding and conversion')
+
 option('omxil',
     type: 'boolean',
     value: false,
@@ -867,7 +872,6 @@ option('wix',
        description: 'Generate WIX files to create Windows MSI installer')
 
 # TODO: Missing rpi-omxil
-# TODO: Missing gst-decode
 # TODO: Missing libva
 # TODO: Missing tremor
 # TODO: Missing x26410b

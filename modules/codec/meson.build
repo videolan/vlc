@@ -630,6 +630,22 @@ if host_system == 'darwin'
 
 endif
 
+# GStreamer video decoder
+vlc_modules += {
+    'name' : 'gstdecode',
+    'sources' : files(
+        'gstreamer/gstdecode.c',
+        'gstreamer/gstvlcpictureplaneallocator.c',
+        'gstreamer/gstvlcvideopool.c',
+        'gstreamer/gstvlcvideosink.c',
+        'gstreamer/gstcopypicture.c',
+        'gstreamer/fourcc.c',
+    ),
+    'dependencies' : gst_deps,
+    'plugin_dir' : 'codec',
+    'enabled' : have_gst_decode,
+}
+
 # FFmpeg common helper library
 libavcodec_common = disabler()
 avcodec_compile_dep = disabler()
