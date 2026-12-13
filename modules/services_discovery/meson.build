@@ -45,6 +45,11 @@ endif
 
 # UPnP Plugin (Intel SDK)
 upnp_dep = dependency('libupnp', 'UPNP', version: '>= 1.8.5', required: get_option('upnp'))
+upnp_server = get_option('upnp_server').require(
+    upnp_dep.found() and module_enabled.get('upnp', modules_enabled_by_default) and
+    medialibrary_dep.found() and module_enabled.get('medialibrary', modules_enabled_by_default),
+    error_message: 'The UPnP server requires the upnp and medialibrary plugins')
+
 if upnp_dep.found()
 
     upnp_darwin_deps = []
@@ -60,7 +65,10 @@ if upnp_dep.found()
         '../stream_out/dlna/dlna.cpp',
     )
 
-    if not get_option('upnp_server').disabled()
+    if upnp_server.allowed()
+        cdata.set('ENABLE_UPNP_SERVER', 1)
+        install_subdir('../../share/upnp_server',
+            install_dir: host_system == 'windows' ? prefix_path : pkgdatadir_path)
         upnp_sources += files(
             '../control/upnp_server/cds/Object.hpp',
             '../control/upnp_server/cds/Container.hpp',
