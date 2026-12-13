@@ -13,35 +13,26 @@
 
 #import <Foundation/Foundation.h>
 
-#include <ctype.h>
 #include <sqlite3.h>
 #include <stdlib.h>
 
-// Match medialibrary's FILENAME collation, including leading-number comparison.
-static int CompareFilenames(void * __unused context, int lhsSize, const void *lhs,
-                            int rhsSize, const void *rhs)
+// MediaLibrary 0.15 uses natural ordering for both filename and title indexes.
+// Compare fixture strings numerically, breaking ties by accents and then case.
+static int CompareNatural(void * __unused context,
+                          int lhsSize,
+                          const void *lhs,
+                          int rhsSize,
+                          const void *rhs)
 {
-    const char *left = lhs;
-    const char *right = rhs;
-    int size = MIN(lhsSize, rhsSize);
-    if (size == 0)
-        return lhsSize - rhsSize;
-    if (!isdigit((unsigned char)*left) || !isdigit((unsigned char)*right))
-        return sqlite3_strnicmp(left, right, size);
-
-    int leftNumber = 0;
-    while (lhsSize > 0 && isdigit((unsigned char)*left)) {
-        leftNumber = leftNumber * 10 + (*left++ - '0');
-        lhsSize--;
-    }
-    int rightNumber = 0;
-    while (rhsSize > 0 && isdigit((unsigned char)*right)) {
-        rightNumber = rightNumber * 10 + (*right++ - '0');
-        rhsSize--;
-    }
-    if (leftNumber != rightNumber)
-        return leftNumber - rightNumber;
-    return sqlite3_strnicmp(left, right, MIN(lhsSize, rhsSize));
+    NSString * const left = [[NSString alloc] initWithBytes:lhs length:lhsSize encoding:NSUTF8StringEncoding];
+    NSString * const right = [[NSString alloc] initWithBytes:rhs length:rhsSize encoding:NSUTF8StringEncoding];
+    const NSStringCompareOptions folded = NSNumericSearch | NSCaseInsensitiveSearch;
+    NSComparisonResult result = [left compare:right options:folded | NSDiacriticInsensitiveSearch];
+    if (result == NSOrderedSame)
+        result = [left compare:right options:folded];
+    if (result == NSOrderedSame)
+        result = [left compare:right options:NSNumericSearch];
+    return (int)result;
 }
 
 static BOOL ExecuteStatement(sqlite3 *database, NSDictionary *request, NSString **error)
@@ -104,8 +95,8 @@ static BOOL ExecuteRequest(NSDictionary *request, NSString **error)
                                  SQLITE_OPEN_READWRITE, NULL) == SQLITE_OK;
     if (success) {
         success = sqlite3_busy_timeout(database, 5000) == SQLITE_OK &&
-            sqlite3_create_collation_v2(database, "FILENAME", SQLITE_UTF8, NULL,
-                                        CompareFilenames, NULL) == SQLITE_OK &&
+            sqlite3_create_collation(database, "FILENAME", SQLITE_UTF8, NULL, CompareNatural) == SQLITE_OK &&
+            sqlite3_create_collation(database, "UTF8_NATURAL", SQLITE_UTF8, NULL, CompareNatural) == SQLITE_OK &&
             sqlite3_exec(database, "PRAGMA foreign_keys = ON", NULL, NULL, NULL) == SQLITE_OK &&
             sqlite3_exec(database, "PRAGMA recursive_triggers = ON", NULL, NULL, NULL) == SQLITE_OK &&
             sqlite3_exec(database, "BEGIN IMMEDIATE", NULL, NULL, NULL) == SQLITE_OK;
