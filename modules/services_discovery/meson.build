@@ -123,10 +123,17 @@ endif
 # Linux udev device discovery
 libudev_dep = dependency('libudev', version: '>= 142', required: get_option('udev'))
 if libudev_dep.found()
+    udev_deps = [libudev_dep]
+    udev_cargs = []
+    if alsa_dep.found() and module_enabled.get('access_alsa', modules_enabled_by_default)
+        udev_deps += alsa_dep
+        udev_cargs += '-DHAVE_ALSA'
+    endif
     vlc_modules += {
         'name' : 'udev',
         'sources' : files('udev.c'),
-        'dependencies' : [libudev_dep],
+        'dependencies' : udev_deps,
+        'c_args' : udev_cargs,
         'plugin_dir' : 'services_discovery',
     }
 endif
