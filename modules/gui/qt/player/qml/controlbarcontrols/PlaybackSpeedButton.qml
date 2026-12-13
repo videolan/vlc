@@ -38,6 +38,8 @@ PopupIconToolButton {
     AccessibleCompat.id: "playbackSpeedButton"
 
     popup.contentItem: PlaybackSpeed {
+        id: playbackSpeed
+
         Navigation.parentItem: root
 
         // NOTE: Mapping the right direction because the down action triggers the ComboBox.
@@ -45,6 +47,20 @@ PopupIconToolButton {
 
         onRadioButtonClicked: {
             root.popup.close()
+        }
+    }
+
+    Connections {
+        target: root.popup
+
+        property int openingFocusReason: Qt.OtherFocusReason
+
+        function onAboutToShow() {
+            openingFocusReason = root.focusReason
+        }
+
+        function onOpened() {
+            Helpers.enforceFocus(playbackSpeed.slider, openingFocusReason)
         }
     }
 
