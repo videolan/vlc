@@ -47,6 +47,7 @@ static inline void getMediaSourcesForCategory(NSMutableArray <VLCMediaSource *> 
         }
 
         VLCMediaSource *const mediaSource = [[VLCMediaSource alloc] initWithMediaSource:p_mediaSource andPreparser:p_preparser forCategory:category];
+        vlc_media_source_Release(p_mediaSource);
         [outputArray addObject:mediaSource];
     }
 
