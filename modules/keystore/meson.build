@@ -38,7 +38,8 @@ if libsecret_dep.found()
 endif
 
 # KWallet keystore
-if dbus_dep.found()
+if get_option('kwallet').require(dbus_dep.found(),
+    error_message: 'KWallet requires D-Bus').allowed()
     vlc_modules += {
         'name' : 'kwallet',
         'sources' : files('kwallet.c'),

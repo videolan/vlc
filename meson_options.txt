@@ -470,6 +470,11 @@ option('gnutls',
     value : 'auto',
     description : 'Enable/disable GnuTLS support')
 
+option('kwallet',
+    type: 'feature',
+    value: 'auto',
+    description: 'KWallet keystore over D-Bus')
+
 option('libsecret',
     type : 'feature',
     value : 'auto',
@@ -872,6 +877,5 @@ option('wix',
 # TODO: Missing sparkle
 # TODO: Missing lirc
 # TODO: Missing vsxu
-# TODO: Missing kwallet
 # TODO: Missing osx_notifications
 # TODO: Missing chromecast
