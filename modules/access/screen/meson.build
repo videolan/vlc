@@ -9,6 +9,26 @@ if get_option('screen').allowed()
       }
   endif
 
+  if have_wayland
+    screenshooter_header = custom_target('screenshooter-client-header',
+        input: 'screenshooter.xml',
+        output: 'screenshooter-client-protocol.h',
+        command: [wayland_scanner, 'client-header', '@INPUT@', '@OUTPUT@'],
+    )
+    screenshooter_code = custom_target('screenshooter-code',
+        input: 'screenshooter.xml',
+        output: 'screenshooter-protocol.c',
+        command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'],
+    )
+    vlc_modules += {
+        'name' : 'wl_screenshooter',
+        'sources' : [files('wayland.c'), screenshooter_header, screenshooter_code],
+        'include_directories' : include_directories('.'),
+        'dependencies' : [wayland_deps[0], m_lib],
+        'plugin_dir' : 'access',
+    }
+  endif
+
   # screen
   if host_system == 'windows' or have_osx
     screen_files = files(

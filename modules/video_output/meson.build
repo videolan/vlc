@@ -202,6 +202,16 @@ vlc_modules += {
     'enabled' : decklink_dep.found(),
 }
 
+# The DRM display uses the kernel headers directly or through libdrm.
+if drm_dep.found() or (get_option('drm').allowed() and cc.has_header('drm/drm_mode.h'))
+    vlc_modules += {
+        'name' : 'drm_display',
+        'sources' : files('drm/fourcc.c', 'drm/buffers.c', 'drm/planes.c', 'drm/display.c'),
+        'dependencies' : [drm_includes],
+        'plugin_dir' : 'video_output',
+    }
+endif
+
 # Kernel Mode Setting
 if drm_dep.found()
     vlc_modules += {
@@ -231,6 +241,15 @@ endif
 # Vulkan video outputs
 #
 if vulkan_dep.found()
+    vlc_modules += {
+        'name' : 'vk_x11',
+        'sources' : files('vulkan/platform.c', 'vulkan/platform_xcb.c'),
+        'c_args' : ['-DVK_USE_PLATFORM_XCB_KHR', '-DPLATFORM_NAME=X11'],
+        'dependencies' : [vulkan_dep, xcb_dep],
+        'plugin_dir' : 'video_output',
+        'enabled' : xcb_dep.found(),
+    }
+
     vlc_modules += {
         'name' : 'vk_win32',
         'sources' : files('vulkan/platform.c', 'vulkan/platform_win32.c'),
@@ -265,6 +284,16 @@ if xcb_dep.found()
         install_dir: pkglibdir_path,
     )
     vlc_private_libs += vlc_xcb_events_lib
+
+    vlc_modules += {
+        'name' : 'xcb_egl',
+        'sources' : files('opengl/egl.c'),
+        'c_args' : ['-DUSE_PLATFORM_XCB=1'],
+        'dependencies' : [egl_dep, xcb_dep],
+        'link_with' : [vlc_xcb_events_lib],
+        'plugin_dir' : 'video_output',
+        'enabled' : egl_dep.found(),
+    }
 
     if xcb_randr_dep.found() and xproto_dep.found()
         vlc_modules += {
