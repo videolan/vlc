@@ -1228,6 +1228,19 @@ if host_system == 'windows'
     rc_conf.set('COPYRIGHT_YEARS', vlc_copyright_years)
 endif
 
+# The core needs to know which plugins are selected before building them.
+modules_enabled_by_default = 'all' not in get_option('disable_modules')
+module_enabled = {}
+foreach name : get_option('disable_modules')
+    module_enabled += {name: false}
+endforeach
+foreach name : get_option('enable_modules')
+    module_enabled += {name: true}
+endforeach
+
+dbus_dep = dependency('dbus-1', version: '>= 1.6.0', required: get_option('dbus'))
+have_dbus = dbus_dep.found() and module_enabled.get('dbus', modules_enabled_by_default)
+
 # libvlccore
 subdir('src')
 

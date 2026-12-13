@@ -3,6 +3,7 @@ build_vlc = get_option('vlc')
 
 if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store and host_system != 'android'
     vlc_sources = []
+    vlc_cargs = []
 
     vlc_deps = [m_lib, dl_lib, threads_dep]
 
@@ -17,6 +18,9 @@ if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store an
         vlc_deps += cc.find_library('ole32', required: true)
     else
         vlc_sources += ['vlc.c', 'override.c']
+        if have_dbus
+            vlc_cargs += '-DHAVE_DBUS'
+        endif
         if x11_dep.found()
             vlc_deps += [x11_dep]
         endif
@@ -52,6 +56,7 @@ if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store an
         link_args: gc_sections_linkargs,
         include_directories: [vlc_include_dirs],
         dependencies: vlc_deps,
+        c_args: vlc_cargs,
         install: true,
         install_dir: bindir_path,
         win_subsystem: 'windows'
@@ -66,7 +71,7 @@ if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store an
         link_args: gc_sections_linkargs,
         include_directories: [vlc_include_dirs],
         dependencies: vlc_deps,
-        c_args: [vlc_top_builddir_def, vlc_top_srcdir_def],
+        c_args: vlc_cargs + [vlc_top_builddir_def, vlc_top_srcdir_def],
         objc_args: [vlc_top_builddir_def, vlc_top_srcdir_def],
         win_subsystem: 'windows'
     )

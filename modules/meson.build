@@ -445,10 +445,6 @@ vlc_plugins_targets = {}
 vlc_plugins_targets_array = []
 vlc_plugins_manifest = {}
 
-disabled_modules = get_option('disable_modules')
-enabled_modules = get_option('enable_modules')
-disable_all_modules = 'all' in disabled_modules
-
 foreach module : vlc_modules
     if not module.has_key('name')
         error('Got invalid vlc_modules entry without \'name\' key')
@@ -493,8 +489,7 @@ foreach module : vlc_modules
         continue
     endif
 
-    if (disable_all_modules or module['name'] in disabled_modules) \
-       and module['name'] not in enabled_modules
+    if not module_enabled.get(module['name'], modules_enabled_by_default)
         vlc_plugins_manifest += {
             module['name']: module + { 'enabled': false }
         }
@@ -562,7 +557,7 @@ foreach module : vlc_modules
     vlc_plugins_targets_array += vlc_plugin
 endforeach
 
-foreach name : disabled_modules + enabled_modules
+foreach name : module_enabled.keys()
     if name != 'all' and name not in vlc_plugins_manifest
         warning('Unknown module \'@0@\' in disable_modules/enable_modules'
             .format(name))
