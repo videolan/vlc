@@ -260,9 +260,11 @@ if xcb_dep.found()
         include_directories: [vlc_include_dirs],
         link_args: gc_sections_linkargs,
         dependencies: [xcb_dep, libvlccore_dep],
+        version: '0.0.0',
         install: true,
         install_dir: pkglibdir_path,
-        )
+    )
+    vlc_private_libs += vlc_xcb_events_lib
 
     if xcb_randr_dep.found() and xproto_dep.found()
         vlc_modules += {

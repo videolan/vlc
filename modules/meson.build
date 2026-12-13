@@ -173,6 +173,7 @@ ksuser_lib = cc.find_library('ksuser',
 
 # Helper libraries for modules
 # These are helper libraries used by some modules
+vlc_private_libs = []
 
 # PipeWire helper library
 if pipewire_dep.found()
@@ -182,9 +183,11 @@ if pipewire_dep.found()
         dependencies: [libvlccore_dep, pipewire_dep],
         link_with: [vlc_libcompat],
         link_args: gc_sections_linkargs,
+        version: '0.0.0',
         install: true,
-        install_dir: libdir_path,
+        install_dir: pkglibdir_path,
     )
+    vlc_private_libs += libvlc_pipewire
 else
     libvlc_pipewire = disabler()
 endif
@@ -197,9 +200,11 @@ if pulse_dep.found()
         dependencies: [libvlccore_dep, pulse_dep],
         link_with: [vlc_libcompat],
         link_args: gc_sections_linkargs,
+        version: '0.0.0',
         install: true,
-        install_dir: libdir_path,
+        install_dir: pkglibdir_path,
     )
+    vlc_private_libs += libvlc_pulse
 else
     libvlc_pulse = disabler()
 endif
@@ -518,6 +523,17 @@ foreach module : vlc_modules
         kwargs += { 'link_language': module.get('link_language') }
     endif
 
+    # Private libraries live in lib/vlc, two levels above plugins/<category>.
+    module_libs = [module.get('link_with', []), vlc_libcompat]
+    if host_system not in ['windows', 'darwin', 'os/2']
+        foreach lib : vlc_private_libs
+            if module_libs.contains(lib)
+                kwargs += { 'install_rpath': '$ORIGIN/../..' }
+                break
+            endif
+        endforeach
+    endif
+
     shortname = ''
 
     if module.has_key('shortname')
@@ -533,7 +549,7 @@ foreach module : vlc_modules
     vlc_plugin = library(
         module['name'] + '_plugin',
         module['sources'] + win_extra_sources,
-        link_with: [module.get('link_with', []), vlc_libcompat],
+        link_with: module_libs,
         link_args: [module.get('link_args', []), symbolic_linkargs, gc_sections_linkargs, vlc_plugin_link_args],
         link_depends: [module.get('link_depends', []), vlc_plugin_link_depends],
         include_directories: [module.get('include_directories', []), vlc_include_dirs],
