@@ -69,6 +69,9 @@ pulse_dep = dependency('libpulse', version: '>= 6.0', required: get_option('puls
 # ALSA
 alsa_dep = dependency('alsa', version: '>= 1.0.24', required: get_option('alsa'))
 
+# Linux DVB scanner and MPEG-TS demuxer and muxer
+libdvbpsi_dep = dependency('libdvbpsi', version: '>= 1.2.0', required: get_option('libdvbpsi'))
+
 # JACK (TODO: set required based on a get_option())
 jack_dep = dependency('jack', version: '>= 1.9.7', required: false)
 if not jack_dep.found()
