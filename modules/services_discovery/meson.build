@@ -138,6 +138,22 @@ if libudev_dep.found()
     }
 endif
 
+# UDisks uses the sd-bus API, available from several providers.
+foreach provider, header_dir : {'libsystemd': 'systemd', 'libelogind': 'elogind', 'basu': 'basu'}
+    sdbus_dep = dependency(provider, required: false)
+    if sdbus_dep.found() and cc.has_function('sd_bus_match_signal',
+            prefix: f'#include <@header_dir@/sd-bus.h>', dependencies: sdbus_dep)
+        vlc_modules += {
+            'name' : 'udisks',
+            'sources' : files('udisks.c'),
+            'dependencies' : [sdbus_dep],
+            'c_args' : [f'-DSDBUS_HEADER=<@header_dir@/sd-bus.h>'],
+            'plugin_dir' : 'services_discovery',
+        }
+        break
+    endif
+endforeach
+
 # XCB Apps discovery
 if xcb_dep.found()
     vlc_modules += {
