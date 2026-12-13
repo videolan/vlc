@@ -63,21 +63,19 @@ vlc_modules += {
     'plugin_dir' : 'codec',
 }
 
-# libfluidsynth (MIDI synthetizer) plugin
+# Prefer VLC's FluidLite contrib when both MIDI synthesizers are available.
 fluidsynth_option = get_option('fluidsynth')
 fluidsynth_module_flags = []
+fluidsynth_link_language = 'c'
 if not fluidsynth_option.disabled()
     fluidsynth_module_flags += f'-DDATADIR="@sysdatadir_path@"'
-    fluidsynth_dep = dependency('fluidsynth', version: '>= 1.1.2', required: false)
-    if not fluidsynth_dep.found()
-        fluidsynth_dep = dependency('fluidlite', required: false)
-        if fluidsynth_dep.found()
-            fluidsynth_module_flags += '-DHAVE_FLUIDLITE_H'
-        endif
-    endif
-
-    if fluidsynth_option.enabled() and not fluidsynth_dep.found()
-        error('Neither fluidsynth or fluidlite were found.')
+    fluidsynth_dep = dependency('fluidlite', required: false)
+    if fluidsynth_dep.found()
+        fluidsynth_module_flags += '-DHAVE_FLUIDLITE_H'
+    else
+        fluidsynth_dep = dependency('fluidsynth', version: '>= 1.1.2', required: fluidsynth_option)
+        # Static FluidSynth archives can contain C++ code (the DLS loader).
+        fluidsynth_link_language = 'cpp'
     endif
 else
     fluidsynth_dep = dependency('', required: false)
@@ -87,6 +85,7 @@ vlc_modules += {
     'name' : 'fluidsynth',
     'sources' : files('fluidsynth.c'),
     'dependencies' : [fluidsynth_dep, m_lib],
+    'link_language' : fluidsynth_link_language,
     'c_args' : fluidsynth_module_flags,
     'plugin_dir' : 'codec',
     'enabled' : fluidsynth_dep.found(),
