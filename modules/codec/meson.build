@@ -872,7 +872,11 @@ vlc_modules += {
 }
 
 # x264 10-bit encoder (requires x264 >= 0.153)
-x26410b_dep = dependency('x264', version: '>= 0.153', required: get_option('x264'))
+# An older libx264 only skips this plugin, even if x264 is requested.
+x26410b_dep = dependency('', required: false)
+if get_option('x264').allowed()
+    x26410b_dep = dependency('x264', version: '>= 0.153', required: false)
+endif
 vlc_modules += {
     'name' : 'x26410b',
     'sources' : files('x264.c'),

@@ -358,7 +358,7 @@ option('x265',
 option('x264',
     type : 'feature',
     value : 'auto',
-    description : 'Enable/disable libx264 support')
+    description : 'H.264 encoding with libx264 (8-bit and 10-bit)')
 
 option('x262',
     type : 'feature',
@@ -884,7 +884,6 @@ option('wix',
 # TODO: Missing rpi-omxil
 # TODO: Missing libva
 # TODO: Missing tremor
-# TODO: Missing x26410b
 # TODO: Missing mmal
 # TODO: Missing opensles
 # TODO: Missing qt-qml-cache
