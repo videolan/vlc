@@ -80,12 +80,14 @@ have_gst_decode = gst_app_dep.found() and gst_video_dep.found() and gst_allocato
 # Linux DVB scanner and MPEG-TS demuxer and muxer
 libdvbpsi_dep = dependency('libdvbpsi', version: '>= 1.2.0', required: get_option('libdvbpsi'))
 
-# JACK (TODO: set required based on a get_option())
-jack_dep = dependency('jack', version: '>= 1.9.7', required: false)
-if not jack_dep.found()
-    # Try jack1 instead
-    jack_dep = dependency('jack', version: ['>= 0.120.1', '< 1.0'],
-        required: false)
+# JACK2 or JACK1
+jack_dep = disabler()
+if get_option('jack').allowed()
+    jack_dep = dependency('jack', version: '>= 1.9.7', required: false)
+    if not jack_dep.found()
+        jack_dep = dependency('jack', version: ['>= 0.120.1', '< 1.0'],
+            required: get_option('jack'))
+    endif
 endif
 
 frameworks = {}

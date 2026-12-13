@@ -250,6 +250,11 @@ option('alsa',
     value : 'auto',
     description : 'Enable/disable ALSA support')
 
+option('jack',
+    type: 'feature',
+    value: 'auto',
+    description: 'JACK audio input and output')
+
 option('pipewire',
     type : 'feature',
     value : 'auto',
@@ -881,7 +886,6 @@ option('wix',
 # TODO: Missing tremor
 # TODO: Missing x26410b
 # TODO: Missing mmal
-# TODO: Missing jack
 # TODO: Missing opensles
 # TODO: Missing qt-qml-cache
 # TODO: Missing qt-qml-debug
