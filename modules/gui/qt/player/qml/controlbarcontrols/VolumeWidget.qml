@@ -259,8 +259,12 @@ T.Pane {
                 // NOTE: This shouldn't be visible when the volume stops before a 100.
                 visible: (root._maxvol > 100)
 
-                // FIXME: tick mark is not visible when it's over slider
-                color: root.sliderColor
+                color: {
+                    if (volControl.position <= root._fullvolpos)
+                        return root.sliderColor
+
+                    return root.sliderColor.hslLightness < 0.5 ? "white" : "black"
+                }
 
                 // NOTE: This is a helper to select the default volume when clicking on the
                 //       tickmark. We apply a higher clamp value to achieve that behavior on
