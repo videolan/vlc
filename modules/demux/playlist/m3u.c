@@ -498,6 +498,14 @@ static void parseEXTINFIptvDiotsInDuration( char *psz_string,
                         return;
                     if(!b_key)
                         return;
+                    if(b_escaped)
+                    {
+                        char next = psz_string[1];
+                        psz_string[1] = '\0';
+                        parseEXTINFIptvDiots( psz_start, pf_dup, meta );
+                        psz_string[1] = next;
+                        b_next = true;
+                    }
                     b_value = true;
                     b_escaped = !b_escaped;
                     break;
