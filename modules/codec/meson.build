@@ -563,6 +563,18 @@ vlc_modules += {
     'enabled' : vorbis_dep.found() and vorbisenc_dep.found() and ogg_dep.found()
 }
 
+# Tremor fixed-point Vorbis decoder
+tremor_dep = dependency('vorbisidec', required: get_option('tremor').require(
+    ogg_dep.found(), error_message: 'Tremor requires libogg'))
+vlc_modules += {
+    'name' : 'tremor',
+    'sources' : files('vorbis.c'),
+    'c_args' : ['-DPLUGIN_TREMOR'],
+    'dependencies' : [tremor_dep, ogg_dep],
+    'plugin_dir' : 'codec',
+    'enabled' : tremor_dep.found(),
+}
+
 # OggSpots decoder
 vlc_modules += {
     'name' : 'oggspots',

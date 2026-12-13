@@ -345,6 +345,11 @@ option('vorbis',
     value : 'auto',
     description : 'Enable/disable vorbis support')
 
+option('tremor',
+    type: 'feature',
+    value: 'disabled',
+    description: 'Fixed-point Vorbis decoding with Tremor')
+
 option('vsxu',
     type : 'feature',
     value : 'auto',
@@ -883,7 +888,6 @@ option('wix',
 
 # TODO: Missing rpi-omxil
 # TODO: Missing libva
-# TODO: Missing tremor
 # TODO: Missing mmal
 # TODO: Missing opensles
 # TODO: Missing qt-qml-cache
