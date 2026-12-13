@@ -53,10 +53,13 @@ vlc_modules += {
     'enabled' : opengl_dep.found() and not (have_ios or have_tvos or host_system == 'android')
 }
 
+# Headers only: GLES2 is called through the function table of the provider
+opengles2_headers = opengles2_dep.partial_dependency(compile_args: true, includes: true)
+
 libvlc_opengles = []
 if opengles2_dep.found()
     libvlc_opengles = static_library('vlc_opengles',
-                                     dependencies: [gl_common_dep, m_lib],
+                                     dependencies: [gl_common_dep, opengles2_headers, m_lib],
                                      c_args: '-DUSE_OPENGL_ES2')
 endif
 
@@ -73,6 +76,7 @@ elif opengles2_dep.found() or have_ios or have_tvos or host_system == 'android'
     gl_vout_dep = declare_dependency(
         link_with: libvlc_opengles,
         compile_args: ['-DUSE_OPENGL_ES2'],
+        dependencies: [opengles2_headers],
     )
 endif
 
@@ -93,7 +97,7 @@ elif opengles2_dep.found() or have_ios or have_tvos or host_system == 'android'
     gl_plugin_dep = declare_dependency(
         link_with: libvlc_opengles,
         compile_args: opengl_headers_c_args + ['-DUSE_OPENGL_ES2'],
-        dependencies: [opengles2_dep.partial_dependency(compile_args: true, includes: true)],
+        dependencies: [opengles2_headers],
     )
 endif
 
@@ -105,7 +109,7 @@ vlc_modules += {
             opengl_vout_commonsources
         ],
     'link_with' : [libvlc_opengles],
-    'dependencies' : [gl_common_dep, m_lib],
+    'dependencies' : [gl_common_dep, opengles2_headers, m_lib],
     'c_args' : ['-DUSE_OPENGL_ES2'],
     'plugin_dir' : 'video_output',
     'enabled' : opengles2_dep.found(),

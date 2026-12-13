@@ -223,7 +223,8 @@ vlc_tests += {
         '../../modules/video_output/opengl/importer.h'),
     'suite' : ['modules', 'test_modules'],
     'link_with' : [libvlc, libvlccore, libvlc_opengles],
-    'c_args' : ['-DVLC_TEST_OPENGL_API=VLC_OPENGL_ES2'],
+    'c_args' : ['-DVLC_TEST_OPENGL_API=VLC_OPENGL_ES2', '-DUSE_OPENGL_ES2'],
+    'dependencies' : [opengles2_headers],
     'module_depends' : vlc_plugins_targets.keys(),
     'enabled' : opengles2_dep.found(),
 }

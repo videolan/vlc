@@ -577,7 +577,7 @@ option('libplacebo',
 
 option('gles2',
     type : 'feature',
-    value : 'disabled',
+    value : 'auto',
     description : 'GLES2 support')
 
 option('lua',
