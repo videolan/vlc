@@ -225,6 +225,11 @@ option('avformat',
     value : 'enabled',
     description : 'Enable/disable avformat support')
 
+option('swresample',
+    type : 'feature',
+    value : 'enabled',
+    description : 'Enable/disable swresample support')
+
 option('alsa',
     type : 'feature',
     value : 'auto',

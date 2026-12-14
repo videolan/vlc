@@ -232,6 +232,14 @@ vlc_modules += {
     'enabled' : spatial_dep.found(),
 }
 
+vlc_modules += {
+    'name' : 'swrmixer',
+    'sources' : files('channel_mixer/swresample.c'),
+    'dependencies' : [avutil_dep, swresample_dep],
+    'plugin_dir' : 'audio_filter',
+    'enabled' : swresample_dep.found()
+}
+
 
 ## Converters
 

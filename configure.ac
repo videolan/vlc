@@ -2915,6 +2915,9 @@ dnl Ubuntu Jammy (22.04 LTS) has 4.4, debian stable (trixie) has 7.1
 PKG_HAVE_WITH_MODULES([AVCODEC], [libavcodec >= 58.134.100 libavutil >= 56.70.100],
                        [libavcodec codec (default enabled)], [yes])
 
+PKG_HAVE_WITH_MODULES([SWRESAMPLE], [libswresample >= 6.1.100 libavutil >= 60.8.100],
+                       [libswresample channel mixer], [auto])
+
 dnl
 dnl libva needs avcodec
 dnl
