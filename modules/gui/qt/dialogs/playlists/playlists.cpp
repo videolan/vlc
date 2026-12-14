@@ -86,7 +86,6 @@ PlaylistsDialog::PlaylistsDialog(qt_intf_t * _p_intf, const QVariantList &media,
 
     labelNew->setText(qtr("New Playlist"));
 
-    // FIXME: Add and configure a QValidator.
     m_lineEdit = new QLineEdit(this);
 
     connect(m_lineEdit, &QLineEdit::textEdited, this, &PlaylistsDialog::onTextEdited);
@@ -169,24 +168,27 @@ void PlaylistsDialog::onTextEdited()
     // NOTE: We clear the list selection when we edit the 'new playlist' field.
     m_playlists->clearSelection();
 
-    if (m_lineEdit->text().isEmpty())
-        m_button->setEnabled(false);
-    else
-        m_button->setEnabled(true);
+    m_button->setEnabled(!m_lineEdit->text().trimmed().isEmpty());
 }
 
 void PlaylistsDialog::accept()
 {
-
-    QString text = m_lineEdit->text();
+    const QString text = m_lineEdit->text();
 
     if (text.isEmpty())
     {
-        const MLItemId playlistId = m_model->getItemId(m_playlists->currentIndex().row());
+        const QModelIndex index = m_playlists->currentIndex();
+        if (!index.isValid() || !m_playlists->selectionModel()->isSelected(index))
+            return;
+
+        const MLItemId playlistId = m_model->getItemId(index.row());
         m_model->append(playlistId, m_ids);
     }
     else
     {
+        if (text.trimmed().isEmpty())
+            return;
+
         m_model->create(text, m_ids);
     }
 
