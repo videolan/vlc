@@ -86,6 +86,8 @@ CompositorX11UISurface::CompositorX11UISurface(QWindow* window, QScreen* screen)
         m_qmlEngine->setIncubationController(m_uiWindow->incubationController());
 
     m_renderWindow->installEventFilter(this);
+    if (m_renderWindow->isVisible())
+        m_uiWindow->setPseudoVisible(true);
 
     if (m_context)
     {
