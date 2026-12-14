@@ -18,7 +18,7 @@
 
 #include "accessible_compat_attached.hpp"
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0) && defined(QT_DECLARATIVE_PRIVATE)
+#if !defined(QT_NO_ACCESSIBILITY) && defined(QT_QUICK_PRIVATE)
 #include <private/qquickaccessibleattached_p.h>
 #define ACCESSIBLE_COMPAT_OK
 #endif

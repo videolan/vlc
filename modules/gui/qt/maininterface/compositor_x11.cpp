@@ -174,7 +174,7 @@ bool CompositorX11::init()
         }
     }
 
-#if !defined(QT_NO_ACCESSIBILITY) && defined(QT_DECLARATIVE_PRIVATE)
+#if !defined(QT_NO_ACCESSIBILITY) && defined(QT_QUICK_PRIVATE)
    QAccessible::installFactory(&compositionAccessibleFactory);
 #endif
 
