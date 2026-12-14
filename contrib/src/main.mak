@@ -716,8 +716,25 @@ PYTHON_VENV = $(BUILDPREFIX)/python-venv
 PYTHON_ACTIVATE = . $(PYTHON_VENV)/bin/activate
 PYTHON_INSTALL = $(HOSTVARS) $(PYTHON_VENV)/bin/pip3 install ./$<
 
-.python-venv:
+# The site-packages directory of the venv is named after the Python version,
+# like python3.13: what is installed there is lost on a Python upgrade.
+# The venv keeps a marker named after it, and is created again from scratch
+# when Python does not match the marker anymore.
+PYTHON_SITEPACKAGES := $(shell python3 -c 'import sys; print("python%d.%d%s" % (sys.version_info[0], sys.version_info[1], getattr(sys, "abiflags", "")))' 2>/dev/null)
+ifeq ($(PYTHON_SITEPACKAGES),)
+PYTHON_SITEPACKAGES := python3
+endif
+PYTHON_VENV_DEPS = $(PYTHON_VENV)/$(PYTHON_SITEPACKAGES).deps
+
+# The marker holds the site-packages directory of the venv
+$(PYTHON_VENV_DEPS):
+	$(RM) -R "$(PYTHON_VENV)"
 	python3 -m venv $(PYTHON_VENV)
+	$(PYTHON_VENV)/bin/python3 -c 'import site; print(site.getsitepackages()[0])' > $@
+
+# The venv is shared by the build directories: each one installs its Python
+# packages again when the venv is newer than its own stamp.
+.python-venv: $(PYTHON_VENV_DEPS)
 	touch $@
 
 #
