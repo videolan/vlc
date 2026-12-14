@@ -13,7 +13,7 @@ define GLSLANG_CHECK :=
 endef
 
 PKGS += glslang
-ifneq ($(call cppcheck, GLSLANG_OK, $(GLSLANG_CHECK)),)
+ifneq ($(call system_cppcheck, GLSLANG_OK, $(GLSLANG_CHECK)),)
 PKGS_FOUND += glslang
 endif
 

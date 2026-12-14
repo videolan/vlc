@@ -193,10 +193,14 @@ EXTRA_CFLAGS += -fno-stack-check
 XCODE_FLAGS += OTHER_CFLAGS=-fno-stack-check
 endif
 
-cppcheck = $(shell printf '$(2)' | $(CC) $(CFLAGS) -E -dM - 2>/dev/null | grep -E $(1))
+cppcheck_flags = $(shell printf '$(2)' | $(CC) $(3) -E -dM - 2>/dev/null | grep -E $(1))
+cppcheck = $(call cppcheck_flags,$(1),$(2),$(CFLAGS))
+system_cppcheck = $(call cppcheck_flags,$(1),$(2),$(SYSTEM_CFLAGS))
 
 try_cxx_compile = $(shell printf '$(1)' | $(CXX) $(CXXFLAGS) $(2) -x c++ -c - -o /dev/null 2>/dev/null && echo true)
 
+# Keep the contrib include directory out of system package checks.
+SYSTEM_CFLAGS := $(CFLAGS) $(EXTRA_CFLAGS)
 EXTRA_CFLAGS += -I$(PREFIX)/include
 CPPFLAGS := $(CPPFLAGS) $(EXTRA_CFLAGS)
 CFLAGS := $(CFLAGS) $(EXTRA_CFLAGS)

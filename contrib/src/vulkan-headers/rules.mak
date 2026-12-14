@@ -15,15 +15,14 @@ VULKAN_HEADERS_MIN_VERSION_NAME := $(subst $() ,_,$(wordlist 1,2,$(VULKAN_HEADER
 # version.
 define VULKAN_HEADERS_CHECK :=
 # include <vulkan/vulkan_core.h> \n
-# if defined(VK_VERSION_$(VULKAN_HEADERS_MIN_VERSION_NAME)) \n
-#    && VK_HEADER_VERSION >= $(lastword $(VULKAN_HEADERS_MIN_VERSION_LIST)) \n
+# if defined(VK_VERSION_$(VULKAN_HEADERS_MIN_VERSION_NAME)) && VK_HEADER_VERSION >= $(lastword $(VULKAN_HEADERS_MIN_VERSION_LIST)) \n
 #  define VULKAN_HEADERS_OK \n
 # endif \n
 endef
 
 PKGS += vulkan-headers
 ifndef HAVE_ANDROID # in NDK27 vk.xml is not available anymore, we need to install our own
-ifneq ($(call cppcheck, VULKAN_HEADERS_OK, $(VULKAN_HEADERS_CHECK)),)
+ifneq ($(call system_cppcheck, VULKAN_HEADERS_OK, $(VULKAN_HEADERS_CHECK)),)
 PKGS_FOUND += vulkan-headers
 endif
 endif
