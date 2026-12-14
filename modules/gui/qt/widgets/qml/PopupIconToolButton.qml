@@ -58,7 +58,16 @@ Widgets.IconToolButton {
 
     // Events
 
-    onClicked: popup.visible ? popup.close() : popup.open()
+    property int _popupFocusReason: Qt.OtherFocusReason
+
+    onClicked: {
+        if (popup.visible) {
+            popup.close()
+        } else {
+            _popupFocusReason = focusReason
+            popup.open()
+        }
+    }
 
     // Children
 
@@ -96,7 +105,7 @@ Widgets.IconToolButton {
         onClosed: {
             control.requestLockUnlockAutoHide(false)
 
-            control.forceActiveFocus()
+            Helpers.enforceFocus(control, control._popupFocusReason)
 
             control.menuOpened(null)
         }
