@@ -143,8 +143,8 @@ if [ "$PREBUILT" = "yes" ]; then
 else
     PREBUILT_FAILED=yes
 fi
+make list
 if [ -n "$PREBUILT_FAILED" ]; then
-    make list
     make -j$JOBS --output-sync=recurse fetch
     make -j$JOBS --output-sync=recurse -k || make -j1
     if [ "$PACKAGE" = "yes" ]; then
