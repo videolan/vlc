@@ -43,10 +43,18 @@ T.Control {
         x: (root.x !== targetX) ? (targetX - root.x) : 0.0
         y: (root.y !== targetY) ? (targetY - root.y) : 0.0
 
-        readonly property real targetX: root.pixelAlignedForDPR ? Helpers.alignRound(root.x, root._alignNumber)
+        // If there is not enough space, the minimum may exceed the maximum: use the maximum then.
+        readonly property real alignedXMax: Helpers.alignDown(root.dragXMax, root._alignNumber)
+        readonly property real alignedXMin: Math.min(Helpers.alignUp(root.dragXMin, root._alignNumber), alignedXMax)
+        readonly property real alignedYMax: Helpers.alignDown(root.dragYMax, root._alignNumber)
+        readonly property real alignedYMin: Math.min(Helpers.alignUp(root.dragYMin, root._alignNumber), alignedYMax)
+
+        readonly property real targetX: root.pixelAlignedForDPR ? Helpers.clamp(Helpers.alignRound(root.x, root._alignNumber),
+                                                                                alignedXMin, alignedXMax)
                                                                 : (MainCtx.videoSurfaceCanHaveFractionalPosition ? root.x
                                                                                                                  : Math.round(root.x))
-        readonly property real targetY: root.pixelAlignedForDPR ? Helpers.alignRound(root.y, root._alignNumber)
+        readonly property real targetY: root.pixelAlignedForDPR ? Helpers.clamp(Helpers.alignRound(root.y, root._alignNumber),
+                                                                                alignedYMin, alignedYMax)
                                                                 : (MainCtx.videoSurfaceCanHaveFractionalPosition ? root.y
                                                                                                                  : Math.round(root.y))
     }
