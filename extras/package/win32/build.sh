@@ -21,6 +21,7 @@ OPTIONS:
    -h            Show some help
    -r            Release mode (default is debug)
    -a <arch>     Use the specified arch (default: x86_64, possible i686, aarch64, armv7)
+   -C <path>     Build and install contribs under this directory (default: CONTRIB_PATH or ./contrib)
    -p            Use a Prebuilt contrib package (speeds up compilation)
    -c            Create a Prebuilt contrib package (rarely used)
    -l            Enable translations (can be slow)
@@ -47,7 +48,7 @@ EOF
 }
 
 ARCH="x86_64"
-while getopts "hra:pcli:W:sb:dD:txS:uwzo:mg:" OPTION
+while getopts "hra:C:pcli:W:sb:dD:txS:uwzo:mg:" OPTION
 do
      case $OPTION in
          r)
@@ -56,6 +57,9 @@ do
          ;;
          a)
              ARCH=$OPTARG
+         ;;
+         C)
+             CONTRIB_PATH=$OPTARG
          ;;
          p)
              PREBUILT="yes"
@@ -156,6 +160,7 @@ fi
 
 SCRIPT_PATH="$( cd "$(dirname "$0")" ; pwd -P )"
 VLC_ROOT_PATH="$( cd "${SCRIPT_PATH}/../../.." ; pwd -P )"
+BUILD_PATH="$(pwd -P)"
 
 : ${JOBS:=$(getconf _NPROCESSORS_ONLN 2>&1)}
 TRIPLET=$ARCH-w64-mingw32
@@ -371,7 +376,12 @@ VLC_CXXFLAGS="$VLC_CPPFLAGS $VLC_CXXFLAGS"
 info "Building contribs"
 echo $PATH
 
-mkdir -p contrib/contrib-$SHORTARCH && cd contrib/contrib-$SHORTARCH
+CONTRIB_PATH="${CONTRIB_PATH:-contrib}"
+mkdir -p "$CONTRIB_PATH/contrib-$SHORTARCH"
+cd "$CONTRIB_PATH"
+CONTRIB_DIR="$(pwd -P)/$CONTRIB_PREFIX"
+cd "contrib-$SHORTARCH"
+
 if [ -n "$WITH_PDB" ]; then
     CONTRIBFLAGS="$CONTRIBFLAGS --enable-pdb"
     if [ "${COMPILING_WITH_CLANG14}" = "1" ]; then
@@ -500,7 +510,7 @@ if [ -n "$PREBUILT_FAILED" ]; then
 else
     make -j$JOBS tools
 fi
-cd ../..
+cd "$BUILD_PATH"
 
 # configuration matching configure.sh (goom is called goom2, theora is theoradec+theoraenc)
 MCONFIGFLAGS="-Dlua=enabled -Dflac=enabled -Dtheoradec=enabled -Dtheoraenc=enabled \
@@ -572,7 +582,7 @@ if [ "$INSTALLER" = "n" ]; then
 fi
 
 if [ -z "$WIXPATH" ]; then
-    WIXPATH="$( pwd -P )/contrib/$CONTRIB_PREFIX/bin"
+    WIXPATH="$CONTRIB_DIR/bin"
 fi
 
 if [ -n "$BUILD_MESON" ]; then
@@ -591,8 +601,6 @@ if [ -n "$BUILD_MESON" ]; then
     if [ "$INSTALLER" = "n" ] || [ "$INSTALLER" = "r" ] || [ "$INSTALLER" = "u" ]; then
         MCONFIGFLAGS="$MCONFIGFLAGS -Dnsis=enabled"
     fi
-
-    BUILD_PATH="$( pwd -P )"
 
     # generate the crossfile.meson
     test -e $SHORTARCH-meson/crossfile.meson && unlink $SHORTARCH-meson/crossfile.meson
@@ -618,7 +626,7 @@ if [ -n "$BUILD_MESON" ]; then
     fi
     printf 'cmake = '"'"'%s'"'"'\n' "$(command -v cmake)" >&3
     if [ -z "$DISABLEGUI" ]; then
-        printf 'qmake6 = '"'"'%s'"'"'\n' "${BUILD_PATH}/contrib/${CONTRIB_PREFIX}/bin/qmake6" >&3
+        printf 'qmake6 = '"'"'%s'"'"'\n' "$CONTRIB_DIR/bin/qmake6" >&3
     fi
     if [ -x "$(command -v ${CONTRIB_PREFIX}-luac)" ]; then
         printf 'luac = '"'"'%s'"'"'\n' "$(command -v ${CONTRIB_PREFIX}-luac)" >&3
@@ -652,10 +660,10 @@ if [ -n "$BUILD_MESON" ]; then
     cd ${VLC_ROOT_PATH}
     meson setup ${BUILD_PATH}/$SHORTARCH-meson \
         -Dc_args="${VLC_CFLAGS}" -Dc_link_args="${VLC_LDFLAGS}" -Dcpp_args="${VLC_CXXFLAGS}" -Dcpp_link_args="${VLC_LDFLAGS}" \
-        -Dcmake_prefix_path="${BUILD_PATH}/contrib/$CONTRIB_PREFIX" \
+        -Dcmake_prefix_path="$CONTRIB_DIR" \
         $MCONFIGFLAGS \
         --cross-file ${BUILD_PATH}/$SHORTARCH-meson/crossfile.meson \
-        --cross-file ${BUILD_PATH}/contrib/$CONTRIB_PREFIX/share/meson/cross/contrib.ini
+        --cross-file "$CONTRIB_DIR/share/meson/cross/contrib.ini"
 
     info "Compiling"
     meson compile -j $JOBS -C ${BUILD_PATH}/$SHORTARCH-meson ${MCOMPILEFLAGS}
@@ -736,7 +744,7 @@ else
     fi
 
     info "Configuring VLC"
-    ${SCRIPT_PATH}/configure.sh --host=$TRIPLET --with-contrib=../contrib/$CONTRIB_PREFIX --with-wix="$WIXPATH" $CONFIGFLAGS LTCFLAGS=-O0
+    ${SCRIPT_PATH}/configure.sh --host=$TRIPLET --with-contrib="$CONTRIB_DIR" --with-wix="$WIXPATH" $CONFIGFLAGS LTCFLAGS=-O0
 
     info "Compiling"
     make -j$JOBS ${COMPILEFLAGS}

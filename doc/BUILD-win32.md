@@ -171,6 +171,19 @@ This will build
 * VLC "modules" which contains all the possible extensions to add functionality to VLC.
 * libvlc.dll a DLL to use VLC from external code with a stable API.
 
+## Choosing the contrib directory
+
+By default, `build.sh` builds and installs contribs under `./contrib` in the
+build directory. From `build`, use `-C` to reuse the source tree's contrib
+directory while keeping the VLC build in `build`.
+
+```sh
+../vlc/extras/package/win32/build.sh -a x86_64 -C ../vlc/contrib
+```
+
+You can also set `CONTRIB_PATH`. The `-C` option takes precedence. Both accept
+absolute paths and paths relative to the directory where you run the script.
+
 ## Prebuilt contribs
 
 You may not want to spend one or two hours building all the contribs if you're never going to
