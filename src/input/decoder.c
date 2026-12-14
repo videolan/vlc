@@ -802,6 +802,8 @@ static int ModuleThread_UpdateVideoFormat( decoder_t *p_dec, vlc_video_context *
         .fade_in = p_owner->video.fade_in,
         .mouse_event = MouseEvent, .mouse_opaque = p_dec,
     };
+    /* A context change alone can stop the vout and fail to restart it. */
+    p_owner->video.started = false;
     vlc_fifo_Unlock(p_owner->p_fifo);
 
     enum input_resource_vout_state vout_state;
