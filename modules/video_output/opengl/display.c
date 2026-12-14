@@ -234,6 +234,7 @@ static int Open(vout_display_t *vd,
 
     sys->gl = NULL;
     sys->is_dirty = false;
+    sys->restart_renderer = false;
 
     vlc_window_t *surface = vd->cfg->window;
     char *gl_name = var_InheritString(surface, MODULE_VARNAME);
