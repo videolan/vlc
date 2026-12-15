@@ -1069,7 +1069,7 @@ FocusScope {
         sourceComponent: PlaylistPane {
             id: playlistView
 
-            property real maximumWidth: (rootPlayer.width + playlistView.rightPadding) / 2
+            property real maximumWidth: Math.max(minimumWidth, (rootPlayer.width + playlistView.rightPadding) / 2)
 
             implicitWidth: Helpers.clamp(MainCtx.playqueuePanel.width
                                  , playlistView.minimumWidth

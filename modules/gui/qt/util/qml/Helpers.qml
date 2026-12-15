@@ -194,16 +194,18 @@ QtObject {
 
     function getFlickableBoundedContentX(flickable: Flickable, contentX: real) : real {
         console.assert(flickable)
+        const minExtent = estimateFlickableMinXExtent(flickable)
         return clamp(contentX,
-                     estimateFlickableMinXExtent(flickable),
-                     estimateFlickableMaxXExtent(flickable))
+                     minExtent,
+                     Math.max(minExtent, estimateFlickableMaxXExtent(flickable)))
     }
 
     function getFlickableBoundedContentY(flickable: Flickable, contentY: real) : real {
         console.assert(flickable)
+        const minExtent = estimateFlickableMinYExtent(flickable)
         return clamp(contentY,
-                     estimateFlickableMinYExtent(flickable),
-                     estimateFlickableMaxYExtent(flickable))
+                     minExtent,
+                     Math.max(minExtent, estimateFlickableMaxYExtent(flickable)))
     }
 
     /// <flickable-extents>

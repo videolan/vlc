@@ -159,7 +159,7 @@ Widgets.PageExt {
 
             property bool _sidebarInitialyPositioned: false
 
-            property int maximumWidth: root.width / 2
+            property int maximumWidth: Math.max(minimumWidth, root.width / 2)
             property int minimumWidth: VLCStyle.colWidth(1) + VLCStyle.column_spacing
 
             model: artistModel
