@@ -177,8 +177,8 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
 
     assert(stdc_count_ones(wfe->dwChannelMask) == wf->nChannels);
 
-    *chans_to_reorder = aout_CheckChannelReorder(pi_channels_wfex, pi_channels_in,
-                    wfe->dwChannelMask, chans_table);
+    *chans_to_reorder = aout_CheckChannelReorder(vlc_wave_channel_order, NULL,
+                    fmt->i_physical_channels, chans_table);
 
     if (IsEqualIID(&wfe->SubFormat, &KSDATAFORMAT_SUBTYPE_PCM))
     {
