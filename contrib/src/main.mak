@@ -245,6 +245,11 @@ BUILDLDFLAGS ?= $(BUILDCFLAGS)
 # Do not export variables above! Use HOSTVARS or BUILDVARS.
 
 ifdef HAVE_WIN32
+ifdef HAVE_GCC
+# Keep CMake from adding -lgcc_s to the generated pkg-config files.
+LDFLAGS += -static-libgcc
+endif
+
 define UCRT_HEADER_CHECK :=
 #include <crtdefs.h> \n
 #if defined(_UCRT) || (__MSVCRT_VERSION__ >= 0x1400) || (__MSVCRT_VERSION__ >= 0xE00 && __MSVCRT_VERSION__ < 0x1000) \n
