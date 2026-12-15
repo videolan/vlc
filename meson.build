@@ -454,6 +454,20 @@ ucrt_version_test = '''
                     language: ['c', 'cpp'])
         endif
 
+        foreach lang, compiler : {'c': cc, 'cpp': cpp}
+            if compiler.has_link_argument('-static-libgcc')
+                add_project_link_arguments('-static-libgcc', language: lang)
+            endif
+
+            # -static-libstdc++ restores -Bdynamic before -lpthread.
+            # Let -Bstatic cover both libraries when available.
+            if get_option('prefer_static') and compiler.has_link_argument('-Wl,-Bstatic')
+                add_project_link_arguments('-Wl,-Bstatic', language: lang)
+            elif lang == 'cpp' and compiler.has_link_argument('-static-libstdc++')
+                add_project_link_arguments('-static-libstdc++', language: lang)
+            endif
+        endforeach
+
         # DEP, ASLR, NO SEH
         add_project_link_arguments('-Wl,--nxcompat', '-Wl,--no-seh', '-Wl,--dynamicbase',
             language: ['c', 'cpp'])
