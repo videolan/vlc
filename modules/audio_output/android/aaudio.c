@@ -568,11 +568,8 @@ OpenAAudioStream(aout_stream_t *stream)
 
     vt.AAudioStreamBuilder_setFormat(builder, sys->cfg.format);
 
-    uint32_t chans_out[AOUT_CHAN_MAX + 1] = {0};
-    AndroidDevice_GetChanOrder(sys->fmt.i_physical_channels, chans_out,
-                               AOUT_CHAN_MAX );
     sys->chans_to_reorder =
-        aout_CheckChannelReorder(NULL, chans_out,
+        aout_CheckChannelReorder(NULL, android_channel_order,
                                  sys->fmt.i_physical_channels,
                                  sys->chan_table );
 

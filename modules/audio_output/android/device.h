@@ -34,7 +34,7 @@ enum android_audio_device_type
 
 /* samples will be in the following order: FL FR FC LFE BL BR BC SL SR */
 // the order depends on the bit order: https://developer.android.com/reference/android/media/AudioFormat#channelIndexMask
-static const vlc_channel_mask android_channel_order[] = {
+static const uint32_t android_channel_order[] = {
     AOUT_CHAN_LEFT,
     AOUT_CHAN_RIGHT,
     AOUT_CHAN_CENTER,
@@ -44,26 +44,8 @@ static const vlc_channel_mask android_channel_order[] = {
     AOUT_CHAN_REARCENTER,
     AOUT_CHAN_MIDDLELEFT,
     AOUT_CHAN_MIDDLERIGHT,
+    0
 };
-
-static inline void
-AndroidDevice_GetChanOrder( vlc_channel_mask i_physical_channels, uint32_t p_chans_out[],
-                            size_t chan_out_max )
-{
-    assert( chan_out_max >= AOUT_CHAN_MAX);
-
-#define HAS_CHAN( x ) ( ( i_physical_channels & (x) ) == (x) )
-    int i = 0;
-
-    for(size_t j = 0; j < ARRAY_SIZE(android_channel_order); j++)
-    {
-        if( HAS_CHAN( android_channel_order[j] ) )
-            p_chans_out[i++] = android_channel_order[j];
-    }
-
-    assert( i <= AOUT_CHAN_MAX );
-#undef HAS_CHAN
-}
 
 struct aout_stream
 {
