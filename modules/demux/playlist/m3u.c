@@ -450,8 +450,10 @@ static void parseEXTINFIptvDiots( char *psz_string,
         return;
 
     bool b_escaped = (*psz == '"');
-    if( i_valuelen > 2 && b_escaped )
+    if( b_escaped )
     {
+        if( i_valuelen <= 2 )
+            return;
         psz[ i_valuelen - 1 ] = 0;
         *ppsz_meta = pf_dup( psz + 1 );
     }
