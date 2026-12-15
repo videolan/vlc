@@ -717,6 +717,20 @@ void DroppingController::createAndAddWidget( QBoxLayout *newControlLayout,
                 }
             }
 
+            /* The disc buttons are only shown when the input has chapters
+               or titles: show them all here, or the widget is an empty box,
+               and let the mouse events reach the frame for the drag */
+            if( i_type == MENU_BUTTONS )
+            {
+                widg->setToolTip( qtr("DVD menus") );
+                foreach( QWidget *discWidg, widg->findChildren<QWidget *>() )
+                {
+                    disconnect( THEMIM->getIM(), NULL, discWidg, NULL );
+                    discWidg->setAttribute( Qt::WA_TransparentForMouseEvents );
+                    discWidg->show();
+                }
+            }
+
             /* Decorating the frames when possible */
             QFrame *frame;
             if( (i_type >= MENU_BUTTONS || i_type == TIME_LABEL) /* Don't bother to check for volume */
