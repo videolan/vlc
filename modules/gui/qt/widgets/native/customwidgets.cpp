@@ -51,10 +51,7 @@ void QFramelessButton::paintEvent( QPaintEvent * )
 QString QVLCDebugLevelSpinBox::textFromValue( int v ) const
 {
     QString const texts[] = {
-    /* Note that min level 0 is 'errors' in Qt Ui
-       FIXME: fix debug levels accordingly to documentation */
-    /*  qtr("infos"),*/
-        qtr("errors"),
+        qtr("errors and info"),
         qtr("warnings"),
         qtr("debug")
     };
