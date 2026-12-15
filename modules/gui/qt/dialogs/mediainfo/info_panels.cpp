@@ -566,7 +566,7 @@ InputStatsPanel::InputStatsPanel( QWidget *parent ): QWidget( parent )
 #define CREATE_TREE_ITEM( itemName, itemText, itemValue, unit ) {              \
     itemName =                                                                 \
       new QTreeWidgetItem((QStringList () << itemText << itemValue << unit )); \
-    itemName->setTextAlignment( 1 , Qt::AlignRight ) ; }
+    itemName->setTextAlignment( 1 , Qt::AlignRight | Qt::AlignVCenter ) ; }
 
 #define CREATE_CATEGORY( catName, itemText ) {                           \
     CREATE_TREE_ITEM( catName, itemText , "", "" );                      \
