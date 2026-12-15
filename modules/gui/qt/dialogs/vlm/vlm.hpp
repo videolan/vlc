@@ -89,6 +89,7 @@ private:
     QSpinBox *scherepeatnumber, *repeatDays;
     bool isNameGenuine( const QString& );
     void mediasPopulator();
+    void showConfigWarning( const QString& text, const QString& error );
 public slots:
     void removeVLMItem( VLMAWidget * );
     void startModifyVLMItem( VLMAWidget * );
@@ -132,8 +133,8 @@ public:
     void ControlBroadcast( const QString&, int, unsigned int seek = 0 );
     void EnableItem( const QString&, bool );
 
-    void SaveConfig( const QString& );
-    bool LoadConfig( const QString& );
+    bool SaveConfig( const QString& filename, QString& error );
+    bool LoadConfig( const QString& filename, QString& error );
 
 private:
     vlm_t *p_vlm;

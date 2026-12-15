@@ -45,6 +45,7 @@
 #include <QDateTime>
 #include <QSpinBox>
 #include <QFileDialog>
+#include <QMessageBox>
 
 
 VLMDialog::VLMDialog( qt_intf_t *_p_intf ) : QVLCFrame( _p_intf )
@@ -243,6 +244,15 @@ void VLMDialog::addVLMItem()
     clearWidgets();
 }
 
+void VLMDialog::showConfigWarning( const QString& text, const QString& error )
+{
+    QMessageBox warning( QMessageBox::Warning, qtr( "VLM Configuration" ),
+                         text, QMessageBox::Ok, this );
+    warning.setTextFormat( Qt::PlainText );
+    warning.setInformativeText( error );
+    warning.exec();
+}
+
 bool VLMDialog::exportVLMConf()
 {
     QString saveVLMConfFileName = QFileDialog::getSaveFileName( this,
@@ -250,12 +260,15 @@ bool VLMDialog::exportVLMConf()
                                         QVLCUserDir( VLC_DOCUMENTS_DIR ),
                                         qtr( "VLM conf (*.vlm);;All (*)" ) );
 
-    if( !saveVLMConfFileName.isEmpty() )
-    {
-        vlm->SaveConfig( saveVLMConfFileName );
-        return true;
-    }
+    if( saveVLMConfFileName.isEmpty() )
+        return false;
 
+    QString error;
+    if( vlm->SaveConfig( saveVLMConfFileName, error ) )
+        return true;
+
+    showConfigWarning( qtr( "Could not save the VLM configuration to %1." ).arg( saveVLMConfFileName ),
+                       error );
     return false;
 }
 
@@ -310,19 +323,19 @@ bool VLMDialog::importVLMConf()
             QVLCUserDir( VLC_DOCUMENTS_DIR ),
             qtr( "VLM conf (*.vlm);;All (*)" ) ) );
 
-    if( !openVLMConfFileName.isEmpty() )
+    if( openVLMConfFileName.isEmpty() )
+        return false;
+
+    QString error;
+    if( vlm->LoadConfig( openVLMConfFileName, error ) )
     {
-        if( vlm->LoadConfig( openVLMConfFileName ) )
-        {
-            mediasPopulator();
-        }
-        else
-        {
-            msg_Warn( p_intf, "Failed to import vlm configuration file : %s", qtu( openVLMConfFileName ) );
-            return false;
-        }
+        mediasPopulator();
         return true;
     }
+
+    msg_Warn( p_intf, "Failed to import vlm configuration file : %s", qtu( openVLMConfFileName ) );
+    showConfigWarning( qtr( "Could not load the VLM configuration from %1." ).arg( openVLMConfFileName ),
+                       error );
     return false;
 }
 
@@ -784,24 +797,30 @@ void VLMWrapper::EditSchedule( const QString& name, const QString& input,
     }
 }
 
-void VLMWrapper::SaveConfig( const QString& filename )
+static bool ExecuteConfigCommand( vlm_t *vlm, const QString& action, QString filename, QString& error )
 {
-    /* FIXME: escaping */
-    QString command = "save \"" + filename + "\"";
-    vlm_message_t *message;
+    // The VLM parser unescapes backslashes and double quotes inside quoted arguments.
+    filename.replace( QLatin1Char( '\\' ), QStringLiteral( "\\\\" ) );
+    filename.replace( QLatin1Char( '"' ), QStringLiteral( "\\\"" ) );
+    const QString command = QStringLiteral( "%1 \"%2\"" ).arg( action, filename );
 
-    vlm_ExecuteCommand( p_vlm , qtu( command ), &message );
-    vlm_MessageDelete( message );
+    vlm_message_t *message = nullptr;
+    const int status = vlm_ExecuteCommand( vlm, qtu( command ), &message );
+    error = status != VLC_SUCCESS && message && message->psz_value ? qfu( message->psz_value ) : QString();
+    if( message )
+        vlm_MessageDelete( message );
+
+    return status == VLC_SUCCESS;
 }
 
-bool VLMWrapper::LoadConfig( const QString& filename )
+bool VLMWrapper::SaveConfig( const QString& filename, QString& error )
 {
-    /* FIXME: escaping */
-    QString command = "load \"" + filename + "\"";
-    vlm_message_t *message;
-    int status = vlm_ExecuteCommand( p_vlm, qtu( command ) , &message );
-    vlm_MessageDelete( message );
-    return status == 0;
+    return ExecuteConfigCommand( p_vlm, QStringLiteral( "save" ), filename, error );
+}
+
+bool VLMWrapper::LoadConfig( const QString& filename, QString& error )
+{
+    return ExecuteConfigCommand( p_vlm, QStringLiteral( "load" ), filename, error );
 }
 
 void VLMDialog::toggleVisible()
