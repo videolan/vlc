@@ -766,21 +766,17 @@ void NetOpenPanel::updateMRL()
 
     emit methodChanged( qfu( "network-caching" ) );
 
-    QStringList qsl;
-    if( url.isEmpty() )
-        return;
-
     if( url.contains( QLatin1String( "://" ) ) )
     {
         char *uri = vlc_uri_fixup( qtu( url ) );
-        if( uri == NULL )
-            return;
-        url = qfu(uri);
+        if( uri != nullptr )
+            url = qfu( uri );
+        else
+            url.clear();
         free( uri );
     }
 
-    qsl << url;
-    emit mrlUpdated( qsl, "" );
+    emit mrlUpdated( url.isEmpty() ? QStringList{} : QStringList{ url }, "" );
 }
 
 void NetOpenPanel::clearHistory()
