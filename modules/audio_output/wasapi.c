@@ -488,10 +488,7 @@ static void vlc_ToWave(WAVEFORMATEXTENSIBLE *restrict wf,
 
     wf->Samples.wValidBitsPerSample = audio->i_bitspersample;
 
-    wf->dwChannelMask = 0;
-    for (unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++)
-        if (audio->i_physical_channels & pi_vlc_chan_order_wg4[i])
-            wf->dwChannelMask |= pi_channels_in[i];
+    wf->dwChannelMask = VLCToWindowsSpeakers(audio->i_physical_channels);
 }
 
 static void LogWaveFormat(struct vlc_logger *l, const WAVEFORMATEX *restrict wf)

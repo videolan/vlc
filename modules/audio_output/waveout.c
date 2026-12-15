@@ -455,10 +455,7 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
         break;
     }
 
-    waveformat.dwChannelMask = 0;
-    for( unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++ )
-        if( i_channels & pi_vlc_chan_order_wg4[i] )
-            waveformat.dwChannelMask |= pi_channels_in[i];
+    waveformat.dwChannelMask = VLCToWindowsSpeakers( i_channels );
 
     waveformat.Format.nChannels = i_nb_channels;
     waveformat.Format.nSamplesPerSec = i_rate;
