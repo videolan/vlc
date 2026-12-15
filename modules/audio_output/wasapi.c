@@ -560,9 +560,7 @@ static int vlc_FromWave(const WAVEFORMATEX *restrict wf,
         if (wfe->Samples.wValidBitsPerSample != wf->wBitsPerSample)
             return -1;
 
-        for (unsigned i = 0; pi_channels_in[i]; i++)
-            if (wfe->dwChannelMask & pi_channels_in[i])
-                physical_channels |= pi_vlc_chan_order_wg4[i];
+        physical_channels = windowsSpeakersToVLC(wfe->dwChannelMask);
     }
     else
         return -1;
