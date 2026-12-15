@@ -237,7 +237,7 @@ vlc_modules += {
     'sources' : files('channel_mixer/swresample.c'),
     'dependencies' : [avutil_dep, swresample_dep],
     'plugin_dir' : 'audio_filter',
-    'enabled' : swresample_dep.found()
+    'enabled' : swresample_dep.found() and not get_option('merge-ffmpeg'),
 }
 
 

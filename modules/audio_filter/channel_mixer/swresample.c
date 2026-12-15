@@ -7,6 +7,8 @@
 # include "config.h"
 #endif
 
+#include "swresample.h"
+
 #include <vlc_common.h>
 #include <vlc_plugin.h>
 #include <vlc_filter.h>
@@ -18,14 +20,11 @@
 
 #include <stdbit.h>
 
-static int CreateMatrixMixer( vlc_object_t * );
-
+#ifndef MERGE_FFMPEG
 vlc_module_begin ()
-    set_description( N_("Audio filter to remap audio channels with libswresample") )
-    set_capability( "audio converter", 4 )
-    set_subcategory( SUBCAT_AUDIO_AFILTER )
-    set_callback( CreateMatrixMixer )
+    SWRESAMPLER_MODULE
 vlc_module_end ()
+#endif
 
 struct resample_sys
 {

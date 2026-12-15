@@ -68,6 +68,9 @@ static const char *const enc_hq_list_text[] = {
 # endif
 # include "../../access/avio.h"
 # include "../../packetizer/avparser.h"
+# ifdef HAS_SWRESAMPLE
+#  include "../../audio_filter/channel_mixer/swresample.h"
+# endif
 #endif
 
 /*****************************************************************************
@@ -218,6 +221,10 @@ vlc_module_begin ()
         AVIO_MODULE
     add_submodule ()
         AVPARSER_MODULE
+# ifdef HAS_SWRESAMPLE
+    add_submodule ()
+        SWRESAMPLER_MODULE
+# endif
 #endif
 vlc_module_end ()
 
