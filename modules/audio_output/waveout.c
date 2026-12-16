@@ -91,7 +91,7 @@ struct lkwavehdr
 
 /* local functions */
 static int OpenWaveOut   ( audio_output_t *, uint32_t,
-                           int, vlc_channel_mask, int, int, bool );
+                           vlc_fourcc_t, vlc_channel_mask, int, int, bool );
 static int OpenWaveOutPCM( audio_output_t *, uint32_t,
                            vlc_fourcc_t*, vlc_channel_mask, int, int, bool );
 static int PlayWaveOut   ( audio_output_t *, HWAVEOUT, struct lkwavehdr *,
@@ -414,7 +414,7 @@ static void Stop( audio_output_t *p_aout )
 /*****************************************************************************
  * OpenWaveOut: open the waveout sound device
  ****************************************************************************/
-static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_format,
+static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, vlc_fourcc_t i_format,
                         vlc_channel_mask i_channels, int i_nb_channels, int i_rate,
                         bool b_probe )
 {
