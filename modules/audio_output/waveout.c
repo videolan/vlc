@@ -425,17 +425,12 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
 
 #define waveformat sys->waveformat
 
-    waveformat.dwChannelMask = 0;
-    for( unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++ )
-        if( i_channels & pi_vlc_chan_order_wg4[i] )
-            waveformat.dwChannelMask |= pi_channels_in[i];
-
     switch( i_format )
     {
     case VLC_CODEC_SPDIFL:
         i_nb_channels = 2;
         /* To prevent channel re-ordering */
-        waveformat.dwChannelMask = SPEAKER_FRONT_LEFT | SPEAKER_FRONT_RIGHT;
+        i_channels = AOUT_CHANS_STEREO;
         waveformat.Format.wBitsPerSample = 16;
         waveformat.Samples.wValidBitsPerSample =
             waveformat.Format.wBitsPerSample;
@@ -459,6 +454,11 @@ static int OpenWaveOut( audio_output_t *p_aout, uint32_t i_device_id, int i_form
         waveformat.SubFormat = __KSDATAFORMAT_SUBTYPE_PCM;
         break;
     }
+
+    waveformat.dwChannelMask = 0;
+    for( unsigned i = 0; pi_vlc_chan_order_wg4[i]; i++ )
+        if( i_channels & pi_vlc_chan_order_wg4[i] )
+            waveformat.dwChannelMask |= pi_channels_in[i];
 
     waveformat.Format.nChannels = i_nb_channels;
     waveformat.Format.nSamplesPerSec = i_rate;
