@@ -179,8 +179,8 @@ vlc_modules += {
     'sources' : [ skins2_sources ],
     'dependencies' : [ skins2_deps ],
     'c_args' : skins2_flags,
-    'cpp_args' : [skins2_flags, '-O2', '-fno-rtti'],
-    'objcpp_args' : [skins2_flags, '-O2', '-fno-rtti', '-fobjc-arc'],
+    'cpp_args' : [skins2_flags, '-fno-rtti'],
+    'objcpp_args' : [skins2_flags, '-fno-rtti', '-fobjc-arc'],
     'plugin_dir' : 'gui',
     'enabled': skins2_feasible,
 }
