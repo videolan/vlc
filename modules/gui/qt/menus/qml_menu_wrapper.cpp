@@ -1081,9 +1081,21 @@ void PlaylistContextMenu::popup(int selectedIndex, QPoint pos )
     m_menu = std::make_unique<VLCMenu>(m_ctx->getIntf());
     QAction* action;
 
+    const QAbstractItemModel *selectionModel = m_selectionModel->model();
+    const bool viaProxy = m_proxyModel && selectionModel == m_proxyModel;
+    assert(selectionModel == m_model
+           || (viaProxy && m_proxyModel->sourceModel() == m_model));
+
     QList<QUrl> selectedUrlList;
-    for (const int modelIndex : m_selectionModel->selectedIndexesFlat())
-        selectedUrlList.push_back(m_model->itemAt(modelIndex).getUrl());
+    for (const int row : m_selectionModel->selectedIndexesFlat())
+    {
+        QModelIndex index = selectionModel->index(row, 0);
+        if (viaProxy)
+            index = m_proxyModel->mapToSource(index);
+
+        assert(index.isValid() && index.model() == m_model);
+        selectedUrlList.push_back(m_model->itemAt(index.row()).getUrl());
+    }
 
     PlaylistItem selectedItem;
     if (selectedIndex >= 0)
@@ -1105,7 +1117,7 @@ void PlaylistContextMenu::popup(int selectedIndex, QPoint pos )
         connect(action, &QAction::triggered, this, &PlaylistContextMenu::jumpToCurrentPlaying);
     }
 
-    if (m_selectionModel->hasSelection()) {
+    if (!selectedUrlList.isEmpty()) {
         action = m_menu->addAction( qtr("Stream") );
         connect(action, &QAction::triggered, [selectedUrlList]( ) {
             DialogsProvider::getInstance()->streamingDialog(selectedUrlList, false);
@@ -1158,7 +1170,7 @@ void PlaylistContextMenu::popup(int selectedIndex, QPoint pos )
 
     m_menu->addSeparator();
 
-    if (m_selectionModel->hasSelection())
+    if (!selectedUrlList.isEmpty())
     {
         action = m_menu->addAction( qtr("Save Play Queue to File...") );
         connect(action, &QAction::triggered, []( ) {
