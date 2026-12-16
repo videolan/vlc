@@ -402,12 +402,14 @@ vlc_modules += {
 # TS demux
 aribb24_dep = dependency('aribb24', version: '>= 1.0.1', required: get_option('aribb24'))
 
-libdvbpsi_c_args = []
 libdvbcsa_dep = dependency('dvbcsa', required: get_option('dvbcsa'))
 if libdvbcsa_dep.found()
     if cc.has_function('dvbcsa_decrypt', dependencies: [libdvbcsa_dep]) and \
        cc.check_header('dvbcsa/dvbcsa.h', dependencies: [libdvbcsa_dep])
-        libdvbpsi_c_args += ['-DHAVE_DVBCSA']
+        libdvbcsa_dep = declare_dependency(
+            dependencies: libdvbcsa_dep,
+            compile_args: '-DHAVE_DVBCSA',
+        )
     endif
 endif
 
@@ -443,7 +445,7 @@ if libdvbpsi_dep.found()
             '../codec/opus_header.c',
         ),
         'dependencies' : [libdvbpsi_dep, aribb24_dep, libdvbcsa_dep],
-        'c_args' : [libdvbpsi_c_args, arrib24_define],
+        'c_args' : arrib24_define,
         'plugin_dir' : 'demux',
     }
 endif
