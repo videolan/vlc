@@ -39,7 +39,6 @@
 
 #include "events.h"
 #include "common.h"
-#include "../../video_chroma/copy.h"
 
 /* */
 int CommonWindowInit(vout_display_t *vd, struct event_thread_t **event,
