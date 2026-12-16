@@ -22,11 +22,11 @@ import QtQuick.Templates as T
 import VLC.Style
 import VLC.Widgets as Widgets
 
-T.Control {
+T.Pane {
     id: root
 
     // Properties
-    property real heightLimit: parent?.height ?? Infinity
+    property real heightLimit: parent?.height ?? Number.MAX_VALUE
     property bool compact: heightLimit < Math.max(implicitBackgroundHeight + topInset + bottomInset,
                                                   cover.height + spacing + column.implicitHeight
                                                   + 2 * VLCStyle.margin_normal)

@@ -39,10 +39,7 @@ EmptyLabel {
     // Functions
 
     function setCurrentItemFocus(reason) {
-        if (button.enabled)
-            button.forceActiveFocus(reason)
-        else
-            root.forceActiveFocus(reason)
+        Helpers.enforceFocus(button.enabled ? button : root, reason)
     }
 
     function onNavigate(reason) {

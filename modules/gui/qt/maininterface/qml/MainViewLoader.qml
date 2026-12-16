@@ -102,16 +102,21 @@ Loader {
     // the index to "go to" when the view is loaded
     property int initialIndex: -1
 
+    property int _lastFocusReason: Qt.OtherFocusReason
+
     // used in custom focus management for explicit "focusReason" transfer
     function setCurrentItemFocus(reason) {
+        if (reason !== undefined)
+            _lastFocusReason = reason
+
         const emptyItem = emptyLabelLoader.item
         if (emptyItem) {
             if (typeof emptyItem.setCurrentItemFocus === "function")
-                emptyItem.setCurrentItemFocus(reason)
+                emptyItem.setCurrentItemFocus(_lastFocusReason)
             else
-                emptyItem.forceActiveFocus(reason)
+                Helpers.enforceFocus(emptyItem, _lastFocusReason)
         } else {
-            setCurrentItemFocusDefault(reason)
+            setCurrentItemFocusDefault(_lastFocusReason)
         }
     }
 
@@ -223,11 +228,10 @@ Loader {
     }
 
     function _updateView() {
-        // NOTE: When the currentItem is null we default to the StackView focusReason.
         if (currentItem && currentItem.activeFocus)
-            _loadView(currentItem.focusReason)
+            _loadView(currentItem.focusReason ?? _lastFocusReason)
         else if (activeFocus)
-            _loadView(focusReason)
+            _loadView(_lastFocusReason)
         else
             _loadView()
     }
@@ -265,7 +269,7 @@ Loader {
         onLoaded: {
             item.focus = true
             if (root.activeFocus)
-                root.setCurrentItemFocus(root.focusReason)
+                root.setCurrentItemFocus()
         }
     }
 

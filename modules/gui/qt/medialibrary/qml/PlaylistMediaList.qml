@@ -516,6 +516,7 @@ MainViewLoader {
             cover: VLCStyle.noArtAlbumCover
 
             Navigation.parentItem: root
+            Keys.priority: Keys.AfterItem
             Keys.onPressed: (event) => Navigation.defaultKeyAction(event)
         }
     }
