@@ -1,6 +1,6 @@
 project('VLC', ['c', 'cpp'],
     version: '4.0.0-dev',
-    default_options: ['c_std=gnu17', 'cpp_std=c++17'],
+    default_options: ['c_std=gnu17', 'cpp_std=c++17', 'b_ndebug=if-release'],
     meson_version: '>=1.10.0')
 
 vlc_copyright_years = '1996-2026'
