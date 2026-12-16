@@ -37,7 +37,6 @@ if opengl_dep.found()
     vlc_modules += {
         'name' : 'placebo_gl',
         'sources' : files('instance_opengl.c'),
-        'link_with' : [libplacebo_utils],
         'dependencies' : [libplacebo_dep],
         'plugin_dir' : 'video_output',
     }
@@ -47,7 +46,6 @@ if opengles2_dep.found()
     vlc_modules += {
         'name' : 'placebo_gles2',
         'sources' : files('instance_opengl.c'),
-        'link_with' : [libplacebo_utils],
         'c_args' : '-DUSE_OPENGL_ES2',
         'dependencies' : [libplacebo_dep],
         'plugin_dir' : 'video_output',
