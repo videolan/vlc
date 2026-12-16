@@ -35,11 +35,7 @@ vlc_modules += {
 # standard
 vlc_modules += {
     'name' : 'stream_out_standard',
-    'sources' : files(
-      'standard.c',
-      'sdp_helper.c'
-    ),
-    'dependencies' : [socket_libs],
+    'sources' : files('standard.c'),
     'shortname' : 's_o_stan',
     'plugin_dir' : 'stream_out',
 }
