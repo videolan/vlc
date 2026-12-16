@@ -666,7 +666,7 @@ static block_t *ParseNALBlock( decoder_t *p_dec, bool *pb_ts_used, block_t *p_fr
             if( ParseSliceHeader( p_dec, p_frag, &newslice ) )
             {
                 /* Only IDR carries the id, to be propagated */
-                if( newslice.i_idr_pic_id == -1 )
+                if( newslice.i_idr_pic_id == UINT_MAX )
                     newslice.i_idr_pic_id = p_sys->slice.i_idr_pic_id;
 
                 bool b_new_picture = IsFirstVCLNALUnit( &p_sys->slice, &newslice );
