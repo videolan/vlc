@@ -10,7 +10,6 @@ vlc_modules += {
         'codecs.c',
         'subtitles_segmenter.c'
     ),
-    'link_with' : [hxxxhelper_lib],
     'shortname' : 's_o_hls',
     'plugin_dir' : 'stream_out',
 }
