@@ -1,5 +1,8 @@
 {
   "color-space-for-untagged-svg-colors" : "display-p3",
+  "features" : [
+    "specular-location"
+  ],
   "fill-specializations" : [
     {
       "value" : {
@@ -32,94 +35,32 @@
   "groups" : [
     {
       "blend-mode" : "normal",
-      "blur-material" : 0.32,
+      "blur-material" : 0.1,
       "hidden" : false,
       "layers" : [
         {
           "blend-mode" : "normal",
-          "fill-specializations" : [
-            {
-              "value" : {
-                "linear-gradient" : [
-                  "gray:1.00000,1.00000",
-                  "gray:1.00000,0.36167"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 1,
-                    "y" : 0.4999999999999999
-                  },
-                  "stop" : {
-                    "x" : 0,
-                    "y" : 0.4999999999999999
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "display-p3:0.61481,0.81834,1.00000,1.00000",
-                  "display-p3:0.00000,0.52840,1.00000,0.20212"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 1,
-                    "y" : 0.4999999999999999
-                  },
-                  "stop" : {
-                    "x" : 0,
-                    "y" : 0.4999999999999999
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "linear-gradient" : [
-                  "gray:1.00000,1.00000",
-                  "gray:1.00000,0.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 1,
-                    "y" : 0.49999999999999983
-                  },
-                  "stop" : {
-                    "x" : 0,
-                    "y" : 0.49999999999999983
-                  }
-                }
+          "fill" : {
+            "linear-gradient" : [
+              "gray:1.00000,0.20000",
+              "extended-gray:1.00000,0.00000"
+            ],
+            "orientation" : {
+              "start" : {
+                "x" : 1,
+                "y" : 0.49999999999999983
+              },
+              "stop" : {
+                "x" : 0,
+                "y" : 0.49999999999999983
               }
             }
-          ],
-          "glass-specializations" : [
-            {
-              "value" : true
-            },
-            {
-              "appearance" : "dark",
-              "value" : true
-            }
-          ],
+          },
+          "glass" : true,
           "hidden" : false,
           "image-name" : "even stripes.svg",
           "name" : "even stripes",
-          "opacity-specializations" : [
-            {
-              "value" : 1
-            },
-            {
-              "appearance" : "dark",
-              "value" : 1
-            },
-            {
-              "appearance" : "tinted",
-              "value" : 0.71
-            }
-          ],
+          "opacity" : 0.6,
           "position" : {
             "scale" : 1.29,
             "translation-in-points" : [
@@ -133,7 +74,7 @@
       "name" : "group",
       "opacity-specializations" : [
         {
-          "value" : 1
+          "value" : 0.6
         },
         {
           "appearance" : "dark",
@@ -152,34 +93,23 @@
         ]
       },
       "refractivity" : {
-        "depth" : 0.5,
+        "depth" : 0.6920703125,
         "enabled" : false,
-        "strength" : 0
+        "strength" : 0.418203125
       },
       "shadow" : {
         "kind" : "none",
         "opacity" : 1
       },
-      "specular" : true,
-      "translucency-specializations" : [
-        {
-          "value" : {
-            "enabled" : true,
-            "value" : 0.2
-          }
-        },
-        {
-          "appearance" : "tinted",
-          "value" : {
-            "enabled" : true,
-            "value" : 0.2
-          }
-        }
-      ]
+      "specular" : "outside",
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.2
+      }
     },
     {
       "blend-mode" : "normal",
-      "blur-material" : 0.5,
+      "blur-material" : 0.3,
       "hidden" : false,
       "layers" : [
         {
@@ -247,24 +177,68 @@
           "fill-specializations" : [
             {
               "value" : {
-                "solid" : "gray:1.00000,0.11733"
+                "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
               }
             },
             {
               "appearance" : "dark",
               "value" : {
                 "linear-gradient" : [
-                  "display-p3:0.00000,0.50198,0.95000,0.69826",
-                  "display-p3:0.00000,0.52840,1.00000,0.11733"
+                  "display-p3:0.00000,0.49762,0.95068,1.00000",
+                  "display-p3:0.18762,0.54822,0.84326,1.00000"
+                ]
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "hidden" : false,
+          "image-name" : "odd stripes.svg",
+          "name" : "odd stripes",
+          "opacity-specializations" : [
+            {
+              "value" : 0.97
+            },
+            {
+              "appearance" : "dark",
+              "value" : 1
+            }
+          ],
+          "position" : {
+            "scale" : 1.29,
+            "translation-in-points" : [
+              -0.000663858876635004,
+              -25.71452434209158
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "extended-gray:1.00000,0.12000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "extended-srgb:1.00000,0.55294,0.15686,1.00000",
+                  "extended-gray:1.00000,0.12000"
                 ],
                 "orientation" : {
                   "start" : {
-                    "x" : 1,
-                    "y" : 0.5
+                    "x" : 0.5,
+                    "y" : 1
                   },
                   "stop" : {
-                    "x" : 0,
-                    "y" : 0.5
+                    "x" : 0.5,
+                    "y" : 0
                   }
                 }
               }
@@ -272,12 +246,12 @@
             {
               "appearance" : "tinted",
               "value" : {
-                "solid" : "gray:1.00000,0.00000"
+                "solid" : "gray:0.19419,1.00000"
               }
             }
           ],
           "glass" : true,
-          "hidden" : false,
+          "hidden" : true,
           "image-name" : "odd stripes.svg",
           "name" : "odd stripes",
           "opacity-specializations" : [
@@ -313,16 +287,27 @@
         "enabled" : false,
         "strength" : 0
       },
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 1
-      },
+      "shadow-specializations" : [
+        {
+          "value" : {
+            "kind" : "layer-color",
+            "opacity" : 1
+          }
+        },
+        {
+          "appearance" : "dark",
+          "value" : {
+            "kind" : "none",
+            "opacity" : 0
+          }
+        }
+      ],
       "specular" : true,
       "translucency-specializations" : [
         {
           "value" : {
             "enabled" : true,
-            "value" : 0
+            "value" : 0.2
           }
         },
         {
@@ -336,25 +321,26 @@
     },
     {
       "blend-mode" : "normal",
-      "blur-material" : 0.13,
+      "blur-material" : 0.3,
       "hidden" : false,
       "layers" : [
         {
+          "blend-mode" : "normal",
           "fill-specializations" : [
             {
               "value" : {
                 "linear-gradient" : [
-                  "gray:1.00000,0.72000",
-                  "gray:1.00000,0.00000"
+                  "extended-gray:1.00000,0.70000",
+                  "extended-gray:1.00000,0.95000"
                 ],
                 "orientation" : {
                   "start" : {
-                    "x" : 0.49999999999999983,
-                    "y" : 0
+                    "x" : 0.5,
+                    "y" : 1
                   },
                   "stop" : {
                     "x" : 0.5,
-                    "y" : 1
+                    "y" : 0
                   }
                 }
               }
@@ -363,74 +349,29 @@
               "appearance" : "dark",
               "value" : {
                 "linear-gradient" : [
-                  "display-p3:0.00000,0.52840,1.00000,0.60000",
-                  "display-p3:0.00000,0.52840,1.00000,0.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.49999999999999983,
-                    "y" : 0
-                  },
-                  "stop" : {
-                    "x" : 0.5,
-                    "y" : 1
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "linear-gradient" : [
-                  "gray:1.00000,0.52000",
-                  "gray:1.00000,0.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.49999999999999983,
-                    "y" : 0
-                  },
-                  "stop" : {
-                    "x" : 0.5,
-                    "y" : 1
-                  }
-                }
+                  "display-p3:0.00000,0.49762,0.95068,1.00000",
+                  "display-p3:0.18762,0.54822,0.84326,1.00000"
+                ]
               }
             }
           ],
           "glass" : true,
           "hidden" : false,
-          "image-name" : "cone-27-shape-base.svg",
+          "image-name" : "vlc-cone-2026-base2.svg",
           "name" : "base",
-          "opacity-specializations" : [
-            {
-              "value" : 0.77
-            },
-            {
-              "appearance" : "dark",
-              "value" : 1
-            }
-          ],
+          "opacity" : 1,
           "position" : {
             "scale" : 1.29,
             "translation-in-points" : [
-              -0.000663858876635004,
-              -25.71452434209158
+              0.18132014112171646,
+              122
             ]
           }
         }
       ],
       "lighting" : "individual",
       "name" : "group",
-      "opacity-specializations" : [
-        {
-          "value" : 1
-        },
-        {
-          "appearance" : "tinted",
-          "value" : 1
-        }
-      ],
+      "opacity" : 1,
       "position" : {
         "scale" : 1.68,
         "translation-in-points" : [
@@ -439,30 +380,19 @@
         ]
       },
       "refractivity" : {
-        "depth" : 0,
+        "depth" : 0.5,
         "enabled" : false,
-        "strength" : 1
+        "strength" : 0
       },
       "shadow" : {
-        "kind" : "neutral",
+        "kind" : "layer-color",
         "opacity" : 1
       },
       "specular" : true,
-      "translucency-specializations" : [
-        {
-          "value" : {
-            "enabled" : true,
-            "value" : 0.36
-          }
-        },
-        {
-          "appearance" : "tinted",
-          "value" : {
-            "enabled" : true,
-            "value" : 0
-          }
-        }
-      ]
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.2
+      }
     },
     {
       "hidden" : false,
