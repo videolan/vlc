@@ -134,7 +134,7 @@ struct filter_spatialaudio
     vlc_tick_t i_inputPTS;
     unsigned i_order;
     unsigned i_nondiegetic;
-    unsigned i_lr_channels; // number of physical left/right channel pairs
+    unsigned i_lr_channels = 0; // number of physical left/right channel pairs
 
     float** inBuf;
     float** outBuf;
@@ -390,9 +390,12 @@ static int OpenBinauralizer(vlc_object_t *p_this)
         return VLC_ENOMEM;
     }
 
-    assert ((infmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT);
-    p_sys->speakers[s++].SetPosition({DegreesToRadians(30), 0.f, 1.f});
-    p_sys->speakers[s++].SetPosition({DegreesToRadians(-30), 0.f, 1.f});
+    if ((infmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT)
+    {
+        /* Front */
+        p_sys->speakers[s++].SetPosition({DegreesToRadians(30), 0.f, 1.f});
+        p_sys->speakers[s++].SetPosition({DegreesToRadians(-30), 0.f, 1.f});
+    }
 
     if ((infmt->i_physical_channels & AOUT_CHANS_MIDDLE) == AOUT_CHANS_MIDDLE)
     {
@@ -545,10 +548,12 @@ static int Open(vlc_object_t *p_this)
          * The position must follow the order of pi_vlc_chan_order_wg4 */
         unsigned s = 0;
 
-        assert ((outfmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT);
-        p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(30), 0.f, 1.f});
-        p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(-30), 0.f, 1.f});
-        p_sys->i_lr_channels = 1;
+        if ((outfmt->i_physical_channels & AOUT_CHANS_FRONT) == AOUT_CHANS_FRONT)
+        {
+            p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(30), 0.f, 1.f});
+            p_sys->speakerDecoder.SetPosition(s++, {DegreesToRadians(-30), 0.f, 1.f});
+            p_sys->i_lr_channels++;
+        }
 
         if ((outfmt->i_physical_channels & AOUT_CHANS_MIDDLE) == AOUT_CHANS_MIDDLE)
         {
