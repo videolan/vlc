@@ -1331,6 +1331,9 @@ static int BossCallback(vlc_object_t *p_this,
     }
     /* the new list was already hold earlier */
     _currentTitleList = p_titles;
+    // The player resets both selections when it replaces the title list.
+    _selectedTitleIndex = 0;
+    _selectedChapterIndex = 0;
     [_defaultNotificationCenter postNotificationName:VLCPlayerTitleListChanged
                                               object:self];
 }
