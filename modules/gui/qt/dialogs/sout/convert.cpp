@@ -251,15 +251,12 @@ void ConvertDialog::accept()
 
 void ConvertDialog::setDestinationFileExtension()
 {
-    if( !outgoingMRL.isEmpty() && profile->isEnabled() )
+    if( !outgoingMRL.isEmpty() && profile->isEnabled() &&
+        !outgoingMRL.fileName().contains( u'.' ) )
     {
-        QString filepath = outgoingMRL.path(QUrl::FullyEncoded);
-        if( filepath.lastIndexOf( "." ) == -1 )
-        {
-            QString newFileExtension = "." + profile->getMux();
-            outgoingMRL.setPath(filepath + newFileExtension);
-            fileLine->setText( urlToDisplayString( outgoingMRL ) );
-        }
+        const QString extension = "." + profile->getMux();
+        outgoingMRL.setPath( outgoingMRL.path() + extension );
+        fileLine->setText( urlToDisplayString( outgoingMRL ) );
     }
 }
 
