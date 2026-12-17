@@ -2521,7 +2521,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
     {
         msg_Err( &sys.demuxer, "Error when trying to initiate track (codec: %s): %s",
           p_tk->codec.c_str(), e.what () );
-        return false;
+        p_tk->fmt.i_codec = VLC_CODEC_UNKNOWN;
     }
 
     return true;
