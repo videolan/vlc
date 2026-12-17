@@ -95,12 +95,6 @@ vlc_module_end()
 
 struct filter_spatialaudio
 {
-    filter_spatialaudio()
-        : speakers(NULL)
-        , i_inputPTS(0)
-        , inBuf(NULL)
-        , outBuf(NULL)
-    {}
     ~filter_spatialaudio()
     {
         delete[] speakers;
@@ -128,24 +122,24 @@ struct filter_spatialaudio
     CAmbisonicProcessor processor;
     CAmbisonicZoomer zoomer;
 
-    CAmbisonicSpeaker *speakers;
+    CAmbisonicSpeaker *speakers = nullptr;
 
     std::vector<float> inputSamples;
-    vlc_tick_t i_inputPTS;
+    vlc_tick_t i_inputPTS = 0;
     unsigned i_order;
-    unsigned i_nondiegetic;
+    unsigned i_nondiegetic = 0;
     unsigned i_lr_channels = 0; // number of physical left/right channel pairs
 
-    float** inBuf;
-    float** outBuf;
+    float** inBuf = nullptr;
+    float** outBuf = nullptr;
     unsigned i_inputNb;
     unsigned i_outputNb;
 
     /* View point. */
-    float f_teta;
-    float f_phi;
-    float f_roll;
-    float f_zoom;
+    float f_teta = 0.f;
+    float f_phi = 0.f;
+    float f_roll = 0.f;
+    float f_zoom = 0.f;
 };
 
 static std::string getHRTFPath(filter_t *p_filter)
@@ -470,10 +464,6 @@ static int Open(vlc_object_t *p_this)
     if (p_sys == NULL)
         return VLC_ENOMEM;
 
-    p_sys->f_teta = 0.f;
-    p_sys->f_phi = 0.f;
-    p_sys->f_roll = 0.f;
-    p_sys->f_zoom = 0.f;
     p_sys->i_inputNb = p_filter->fmt_in.audio.i_channels;
     p_sys->i_outputNb = p_filter->fmt_out.audio.i_channels;
 
