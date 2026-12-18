@@ -137,7 +137,6 @@ static const char *psz_video_mode[ 4 ] = {"DIVE", "WarpOverlay!", "SNAP",
 struct open_init
 {
     vout_display_t *vd;
-    const vout_display_cfg_t *cfg;
     video_format_t *fmtp;
 };
 
