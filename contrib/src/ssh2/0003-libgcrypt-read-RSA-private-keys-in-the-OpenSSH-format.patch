@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jean-Romain Bouquet <cabbry@icloud.com>
+Date: Wed, 16 Dec 2026 21:01:51 +0100
+Subject: [PATCH 3/3] libgcrypt: read RSA private keys in the OpenSSH format
+
+The libgcrypt backend only understood PKCS#1 PEM keys, while ssh-keygen
+has written the OpenSSH format by default since OpenSSH 7.8. Fall back
+to the OpenSSH parser when the PEM header is missing, as the OpenSSL
+backend does.
+
+The format carries no CRT exponents, which _libssh2_rsa_new() ignores
+with libgcrypt.
+
+Backport to 1.11.1 of https://github.com/libssh2/libssh2/pull/2775
+---
+ src/libgcrypt.c | 49 ++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 48 insertions(+), 1 deletion(-)
+
+diff --git a/src/libgcrypt.c b/src/libgcrypt.c
+index b92ec7c9..67cac6b0 100644
+--- a/src/libgcrypt.c
++++ b/src/libgcrypt.c
+@@ -272,6 +272,52 @@ _libssh2_rsa_new_private_frommemory(libssh2_rsa_ctx ** rsa,
+                           "Method unimplemented in libgcrypt backend");
+ }
+ 
++static int
++gcrypt_rsa_new_openssh_priv(libssh2_rsa_ctx ** rsa,
++                            LIBSSH2_SESSION * session,
++                            const char *filename,
++                            unsigned const char *passphrase)
++{
++    FILE *fp;
++    struct string_buf *decrypted = NULL;
++    unsigned char *n, *e, *d, *p, *q, *coeff;
++    size_t nlen, elen, dlen, plen, qlen, coefflen;
++    int ret;
++
++    fp = fopen(filename, FOPEN_READTEXT);
++    if(!fp)
++        return -1;
++
++    ret = _libssh2_openssh_pem_parse(session, passphrase, fp, &decrypted);
++    fclose(fp);
++    if(ret)
++        return -1;
++
++    /* "ssh-rsa", n, e, d, iqmp, p, q, then the comment */
++    if(_libssh2_match_string(decrypted, "ssh-rsa") ||
++       _libssh2_get_bignum_bytes(decrypted, &n, &nlen) ||
++       _libssh2_get_bignum_bytes(decrypted, &e, &elen) ||
++       _libssh2_get_bignum_bytes(decrypted, &d, &dlen) ||
++       _libssh2_get_bignum_bytes(decrypted, &coeff, &coefflen) ||
++       _libssh2_get_bignum_bytes(decrypted, &p, &plen) ||
++       _libssh2_get_bignum_bytes(decrypted, &q, &qlen))
++        ret = -1;
++    else
++        /* the format has no CRT exponents, which _libssh2_rsa_new() ignores */
++        ret = _libssh2_rsa_new(rsa, e, (unsigned long)elen,
++                               n, (unsigned long)nlen,
++                               d, (unsigned long)dlen,
++                               p, (unsigned long)plen,
++                               q, (unsigned long)qlen,
++                               NULL, 0, NULL, 0,
++                               coeff, (unsigned long)coefflen);
++
++    /* the buffer holds the private key in clear */
++    _libssh2_explicit_zero(decrypted->data, decrypted->len);
++    _libssh2_string_buf_free(session, decrypted);
++    return ret;
++}
++
+ int
+ _libssh2_rsa_new_private(libssh2_rsa_ctx ** rsa,
+                          LIBSSH2_SESSION * session,
+@@ -296,7 +342,8 @@ _libssh2_rsa_new_private(libssh2_rsa_ctx ** rsa,
+                              fp, &data, &datalen);
+     fclose(fp);
+     if(ret) {
+-        return -1;
++        return gcrypt_rsa_new_openssh_priv(rsa, session, filename,
++                                           passphrase);
+     }
+ 
+     save_data = data;

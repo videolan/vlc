@@ -17,6 +17,9 @@ $(TARBALLS)/libssh2-$(LIBSSH2_VERSION).tar.xz:
 
 ssh2: libssh2-$(LIBSSH2_VERSION).tar.xz .sum-ssh2
 	$(UNPACK)
+	$(APPLY) $(SRC)/ssh2/0001-pem-free-the-base64-text-of-an-OpenSSH-key-on-every-exit.patch
+	$(APPLY) $(SRC)/ssh2/0002-pem-fix-a-double-free-of-the-key-on-error.patch
+	$(APPLY) $(SRC)/ssh2/0003-libgcrypt-read-RSA-private-keys-in-the-OpenSSH-format.patch
 	$(MOVE)
 
 DEPS_ssh2 =
