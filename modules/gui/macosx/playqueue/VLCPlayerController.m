@@ -1263,17 +1263,14 @@ static int BossCallback(vlc_object_t *p_this,
     if (interval <= 0)
         return;
 
-    vlc_tick_t jumptime = vlc_tick_from_sec(interval);
-    if (!shallJumpForward)
-        jumptime = jumptime * -1;
+    [self jumpByTime:vlc_tick_from_sec(shallJumpForward ? interval : -interval)];
+}
 
+- (void)jumpByTime:(vlc_tick_t)interval
+{
     vlc_player_Lock(_p_player);
-    /* No fask seek for jumps. Indeed, jumps can seek to the current position
-     * if not precise enough or if the jump value is too small. */
-    vlc_player_SeekByTime(_p_player,
-                          jumptime,
-                          VLC_PLAYER_SEEK_PRECISE,
-                          VLC_PLAYER_WHENCE_RELATIVE);
+    // Fast seeks can land back at the current position for small jumps.
+    vlc_player_SeekByTime(_p_player, interval, VLC_PLAYER_SEEK_PRECISE, VLC_PLAYER_WHENCE_RELATIVE);
     vlc_player_Unlock(_p_player);
 }
 

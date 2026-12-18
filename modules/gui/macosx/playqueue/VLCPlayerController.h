@@ -498,6 +498,9 @@ extern const CGFloat VLCVolumeDefault;
  */
 - (void)displayPosition;
 
+/** Seek relative to the current time, using a negative interval to jump backwards. */
+- (void)jumpByTime:(vlc_tick_t)interval;
+
 /**
  * helper function to jump forward with the extra short interval (user configurable in preferences)
  */
