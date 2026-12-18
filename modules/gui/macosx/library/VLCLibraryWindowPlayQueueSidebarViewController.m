@@ -101,18 +101,14 @@
     self.sortButton.toolTip = _NS("Sort Play Queue");
     self.clearButton.toolTip = _NS("Clear Play Queue");
 
-    [self repeatStateUpdated:nil];
-    [self shuffleStateUpdated:nil];
-
-    NSNotificationCenter * const notificationCenter = NSNotificationCenter.defaultCenter;
-    [notificationCenter addObserver:self
-                           selector:@selector(shuffleStateUpdated:)
-                               name:VLCPlaybackOrderChanged
-                             object:nil];
-    [notificationCenter addObserver:self
-                           selector:@selector(repeatStateUpdated:)
-                               name:VLCPlaybackRepeatChanged
-                             object:nil];
+    [self updatePlaybackModeButtons:nil];
+    NSNotificationCenter * const center = NSNotificationCenter.defaultCenter;
+    for (NSNotificationName name in @[VLCPlaybackOrderChanged, VLCPlaybackRepeatChanged]) {
+        [center addObserver:self
+                   selector:@selector(updatePlaybackModeButtons:)
+                       name:name
+                     object:_playQueueController];
+    }
 }
 
 - (void)setMainVideoModeEnabled:(BOOL)mainVideoModeEnabled
@@ -186,81 +182,35 @@
 
 - (IBAction)shuffleAction:(id)sender
 {
-    if (_playQueueController.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL) {
-        _playQueueController.playbackOrder = VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM;
-    } else {
-        _playQueueController.playbackOrder = VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL;
-    }
-}
-
-- (void)shuffleStateUpdated:(NSNotification *)aNotification
-{
-    if (@available(macOS 11.0, *)) {
-        self.shuffleButton.image = [NSImage imageWithSystemSymbolName:@"shuffle"
-                                             accessibilityDescription:@"Shuffle"];
-        self.shuffleButton.contentTintColor =
-            self.playQueueController.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL ?
-                nil : NSColor.VLCAccentColor;
-    } else {
-        self.shuffleButton.image =
-            self.playQueueController.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL ?
-                NSImage.VLCShuffleOffImage :
-                [NSImage.VLCShuffleOnImage imageTintedWithColor:NSColor.VLCAccentColor];
-    }
+    [_playQueueController toggleShuffle];
 }
 
 - (IBAction)repeatAction:(id)sender
 {
-    const enum vlc_playlist_playback_repeat repeatState = self.playQueueController.playbackRepeat;
-    switch (repeatState) {
-        case VLC_PLAYLIST_PLAYBACK_REPEAT_ALL:
-            self.playQueueController.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_NONE;
-            break;
-        case VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT:
-            self.playQueueController.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_ALL;
-            break;
-        default:
-            self.playQueueController.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT;
-            break;
-    }
+    [_playQueueController cycleRepeatMode];
 }
 
-- (void)repeatStateUpdated:(NSNotification *)aNotification
+- (void)updatePlaybackModeButtons:(NSNotification *)notification
 {
-    const enum vlc_playlist_playback_repeat repeatState = self.playQueueController.playbackRepeat;
-
+    const BOOL shuffle = _playQueueController.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM;
+    const enum vlc_playlist_playback_repeat repeat = _playQueueController.playbackRepeat;
+    const BOOL repeatOne = repeat == VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT;
+    const BOOL repeating = repeat != VLC_PLAYLIST_PLAYBACK_REPEAT_NONE;
     if (@available(macOS 11.0, *)) {
-        switch (repeatState) {
-            case VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT:
-                self.repeatButton.image = [NSImage imageWithSystemSymbolName:@"repeat.1"
-                                                    accessibilityDescription:@"Repeat current"];
-                self.repeatButton.contentTintColor = NSColor.VLCAccentColor;
-                break;
-            case VLC_PLAYLIST_PLAYBACK_REPEAT_ALL:
-                self.repeatButton.image = [NSImage imageWithSystemSymbolName:@"repeat"
-                                                    accessibilityDescription:@"Repeat"];
-                self.repeatButton.contentTintColor = NSColor.VLCAccentColor;
-                break;
-            default:
-                self.repeatButton.image = [NSImage imageWithSystemSymbolName:@"repeat"
-                                                    accessibilityDescription:@"Repeat"];
-                self.repeatButton.contentTintColor = nil;
-                break;
-        }
+        self.shuffleButton.image = [NSImage imageWithSystemSymbolName:@"shuffle"
+                                             accessibilityDescription:self.shuffleButton.toolTip];
+        self.shuffleButton.contentTintColor = shuffle ? NSColor.VLCAccentColor : nil;
+        self.repeatButton.image = [NSImage imageWithSystemSymbolName:repeatOne ? @"repeat.1" : @"repeat"
+                                            accessibilityDescription:repeatOne ? _NS("Repeat One") : self.repeatButton.toolTip];
+        self.repeatButton.contentTintColor = repeating ? NSColor.VLCAccentColor : nil;
     } else {
-        switch (repeatState) {
-            case VLC_PLAYLIST_PLAYBACK_REPEAT_ALL:
-                self.repeatButton.image =
-                    [NSImage.VLCRepeatAllImage imageTintedWithColor:NSColor.VLCAccentColor];
-                break;
-            case VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT:
-                self.repeatButton.image =
-                    [NSImage.VLCRepeatOneImage imageTintedWithColor:NSColor.VLCAccentColor];
-                break;
-            default:
-                self.repeatButton.image = NSImage.VLCRepeatOffImage;
-                break;
-        }
+        self.shuffleButton.image = shuffle
+            ? [NSImage.VLCShuffleOnImage imageTintedWithColor:NSColor.VLCAccentColor]
+            : NSImage.VLCShuffleOffImage;
+        NSImage * const repeatImage = repeatOne ? NSImage.VLCRepeatOneImage : NSImage.VLCRepeatAllImage;
+        self.repeatButton.image = repeating
+            ? [repeatImage imageTintedWithColor:NSColor.VLCAccentColor]
+            : NSImage.VLCRepeatOffImage;
     }
 }
 

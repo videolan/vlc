@@ -104,6 +104,9 @@ extern NSString * const VLCPlayQueueItemsRemoved;
  */
 @property (readwrite, nonatomic) enum vlc_playlist_playback_order playbackOrder;
 
+- (void)toggleShuffle;
+- (void)cycleRepeatMode;
+
 @property (readwrite, nonatomic) BOOL libraryPlayQueueMode;
 
 /**

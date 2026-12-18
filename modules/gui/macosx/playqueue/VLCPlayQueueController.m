@@ -590,6 +590,28 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
     vlc_playlist_Unlock(_p_playlist);
 }
 
+- (void)toggleShuffle
+{
+    self.playbackOrder = self.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM
+        ? VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL
+        : VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM;
+}
+
+- (void)cycleRepeatMode
+{
+    switch (self.playbackRepeat) {
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_NONE:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT;
+            break;
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_ALL;
+            break;
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_ALL:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_NONE;
+            break;
+    }
+}
+
 - (void)setPlaybackOrder:(enum vlc_playlist_playback_order)playbackOrder
 {
     // Set the ivar first and then we will receive whatever has been applied via vlc_playlist_SetPlaybackOrder
