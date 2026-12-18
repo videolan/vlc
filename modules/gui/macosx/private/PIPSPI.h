@@ -49,6 +49,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)pipActionPlay:(PIPViewController *)pip;
 - (void)pipActionPause:(PIPViewController *)pip;
 - (void)pipActionStop:(PIPViewController *)pip;
+- (void)pipAction:(PIPViewController *)pip skipInterval:(NSTimeInterval)interval;
 @end
 
 NS_ASSUME_NONNULL_END

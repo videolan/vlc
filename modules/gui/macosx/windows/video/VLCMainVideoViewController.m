@@ -1103,6 +1103,14 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     }
 }
 
+- (void)pipAction:(PIPViewController *)pip skipInterval:(NSTimeInterval)interval
+{
+    VLCPlayerController * const controller = VLCMain.sharedInstance.playQueueController.playerController;
+    if (controller.seekable) {
+        [controller jumpByTime:vlc_tick_from_sec(interval)];
+    }
+}
+
 - (void)pipActionStop:(PIPViewController *)pip
 {
     VLCPlayerController * const controller =
