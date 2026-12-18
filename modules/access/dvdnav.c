@@ -168,6 +168,9 @@ typedef struct
 
     vlc_mutex_t event_lock;
     es_out_id_t *spu_es;
+    /* logical to physical subtitle stream map the tracks were named from */
+    int8_t      spu_map[32];
+    bool        b_spu_map;
 
     /* palette for menus */
     uint32_t clut[VIDEO_PALETTE_CLUT_COUNT];
@@ -221,6 +224,7 @@ static void ButtonUpdate( demux_t *, bool );
 
 static void ESNew( demux_t *, int );
 static void ESDel( demux_t *, ps_track_t * );
+static void ESSubtitleNewAll( demux_t * );
 static int ProbeDVD( const char * );
 
 static char *DemuxGetLanguageCode( demux_t *p_demux, const char *psz_var );
@@ -1109,13 +1113,7 @@ static int Demux( demux_t *p_demux )
             /* Update color lookup table (16 *uint32_t in packet) */
             memcpy( p_sys->clut, packet, sizeof( p_sys->clut ) );
 
-            /* HACK to get the SPU tracks registered in the right order */
-            for( int i = 0; i < 0x1f; i++ )
-            {
-                if( dvdnav_spu_stream_to_lang( p_sys->dvdnav, i ) != 0xffff )
-                    ESNew( p_demux, PS_SPU_ID_OFFSET + i );
-            }
-            /* END HACK */
+            ESSubtitleNewAll( p_demux );
         }
         break;
     }
@@ -1124,7 +1122,6 @@ static int Demux( demux_t *p_demux )
     {
         dvdnav_spu_stream_change_event_t *event =
             (dvdnav_spu_stream_change_event_t*)packet;
-        int i;
 
         msg_Dbg( p_demux, "DVDNAV_SPU_STREAM_CHANGE" );
         msg_Dbg( p_demux, "     - physical_wide=%d",
@@ -1137,13 +1134,7 @@ static int Demux( demux_t *p_demux )
         ESSubtitleUpdate( p_demux );
         p_sys->b_spu_change = true;
 
-        /* HACK to get the SPU tracks registered in the right order */
-        for( i = 0; i < 0x1f; i++ )
-        {
-            if( dvdnav_spu_stream_to_lang( p_sys->dvdnav, i ) != 0xffff )
-                ESNew( p_demux, PS_SPU_ID_OFFSET + i );
-        }
-        /* END HACK */
+        ESSubtitleNewAll( p_demux );
         break;
     }
 
@@ -1173,6 +1164,7 @@ static int Demux( demux_t *p_demux )
 
         for( int i = 0; i < PS_TK_COUNT; i++ )
             ESDel( p_demux, &p_sys->tk[i] );
+        p_sys->b_spu_map = false;
 
         ResetPcr( p_sys );
 
@@ -1775,6 +1767,48 @@ static int ESSubtitleLogical( demux_t *p_demux, int i_spu )
     return -1;
 }
 
+static void ESSubtitleNewAll( demux_t *p_demux )
+{
+    demux_sys_t *p_sys = p_demux->p_sys;
+
+    int8_t map[32];
+
+    for( int i = 0; i < 32; i++ )
+        map[i] = dvdnav_get_spu_logical_stream( p_sys->dvdnav, i );
+
+    /* the map belongs to the PGC
+     * another PGC of the same VTS can change it without a VTS change */
+    const bool b_changed = p_sys->b_spu_map &&
+                           memcmp( map, p_sys->spu_map, sizeof( map ) );
+    memcpy( p_sys->spu_map, map, sizeof( map ) );
+    p_sys->b_spu_map = true;
+
+    if( b_changed )
+        for( int i = 0; i < 32; i++ )
+            ESDel( p_demux, &p_sys->tk[ps_id_to_tk(PS_SPU_ID_OFFSET + i)] );
+
+    for( int i = 0; i < 32; i++ )
+        if( map[i] >= 0 )
+            ESNew( p_demux, PS_SPU_ID_OFFSET + map[i] );
+}
+
+static bool ESSubtitleSelected( demux_t *p_demux )
+{
+    demux_sys_t *p_sys = p_demux->p_sys;
+
+    for( int i = 0; i < 32; i++ )
+    {
+        ps_track_t *tk = &p_sys->tk[ps_id_to_tk(PS_SPU_ID_OFFSET + i)];
+        bool b_selected = false;
+
+        if( tk->es &&
+            !es_out_Control( p_sys->p_tf_out, ES_OUT_GET_ES_STATE, tk->es,
+                             &b_selected ) && b_selected )
+            return true;
+    }
+    return false;
+}
+
 /*****************************************************************************
  * ESNew: register a new elementary stream
  *****************************************************************************/
@@ -1905,6 +1939,9 @@ static void ESNew( demux_t *p_demux, int i_id )
 
     tk->fmt.i_id = i_id;
     tk->es = es_out_Add( p_sys->p_tf_out, &tk->fmt );
+    /* do not replace a subtitle track already chosen by the user */
+    if( b_select && tk->fmt.i_cat == SPU_ES && ESSubtitleSelected( p_demux ) )
+        b_select = false;
     if( b_select && tk->es )
     {
         es_out_Control( p_sys->p_tf_out, ES_OUT_SET_ES, tk->es );
