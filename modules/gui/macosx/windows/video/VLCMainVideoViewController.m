@@ -39,7 +39,8 @@
 #import "playqueue/VLCPlayerController.h"
 #import "playqueue/VLCPlayQueueController.h"
 
-#import "private/PIPSPI.h"
+#import "private/PIPViewController.h"
+#import "private/PIPViewControllerDelegate.h"
 
 #import "views/VLCBottomBarView.h"
 #import "views/VLCPlaybackEndViewController.h"

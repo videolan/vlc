@@ -870,7 +870,8 @@
 		6BF56C3D1FCF00AF004A411A /* audiotoolbox_midi.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = audiotoolbox_midi.c; path = ../../../modules/codec/audiotoolbox_midi.c; sourceTree = "<group>"; };
 		C3195541DE24499295AAFBBD /* PIPPlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPPlaybackState.h; sourceTree = "<group>"; };
 		A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPMutablePlaybackState.h; sourceTree = "<group>"; };
-		6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPSPI.h; sourceTree = "<group>"; };
+		6CEA55642C6BA1BE00CCC2E7 /* PIPViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPViewController.h; sourceTree = "<group>"; };
+		B15B86EA69934871BC5FE38C /* PIPViewControllerDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPViewControllerDelegate.h; sourceTree = "<group>"; };
 		6D5808A088720BC2986BC910 /* VLCLibrarySearchProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCLibrarySearchProvider.h; sourceTree = "<group>"; };
 		70A680A6C14EB22B21A841EB /* NSMenuItem+VLCAdditions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSMenuItem+VLCAdditions.h"; sourceTree = "<group>"; };
 		73D8654B37CD0BB7DF30F6E8 /* VLCLibraryHeaderCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCLibraryHeaderCell.m; sourceTree = "<group>"; };
@@ -2240,7 +2241,8 @@
 			children = (
 				C3195541DE24499295AAFBBD /* PIPPlaybackState.h */,
 				A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */,
-				6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */,
+				6CEA55642C6BA1BE00CCC2E7 /* PIPViewController.h */,
+				B15B86EA69934871BC5FE38C /* PIPViewControllerDelegate.h */,
 			);
 			path = private;
 			sourceTree = "<group>";

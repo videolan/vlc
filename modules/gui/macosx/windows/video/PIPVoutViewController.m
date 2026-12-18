@@ -25,7 +25,7 @@
 
 #import "extensions/NSView+VLCAdditions.h"
 #import "playqueue/VLCPlayerController.h"
-#import "private/PIPSPI.h"
+#import "private/PIPViewController.h"
 
 static const NSTimeInterval PIPTimeTolerance = 0.1;
 
