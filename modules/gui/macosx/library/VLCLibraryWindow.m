@@ -55,10 +55,9 @@
 #import "library/VLCLibraryRepresentedItem.h"
 #import "library/VLCLibrarySegment.h"
 #import "library/VLCLibrarySortingMenuController.h"
-#import "library/VLCLibraryWindowChaptersSidebarViewController.h"
 #import "library/VLCLibraryWindowNavigationSidebarViewController.h"
 #import "library/VLCLibraryWindowPersistentPreferences.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
+#import "library/VLCLibraryWindowPlayQueueSidebarViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 #import "library/VLCLibraryWindowToolbarDelegate.h"
 
@@ -855,7 +854,7 @@ static int ShowController(vlc_object_t * __unused p_this,
 {
     self.appearance = nil;
 
-    [self makeFirstResponder:self.splitViewController.multifunctionSidebarViewController.view];
+    [self makeFirstResponder:self.splitViewController.playQueueSidebarViewController.view];
     [VLCMain.sharedInstance.voutProvider updateWindowLevelForHelperWindows:NSNormalWindowLevel];
 
     // restore alpha value to 1 for the case that macosx-opaqueness is set to < 1
@@ -1015,7 +1014,7 @@ static int ShowController(vlc_object_t * __unused p_this,
     }
 
     if (self.splitViewController.mainVideoModeEnabled) {
-        self.splitViewController.multifunctionSidebarItem.animator.collapsed = YES;
+        self.splitViewController.playQueueSidebarItem.animator.collapsed = YES;
     }
 }
 

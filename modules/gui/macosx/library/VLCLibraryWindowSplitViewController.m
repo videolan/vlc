@@ -24,7 +24,7 @@
 
 #import "library/VLCLibraryWindow.h"
 #import "library/VLCLibraryWindowNavigationSidebarViewController.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
+#import "library/VLCLibraryWindowPlayQueueSidebarViewController.h"
 
 #import "main/CompatibilityFixes.h"
 #import "main/VLCMain.h"
@@ -111,8 +111,8 @@
     _navSidebarViewController =
         [[VLCLibraryWindowNavigationSidebarViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
     _libraryTargetViewController = [[NSViewController alloc] init];
-    _multifunctionSidebarViewController =
-        [[VLCLibraryWindowSidebarRootViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
+    _playQueueSidebarViewController =
+        [[VLCLibraryWindowPlayQueueSidebarViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
 
     self.libraryTargetViewController.view = self.libraryWindow.libraryTargetView;
     if (@available(macOS 26.0, *)) {
@@ -136,7 +136,7 @@
 #endif
     [self updateLibraryContentUnderlap];
 
-    _multifunctionSidebarItem = [NSSplitViewItem splitViewItemWithViewController:self.multifunctionSidebarViewController];
+    _playQueueSidebarItem = [NSSplitViewItem splitViewItemWithViewController:self.playQueueSidebarViewController];
 
     if (@available(macOS 11.0, *)) {
         _navSidebarItem.allowsFullHeightLayout = YES;
@@ -146,14 +146,14 @@
     _navSidebarItem.minimumThickness = VLCUIUnits.libraryWindowNavSidebarMinWidth;
     _navSidebarItem.maximumThickness = VLCUIUnits.libraryWindowNavSidebarMaxWidth;
 
-    self.multifunctionSidebarItem.preferredThicknessFraction = 0.2;
-    self.multifunctionSidebarItem.maximumThickness =
+    self.playQueueSidebarItem.preferredThicknessFraction = 0.2;
+    self.playQueueSidebarItem.maximumThickness =
         VLCUIUnits.libraryWindowPlayQueueSidebarMaxWidth;
-    self.multifunctionSidebarItem.canCollapse = YES;
-    self.multifunctionSidebarItem.collapseBehavior =
+    self.playQueueSidebarItem.canCollapse = YES;
+    self.playQueueSidebarItem.collapseBehavior =
         NSSplitViewItemCollapseBehaviorPreferResizingSiblingsWithFixedSplitView;
 
-    self.splitViewItems = @[_navSidebarItem, _libraryTargetViewItem, self.multifunctionSidebarItem];
+    self.splitViewItems = @[_navSidebarItem, _libraryTargetViewItem, self.playQueueSidebarItem];
 
     VLCMainWindowControlsBar * const controlsBar = libraryWindow.controlsBar;
     VLCBottomBarView * const bottomBarView = controlsBar.bottomBarView;
@@ -210,13 +210,13 @@
     self.navSidebarItem.animator.collapsed = !navigationSidebarCollapsed;
 }
 
-- (IBAction)toggleMultifunctionSidebar:(id)sender
+- (IBAction)togglePlayQueueSidebar:(id)sender
 {
-    const BOOL sidebarCollapsed = self.multifunctionSidebarItem.isCollapsed;
-    self.multifunctionSidebarItem.animator.collapsed = !sidebarCollapsed;
+    const BOOL sidebarCollapsed = self.playQueueSidebarItem.isCollapsed;
+    self.playQueueSidebarItem.animator.collapsed = !sidebarCollapsed;
 
     const NSControlStateValue controlState =
-        self.multifunctionSidebarItem.isCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
+        self.playQueueSidebarItem.isCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
     self.libraryWindow.playQueueToggle.state = controlState;
     self.libraryWindow.videoViewController.playQueueButton.state = controlState;
 }
@@ -233,7 +233,7 @@
     }
 
     _mainVideoModeEnabled = mainVideoModeEnabled;
-    self.multifunctionSidebarViewController.mainVideoModeEnabled = mainVideoModeEnabled;
+    self.playQueueSidebarViewController.mainVideoModeEnabled = mainVideoModeEnabled;
 }
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview

@@ -32,7 +32,6 @@
 #import "library/VLCInputItem.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryWindow.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 
 #import "main/VLCMain.h"
@@ -845,7 +844,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 {
     VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow*)self.view.window;
     if (libraryWindow != nil && _displayLibraryControls) {
-        const BOOL sidebarCollapsed = libraryWindow.splitViewController.multifunctionSidebarItem.isCollapsed;
+        const BOOL sidebarCollapsed = libraryWindow.splitViewController.playQueueSidebarItem.isCollapsed;
         self.playQueueButton.state = sidebarCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
     }
 }
@@ -1025,7 +1024,7 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 {
     VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow*)self.view.window;
     if (libraryWindow != nil) {
-        [libraryWindow.splitViewController toggleMultifunctionSidebar:self];
+        [libraryWindow.splitViewController togglePlayQueueSidebar:self];
     }
 }
 

@@ -29,6 +29,7 @@
 #import "extensions/NSFont+VLCAdditions.h"
 #import "extensions/NSImage+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
+#import "extensions/NSTextField+VLCAdditions.h"
 #import "extensions/NSView+VLCAdditions.h"
 #import "extensions/NSWindow+VLCAdditions.h"
 
@@ -48,29 +49,39 @@
 
 @implementation VLCLibraryWindowPlayQueueSidebarViewController
 {
+    __weak VLCLibraryWindow *_libraryWindow;
+    NSLayoutConstraint *_headerTopConstraint;
     CAGradientLayer *_scrollViewGradientMask;
 }
 
-@synthesize counterLabel = _counterLabel;
-
 - (instancetype)initWithLibraryWindow:(VLCLibraryWindow *)libraryWindow
 {
-    return [super initWithLibraryWindow:libraryWindow
-                                nibName:@"VLCLibraryWindowPlayQueueView"];
+    self = [super initWithNibName:@"VLCLibraryWindowPlayQueueView" bundle:nil];
+    if (self) {
+        _libraryWindow = libraryWindow;
+    }
+    return self;
 }
 
 - (void)viewDidLoad
 {
     [super viewDidLoad];
 
-    self.dragDropView.dropTarget = self.libraryWindow;
+    self.dragDropView.dropTarget = _libraryWindow;
+    [self updateSeparatorColors:self.view.effectiveAppearance];
+    if (@available(macOS 10.14, *)) {
+        [NSApp addObserver:self
+                forKeyPath:@"effectiveAppearance"
+                   options:NSKeyValueObservingOptionNew
+                   context:nil];
+    }
 
     _playQueueController = VLCMain.sharedInstance.playQueueController;
     _dataSource = [[VLCPlayQueueDataSource alloc] init];
     self.dataSource.playQueueController = self.playQueueController;
     self.dataSource.tableView = self.tableView;
     self.dataSource.dragDropView = self.dragDropView;
-    self.dataSource.counterTextField = self.counterLabel;
+    [self setupHeader];
     [self.dataSource prepareForUse];
     self.playQueueController.playQueueDataSource = self.dataSource;
     [self.dataSource playQueueUpdated];
@@ -239,38 +250,70 @@
     }
 }
 
-- (NSString *)title
+- (void)setupHeader
 {
-    return _NS("Play Queue");
+    NSTextField * const label = [NSTextField defaultLabelWithString:_NS("Play Queue")];
+    label.font = NSFont.VLCLibrarySubsectionHeaderFont;
+    label.textColor = NSColor.headerTextColor;
+    [self.view addSubview:label];
+
+    VLCRoundedCornerTextField * const counter = [[VLCRoundedCornerTextField alloc] init];
+    counter.useStrongRounding = YES;
+    counter.translatesAutoresizingMaskIntoConstraints = NO;
+    [counter setContentCompressionResistancePriority:NSLayoutPriorityRequired
+                                      forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [self.view addSubview:counter];
+    self.dataSource.counterTextField = counter;
+
+    _headerTopConstraint = [label.topAnchor constraintEqualToAnchor:self.view.topAnchor
+                                                           constant:self.headerTopInset];
+    [NSLayoutConstraint activateConstraints:@[
+        _headerTopConstraint,
+        [label.leadingAnchor constraintEqualToAnchor:self.titleSeparator.leadingAnchor],
+        [label.bottomAnchor constraintEqualToAnchor:self.titleSeparator.topAnchor constant:-VLCUIUnits.smallSpacing],
+        [counter.centerYAnchor constraintEqualToAnchor:label.centerYAnchor],
+        [counter.leadingAnchor constraintGreaterThanOrEqualToAnchor:label.trailingAnchor constant:VLCUIUnits.smallSpacing],
+        [counter.trailingAnchor constraintEqualToAnchor:self.titleSeparator.trailingAnchor]
+    ]];
 }
 
-- (BOOL)supportsItemCount
+- (CGFloat)headerTopInset
 {
-    return YES;
-}
-
-- (void)setCounterLabel:(NSTextField *)counterLabel
-{
-    _counterLabel = counterLabel;
-    self.dataSource.counterTextField = counterLabel;
-}
-
-#pragma mark - appearance setters
-
-- (void)updateColorsBasedOnAppearance:(NSAppearance *)appearance
-{
-    [super updateColorsBasedOnAppearance:appearance];
-
-    const BOOL isDark = appearance.shouldShowDarkAppearance;
-
-    // If we try to pull the view's effectiveAppearance we are going to get the previous 
-    // appearance's name despite responding to the effectiveAppearance change (???) so it is a
-    // better idea to pull from the general system theme preference, which is always up-to-date
-    if (isDark) {
-        self.bottomButtonsSeparator.borderColor = NSColor.VLClibrarySeparatorDarkColor;
-    } else {
-        self.bottomButtonsSeparator.borderColor = NSColor.VLClibrarySeparatorLightColor;
+    if (self.mainVideoModeEnabled) {
+        return VLCUIUnits.smallSpacing;
     }
+    if (@available(macOS 11.0, *)) {
+        return VLCUIUnits.smallSpacing + VLCUIUnits.libraryWindowContentSafeTopInset;
+    }
+    const BOOL fullSize = (_libraryWindow.styleMask & NSWindowStyleMaskFullSizeContentView) != 0;
+    return VLCUIUnits.smallSpacing + (fullSize ? _libraryWindow.titlebarHeight : 0);
+}
+
+- (void)setMainVideoModeEnabled:(BOOL)mainVideoModeEnabled
+{
+    _mainVideoModeEnabled = mainVideoModeEnabled;
+    _headerTopConstraint.constant = self.headerTopInset;
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath
+                      ofObject:(id)object
+                        change:(NSDictionary<NSKeyValueChangeKey, id> *)change
+                       context:(void *)context
+{
+    if (object == NSApp && [keyPath isEqualToString:@"effectiveAppearance"]) {
+        [self updateSeparatorColors:change[NSKeyValueChangeNewKey]];
+    } else {
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+    }
+}
+
+- (void)updateSeparatorColors:(NSAppearance *)appearance
+{
+    NSColor * const color = appearance.shouldShowDarkAppearance
+        ? NSColor.VLClibrarySeparatorDarkColor
+        : NSColor.VLClibrarySeparatorLightColor;
+    self.titleSeparator.borderColor = color;
+    self.bottomButtonsSeparator.borderColor = color;
 }
 
 #pragma mark - table view interaction

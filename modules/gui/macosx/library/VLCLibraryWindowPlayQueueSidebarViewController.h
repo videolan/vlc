@@ -20,10 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-#include <AppKit/AppKit.h>
 #import <Cocoa/Cocoa.h>
-
-#import "VLCLibraryWindowAbstractSidebarViewController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -31,9 +28,12 @@ NS_ASSUME_NONNULL_BEGIN
 @class VLCPlayQueueController;
 @class VLCPlayQueueDataSource;
 @class VLCPlayQueueSortingMenuController;
-@class VLCRoundedCornerTextField;
+@class VLCLibraryWindow;
 
-@interface VLCLibraryWindowPlayQueueSidebarViewController : VLCLibraryWindowAbstractSidebarViewController
+@interface VLCLibraryWindowPlayQueueSidebarViewController : NSViewController
+
+@property (readwrite, nonatomic) BOOL mainVideoModeEnabled;
+@property (readwrite, weak) IBOutlet NSBox *titleSeparator;
 
 @property (readwrite, weak) IBOutlet NSTableView *tableView;
 @property (readwrite, weak) IBOutlet NSView *footerContainerView;
@@ -50,8 +50,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *footerContainerViewLeadingConstraint;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *footerContainerViewTrailingConstraint;
 @property (readwrite, weak) IBOutlet NSLayoutConstraint *scrollViewDefaultBottomConstraint;
-
-@property (readwrite, nonatomic) NSTextField *counterLabel;
 
 @property (readonly) VLCPlayQueueController *playQueueController;
 @property (readonly) VLCPlayQueueDataSource *dataSource;

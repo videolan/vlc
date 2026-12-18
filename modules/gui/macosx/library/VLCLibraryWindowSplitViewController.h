@@ -26,7 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class VLCLibraryWindow;
 @class VLCLibraryWindowNavigationSidebarViewController;
-@class VLCLibraryWindowSidebarRootViewController;
+@class VLCLibraryWindowPlayQueueSidebarViewController;
 
 typedef NS_ENUM(NSUInteger, VLCLibraryWindowSplitViewDividerIndex) {
     VLCLibraryWindowNavigationSidebarSplitViewDividerIndex = 0,
@@ -40,17 +40,17 @@ typedef NS_ENUM(NSUInteger, VLCLibraryWindowSplitViewDividerIndex) {
 
 @property (readonly) VLCLibraryWindowNavigationSidebarViewController *navSidebarViewController;
 @property (readonly) NSViewController *libraryTargetViewController;
-@property (readonly) VLCLibraryWindowSidebarRootViewController *multifunctionSidebarViewController;
+@property (readonly) VLCLibraryWindowPlayQueueSidebarViewController *playQueueSidebarViewController;
 
 @property (readonly) NSSplitViewItem *navSidebarItem;
 @property (readonly) NSSplitViewItem *libraryTargetViewItem;
-@property (readonly) NSSplitViewItem *multifunctionSidebarItem;
+@property (readonly) NSSplitViewItem *playQueueSidebarItem;
 
 @property (readwrite, nonatomic) BOOL mainVideoModeEnabled;
 @property (readwrite, nonatomic) BOOL libraryContentUnderlapsNavigationSidebar;
 
 - (IBAction)toggleNavigationSidebar:(id)sender;
-- (IBAction)toggleMultifunctionSidebar:(id)sender;
+- (IBAction)togglePlayQueueSidebar:(id)sender;
 
 @end
 

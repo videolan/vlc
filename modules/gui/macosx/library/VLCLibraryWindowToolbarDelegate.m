@@ -28,7 +28,7 @@
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
-#import "library/VLCLibraryWindowSidebarRootViewController.h"
+#import "library/VLCLibraryWindowPlayQueueSidebarViewController.h"
 #import "library/VLCLibraryWindowSplitViewController.h"
 
 #import "main/VLCMain.h"
@@ -387,12 +387,12 @@ static BOOL IsContentScrolled(NSView *view)
 
 - (void)updatePlayqueueToggleState
 {
-    NSView * const multifunctionSidebar =
-        self.libraryWindow.splitViewController.multifunctionSidebarViewController.view;
+    NSView * const playQueueSidebar =
+        self.libraryWindow.splitViewController.playQueueSidebarViewController.view;
     NSSplitView * const sv = self.libraryWindow.mainSplitView;
     self.libraryWindow.playQueueToggle.state =
-        ![sv.arrangedSubviews containsObject:multifunctionSidebar] ||
-        [sv isSubviewCollapsed:multifunctionSidebar]
+        ![sv.arrangedSubviews containsObject:playQueueSidebar] ||
+        [sv isSubviewCollapsed:playQueueSidebar]
             ? NSControlStateValueOff
             : NSControlStateValueOn;
 }

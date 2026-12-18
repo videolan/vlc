@@ -263,10 +263,6 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryWindow.m \
 	gui/macosx/library/VLCLibraryWindowController.h \
 	gui/macosx/library/VLCLibraryWindowController.m \
-	gui/macosx/library/VLCLibraryWindowAbstractSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowAbstractSidebarViewController.m \
-	gui/macosx/library/VLCLibraryWindowChaptersSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowChaptersSidebarViewController.m \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarOutlineView.h \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarOutlineView.m \
 	gui/macosx/library/VLCLibraryWindowNavigationSidebarViewController.h \
@@ -275,13 +271,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/library/VLCLibraryWindowPersistentPreferences.m \
 	gui/macosx/library/VLCLibraryWindowPlayQueueSidebarViewController.h \
 	gui/macosx/library/VLCLibraryWindowPlayQueueSidebarViewController.m \
-	gui/macosx/library/VLCLibraryWindowSidebarChildViewController.h \
-	gui/macosx/library/VLCLibraryWindowSidebarRootViewController.h \
-	gui/macosx/library/VLCLibraryWindowSidebarRootViewController.m \
 	gui/macosx/library/VLCLibraryWindowSplitViewController.h \
 	gui/macosx/library/VLCLibraryWindowSplitViewController.m \
-	gui/macosx/library/VLCLibraryWindowTitlesSidebarViewController.h \
-	gui/macosx/library/VLCLibraryWindowTitlesSidebarViewController.m \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.h \
 	gui/macosx/library/VLCLibraryWindowToolbarDelegate.m \
 	gui/macosx/library/VLCLyricEntry.h \
@@ -701,11 +692,8 @@ libmacosx_plugin_la_XIB_SOURCES = \
 	gui/macosx/UI/VLCDetachedAudioWindow.xib \
 	gui/macosx/UI/VLCLibraryAlbumTableCellView.xib \
 	gui/macosx/UI/VLCLibraryWindow.xib \
-	gui/macosx/UI/VLCLibraryWindowChaptersView.xib \
 	gui/macosx/UI/VLCLibraryWindowNavigationSidebarView.xib \
 	gui/macosx/UI/VLCLibraryWindowPlayQueueView.xib \
-	gui/macosx/UI/VLCLibraryWindowSidebarRootView.xib \
-	gui/macosx/UI/VLCLibraryWindowTitlesView.xib \
 	gui/macosx/UI/VLCLibraryTableCellView.xib \
 	gui/macosx/UI/VLCLibraryVideoTableCellView.xib \
 	gui/macosx/UI/VLCPlayQueueTableCellView.xib \

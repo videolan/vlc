@@ -1612,7 +1612,7 @@ typedef NS_ENUM(NSInteger, VLCObjectType) {
 - (IBAction)showPlayQueue:(id)sender
 {
     [VLCMain.sharedInstance.libraryWindowController.window makeKeyAndOrderFront:sender];
-    [VLCMain.sharedInstance.libraryWindow.splitViewController toggleMultifunctionSidebar:self];
+    [VLCMain.sharedInstance.libraryWindow.splitViewController togglePlayQueueSidebar:self];
 }
 
 #pragma mark - Help and Docs
