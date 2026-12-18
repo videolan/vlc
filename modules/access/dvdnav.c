@@ -1782,6 +1782,17 @@ static void DemuxForceStill( demux_t *p_demux )
         p_sys->b_wait_empty = true;
 }
 
+static int ESSubtitleLogical( demux_t *p_demux, int i_spu )
+{
+    demux_sys_t *p_sys = p_demux->p_sys;
+
+    /* despite its name it maps a logical stream to its physical one */
+    for( int i = 0; i < 32; i++ )
+        if( dvdnav_get_spu_logical_stream( p_sys->dvdnav, i ) == i_spu )
+            return i;
+    return -1;
+}
+
 /*****************************************************************************
  * ESNew: register a new elementary stream
  *****************************************************************************/
@@ -1862,11 +1873,14 @@ static void ESNew( demux_t *p_demux, int i_id )
     else if( tk->fmt.i_cat == SPU_ES )
     {
         int32_t i_title, i_part;
-        i_lang = dvdnav_spu_stream_to_lang( p_sys->dvdnav, i_id&0x1f );
+        int i_logical = ESSubtitleLogical( p_demux, i_id&0x1f );
+        if( i_logical >= 0 )
+            i_lang = dvdnav_spu_stream_to_lang( p_sys->dvdnav, i_logical );
 
         /* Subtitle track description from code_extension */
         subp_attr_t subp_attr;
-        if( dvdnav_get_spu_attr( p_sys->dvdnav, i_id&0x1f, &subp_attr )
+        if( i_logical >= 0 &&
+            dvdnav_get_spu_attr( p_sys->dvdnav, i_logical, &subp_attr )
             == DVDNAV_STATUS_OK )
         {
             if( subp_attr.code_extension < ARRAY_SIZE(dvd_spu_code_ext)
