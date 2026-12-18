@@ -14,14 +14,12 @@ Jean-Baptiste Kempf <jb@videolan.org> U-SASMIRA\jb <jb@sasmira.(none)>
 <pdherbemont@videolan.org> <steg@nibudy.local>
 <dionoea@videolan.org> <antoine@macbook.(none)>
 Felix Paul Kühne <fkuehne@videolan.org>
-<fkuehne@videolan.org> <fpk@Bartleby.local>
-<fkuehne@videolan.org> <fpk@Felix-Kuhnes-MacBook.local>
-<fkuehne@videolan.org> <fpk@felix-kuhnes-macbook.local>
+Felix Paul Kühne <fkuehne@videolan.org> <fpk@Bartleby.local>
+Felix Paul Kühne <fkuehne@videolan.org> <fpk@Felix-Kuhnes-MacBook.local>
+Felix Paul Kühne <fkuehne@videolan.org> <fpk@felix-kuhnes-macbook.local>
 <fkuehne@videolan.org> <felix@serioese.gmbh>
 <fkuehne@videolan.org> <felix@feepk.net>
-<jpsaman@videolan.org> <jpsaman@gandalf.(none)>
-<jpsaman@videolan.org> <jpsaman@gandalf.kpn-communicationcentre.nl>
-<jpsaman@videolan.org> <jpsaman@m2x.nl>
+Felix Paul Kühne <fkuehne@videolan.org> Felix Kühne <fkuehne@videolan.org>
 <xtophe@videolan.org> <xtophe@altair.v.videolan.org>
 Rafaël Carré <funman@videolan.org> <fun@kebab.(none)>
 <sigmunau@videolan.org> <sigmunau@hobbes.(none)>
@@ -47,6 +45,7 @@ Sébastien Escudier <sebastien-devel@celeos.eu> <sebastien@sebastien-desktop.(no
 Éric Lassauge <lassauge@users.sourceforge.net> <gozer@progrock.com>
 Mirsal Ennaime <mirsal@mirsal.fr> <mirsal.ennaime@gmail.com>
 <mirsal@mirsal.fr> <mirsal@mirsal-laptop.(none)>
+Mirsal Ennaime <mirsal@videolan.org>
 Pankaj Yadav <pankajdnapster@gmail.com>
 <pankajdnapster@gmail.com> <pk@videolan.org>
 Pankaj Yadav <pankajdnapster@gmail.com> <pk@pk-desktop.(none)>
@@ -64,9 +63,9 @@ Basos G <noxelia@gmail.com> <noxelia 4t gmail c0m>
 Aurélien Nephtali <aurelien@sitadelle.com> <aurelien sitadelle.com>
 Aurélien Nephtali <aurelien.nephtali@gmail.com>
 Konstanty Bialkowski <konstanty@ieee.org> <konstanty@gmail.com>
-Pavlov Konstantin <thresh@videolan.org>
-<thresh@videolan.org> <thresh@altlinux.ru>
-Pavlov Konstantin <thresh@videolan.org> <thresh@altlinux.org>
+Konstantin Pavlov <thresh@videolan.org>
+Konstantin Pavlov <thresh@videolan.org> <thresh@altlinux.ru>
+Konstantin Pavlov <thresh@videolan.org> <thresh@altlinux.org>
 <videolan@videolan.org> <videolan@jones.via.ecp.fr>
 <videolan@videolan.org> <noreply@videolan.org>
 <jpountz@jpountz.net> <jpountz@videolan.org>
@@ -96,6 +95,8 @@ Marián Hikaník <podnety@mojepreklady.net>
 Michael McEll <mapei_@hotmail.com>
 Marian Ďurkovič <md@bts.sk>
 Marian Ďurkovič <md@bts.sk> Marian Durkovic <md@videolan.org>
+Jan Ekström <jeebjp@gmail.com>
+Etienne Brateau <etienne.brateau@gmail.com> Etienne BRATEAU <etienne.brateau@ensiie.fr>
 #Maybe switch to the videolan address?
 Dylan Yudaken <dyudaken@gmail.com>
 Martin T. H. Sandsmark <sandsmark@samfundet.no>
@@ -124,6 +125,10 @@ Ming Hu <tewilove@gmail.com>
 Kuan-Chung Chiu <buganini@gmail.com>
 Cédric Cocquebert <cedric.cocquebert@cea.fr>
 François Cartegnie <fcvlcdev@free.fr>
+François Cartegnie <fcvlcdev@free.fr> Francois Cartegnie <git@videolan.org>
+Jean-Paul Saman <jpsaman@videolan.org> <jpsaman@gandalf.(none)>
+<jpsaman@videolan.org> <jpsaman@gandalf.kpn-communicationcentre.nl>
+<jpsaman@videolan.org> <jpsaman@m2x.nl>
 Jean-Paul Saman <jpsaman@videolan.org>
 Jean-Paul Saman <jpsaman@videolan.org> jpsaman@m2x.nl <jpsaman@m2x.nl>
 Jean-Paul Saman <jpsaman@videolan.org> Jean-Paul Saman <jean-paul.saman@m2x.nl>
@@ -135,6 +140,26 @@ Rui Zhang <bbcallen@gmail.com>
 Ronald Wright <logiconcepts819@gmail.com> Ron Wright <logiconcepts819@gmail.com>
 Clément Lecigne <clemun@gmail.com> Clement Lecigne <clecigne@google.com>
 Siarhei Daryichau Дар'ічаў Сяргей <charnabog@gmail.com>
+Jérémy Vignelles <jeremy.vignelles@gmail.com>
+Jérémy Vignelles <jeremy.vignelles@gmail.com> <jeremy.vignelles@dev3i.fr>
+Louis Régnier <louis@videolabs.io>
+Stanislas Plessia <stan@videolabs.io> <stplessia@gmail.com>
+Takahito Hirano <hiranotaka@zng.info>
+Frank Dana (FeRD) <ferdnyc@gmail.com>
+Jonatan "jaw" Wallmander <jonatan@vovoid.com>
+Olivier Langlois <olivier.pis.langlois@transport.alstom.com>
+Nicolas Le Quec <Nicolas.Le_Quec@bordeaux-inp.fr>
+David González <pico.dev@gmail.com>
+Vianney Boyer <vlcvboyer@gmail.com>
+Kaarlo Räihä <kaarlo.raiha@tut.fi> Kaarlo Raiha <kaarlo.raiha@gmail.com>
+Kaarlo Räihä <kaarlo.raiha@tut.fi>
+<kaarlo.raiha@tut.fi> <kaarlo.raiha@gmail.com>
+Gilles Sabourin <gilles.sabourin@free.fr>
+David R Robison <drrobison@openroadsconsulting.com>
+Duncan McNamara <dcn.mcnamara@gmail.com>
+Андрій Бандура <andriykopanytsia@gmail.com>
+Fabrizio Gennari <fabrizio.ge@tiscali.it>
+Thanakrit Chomphuming <jernghan@gmail.com>
 #
 # Preferred emails
 <malte@tancred.com> <malte@frontbase.com>
@@ -143,3 +168,23 @@ Siarhei Daryichau Дар'ічаў Сяргей <charnabog@gmail.com>
 <etix@videolan.org> <etix@l0cal.com>
 <steven@m20.nl> <skramer@inbeeld.eu>
 <jarmo.torvinen@iki.fi> <jarmo.torvinen@jutel.fi>
+Ansh Somra <somra.ansh@gmail.com>
+Ansh Somra <somra.ansh@gmail.com> andycs0 <somra.ansh@gmail.com>
+Ashutosh Verma <ashutoshv191@gmail.com>
+Bipul Lamsal <bipullamsal@gmail.com>
+Bob Moriasi <107801004+bobbrysonn@users.noreply.github.com>
+Claudio Cambra <developer@claudiocambra.com>
+Daniel Rusek <mail@asciiwolf.com>
+Darshan Jain <darshanjain318@gmail.com>
+Gabriel Lafond-Thenaille <gabriel@videolabs.io>
+Jorge Bellon-Castro <jbelloncastro@gmail.com>
+Konstantin Pavlov <thresh@videolan.org> <thresh@nginx.com>
+Loïc Branstett <loic@videolabs.io>
+Mangal Kushwah <mangalk2324@gmail.com>
+Marvin Scholz <epirat07@gmail.com> Marvin Scholz <git@videolan.org>
+Maxime Chapelet <umxprime@videolabs.io> <maxime.chapelet@giroptic.com>
+Mohak Malviya <mohakmalviya2000@gmail.com>
+Mohit Marathe <mohitmarathe23@gmail.com>
+Thomas Guillem <thomas@gllm.fr> Thomas Guillem <git@videolan.org>
+VideoLAN <videolan@videolan.org> Forteve Zepushisti <videolan@videolan.org>
+Zyad M. Ayad <zyad.moh.1011@gmail.com>
