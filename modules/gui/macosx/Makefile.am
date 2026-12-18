@@ -647,6 +647,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.m \
 	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.h \
 	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCTitlesAndChaptersPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCTitlesAndChaptersPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCVideoPopoverController.h \
 	gui/macosx/windows/controlsbar/VLCVideoPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.h \

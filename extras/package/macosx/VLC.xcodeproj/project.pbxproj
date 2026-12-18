@@ -130,6 +130,7 @@
 		EE6CC9BC2D6EF67AE612D568 /* VLCPlaybackPopoverTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5956AE48E95958A168141469 /* VLCPlaybackPopoverTableView.m */; };
 		16EB6FB1874C122D457EB60A /* VLCPlaybackRatePopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */; };
 		22A09E66381B0469323341FE /* VLCSubtitlesPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 6F60E7A9C1105E15694E8445 /* VLCSubtitlesPopoverController.m */; };
+		88135E3F7276B30D4D3F9326 /* VLCTitlesAndChaptersPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 171A3D8DAC6C53AED827D18A /* VLCTitlesAndChaptersPopoverController.m */; };
 		0F5B2BAC5469E90CB6AD45F7 /* VLCVideoPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 76C1604E3FE07E44BD5F5446 /* VLCVideoPopoverController.m */; };
 		9AE5C0932F41880100C49E68 /* VLCPlaybackSettingsPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 9AE5C0952F41880100C49E68 /* VLCPlaybackSettingsPopoverController.m */; };
 		5352B37329DF29BF0011CE03 /* VLCMainVideoViewControlsBar.m in Sources */ = {isa = PBXBuildFile; fileRef = 5352B37229DF29BF0011CE03 /* VLCMainVideoViewControlsBar.m */; };
@@ -477,6 +478,8 @@
 		E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCPlaybackRatePopoverController.m; sourceTree = "<group>"; };
 		A4D7DC6DED76C926B0CD6380 /* VLCSubtitlesPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCSubtitlesPopoverController.h; sourceTree = "<group>"; };
 		6F60E7A9C1105E15694E8445 /* VLCSubtitlesPopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCSubtitlesPopoverController.m; sourceTree = "<group>"; };
+		5EF9DB574C6E7C71EC5878C2 /* VLCTitlesAndChaptersPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCTitlesAndChaptersPopoverController.h; sourceTree = "<group>"; };
+		171A3D8DAC6C53AED827D18A /* VLCTitlesAndChaptersPopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCTitlesAndChaptersPopoverController.m; sourceTree = "<group>"; };
 		B0B90DC14F2858B393848FE4 /* VLCVideoPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCVideoPopoverController.h; sourceTree = "<group>"; };
 		76C1604E3FE07E44BD5F5446 /* VLCVideoPopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCVideoPopoverController.m; sourceTree = "<group>"; };
 		9AE5C0942F41880100C49E68 /* VLCPlaybackSettingsPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCPlaybackSettingsPopoverController.h; sourceTree = "<group>"; };
@@ -1477,6 +1480,8 @@
 				E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */,
 				A4D7DC6DED76C926B0CD6380 /* VLCSubtitlesPopoverController.h */,
 				6F60E7A9C1105E15694E8445 /* VLCSubtitlesPopoverController.m */,
+				5EF9DB574C6E7C71EC5878C2 /* VLCTitlesAndChaptersPopoverController.h */,
+				171A3D8DAC6C53AED827D18A /* VLCTitlesAndChaptersPopoverController.m */,
 				B0B90DC14F2858B393848FE4 /* VLCVideoPopoverController.h */,
 				76C1604E3FE07E44BD5F5446 /* VLCVideoPopoverController.m */,
 				9AE5C0942F41880100C49E68 /* VLCPlaybackSettingsPopoverController.h */,
@@ -2654,6 +2659,7 @@
 				EE6CC9BC2D6EF67AE612D568 /* VLCPlaybackPopoverTableView.m in Sources */,
 				16EB6FB1874C122D457EB60A /* VLCPlaybackRatePopoverController.m in Sources */,
 				22A09E66381B0469323341FE /* VLCSubtitlesPopoverController.m in Sources */,
+				88135E3F7276B30D4D3F9326 /* VLCTitlesAndChaptersPopoverController.m in Sources */,
 				0F5B2BAC5469E90CB6AD45F7 /* VLCVideoPopoverController.m in Sources */,
 				9AE5C0932F41880100C49E68 /* VLCPlaybackSettingsPopoverController.m in Sources */,
 				5352B37329DF29BF0011CE03 /* VLCMainVideoViewControlsBar.m in Sources */,
