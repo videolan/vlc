@@ -48,6 +48,7 @@
 
 #import "windows/controlsbar/VLCMainVideoViewControlsBar.h"
 
+#import "windows/video/PIPVoutViewController.h"
 #import "windows/video/VLCMainVideoViewAudioMediaDecorativeView.h"
 #import "windows/video/VLCMainVideoViewOverlayView.h"
 #import "windows/video/VLCVideoOutputProvider.h"
@@ -75,52 +76,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
 #endif
 }
 #endif
-
-@interface PIPVoutViewController : NSViewController
-@property (nonatomic) NSRect previousBounds;
-@property (nonatomic, copy) void (^boundsChangeHandler)(void);
-@end
-
-@implementation PIPVoutViewController
-
-- (void)setView:(NSView *)view {
-    [super setView:view];
-    self.previousBounds = NSZeroRect;
-}
-
-- (void)viewDidLoad {
-    [super viewDidLoad];
-}
-
-- (void)viewWillAppear {
-    [super viewWillAppear];
-
-    if (self.view.superview) {
-        [self.view applyConstraintsToFillSuperview];
-    }
-}
-
-- (void)viewDidAppear {
-    [super viewDidAppear];
-}
-
-- (void)viewDidLayout 
-{
-    [super viewDidLayout];
-
-    NSRect currentBounds = self.view.bounds;
-    if (!NSIsEmptyRect(currentBounds) && !NSEqualRects(currentBounds, _previousBounds)) {
-            _previousBounds = currentBounds;
-
-            dispatch_async(dispatch_get_main_queue(), ^{
-                if (self.boundsChangeHandler) {
-                    self.boundsChangeHandler();
-                    self.boundsChangeHandler = nil;
-                }
-            });
-    }
-}
-@end
 
 @interface VLCMainVideoViewController() <PIPViewControllerDelegate, NSStackViewDelegate>
 {
