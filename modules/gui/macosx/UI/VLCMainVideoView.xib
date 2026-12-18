@@ -17,6 +17,7 @@
                 <outlet property="loadingIndicator" destination="xOQ-YR-iAc" id="CtX-Yo-UX2"/>
                 <outlet property="mainControlsView" destination="D4V-Zd-qvB" id="KwM-ya-ETn"/>
                 <outlet property="overlayView" destination="FGS-tq-54S" id="RSC-7m-N0y"/>
+                <outlet property="titlesAndChaptersHost" destination="titles-chapters-host" id="titles-chapters-host-outlet"/>
                 <outlet property="playbackRateHost" destination="playback-rate-host" id="playback-rate-host-outlet"/>
                 <outlet property="playQueueButton" destination="Drq-if-dw4" id="BZe-Cr-mzZ"/>
                 <outlet property="playQueueButtonTopConstraint" destination="VyM-t4-y6F" id="V94-GS-KcS"/>
@@ -57,6 +58,7 @@
                 <outlet property="playButton" destination="PCC-8a-sVF" id="ddT-ZM-Jhz"/>
                 <outlet property="playbackRateButton" destination="GHq-pt-nIe" id="k0k-fd-Vz5"/>
                 <outlet property="subtitlesButton" destination="YTl-LZ-WDe" id="893-XB-eDY"/>
+                <outlet property="titlesAndChaptersButton" destination="titles-chapters-button" id="titles-chapters-outlet"/>
                 <outlet property="timeField" destination="3ri-8b-8mw" id="f0i-Gh-R8V"/>
                 <outlet property="timeSlider" destination="qNZ-Fh-W8i" id="Fkk-fj-s5Q"/>
                 <outlet property="trailingTimeField" destination="f4v-2z-dQ1" id="AXX-AU-lF0"/>
@@ -503,6 +505,28 @@
                                             <constraint firstAttribute="bottom" secondItem="trailing-playback-controls" secondAttribute="bottom" id="trailing-host-bottom"/>
                                         </constraints>
                                     </customView>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="titles-chapters-host">
+                                        <rect key="frame" x="220" y="20" width="32" height="32"/>
+                                        <subviews>
+                                            <button hidden="YES" wantsLayer="YES" translatesAutoresizingMaskIntoConstraints="NO" id="titles-chapters-button" customClass="VLCImageButton">
+                                                <rect key="frame" x="0.0" y="0.0" width="32" height="32"/>
+                                                <buttonCell key="cell" type="recessed" bezelStyle="recessed" image="list.number" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="titles-chapters-cell">
+                                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                    <font key="font" metaFont="system"/>
+                                                </buttonCell>
+                                                <connections>
+                                                    <action selector="openTitlesAndChapters:" target="3" id="titles-chapters-action"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="width" secondItem="titles-chapters-host" secondAttribute="height" id="titles-chapters-square"/>
+                                            <constraint firstItem="titles-chapters-button" firstAttribute="leading" secondItem="titles-chapters-host" secondAttribute="leading" id="titles-chapters-leading"/>
+                                            <constraint firstItem="titles-chapters-button" firstAttribute="top" secondItem="titles-chapters-host" secondAttribute="top" id="titles-chapters-top"/>
+                                            <constraint firstAttribute="trailing" secondItem="titles-chapters-button" secondAttribute="trailing" id="titles-chapters-trailing"/>
+                                            <constraint firstAttribute="bottom" secondItem="titles-chapters-button" secondAttribute="bottom" id="titles-chapters-bottom"/>
+                                        </constraints>
+                                    </customView>
                                     <customView translatesAutoresizingMaskIntoConstraints="NO" id="playback-rate-host">
                                         <rect key="frame" x="532" y="20" width="56" height="32"/>
                                         <subviews>
@@ -566,6 +590,8 @@
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </constraint>
+                                    <constraint firstItem="titles-chapters-host" firstAttribute="centerY" secondItem="leading-playback-host" secondAttribute="centerY" id="titles-chapters-center"/>
+                                    <constraint firstItem="titles-chapters-host" firstAttribute="height" secondItem="leading-playback-host" secondAttribute="height" id="titles-chapters-height"/>
                                     <constraint firstItem="playback-rate-host" firstAttribute="centerY" secondItem="trailing-playback-host" secondAttribute="centerY" id="playback-speed-center"/>
                                     <constraint firstItem="playback-rate-host" firstAttribute="height" secondItem="trailing-playback-host" secondAttribute="height" id="playback-rate-height"/>
                                     <constraint firstItem="transport-controls-host" firstAttribute="top" secondItem="seek-controls-host" secondAttribute="bottom" constant="4" id="xsM-6a-gdn" customClass="VLCSpacingConstraint">
@@ -702,6 +728,7 @@
         <image name="arrow.up.left.and.arrow.down.right" catalog="system" width="16" height="15"/>
         <image name="backward.fill" catalog="system" width="20" height="12"/>
         <image name="forward.fill" catalog="system" width="20" height="12"/>
+        <image name="list.number" catalog="system"/>
         <image name="pin.fill" catalog="system" width="19" height="22"/>
         <image name="pip.enter" catalog="system" width="20" height="16"/>
         <image name="play.fill" catalog="system" width="12" height="13"/>

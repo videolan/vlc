@@ -664,6 +664,7 @@ modules/gui/macosx/windows/logging/VLCLogWindowController.h
 modules/gui/macosx/windows/logging/VLCLogWindowController.m
 modules/gui/macosx/windows/controlsbar/VLCAudioPopoverController.m
 modules/gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.m
+modules/gui/macosx/windows/controlsbar/VLCMainVideoViewControlsBar.m
 modules/gui/macosx/windows/controlsbar/VLCPlaybackPopoverTableView.m
 modules/gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.m
 modules/gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.m

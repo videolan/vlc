@@ -26,6 +26,7 @@
 #import "VLCPlaybackRatePopoverController.h"
 #import "VLCPlaybackSettingsPopoverController.h"
 #import "VLCSubtitlesPopoverController.h"
+#import "VLCTitlesAndChaptersPopoverController.h"
 #import "VLCVideoPopoverController.h"
 
 #import "extensions/NSAnimationContext+VLCAdditions.h"
@@ -146,6 +147,8 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     self.audioButton.toolTip = _NS("Audio");
     self.audioButton.accessibilityLabel = self.audioButton.toolTip;
 
+    self.titlesAndChaptersButton.image = self.titlesAndChaptersButton.image ?: [NSImage imageNamed:NSImageNameListViewTemplate];
+
     self.videoButton.toolTip = _NS("Video");
     self.videoButton.accessibilityLabel = self.videoButton.toolTip;
 
@@ -179,6 +182,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
             [buttons addPointer:(__bridge void *)self.bookmarksButton];
             [buttons addPointer:(__bridge void *)self.subtitlesButton];
             [buttons addPointer:(__bridge void *)self.audioButton];
+            [buttons addPointer:(__bridge void *)self.titlesAndChaptersButton];
             [buttons addPointer:(__bridge void *)self.videoButton];
             [buttons addPointer:(__bridge void *)self.lyricsButton];
             [buttons addPointer:(__bridge void *)self.fullscreenButton];
@@ -236,6 +240,14 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
                                name:VLCPlayerTrackListChanged
                              object:_playerController];
     [notificationCenter addObserver:self
+                           selector:@selector(updateTitlesAndChaptersButton:)
+                               name:VLCPlayerTitleListChanged
+                             object:_playerController];
+    [notificationCenter addObserver:self
+                           selector:@selector(updateTitlesAndChaptersButton:)
+                               name:VLCPlayerTitleSelectionChanged
+                             object:_playerController];
+    [notificationCenter addObserver:self
                            selector:@selector(fullscreenChanged:)
                                name:VLCPlayerFullscreenChanged
                              object:nil];
@@ -248,6 +260,7 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [super update];
     [self updateFloatOnTopButton];
     [self updatePlaybackRateButton];
+    [self updateTitlesAndChaptersButton:nil];
     [self updateAudioOnlyButtons:nil];
 }
 
@@ -259,6 +272,21 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 - (void)fullscreenChanged:(NSNotification *)notification
 {
     [self updateFloatOnTopButton];
+}
+
+- (void)updateTitlesAndChaptersButton:(NSNotification *)notification
+{
+    // A chapter list without a choice of titles is represented as a single title.
+    const BOOL hasTitles = _playerController.numberOfTitlesOfCurrentMedia > 1;
+    const BOOL hasChapters = _playerController.numberOfChaptersForCurrentTitle > 0;
+    NSButton * const button = self.titlesAndChaptersButton;
+    button.hidden = !hasTitles && !hasChapters;
+    if (hasTitles && hasChapters) {
+        button.toolTip = _NS("Titles and Chapters");
+    } else {
+        button.toolTip = hasTitles ? _NS("Titles") : _NS("Chapters");
+    }
+    button.accessibilityLabel = button.toolTip;
 }
 
 - (void)updateAudioOnlyButtons:(NSNotification *)notification
@@ -381,6 +409,17 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
         return;
     }
     [self togglePlaybackSettingsForButton:self.audioButton controllerClass:VLCAudioPopoverController.class];
+}
+
+- (IBAction)openTitlesAndChapters:(id)sender
+{
+    if ([self showOverflowSettingsForSender:sender
+                            controllerClass:VLCTitlesAndChaptersPopoverController.class
+                                      title:self.titlesAndChaptersButton.toolTip]) {
+        return;
+    }
+    [self togglePlaybackSettingsForButton:self.titlesAndChaptersButton
+                          controllerClass:VLCTitlesAndChaptersPopoverController.class];
 }
 
 - (void)togglePlaybackSettingsForButton:(NSButton *)button controllerClass:(Class)controllerClass
@@ -579,7 +618,9 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
 
     const BOOL isJump = control == self.jumpBackwardButton || control == self.jumpForwardButton;
     const BOOL isSpeed = control == self.playbackRateButton;
-    const BOOL hiddenForSpace = (!control.hidden && control.window == nil) || (isJump && control.hidden) || (isSpeed && control.isHiddenOrHasHiddenAncestor);
+    const BOOL standalone = isSpeed || control == self.titlesAndChaptersButton;
+    const BOOL hiddenHost = standalone && control.isHiddenOrHasHiddenAncestor;
+    const BOOL hiddenForSpace = control.hidden ? isJump : control.window == nil || hiddenHost;
     if (!hiddenForSpace) {
         return;
     }
@@ -655,6 +696,9 @@ static NSStackView *VLCPlaybackOverflowPage(NSString *title, NSButton *backButto
     [self addOverflowButtonForControl:self.playbackRateButton title:_NS("Playback Speed") toButtons:buttons];
     [self addOverflowButtonForControl:self.audioButton title:_NS("Audio") toButtons:buttons];
     [self addOverflowButtonForControl:self.subtitlesButton title:_NS("Subtitles") toButtons:buttons];
+    [self addOverflowButtonForControl:self.titlesAndChaptersButton
+                                title:self.titlesAndChaptersButton.toolTip
+                            toButtons:buttons];
     [self addOverflowButtonForControl:self.lyricsButton title:_NS("Lyrics") toButtons:buttons];
     [self addOverflowButtonForControl:self.muteVolumeButton title:_NS("Mute") toButtons:buttons];
     [self addOverflowButtonForControl:self.backwardButton title:_NS("Previous") toButtons:buttons];

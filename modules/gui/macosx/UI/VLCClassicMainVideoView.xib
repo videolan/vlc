@@ -47,6 +47,7 @@
                 <outlet property="muteVolumeButton" destination="x8O-Jz-KS8" id="lIH-Am-21m"/>
                 <outlet property="pipButton" destination="ha3-L8-lMU" id="nqJ-hd-8M1"/>
                 <outlet property="playButton" destination="etJ-bh-XaL" id="3LP-if-Pah"/>
+                <outlet property="titlesAndChaptersButton" destination="titles-chapters-button" id="titles-chapters-outlet"/>
                 <outlet property="timeField" destination="6Bn-cR-4m1" id="ur0-Io-80A"/>
                 <outlet property="timeSlider" destination="YQG-rd-w0w" id="EJE-x3-1vw"/>
                 <outlet property="trailingTimeField" destination="3SA-Ee-NRs" id="hGU-Ly-Jvm"/>
@@ -319,6 +320,16 @@
                                                 </userDefinedRuntimeAttributes>
                                                 <rect key="frame" x="874" y="5" width="148" height="28"/>
                                                 <subviews>
+                                                    <button hidden="YES" wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" horizontalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="titles-chapters-button" customClass="VLCImageButton">
+                                                        <rect key="frame" x="0.0" y="0.0" width="48" height="28"/>
+                                                        <buttonCell key="cell" type="push" bezelStyle="rounded" image="list.number" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="titles-chapters-cell">
+                                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES" changeBackground="YES" changeGray="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <connections>
+                                                            <action selector="openTitlesAndChapters:" target="3" id="titles-chapters-action"/>
+                                                        </connections>
+                                                    </button>
                                                     <button wantsLayer="YES" horizontalHuggingPriority="1000" verticalHuggingPriority="750" horizontalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="Lyr-Ics-Btn" customClass="VLCImageButton">
                                                         <rect key="frame" x="0.0" y="0.0" width="48" height="28"/>
                                                         <buttonCell key="cell" type="push" bezelStyle="rounded" image="music.note.list" catalog="system" imagePosition="only" alignment="center" controlSize="large" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Lyr-Ics-Cel">
@@ -365,8 +376,10 @@
                                                     <integer value="1000"/>
                                                     <integer value="1000"/>
                                                     <integer value="1000"/>
+                                                    <integer value="1000"/>
                                                 </visibilityPriorities>
                                                 <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
                                                     <real value="3.4028234663852886e+38"/>
                                                     <real value="3.4028234663852886e+38"/>
                                                     <real value="3.4028234663852886e+38"/>
@@ -538,6 +551,7 @@
         <image name="arrow.up.left.and.arrow.down.right" catalog="system" width="16" height="15"/>
         <image name="backward.fill" catalog="system" width="20" height="12"/>
         <image name="forward.fill" catalog="system" width="20" height="12"/>
+        <image name="list.number" catalog="system"/>
         <image name="pin.fill" catalog="system" width="19" height="22"/>
         <image name="pip.enter" catalog="system" width="20" height="16"/>
         <image name="play.fill" catalog="system" width="12" height="13"/>

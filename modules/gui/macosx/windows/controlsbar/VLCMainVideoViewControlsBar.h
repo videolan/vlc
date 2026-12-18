@@ -29,6 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (readwrite, weak) IBOutlet NSButton *bookmarksButton;
 @property (readwrite, weak) IBOutlet NSButton *subtitlesButton;
 @property (readwrite, weak) IBOutlet NSButton *audioButton;
+@property (readwrite, weak) IBOutlet NSButton *titlesAndChaptersButton;
 @property (readwrite, weak) IBOutlet NSButton *videoButton;
 @property (readwrite, weak) IBOutlet NSButton *lyricsButton;
 @property (readwrite, weak) IBOutlet NSButton *floatOnTopButton;
@@ -40,6 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (IBAction)openBookmarks:(id)sender;
 - (IBAction)openSubtitlesMenu:(id)sender;
 - (IBAction)openAudioMenu:(id)sender;
+- (IBAction)openTitlesAndChapters:(id)sender;
 - (IBAction)openVideoMenu:(id)sender;
 - (IBAction)showOverflowPopover:(id)sender;
 - (IBAction)toggleFloatOnTop:(id)sender;
