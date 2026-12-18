@@ -635,6 +635,20 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/windows/logging/VLCLogMessage.m \
 	gui/macosx/windows/logging/VLCLogWindowController.h \
 	gui/macosx/windows/logging/VLCLogWindowController.m \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCAudioPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverTableView.h \
+	gui/macosx/windows/controlsbar/VLCBookmarksPopoverTableView.m \
+	gui/macosx/windows/controlsbar/VLCPlaybackAdjustmentControl.h \
+	gui/macosx/windows/controlsbar/VLCPlaybackAdjustmentControl.m \
+	gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.h \
+	gui/macosx/windows/controlsbar/VLCPlaybackRatePopoverController.m \
+	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCSubtitlesPopoverController.m \
+	gui/macosx/windows/controlsbar/VLCVideoPopoverController.h \
+	gui/macosx/windows/controlsbar/VLCVideoPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.h \
 	gui/macosx/windows/controlsbar/VLCPlaybackSettingsPopoverController.m \
 	gui/macosx/windows/controlsbar/VLCControlsBarCommon.h \

@@ -21,8 +21,10 @@
  *****************************************************************************/
 
 #import <Cocoa/Cocoa.h>
+#import <vlc_es.h>
 
 @class VLCPlayerController;
+@class VLCTrackMetaData;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -32,24 +34,28 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)prepareForPopover:(NSPopover *)popover relativeToView:(NSView *)anchor;
 - (void)showPopover:(NSPopover *)popover relativeToView:(NSView *)anchor;
 
-@end
+#pragma mark - Subclass support
 
-@interface VLCPlaybackRatePopoverController : VLCPlaybackSettingsPopoverController
+@property (nonatomic, readonly) VLCPlayerController *playerController;
+@property (nonatomic, weak, readonly, nullable) NSPopover *popover;
+@property (nonatomic, weak, readonly, nullable) NSView *anchor;
 
-+ (NSString *)displayStringForRate:(float)rate;
+- (BOOL)isPopoverVisible;
+- (void)refresh;
+- (void)playbackChanged:(NSNotification *)notification;
+- (vout_thread_t * _Nullable)videoOutput;
+- (enum es_format_category_e)delayCategory;
 
-@end
+- (NSView *)delayControlWithLabel:(NSString *)label resetLabel:(NSString *)resetLabel;
+- (NSPopUpButton *)popUpWithLabel:(NSTextField *)label action:(SEL)action;
+- (NSMenuItem *)addItemToPopUp:(NSPopUpButton *)popup
+                         title:(NSString *)title
+             representedObject:(nullable id)representedObject;
+- (NSMenuItem *)addTrack:(VLCTrackMetaData *)track
+                category:(enum es_format_category_e)category
+                 toPopUp:(NSPopUpButton *)popup;
+- (NSGridView *)setUpRows:(NSArray<NSArray<NSView *> *> *)rows footerButton:(nullable NSButton *)footerButton;
 
-@interface VLCAudioPopoverController : VLCPlaybackSettingsPopoverController
-@end
-
-@interface VLCSubtitlesPopoverController : VLCPlaybackSettingsPopoverController
-@end
-
-@interface VLCVideoPopoverController : VLCPlaybackSettingsPopoverController
-@end
-
-@interface VLCBookmarksPopoverController : VLCPlaybackSettingsPopoverController
 @end
 
 NS_ASSUME_NONNULL_END

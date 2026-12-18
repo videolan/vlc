@@ -21,7 +21,12 @@
  *****************************************************************************/
 
 #import "VLCMainVideoViewControlsBar.h"
+#import "VLCAudioPopoverController.h"
+#import "VLCBookmarksPopoverController.h"
+#import "VLCPlaybackRatePopoverController.h"
 #import "VLCPlaybackSettingsPopoverController.h"
+#import "VLCSubtitlesPopoverController.h"
+#import "VLCVideoPopoverController.h"
 
 #import "extensions/NSAnimationContext+VLCAdditions.h"
 #import "extensions/NSString+Helpers.h"
