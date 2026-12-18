@@ -12,18 +12,24 @@ Rafaël Carré
 Pierre d'Herbemont
 Thomas Guillem
 Rémi Duraffort
+Claudio Cambra
+Fatih Uzunoglu
+Alexandre Janniaux
 Derk-Jan Hartman
 Antoine Cellerier
 Samuel Hocevar
 Jean-Paul Saman
 Steve Lhomme
+Prince Gupta
 Christophe Mutricy
 Clément Stenac
 Christophe Massiot
 Ilkka Ollakka
 Pierre Ynard
 Filip Roséen
+Benjamin Arnaud
 Damien Fouilleul
+Alaric Senat
 Sigmund Augdal Helberg
 Erwan Tulou
 David Fuhrmann
@@ -35,11 +41,13 @@ Filippo Carone
 Rocky Bernstein
 Hugo Beauzée-Luyssen
 Olivier Aubert
-Pavlov Konstantin
+Johannes Kauffmann
 Jakob Leben
 Benjamin Pracht
 Jean-Philippe André
 Stéphane Borel
+Serhii Bykov
+Leon Vitanos
 JP Dinger
 Geoffroy Couprie
 Martin Storsjö
@@ -52,14 +60,49 @@ Sébastien Escudier
 Jon Lech Johansen
 KO Myung-Hun
 Edward Wang
+Ayush Dey
 Dennis van Amerongen
+Abel Tesfaye
+Martin Finkel
 Faustino Osuna
 Mirsal Ennaime
 Sean McGovern
+Saifelden Mohamed Ismail
 Jérôme Decoodt
 Loïc Minier
+Maxime Chapelet
+Gabriel Lafond-Thenaille
 David Flynn
 Frédéric Yhuel
+Khalid Masum
+Rohan Rajpal
+Wassim Lalaoui
+Ashutosh Verma
+Rodrigo Madera
+Mehdi Sabwat
+Dave Nicolson
+Loïc Branstett
+Yann Lochet
+Jeffrey Knockel
+Darshan Jain
+Mohit Marathe
+Quentin Chateau
+Matthias Dressel
+Vikram Kangotra
+Brandon Li
+Pierre Bogdanovscky
+Abderhman Gamal
+Ahmed Sobhy
+Bob Moriasi
+Marián Hikaník
+Vincenzo Reale
+Fumio Nakayama
+Mohak Gupta
+Roland Bewick
+Vibhoothi
+Diogo Simao Marques
+Samuel Bassaly
+Thomas De Rocker
 Kaarlo Raiha
 Mark Moriarty
 Christopher Mueller
@@ -561,7 +604,6 @@ Olivier Pomel
 Ondrej Kuda aka Albert
 Øyvind Kolbu
 Pascal Levesque
-Patrick Horn
 Patrick McLean
 Pauline Castets
 Paul Mackerras
@@ -586,7 +628,7 @@ Steve Brown
 Steven M. Schultz
 Tapio Hiltunen
 Thomas L. Wood
-Thomas Mühlgrabner
+Sabrina Mühlgrabner
 Thomas Parmelan
 Tim 'O Callagha
 Tim Schuerewegen
@@ -664,7 +706,6 @@ Derek Buitenhuis
 Diogo Silva
 Dominko Azdajic
 Donald Campbell
-Doney den Ouden
 Duncan McNamara
 Duncan McNAMARA
 Elodie Thomann
@@ -820,6 +861,272 @@ Zhao Zhili
 Баярсайхан Энхтайван
 Сергей Дарьичев
 Noah Davis
+A. Wilcox
+Aakarsh MJ
+Aakash Singh
+Aaron Boxer
+Aashish Parmar
+Abhinav Aswin
+Abubakar Mahmood
+Advait Dhamorikar
+Advait Gupta
+Ahmed Hamed
+Akinobu Mita
+Akshay V
+Alberto Bocchieri
+Alejandro González
+Aleksey Kuznetsov
+Aleksey Vasenev
+Alex Chernyakov
+Alexandr Koverninsky
+Alon Sirota
+Ambarish Manna
+Amir Mohammad Jahangirzad
+Ammar Salem
+Ana Bobillo
+Andreas Krug
+Andrei Khon
+Andrew Sun
+Andrey Turkin
+Ankit Meel
+Ansh Somra
+Anshul Ekka
+Anthony La
+Anton Regnander
+Antonio Larrosa
+Arnold Marko
+Arpit Benjamin
+Arthur Vasseur
+Ash V
+Ashis Kumar Naik
+Astrom Cheng
+Atte Kettunen
+Atul Singh
+Awais Chishti
+Aymeric Guillien
+Balázs Meskó
+Barmand Toumiret
+Barsha D
+Benjamin King
+Benjamin Robin
+Bernhard M. Wiedemann
+Bikas K
+Bipul Lamsal
+Biswapriyo Nath
+Blake Haydon
+Calogero Mandracchia
+Charles Turner
+Chenrui He
+Christian Christiansen
+Colomban Wendling
+Craig Huggins
+Craig Turner
+Daksh Shah
+Damian Życiński
+Daniel Charles
+Daniel Glaas
+Daniel Rusek
+Daniel Winzen
+Danny Milosavljevic
+Darius Raffaud
+David González
+David Korczynski
+David Rosca
+Dhananjay Jha
+Dmitriy Matveichev
+Dmitry Buzdyk
+Dmitry Ilyin
+Drew O'Meara
+Duc Anh Nguyen
+Duncan Lawler
+Emmanuel Nicolet
+Eric Li
+Erick Tyndall
+Etienne Brateau
+Evgeny Pavlov
+Ewout ter Hoeven
+Fabian Huber
+Fabrice Bellet
+Farid Hammane
+Fatih Bakal
+fengchao wei
+Fletcher Holt
+Florian Albrechtskirchinger
+Francesco Montefoschi
+Frank Dana (FeRD)
+Gabriel Dezejácomo Maruschi
+Gary Wang
+Gianfranco Costamagna
+Hamza Parnica
+Hank Anderson
+Haochen Tong
+Harald Nordgren
+Huang Jie
+Hugo Carvalho
+Hyeon-Ju Lee
+Ilya Yanok
+Ingmārs Dīriņš
+Ismail Degani
+Iulian Onofrei
+Jacob Martin
+Jaeke Barkin
+Jai Luthra
+Jake Yorkovich
+Jakov Andrić
+Jan Ekström
+Janboe Ye
+Janek Krüger
+Jay Pitts
+Jean-Yves BAUDY
+Jeet Baraiya
+Jernej Fijacko
+Jérémy Demeule
+Jérémy Vignelles
+Jérôme Froissart
+Jiepeng Huang
+Jing Wang
+Joe Breuer
+Johan Gunnarsson
+John Cox
+Jonas Dittrich
+Jonas Knöll
+Jonatã Bolzan Loss
+Jorge Bellon-Castro
+Juha-Pekka Heikkila
+Juliane de Sartiges
+Julien Montant
+Kai Blaschke
+Kai Uwe Broulik
+Kaleb Luedtke
+kang chenghua
+Kang Kang
+Karel Polak
+Kartik Dua
+Kartik Ohri
+Kaya Zeren
+Kerrick Staley
+Klaus Townsend
+Krish De Souza
+Krish Ganatra
+Kuba Niewiarowski
+Lameck Oguta
+Lionel Landwerlin
+Loiret David
+Louis Régnier
+Louis Segretin
+Lucas Dima
+Lucas Werkmeister
+Luis Fernandes
+Luiz Silva
+Lukas Bergdoll
+Lukas Euler
+Maël Kervella
+Maite Guix
+Mangal Kushwah
+Manikandan K. S.
+Marc Haisenko
+Marcin Jakubowski
+Marek Beleščiak
+Mark Harfouche
+Martin Knox
+Mathias APARICIO
+Matthew Whitworth
+Mattias Hansson
+Maxim Biro
+Maxim Romanov
+Maxim Sergeev
+Maxime Even
+Maxime Meissonnier
+Mazen Hassan
+Md Suzon
+Michael Kaufmann
+Michael Newman
+Michael Young
+Michal Porubcin
+Michel Promonet
+Mikhail Gusarov
+Mishal Shanavas
+Mitch Capper
+Mohak Malviya
+Mohd Ayaan
+Mokhlas Hussein
+Nagy Tibor
+Namit Chugh
+Natalie Landsberg
+Nathaniel Graham
+Nicolas Le Quec
+Nicolas Pomepuy
+Nicolas Zunker
+Niklas Burtscher
+Nir Halay
+Nitin Kumar Yadav
+Noor amjad
+Ojus Chugh
+Olivier Crête
+Olivier Fourdan
+paarth Dhammi
+Pascal Souchet
+Paschalis Melissas
+Patrick Ho
+Peter Gaal
+Peter Pen
+Phil Eichinger
+Piotr Danecki
+Raghav Narayan
+Raiyan Aftab Ansari
+Robert Stone
+Robert-André Mauchin
+Romain FLIEDEL
+Romain Roffé
+Roman Diouskine
+Russell Greene
+Sagar Kohli
+Sam James
+Sebastian Dröge
+Sebastian Gross
+Shaya Potter
+Sidney Doria
+SK Devane
+Soham Gupta
+Soomin Lee
+Stanislav Fort
+Stefan Brüns
+Steven Waddy
+Tal Regev
+Tanguy Dubroca
+Teemu Ikonen
+Tejesh Anand
+Theppitak Karoonboonyanan
+Thibault Fraigneau
+Thomas Symborski
+tianshuo han
+Tim Bolton
+Tim L
+Tim Schumacher
+Tom Needham
+Tun Fenng
+Ujjawal Kumar
+Vachan B S
+Vagrant Cascadian
+Valerii Zapodovnikov
+Vedanta Nayak
+Vincenzo Nicosia
+Vipin Karthic
+Vityusha V. Vinokurov
+Wes Hurd
+Will Newton
+William Ung
+William Woodruff
+Yaron Shahrabani
+Yohann D'ANELLO
+Yosef Ahmed
+Yuri Sevatz
+Zan Li
+Zinuo Han
+Zou Ya
+Zyad M. Ayad
+Андрій Бандура
+Любомир Василев
 
 Artwork
 -------
