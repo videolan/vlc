@@ -1785,11 +1785,14 @@ SetDecoderColorProperties(CFMutableDictionaryRef decoderConfiguration,
         gamma = 2.2;
 
     if (gamma != 0) {
-        cfdict_set_int32(
+        CFNumberRef value =
+            CFNumberCreate(NULL, kCFNumberFloat32Type, &gamma);
+        CFDictionarySetValue(
             decoderConfiguration,
             kCVImageBufferGammaLevelKey,
-            gamma
+            value
         );
+        CFRelease(value);
     }
 }
 

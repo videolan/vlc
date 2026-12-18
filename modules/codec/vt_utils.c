@@ -461,6 +461,8 @@ cvpx_map_TransferFunction_from_vtf(video_transfer_func_t transfer_func)
 #endif
         break;
     case TRANSFER_FUNC_SRGB:
+        if (__builtin_available(macOS 10.13, iOS 11, tvOS 11, watchOS 4, *))
+            return kCVImageBufferTransferFunction_sRGB;
         return kCVImageBufferTransferFunction_UseGamma;
     case TRANSFER_FUNC_UNDEF:
         break;
