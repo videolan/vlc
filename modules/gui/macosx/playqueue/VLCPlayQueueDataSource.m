@@ -34,32 +34,31 @@
 #import "library/VLCLibraryDataTypes.h"
 #import "views/VLCDragDropView.h"
 #import "views/VLCFileDragRecognisingView.h"
+#import "views/VLCUIUnits.h"
 
 static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
 
 @interface VLCPlayQueueDataSource ()
-{
-    VLCPlayQueueModel *_playQueueModel;
-}
+
+@property (weak) IBOutlet NSTableView *tableView;
+@property (weak) IBOutlet VLCDragDropView *dragDropView;
+@property (weak) IBOutlet NSTextField *counterTextField;
+
 @end
 
 @implementation VLCPlayQueueDataSource
+{
+    VLCPlayQueueController *_playQueueController;
+    VLCPlayQueueModel *_playQueueModel;
+}
 
-- (void)setPlayQueueController:(VLCPlayQueueController *)playQueueController
+- (void)connectToPlayQueueController:(VLCPlayQueueController *)playQueueController
 {
     _playQueueController = playQueueController;
-    _playQueueModel = _playQueueController.playQueueModel;
-}
+    _playQueueModel = playQueueController.playQueueModel;
+    playQueueController.playQueueDataSource = self;
 
-- (void)setCounterTextField:(NSTextField *)counterTextField
-{
-    _counterTextField = counterTextField;
-    self.counterTextField.stringValue =
-        [NSString stringWithFormat:@"%lu", _playQueueModel.numberOfPlayQueueItems];
-}
-
-- (void)prepareForUse
-{
+    self.tableView.rowHeight = VLCUIUnits.mediumTableViewRowHeight;
     [_tableView registerForDraggedTypes:@[
         VLCMediaLibraryMediaItemUTI,
         VLCPlaylistItemPasteboardType,
@@ -68,6 +67,12 @@ static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
         NSPasteboardTypeString,
         NSFilenamesPboardType
     ]];
+    [self playQueueUpdated];
+}
+
+- (NSInteger)selectedRow
+{
+    return self.tableView.selectedRow;
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView
@@ -101,25 +106,28 @@ static NSString *VLCPlayQueueCellIdentifier = @"VLCPlayQueueCellIdentifier";
     return cellView;
 }
 
+- (void)updateItemCount
+{
+    const NSUInteger count = _playQueueModel.numberOfPlayQueueItems;
+    self.dragDropView.hidden = count > 0;
+    self.counterTextField.integerValue = count;
+}
+
 - (void)playQueueUpdated
 {
-    const NSUInteger numberOfPlayQueueItems = _playQueueModel.numberOfPlayQueueItems;
-    self.dragDropView.hidden = numberOfPlayQueueItems > 0 ? YES : NO;
-    self.counterTextField.stringValue = [NSString stringWithFormat:@"%lu", numberOfPlayQueueItems];
+    [self updateItemCount];
     [_tableView reloadData];
 }
 
 - (void)playQueueItemsInsertedAtIndex:(NSUInteger)index count:(NSUInteger)count
 {
-    const NSUInteger numberOfPlayQueueItems = _playQueueModel.numberOfPlayQueueItems;
-    self.dragDropView.hidden = numberOfPlayQueueItems > 0 ? YES : NO;
-    self.counterTextField.stringValue = [NSString stringWithFormat:@"%lu", numberOfPlayQueueItems];
+    [self updateItemCount];
 
     if (count == 0) {
         return;
     }
 
-    NSAssert(index <= numberOfPlayQueueItems - count,
+    NSAssert(index <= _playQueueModel.numberOfPlayQueueItems - count,
              @"Inserted play queue rows must be within the model bounds");
     NSIndexSet * const indexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(index, count)];
     [_tableView insertRowsAtIndexes:indexes withAnimation:NSTableViewAnimationEffectNone];

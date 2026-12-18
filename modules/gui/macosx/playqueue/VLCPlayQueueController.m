@@ -536,8 +536,7 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
 
 - (int)startPlayQueue
 {
-    const NSInteger selectedIndex = [_playQueueDataSource.tableView selectedRow];
-    return [self playItemAtIndex:selectedIndex];
+    return [self playItemAtIndex:_playQueueDataSource.selectedRow];
 }
 
 - (int)playPreviousItem

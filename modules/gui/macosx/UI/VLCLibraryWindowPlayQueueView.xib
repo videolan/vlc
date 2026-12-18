@@ -8,42 +8,64 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="VLCLibraryWindowPlayQueueSidebarViewController">
             <connections>
-                <outlet property="bottomButtonsSeparator" destination="ew3-Pn-diG" id="N5L-cw-953"/>
+                <outlet property="footerSeparator" destination="ew3-Pn-diG" id="N5L-cw-953"/>
                 <outlet property="buttonStack" destination="hc5-GJ-yJe" id="cvF-K1-cq5"/>
                 <outlet property="clearButton" destination="aKS-lw-hfk" id="30D-7g-SnA"/>
+                <outlet property="dataSource" destination="queue-source" id="queue-source-outlet"/>
+                <outlet property="headerTopConstraint" destination="header-top" id="header-top-outlet"/>
+                <outlet property="titleLabel" destination="queue-title" id="title-outlet"/>
                 <outlet property="dragDropView" destination="grx-kk-1X1" id="b1W-Zw-a7Z"/>
-                <outlet property="footerContainerView" destination="ftr-ct-999" id="ftr-o1-999"/>
-                <outlet property="footerContainerViewDefaultBottomConstraint" destination="ftr-bot-999" id="y58-xy-3xa"/>
-                <outlet property="footerContainerViewLeadingConstraint" destination="ftr-lead-999" id="0qS-cp-cxI"/>
-                <outlet property="footerContainerViewTrailingConstraint" destination="ftr-trail-999" id="BCD-w4-CYV"/>
+                <outlet property="footerView" destination="ftr-ct-999" id="ftr-o1-999"/>
+                <outlet property="footerBottomConstraint" destination="ftr-bot-999" id="y58-xy-3xa"/>
+                <outlet property="footerLeadingConstraint" destination="ftr-lead-999" id="0qS-cp-cxI"/>
                 <outlet property="openMediaButton" destination="ghp-DI-YmZ" id="30J-m7-gLb"/>
                 <outlet property="repeatButton" destination="9xU-Ba-Hys" id="myS-5X-rgK"/>
                 <outlet property="scrollView" destination="EIb-Is-vco" id="9JX-Ba-BHj"/>
-                <outlet property="scrollViewDefaultBottomConstraint" destination="scr-bot-001" id="ndp-LY-vyP"/>
                 <outlet property="shuffleButton" destination="bdZ-N9-Noa" id="bJz-sR-lGW"/>
                 <outlet property="sortButton" destination="C02-6a-1Uw" id="kfR-K3-lce"/>
-                <outlet property="tableView" destination="Ubg-RS-LWE" id="ZiJ-ca-sOj"/>
-                <outlet property="titleSeparator" destination="ik5-L4-VLw" id="qht-tq-0rB"/>
                 <outlet property="view" destination="NJR-gf-yTs" id="P3C-tn-4va"/>
             </connections>
         </customObject>
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
-        <customView identifier="VLCLibraryWindowPlayQueueSidebarIdentifier" id="NJR-gf-yTs">
-            <rect key="frame" x="0.0" y="0.0" width="510" height="261"/>
+        <customObject id="queue-source" customClass="VLCPlayQueueDataSource">
+            <connections>
+                <outlet property="counterTextField" destination="queue-count" id="count-outlet"/>
+                <outlet property="dragDropView" destination="grx-kk-1X1" id="drop-outlet"/>
+                <outlet property="tableView" destination="Ubg-RS-LWE" id="ZiJ-ca-sOj"/>
+            </connections>
+        </customObject>
+        <customView id="NJR-gf-yTs">
+            <rect key="frame" x="0.0" y="0.0" width="510" height="300"/>
             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
             <subviews>
+                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="queue-title">
+                    <rect key="frame" x="14" y="275" width="107" height="21"/>
+                    <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Play Queue" id="queue-title-cell">
+                        <font key="font" metaFont="systemBold" size="17"/>
+                        <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="queue-count" customClass="VLCRoundedCornerTextField">
+                    <rect key="frame" x="482" y="278" width="14" height="15"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="0" id="queue-count-cell">
+                        <font key="font" metaFont="smallSystem"/>
+                    </textFieldCell>
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="boolean" keyPath="useStrongRounding" value="YES"/>
+                    </userDefinedRuntimeAttributes>
+                </textField>
                 <box verticalHuggingPriority="751" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="ik5-L4-VLw">
-                    <rect key="frame" x="20" y="258" width="470" height="5"/>
+                    <rect key="frame" x="16" y="268" width="478" height="5"/>
                 </box>
                 <scrollView borderType="none" autohidesScrollers="YES" horizontalLineScroll="18" horizontalPageScroll="10" verticalLineScroll="18" verticalPageScroll="10" hasHorizontalScroller="NO" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="EIb-Is-vco">
-                    <rect key="frame" x="0.0" y="50" width="510" height="210"/>
+                    <rect key="frame" x="0.0" y="0.0" width="510" height="270"/>
                     <clipView key="contentView" drawsBackground="NO" copiesOnScroll="NO" id="20t-S6-IYS">
-                        <rect key="frame" x="0.0" y="0.0" width="510" height="210"/>
+                        <rect key="frame" x="0.0" y="0.0" width="510" height="270"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" columnAutoresizingStyle="lastColumnOnly" autosaveColumns="NO" rowHeight="16" rowSizeStyle="automatic" viewBased="YES" id="Ubg-RS-LWE" customClass="VLCPlayQueueTableView">
-                                <rect key="frame" x="0.0" y="0.0" width="510" height="210"/>
+                                <rect key="frame" x="0.0" y="0.0" width="510" height="270"/>
                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                 <size key="intercellSpacing" width="3" height="2"/>
                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
@@ -60,33 +82,11 @@
                                             <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                         </textFieldCell>
                                         <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
-                                        <prototypeCellViews>
-                                            <tableCellView id="16d-Sp-wg1">
-                                                <rect key="frame" x="11" y="1" width="487" height="16"/>
-                                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                                                <subviews>
-                                                    <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="UNu-bV-KHW">
-                                                        <rect key="frame" x="0.0" y="0.0" width="487" height="16"/>
-                                                        <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="cHf-3e-UVA">
-                                                            <font key="font" metaFont="message"/>
-                                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                                        </textFieldCell>
-                                                    </textField>
-                                                </subviews>
-                                                <constraints>
-                                                    <constraint firstItem="UNu-bV-KHW" firstAttribute="centerX" secondItem="16d-Sp-wg1" secondAttribute="centerX" id="3lH-fF-e4z"/>
-                                                    <constraint firstItem="UNu-bV-KHW" firstAttribute="leading" secondItem="16d-Sp-wg1" secondAttribute="leading" constant="2" id="daN-fU-MF2"/>
-                                                    <constraint firstItem="UNu-bV-KHW" firstAttribute="centerY" secondItem="16d-Sp-wg1" secondAttribute="centerY" id="gxh-uO-KDR"/>
-                                                </constraints>
-                                                <connections>
-                                                    <outlet property="textField" destination="UNu-bV-KHW" id="M8y-bv-h0J"/>
-                                                </connections>
-                                            </tableCellView>
-                                        </prototypeCellViews>
                                     </tableColumn>
                                 </tableColumns>
                                 <connections>
+                                    <outlet property="dataSource" destination="queue-source" id="table-source"/>
+                                    <outlet property="delegate" destination="queue-source" id="table-delegate"/>
                                     <action trigger="doubleAction" selector="tableDoubleClickAction:" target="-2" id="dA1-82-uPF"/>
                                 </connections>
                             </tableView>
@@ -102,128 +102,28 @@
                         <autoresizingMask key="autoresizingMask"/>
                     </scroller>
                 </scrollView>
-                <customView translatesAutoresizingMaskIntoConstraints="NO" id="ftr-ct-999">
+                <customView translatesAutoresizingMaskIntoConstraints="NO" id="ftr-ct-999" customClass="VLCVisualEffectView">
                     <rect key="frame" x="0.0" y="0.0" width="510" height="50"/>
-                    <subviews>
-                        <box verticalHuggingPriority="751" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="ew3-Pn-diG">
-                            <rect key="frame" x="20" y="47" width="470" height="5"/>
-                        </box>
-                        <stackView distribution="equalCentering" orientation="horizontal" alignment="centerY" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hc5-GJ-yJe">
-                            <rect key="frame" x="20" y="0.0" width="490" height="50"/>
-                            <subviews>
-                                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bdZ-N9-Noa">
-                                    <rect key="frame" x="0.0" y="13" width="24" height="24"/>
-                                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="shuffleOn" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="fpN-XQ-XkJ">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <constraints>
-                                        <constraint firstAttribute="width" constant="24" id="Dt6-9r-UXZ"/>
-                                        <constraint firstAttribute="height" constant="24" id="MPF-8Q-Oge"/>
-                                    </constraints>
-                                    <connections>
-                                        <action selector="shuffleAction:" target="-2" id="yht-Rc-8kq"/>
-                                    </connections>
-                                </button>
-                                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="9xU-Ba-Hys">
-                                    <rect key="frame" x="155" y="13" width="24" height="24"/>
-                                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="repeatOff" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="CWu-CE-2fG">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <constraints>
-                                        <constraint firstAttribute="width" constant="24" id="LwI-Gs-9Ll"/>
-                                        <constraint firstAttribute="height" constant="24" id="oy4-Ke-bx1"/>
-                                    </constraints>
-                                    <connections>
-                                        <action selector="repeatAction:" target="-2" id="SNk-vw-LSL"/>
-                                    </connections>
-                                </button>
-                                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="C02-6a-1Uw">
-                                    <rect key="frame" x="311" y="13" width="24" height="25"/>
-                                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="line.horizontal.3.decrease" catalog="system" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="Qsi-6S-0bG">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <constraints>
-                                        <constraint firstAttribute="height" constant="24" id="3rz-oE-rhS"/>
-                                        <constraint firstAttribute="width" constant="24" id="uLL-RT-XeW"/>
-                                    </constraints>
-                                    <connections>
-                                        <action selector="sortPlayQueue:" target="-2" id="BAl-CA-um5"/>
-                                    </connections>
-                                </button>
-                                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aKS-lw-hfk">
-                                    <rect key="frame" x="466" y="10" width="24.5" height="32"/>
-                                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="trash" catalog="system" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="DEr-Gg-n7Z">
-                                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <constraints>
-                                        <constraint firstAttribute="height" constant="24" id="TWi-ow-aoD"/>
-                                        <constraint firstAttribute="width" constant="24" id="bgh-Lr-Mae"/>
-                                    </constraints>
-                                    <connections>
-                                        <action selector="clearPlayQueue:" target="-2" id="DEh-0j-CpD"/>
-                                    </connections>
-                                </button>
-                            </subviews>
-                            <visibilityPriorities>
-                                <integer value="1000"/>
-                                <integer value="1000"/>
-                                <integer value="1000"/>
-                                <integer value="1000"/>
-                            </visibilityPriorities>
-                            <customSpacing>
-                                <real value="3.4028234663852886e+38"/>
-                                <real value="3.4028234663852886e+38"/>
-                                <real value="3.4028234663852886e+38"/>
-                                <real value="3.4028234663852886e+38"/>
-                            </customSpacing>
-                        </stackView>
-                    </subviews>
                     <constraints>
-                        <constraint firstAttribute="bottom" secondItem="hc5-GJ-yJe" secondAttribute="bottom" id="0Wh-UN-tLi"/>
-                        <constraint firstItem="hc5-GJ-yJe" firstAttribute="leading" secondItem="ftr-ct-999" secondAttribute="leading" constant="16" symbolic="YES" id="Saj-PQ-UQL" customClass="VLCSpacingConstraint">
-                            <userDefinedRuntimeAttributes>
-                                <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                    <integer value="3"/>
-                                </userDefinedRuntimeAttribute>
-                            </userDefinedRuntimeAttributes>
-                        </constraint>
                         <constraint firstAttribute="height" constant="50" id="ftr-h-001"/>
-                        <constraint firstItem="ew3-Pn-diG" firstAttribute="leading" secondItem="ftr-ct-999" secondAttribute="leading" constant="16" id="ftr-l-001" customClass="VLCSpacingConstraint">
-                            <userDefinedRuntimeAttributes>
-                                <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                    <integer value="3"/>
-                                </userDefinedRuntimeAttribute>
-                            </userDefinedRuntimeAttributes>
-                        </constraint>
-                        <constraint firstAttribute="trailing" secondItem="ew3-Pn-diG" secondAttribute="trailing" constant="16" id="ftr-t-001" customClass="VLCSpacingConstraint">
-                            <userDefinedRuntimeAttributes>
-                                <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
-                                    <integer value="3"/>
-                                </userDefinedRuntimeAttribute>
-                            </userDefinedRuntimeAttributes>
-                        </constraint>
-                        <constraint firstItem="ew3-Pn-diG" firstAttribute="top" secondItem="ftr-ct-999" secondAttribute="top" id="ftr-top-001"/>
-                        <constraint firstAttribute="trailing" secondItem="hc5-GJ-yJe" secondAttribute="trailing" id="nNk-FA-MRz"/>
-                        <constraint firstItem="hc5-GJ-yJe" firstAttribute="top" secondItem="ftr-ct-999" secondAttribute="top" id="pJc-3i-ul8"/>
                     </constraints>
                 </customView>
+                <box verticalHuggingPriority="751" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="ew3-Pn-diG">
+                    <rect key="frame" x="16" y="47" width="478" height="5"/>
+                </box>
                 <customView hidden="YES" translatesAutoresizingMaskIntoConstraints="NO" id="grx-kk-1X1" customClass="VLCDragDropView">
-                    <rect key="frame" x="0.0" y="50" width="510" height="210"/>
+                    <rect key="frame" x="0.0" y="50" width="510" height="220"/>
                     <subviews>
-                        <imageView translatesAutoresizingMaskIntoConstraints="NO" id="qv6-Mn-ifA" customClass="VLCDropDisabledImageView">
-                            <rect key="frame" x="199" y="49" width="112" height="112"/>
+                        <imageView horizontalCompressionResistancePriority="250" verticalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="qv6-Mn-ifA" customClass="VLCDropDisabledImageView">
+                            <rect key="frame" x="199" y="54" width="112" height="112"/>
                             <constraints>
-                                <constraint firstAttribute="height" constant="112" id="CUl-4Z-0sw"/>
-                                <constraint firstAttribute="width" constant="112" id="MpG-av-aGj"/>
+                                <constraint firstAttribute="height" priority="250" constant="112" id="CUl-4Z-0sw"/>
+                                <constraint firstAttribute="width" secondItem="qv6-Mn-ifA" secondAttribute="height" id="MpG-av-aGj"/>
                             </constraints>
                             <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="dropzone" id="AZ2-8e-Rrz"/>
                         </imageView>
                         <button wantsLayer="YES" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="ghp-DI-YmZ">
-                            <rect key="frame" x="201" y="4" width="108" height="24"/>
+                            <rect key="frame" x="201" y="9" width="108" height="24"/>
                             <buttonCell key="cell" type="push" title="Open media..." bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="07D-yu-JVI">
                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                 <font key="font" metaFont="system"/>
@@ -234,6 +134,14 @@
                         </button>
                     </subviews>
                     <constraints>
+                        <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="ghp-DI-YmZ" secondAttribute="bottom" constant="4" id="open-bottom" customClass="VLCSpacingConstraint">
+                            <userDefinedRuntimeAttributes>
+                                <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                                    <integer value="1"/>
+                                </userDefinedRuntimeAttribute>
+                            </userDefinedRuntimeAttributes>
+                        </constraint>
+                        <constraint firstItem="qv6-Mn-ifA" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="grx-kk-1X1" secondAttribute="leading" id="drop-leading"/>
                         <constraint firstItem="qv6-Mn-ifA" firstAttribute="centerY" secondItem="grx-kk-1X1" secondAttribute="centerY" id="AO4-Hd-L52"/>
                         <constraint firstItem="ghp-DI-YmZ" firstAttribute="top" secondItem="qv6-Mn-ifA" secondAttribute="bottom" constant="8" id="XFC-9r-Q8L" customClass="VLCSpacingConstraint">
                             <userDefinedRuntimeAttributes>
@@ -248,7 +156,24 @@
                 </customView>
             </subviews>
             <constraints>
-                <constraint firstItem="ik5-L4-VLw" firstAttribute="top" secondItem="NJR-gf-yTs" secondAttribute="top" placeholder="YES" id="1za-9j-6sD"/>
+                <constraint firstItem="queue-title" firstAttribute="top" secondItem="NJR-gf-yTs" secondAttribute="top" constant="4" id="header-top"/>
+                <constraint firstItem="queue-title" firstAttribute="leading" secondItem="ik5-L4-VLw" secondAttribute="leading" id="header-leading"/>
+                <constraint firstItem="queue-count" firstAttribute="centerY" secondItem="queue-title" secondAttribute="centerY" id="count-center"/>
+                <constraint firstItem="queue-count" firstAttribute="trailing" secondItem="ik5-L4-VLw" secondAttribute="trailing" id="count-trailing"/>
+                <constraint firstItem="queue-count" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="queue-title" secondAttribute="trailing" constant="4" id="count-gap" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
+                <constraint firstItem="ik5-L4-VLw" firstAttribute="top" secondItem="queue-title" secondAttribute="bottom" constant="4" id="header-bottom" customClass="VLCSpacingConstraint">
+                    <userDefinedRuntimeAttributes>
+                        <userDefinedRuntimeAttribute type="number" keyPath="spacingToken">
+                            <integer value="1"/>
+                        </userDefinedRuntimeAttribute>
+                    </userDefinedRuntimeAttributes>
+                </constraint>
                 <constraint firstAttribute="trailing" secondItem="grx-kk-1X1" secondAttribute="trailing" id="4CB-HB-Om0"/>
                 <constraint firstItem="grx-kk-1X1" firstAttribute="top" secondItem="ik5-L4-VLw" secondAttribute="bottom" id="AoR-Q7-XYJ"/>
                 <constraint firstItem="ik5-L4-VLw" firstAttribute="leading" secondItem="NJR-gf-yTs" secondAttribute="leading" constant="16" id="CW2-KK-Z5t" customClass="VLCSpacingConstraint">
@@ -269,14 +194,90 @@
                 </constraint>
                 <constraint firstAttribute="bottom" secondItem="ftr-ct-999" secondAttribute="bottom" id="ftr-bot-999"/>
                 <constraint firstItem="ftr-ct-999" firstAttribute="leading" secondItem="NJR-gf-yTs" secondAttribute="leading" id="ftr-lead-999"/>
-                <constraint firstAttribute="trailing" secondItem="ftr-ct-999" secondAttribute="trailing" id="ftr-trail-999"/>
-                <constraint firstItem="ew3-Pn-diG" firstAttribute="top" secondItem="grx-kk-1X1" secondAttribute="bottom" id="haK-Qu-HJv"/>
+                <constraint firstItem="ftr-ct-999" firstAttribute="centerX" secondItem="NJR-gf-yTs" secondAttribute="centerX" id="footer-center"/>
+                <constraint firstItem="ew3-Pn-diG" firstAttribute="leading" secondItem="ik5-L4-VLw" secondAttribute="leading" id="ftr-l-001"/>
+                <constraint firstItem="ew3-Pn-diG" firstAttribute="trailing" secondItem="ik5-L4-VLw" secondAttribute="trailing" id="ftr-t-001"/>
+                <constraint firstItem="ew3-Pn-diG" firstAttribute="top" secondItem="ftr-ct-999" secondAttribute="top" id="ftr-top-001"/>
+                <constraint firstItem="ftr-ct-999" firstAttribute="top" secondItem="grx-kk-1X1" secondAttribute="bottom" id="haK-Qu-HJv"/>
                 <constraint firstItem="EIb-Is-vco" firstAttribute="leading" secondItem="NJR-gf-yTs" secondAttribute="leading" id="kEZ-5n-pxq"/>
                 <constraint firstItem="grx-kk-1X1" firstAttribute="leading" secondItem="NJR-gf-yTs" secondAttribute="leading" id="mCw-UE-mS0"/>
-                <constraint firstItem="EIb-Is-vco" firstAttribute="bottom" secondItem="ftr-ct-999" secondAttribute="top" id="scr-bot-001"/>
+                <constraint firstAttribute="bottom" secondItem="EIb-Is-vco" secondAttribute="bottom" id="scr-bot-001"/>
             </constraints>
             <point key="canvasLocation" x="-148" y="45"/>
         </customView>
+        <stackView distribution="equalCentering" orientation="horizontal" alignment="centerY" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hc5-GJ-yJe">
+            <rect key="frame" x="0.0" y="0.0" width="490" height="50"/>
+            <subviews>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bdZ-N9-Noa">
+                    <rect key="frame" x="0.0" y="13" width="24" height="24"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="shuffleOn" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="fpN-XQ-XkJ">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="24" id="Dt6-9r-UXZ"/>
+                        <constraint firstAttribute="height" constant="24" id="MPF-8Q-Oge"/>
+                    </constraints>
+                    <connections>
+                        <action selector="shuffleAction:" target="-2" id="yht-Rc-8kq"/>
+                    </connections>
+                </button>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="9xU-Ba-Hys">
+                    <rect key="frame" x="155" y="13" width="24" height="24"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="repeatOff" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="CWu-CE-2fG">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="24" id="LwI-Gs-9Ll"/>
+                        <constraint firstAttribute="height" constant="24" id="oy4-Ke-bx1"/>
+                    </constraints>
+                    <connections>
+                        <action selector="repeatAction:" target="-2" id="SNk-vw-LSL"/>
+                    </connections>
+                </button>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="C02-6a-1Uw">
+                    <rect key="frame" x="311" y="13" width="24" height="25"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="line.horizontal.3.decrease" catalog="system" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="Qsi-6S-0bG">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="24" id="3rz-oE-rhS"/>
+                        <constraint firstAttribute="width" constant="24" id="uLL-RT-XeW"/>
+                    </constraints>
+                    <connections>
+                        <action selector="sortPlayQueue:" target="-2" id="BAl-CA-um5"/>
+                    </connections>
+                </button>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aKS-lw-hfk">
+                    <rect key="frame" x="466" y="10" width="24.5" height="32"/>
+                    <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="trash" catalog="system" imagePosition="only" alignment="center" imageScaling="proportionallyDown" inset="2" id="DEr-Gg-n7Z">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="24" id="TWi-ow-aoD"/>
+                        <constraint firstAttribute="width" constant="24" id="bgh-Lr-Mae"/>
+                    </constraints>
+                    <connections>
+                        <action selector="clearPlayQueue:" target="-2" id="DEh-0j-CpD"/>
+                    </connections>
+                </button>
+            </subviews>
+            <visibilityPriorities>
+                <integer value="1000"/>
+                <integer value="1000"/>
+                <integer value="1000"/>
+                <integer value="1000"/>
+            </visibilityPriorities>
+            <customSpacing>
+                <real value="3.4028234663852886e+38"/>
+                <real value="3.4028234663852886e+38"/>
+                <real value="3.4028234663852886e+38"/>
+                <real value="3.4028234663852886e+38"/>
+            </customSpacing>
+        </stackView>
     </objects>
     <resources>
         <image name="dropzone" width="112" height="112"/>

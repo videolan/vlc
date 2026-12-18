@@ -59,7 +59,7 @@ extern NSString * const VLCPlayQueueItemsRemoved;
 /**
  * The datasource instance used to actually display the playlist.
  */
-@property (readwrite, assign) VLCPlayQueueDataSource *playQueueDataSource;
+@property (weak, nullable) VLCPlayQueueDataSource *playQueueDataSource;
 
 /**
  * The player instance associated with the playlist

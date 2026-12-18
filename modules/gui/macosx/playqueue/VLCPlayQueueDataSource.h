@@ -23,18 +23,14 @@
 #import <Cocoa/Cocoa.h>
 
 @class VLCPlayQueueController;
-@class VLCDragDropView;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface VLCPlayQueueDataSource : NSObject <NSTableViewDataSource, NSTableViewDelegate>
 
-@property (readwrite, assign, nonatomic) VLCPlayQueueController *playQueueController;
-@property (readwrite, assign) NSTableView *tableView;
-@property (readwrite, assign) VLCDragDropView *dragDropView;
-@property (readwrite, nonatomic) NSTextField *counterTextField;
+@property (readonly) NSInteger selectedRow;
 
-- (void)prepareForUse;
+- (void)connectToPlayQueueController:(VLCPlayQueueController *)playQueueController;
 - (void)playQueueItemsInsertedAtIndex:(NSUInteger)index count:(NSUInteger)count;
 - (void)playQueueItemsUpdatedAtIndex:(NSUInteger)index count:(NSUInteger)count;
 - (void)playQueueUpdated;

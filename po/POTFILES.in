@@ -499,6 +499,7 @@ modules/gui/macosx/library/video-library/VLCLibraryVideoDataSource.h
 modules/gui/macosx/library/video-library/VLCLibraryVideoDataSource.m
 modules/gui/macosx/library/VLCLibraryWindow.h
 modules/gui/macosx/library/VLCLibraryWindow.m
+modules/gui/macosx/library/VLCLibraryWindowPlayQueueSidebarViewController.m
 modules/gui/macosx/library/VLCLibraryWindowToolbarDelegate.m
 modules/gui/macosx/main/CompatibilityFixes.h
 modules/gui/macosx/main/CompatibilityFixes.m
