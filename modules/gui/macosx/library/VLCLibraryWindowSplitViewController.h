@@ -1,5 +1,5 @@
 /*****************************************************************************
- * VLCLibraryWindowSplitViewManager.h: MacOS X interface module
+ * VLCLibraryWindowSplitViewController.h: MacOS X interface module
  *****************************************************************************
  * Copyright (C) 2023 VLC authors and VideoLAN
  *
@@ -24,30 +24,15 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class VLCLibraryWindow;
 @class VLCLibraryWindowNavigationSidebarViewController;
-@class VLCLibraryWindowPlayQueueSidebarViewController;
-
-typedef NS_ENUM(NSUInteger, VLCLibraryWindowSplitViewDividerIndex) {
-    VLCLibraryWindowNavigationSidebarSplitViewDividerIndex = 0,
-    VLCLibraryWindowLibraryTargetViewSplitViewDividerIndex,
-    VLCLibraryWindowPlayQueueSidebarSplitViewDividerIndex,
-};
 
 @interface VLCLibraryWindowSplitViewController : NSSplitViewController
 
-@property (readwrite, weak) IBOutlet VLCLibraryWindow *libraryWindow;
-
 @property (readonly) VLCLibraryWindowNavigationSidebarViewController *navSidebarViewController;
-@property (readonly) NSViewController *libraryTargetViewController;
-@property (readonly) VLCLibraryWindowPlayQueueSidebarViewController *playQueueSidebarViewController;
 
-@property (readonly) NSSplitViewItem *navSidebarItem;
-@property (readonly) NSSplitViewItem *libraryTargetViewItem;
-@property (readonly) NSSplitViewItem *playQueueSidebarItem;
-
-@property (readwrite, nonatomic) BOOL mainVideoModeEnabled;
-@property (readwrite, nonatomic) BOOL libraryContentUnderlapsNavigationSidebar;
+@property (nonatomic) BOOL playQueueVisible;
+@property (nonatomic) BOOL mainVideoModeEnabled;
+@property (nonatomic) BOOL libraryContentUnderlapsNavigationSidebar;
 
 - (IBAction)toggleNavigationSidebar:(id)sender;
 - (IBAction)togglePlayQueueSidebar:(id)sender;

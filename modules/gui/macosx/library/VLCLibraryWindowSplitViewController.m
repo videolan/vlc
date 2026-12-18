@@ -27,7 +27,6 @@
 #import "library/VLCLibraryWindowPlayQueueSidebarViewController.h"
 
 #import "main/CompatibilityFixes.h"
-#import "main/VLCMain.h"
 
 #import "views/VLCBottomBarView.h"
 #import "views/VLCUIUnits.h"
@@ -35,6 +34,8 @@
 #import "windows/controlsbar/VLCMainWindowControlsBar.h"
 
 #import "windows/video/VLCMainVideoViewController.h"
+
+static const CGFloat VLCSidebarPreferredThicknessFraction = 0.2;
 
 @interface VLCLibraryPresentationView : NSView
 @property (nonatomic) BOOL underlapsNavigationSidebar;
@@ -89,80 +90,78 @@
 
 @interface VLCLibraryWindowSplitViewController ()
 
-@property (readwrite) BOOL priorNavSidebarCollapsedState;
-@property (strong) VLCLibraryPresentationView *libraryPresentationView;
+@property (weak) IBOutlet VLCLibraryWindow *libraryWindow;
 
 @end
 
 @implementation VLCLibraryWindowSplitViewController
+{
+    NSSplitViewItem *_navSidebarItem;
+    NSSplitViewItem *_playQueueSidebarItem;
+    VLCLibraryWindowPlayQueueSidebarViewController *_playQueueSidebarViewController;
+    VLCLibraryPresentationView *_libraryPresentationView;
+    BOOL _priorNavSidebarCollapsedState;
+}
 
 - (void)viewDidLoad
 {
     [super viewDidLoad];
 
-    VLCLibraryWindow * const libraryWindow = VLCMain.sharedInstance.libraryWindow;
-    [libraryWindow addObserver:self
-                    forKeyPath:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey
-                       options:0
-                       context:nil];
-
     self.splitView.wantsLayer = YES;
-
     _navSidebarViewController =
-        [[VLCLibraryWindowNavigationSidebarViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
-    _libraryTargetViewController = [[NSViewController alloc] init];
-    _playQueueSidebarViewController =
-        [[VLCLibraryWindowPlayQueueSidebarViewController alloc] initWithLibraryWindow:VLCMain.sharedInstance.libraryWindow];
-
-    self.libraryTargetViewController.view = self.libraryWindow.libraryTargetView;
-    if (@available(macOS 26.0, *)) {
-        self.libraryPresentationView =
-            [[VLCLibraryPresentationView alloc] initWithContentView:self.libraryWindow.libraryTargetView];
-        self.libraryTargetViewController.view = self.libraryPresentationView;
-        [NSNotificationCenter.defaultCenter addObserver:self
-                                               selector:@selector(splitViewLayoutChanged:)
-                                                   name:NSSplitViewDidResizeSubviewsNotification
-                                                 object:self.splitView];
-    }
-
-    _navSidebarItem = [NSSplitViewItem sidebarWithViewController:self.navSidebarViewController];
-    _libraryTargetViewItem = [NSSplitViewItem splitViewItemWithViewController:self.libraryTargetViewController];
-#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
-    if (@available(macOS 26.0, *)) {
-        // AppKit retains the expanded frame after this flag is turned off.
-        // Configure it once and let the presentation view control underlap.
-        self.libraryTargetViewItem.automaticallyAdjustsSafeAreaInsets = YES;
-    }
-#endif
-    [self updateLibraryContentUnderlap];
-
-    _playQueueSidebarItem = [NSSplitViewItem splitViewItemWithViewController:self.playQueueSidebarViewController];
-
+        [[VLCLibraryWindowNavigationSidebarViewController alloc] initWithLibraryWindow:self.libraryWindow];
+    _navSidebarItem = [NSSplitViewItem sidebarWithViewController:_navSidebarViewController];
+    _navSidebarItem.preferredThicknessFraction = VLCSidebarPreferredThicknessFraction;
+    _navSidebarItem.minimumThickness = VLCUIUnits.libraryWindowNavSidebarMinWidth;
+    _navSidebarItem.maximumThickness = VLCUIUnits.libraryWindowNavSidebarMaxWidth;
     if (@available(macOS 11.0, *)) {
         _navSidebarItem.allowsFullHeightLayout = YES;
     }
 
-    _navSidebarItem.preferredThicknessFraction = 0.2;
-    _navSidebarItem.minimumThickness = VLCUIUnits.libraryWindowNavSidebarMinWidth;
-    _navSidebarItem.maximumThickness = VLCUIUnits.libraryWindowNavSidebarMaxWidth;
-
-    self.playQueueSidebarItem.preferredThicknessFraction = 0.2;
-    self.playQueueSidebarItem.maximumThickness =
-        VLCUIUnits.libraryWindowPlayQueueSidebarMaxWidth;
-    self.playQueueSidebarItem.canCollapse = YES;
-    self.playQueueSidebarItem.collapseBehavior =
-        NSSplitViewItemCollapseBehaviorPreferResizingSiblingsWithFixedSplitView;
-
-    self.splitViewItems = @[_navSidebarItem, _libraryTargetViewItem, self.playQueueSidebarItem];
-
-    VLCMainWindowControlsBar * const controlsBar = libraryWindow.controlsBar;
-    VLCBottomBarView * const bottomBarView = controlsBar.bottomBarView;
-    bottomBarView.translatesAutoresizingMaskIntoConstraints = NO;
-    NSLayoutXAxisAnchor *leadingAnchor = self.libraryTargetViewController.view.leadingAnchor;
-    NSLayoutXAxisAnchor *trailingAnchor = self.libraryTargetViewController.view.trailingAnchor;
+    NSViewController * const libraryController = [[NSViewController alloc] init];
+    NSView * const targetView = self.libraryWindow.libraryTargetView;
     if (@available(macOS 26.0, *)) {
-        leadingAnchor = self.libraryTargetViewController.view.safeAreaLayoutGuide.leadingAnchor;
-        trailingAnchor = self.libraryTargetViewController.view.safeAreaLayoutGuide.trailingAnchor;
+        _libraryPresentationView = [[VLCLibraryPresentationView alloc] initWithContentView:targetView];
+        _libraryPresentationView.underlapsNavigationSidebar = self.libraryContentUnderlapsNavigationSidebar;
+        libraryController.view = _libraryPresentationView;
+    } else {
+        libraryController.view = targetView;
+    }
+    NSSplitViewItem * const libraryItem = [NSSplitViewItem splitViewItemWithViewController:libraryController];
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 260000
+    if (@available(macOS 26.0, *)) {
+        // AppKit retains the expanded frame after this flag is turned off.
+        // Configure it once and let the presentation view control underlap.
+        libraryItem.automaticallyAdjustsSafeAreaInsets = YES;
+    }
+#endif
+
+    _playQueueSidebarViewController =
+        [[VLCLibraryWindowPlayQueueSidebarViewController alloc] initWithLibraryWindow:self.libraryWindow];
+    _playQueueSidebarItem = [NSSplitViewItem splitViewItemWithViewController:_playQueueSidebarViewController];
+    _playQueueSidebarItem.preferredThicknessFraction = VLCSidebarPreferredThicknessFraction;
+    _playQueueSidebarItem.maximumThickness = VLCUIUnits.libraryWindowPlayQueueSidebarMaxWidth;
+    _playQueueSidebarItem.canCollapse = YES;
+    _playQueueSidebarItem.collapseBehavior = NSSplitViewItemCollapseBehaviorPreferResizingSiblingsWithFixedSplitView;
+
+    self.splitViewItems = @[_navSidebarItem, libraryItem, _playQueueSidebarItem];
+    [self constrainBottomBarToView:libraryController.view];
+    [NSNotificationCenter.defaultCenter addObserver:self
+                                           selector:@selector(splitViewLayoutChanged:)
+                                               name:NSSplitViewDidResizeSubviewsNotification
+                                             object:self.splitView];
+    [self updatePlayQueueButtons];
+}
+
+- (void)constrainBottomBarToView:(NSView *)view
+{
+    VLCBottomBarView * const bottomBarView = self.libraryWindow.controlsBar.bottomBarView;
+    bottomBarView.translatesAutoresizingMaskIntoConstraints = NO;
+    NSLayoutXAxisAnchor *leadingAnchor = view.leadingAnchor;
+    NSLayoutXAxisAnchor *trailingAnchor = view.trailingAnchor;
+    if (@available(macOS 26.0, *)) {
+        leadingAnchor = view.safeAreaLayoutGuide.leadingAnchor;
+        trailingAnchor = view.safeAreaLayoutGuide.trailingAnchor;
     }
     [NSLayoutConstraint activateConstraints:@[
         [bottomBarView.leadingAnchor constraintEqualToAnchor:leadingAnchor
@@ -175,50 +174,42 @@
 - (void)setLibraryContentUnderlapsNavigationSidebar:(BOOL)underlaps
 {
     _libraryContentUnderlapsNavigationSidebar = underlaps;
-    [self updateLibraryContentUnderlap];
-}
-
-- (void)updateLibraryContentUnderlap
-{
-    self.libraryPresentationView.underlapsNavigationSidebar =
-        self.libraryContentUnderlapsNavigationSidebar;
+    _libraryPresentationView.underlapsNavigationSidebar = underlaps;
 }
 
 - (void)splitViewLayoutChanged:(NSNotification *)notification
 {
-    self.libraryPresentationView.needsLayout = YES;
+    _libraryPresentationView.needsLayout = YES;
+    [self updatePlayQueueButtons];
 }
 
-- (void)observeValueForKeyPath:(NSString *)keyPath
-                      ofObject:(id)object
-                        change:(NSDictionary *)change
-                       context:(void *)context
+- (void)updatePlayQueueButtons
 {
-    if([keyPath isEqualToString:VLCLibraryWindowEmbeddedVideoPlaybackActiveKey]) {
-        VLCLibraryWindow * const libraryWindow = VLCMain.sharedInstance.libraryWindow;
-        const BOOL videoPlaybackActive = libraryWindow.embeddedVideoPlaybackActive;
-        _navSidebarItem.collapsed = videoPlaybackActive;
-    }
+    const NSControlStateValue state = self.playQueueVisible ? NSControlStateValueOn : NSControlStateValueOff;
+    self.libraryWindow.playQueueToggle.state = state;
+    self.libraryWindow.videoViewController.playQueueButton.state = state;
 }
 
 - (IBAction)toggleNavigationSidebar:(id)sender
 {
-    if (self.mainVideoModeEnabled) {
-        return;
+    if (!self.mainVideoModeEnabled) {
+        _navSidebarItem.animator.collapsed = !_navSidebarItem.isCollapsed;
     }
-    const BOOL navigationSidebarCollapsed = self.navSidebarItem.isCollapsed;
-    self.navSidebarItem.animator.collapsed = !navigationSidebarCollapsed;
+}
+
+- (BOOL)playQueueVisible
+{
+    return !_playQueueSidebarItem.isCollapsed;
+}
+
+- (void)setPlayQueueVisible:(BOOL)visible
+{
+    _playQueueSidebarItem.animator.collapsed = !visible;
 }
 
 - (IBAction)togglePlayQueueSidebar:(id)sender
 {
-    const BOOL sidebarCollapsed = self.playQueueSidebarItem.isCollapsed;
-    self.playQueueSidebarItem.animator.collapsed = !sidebarCollapsed;
-
-    const NSControlStateValue controlState =
-        self.playQueueSidebarItem.isCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
-    self.libraryWindow.playQueueToggle.state = controlState;
-    self.libraryWindow.videoViewController.playQueueButton.state = controlState;
+    self.playQueueVisible = !self.playQueueVisible;
 }
 
 - (void)setMainVideoModeEnabled:(BOOL)mainVideoModeEnabled
@@ -226,14 +217,14 @@
     if (self.mainVideoModeEnabled == mainVideoModeEnabled) {
         return;
     } else if (mainVideoModeEnabled) {
-        self.priorNavSidebarCollapsedState = self.navSidebarItem.isCollapsed;
-        self.navSidebarItem.collapsed = YES;
+        _priorNavSidebarCollapsedState = _navSidebarItem.isCollapsed;
+        _navSidebarItem.collapsed = YES;
     } else {
-        self.navSidebarItem.collapsed = self.priorNavSidebarCollapsedState;
+        _navSidebarItem.collapsed = _priorNavSidebarCollapsedState;
     }
 
     _mainVideoModeEnabled = mainVideoModeEnabled;
-    self.playQueueSidebarViewController.mainVideoModeEnabled = mainVideoModeEnabled;
+    _playQueueSidebarViewController.mainVideoModeEnabled = mainVideoModeEnabled;
 }
 
 - (BOOL)splitView:(NSSplitView *)splitView canCollapseSubview:(NSView *)subview

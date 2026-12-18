@@ -28,8 +28,6 @@
 #import "library/VLCLibraryController.h"
 #import "library/VLCLibraryPage.h"
 #import "library/VLCLibraryWindow.h"
-#import "library/VLCLibraryWindowPlayQueueSidebarViewController.h"
-#import "library/VLCLibraryWindowSplitViewController.h"
 
 #import "main/VLCMain.h"
 
@@ -46,6 +44,8 @@ static NSString * const VLCLibraryWindowClearHistoryToolbarItemIdentifier =
 
 static NSString * const VLCLibraryWindowSectionTitleToolbarItemIdentifier =
     @"VLCLibraryWindowSectionTitleToolbarItemIdentifier";
+
+static const NSInteger VLCNavigationSidebarDividerIndex = 0;
 
 static CGFloat ViewTopInWindow(NSView *view)
 {
@@ -141,8 +141,6 @@ static BOOL IsContentScrolled(NSView *view)
     // renderers being added or removed to keep hidden or show depending on outcome
     [self hideToolbarItem:self.renderersToolbarItem];
     [VLCMain.sharedInstance.mainMenu.rendererMenuController startRendererDiscoveries];
-
-    [self updatePlayqueueToggleState];
 }
 
 #pragma mark - toolbar delegate methods
@@ -162,7 +160,7 @@ static BOOL IsContentScrolled(NSView *view)
             return [NSTrackingSeparatorToolbarItem
                     trackingSeparatorToolbarItemWithIdentifier:itemIdentifier
                                                      splitView:self.libraryWindow.mainSplitView
-                                                  dividerIndex:VLCLibraryWindowNavigationSidebarSplitViewDividerIndex];
+                                                  dividerIndex:VLCNavigationSidebarDividerIndex];
         }
     }
 
@@ -381,20 +379,6 @@ static BOOL IsContentScrolled(NSView *view)
     } else if (rendererCount == 0 && rendererToolbarItemVisible) {
         [self hideToolbarItem:self.renderersToolbarItem];
     }
-}
-
-#pragma mark - play queue toggle toolbar item handling
-
-- (void)updatePlayqueueToggleState
-{
-    NSView * const playQueueSidebar =
-        self.libraryWindow.splitViewController.playQueueSidebarViewController.view;
-    NSSplitView * const sv = self.libraryWindow.mainSplitView;
-    self.libraryWindow.playQueueToggle.state =
-        ![sv.arrangedSubviews containsObject:playQueueSidebar] ||
-        [sv isSubviewCollapsed:playQueueSidebar]
-            ? NSControlStateValueOff
-            : NSControlStateValueOn;
 }
 
 #pragma mark - item visibility handling

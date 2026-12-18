@@ -239,7 +239,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     _autohideControls = YES;
 
     [self setDisplayLibraryControls:NO];
-    [self updatePlayQueueToggleState];
     [self updateLibraryControls];
 
     _returnButtonBottomConstraint = [NSLayoutConstraint constraintWithItem:_returnButton
@@ -804,7 +803,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     }
 
     [self stopAutohideTimer];
-    [self updatePlayQueueToggleState];
     [self updateLibraryControls];
 
     if (self.classic) {
@@ -837,15 +835,6 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     _playQueueButton.hidden = !displayLibraryControls;
     for (NSLayoutConstraint * const constraint in _playbackTitleButtonConstraints) {
         constraint.active = displayLibraryControls;
-    }
-}
-
-- (void)updatePlayQueueToggleState
-{
-    VLCLibraryWindow * const libraryWindow = (VLCLibraryWindow*)self.view.window;
-    if (libraryWindow != nil && _displayLibraryControls) {
-        const BOOL sidebarCollapsed = libraryWindow.splitViewController.playQueueSidebarItem.isCollapsed;
-        self.playQueueButton.state = sidebarCollapsed ? NSControlStateValueOff : NSControlStateValueOn;
     }
 }
 
