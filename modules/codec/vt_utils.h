@@ -133,7 +133,7 @@ bool cvpx_has_attachment(CVPixelBufferRef pixelBuffer, CFStringRef key);
  * @brief Try to map and attach kCVImageBufferYCbCrMatrixKey, 
  * kCVImageBufferColorPrimariesKey, kCVImageBufferTransferFunctionKey and 
  * kCVImageBufferGammaLevelKey if correspondance is found from a video_format_t.
- * Attachments can be optionally kept if already present or overwritten
+ * Keeps existing keys, then adds kCVImageBufferCGColorSpaceKey (macOS 12+, iOS 15+).
  * 
  * @param cvpx The image buffer where properties will be attached
  * @param fmt The video format that contains the source color properties

@@ -492,6 +492,26 @@ bool cvpx_has_attachment(CVPixelBufferRef pixelBuffer, CFStringRef key) {
 
 
 
+static void cvpx_attach_color_space(CVPixelBufferRef cvpx)
+{
+    if (__builtin_available(macOS 12.0, iOS 15, tvOS 15, watchOS 8, *)) {
+        CFDictionaryRef attachments =
+            CVBufferCopyAttachments(cvpx, kCVAttachmentMode_ShouldPropagate);
+        if (attachments == NULL)
+            return;
+
+        CGColorSpaceRef space =
+            CVImageBufferCreateColorSpaceFromAttachments(attachments);
+        CFRelease(attachments);
+        if (space == NULL)
+            return;
+
+        CVBufferSetAttachment(cvpx, kCVImageBufferCGColorSpaceKey, space,
+                              kCVAttachmentMode_ShouldPropagate);
+        CFRelease(space);
+    }
+}
+
 void cvpx_attach_mapped_color_properties(CVPixelBufferRef cvpx,
                                          const video_format_t *fmt)
 {
@@ -555,6 +575,9 @@ void cvpx_attach_mapped_color_properties(CVPixelBufferRef cvpx,
             CFRelease(value);
         }
     }
+
+    if (!cvpx_has_attachment(cvpx, kCVImageBufferCGColorSpaceKey))
+        cvpx_attach_color_space(cvpx);
 }
 
 struct cvpx_video_context
