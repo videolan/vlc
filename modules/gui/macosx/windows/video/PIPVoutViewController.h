@@ -25,9 +25,15 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class PIPViewController;
+@class VLCPlayerController;
+
 @interface PIPVoutViewController : NSViewController
 
 @property (nonatomic, copy, nullable) void (^boundsChangeHandler)(void);
+
+- (instancetype)initWithPIPViewController:(PIPViewController *)pipViewController
+                         playerController:(VLCPlayerController *)playerController;
 
 @end
 

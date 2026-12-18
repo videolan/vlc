@@ -20,6 +20,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
+#import "PIPMutablePlaybackState.h"
+
 NS_ASSUME_NONNULL_BEGIN
 
 @protocol PIPViewControllerDelegate;
@@ -32,7 +34,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) bool playing;
 @property (nonatomic) bool userCanResize;
 @property (nonatomic) NSSize aspectRatio;
+@property (nonatomic, readonly) PIPPlaybackState *playbackState;
 
+- (void)updatePlaybackStateUsingBlock:(void (NS_NOESCAPE ^)(PIPMutablePlaybackState *state))block;
 - (void)presentViewControllerAsPictureInPicture:(NSViewController *)viewController;
 
 @end

@@ -868,6 +868,8 @@
 		6BF093F81EE0182B0049D8B0 /* VLCTimeField.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VLCTimeField.m; sourceTree = "<group>"; };
 		6BF557CF1E4E0E2500C03C9D /* VLCPauseTemplate.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = VLCPauseTemplate.pdf; path = "Button-Icons/VLCPauseTemplate.pdf"; sourceTree = "<group>"; };
 		6BF56C3D1FCF00AF004A411A /* audiotoolbox_midi.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = audiotoolbox_midi.c; path = ../../../modules/codec/audiotoolbox_midi.c; sourceTree = "<group>"; };
+		C3195541DE24499295AAFBBD /* PIPPlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPPlaybackState.h; sourceTree = "<group>"; };
+		A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPMutablePlaybackState.h; sourceTree = "<group>"; };
 		6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PIPSPI.h; sourceTree = "<group>"; };
 		6D5808A088720BC2986BC910 /* VLCLibrarySearchProvider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCLibrarySearchProvider.h; sourceTree = "<group>"; };
 		70A680A6C14EB22B21A841EB /* NSMenuItem+VLCAdditions.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "NSMenuItem+VLCAdditions.h"; sourceTree = "<group>"; };
@@ -2236,6 +2238,8 @@
 		6CEA55632C6BA14300CCC2E7 /* private */ = {
 			isa = PBXGroup;
 			children = (
+				C3195541DE24499295AAFBBD /* PIPPlaybackState.h */,
+				A7D27CEF49C34452BADE0C75 /* PIPMutablePlaybackState.h */,
 				6CEA55642C6BA1BE00CCC2E7 /* PIPSPI.h */,
 			);
 			path = private;

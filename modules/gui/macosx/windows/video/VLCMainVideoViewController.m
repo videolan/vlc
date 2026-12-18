@@ -911,11 +911,11 @@ static void VLCConfigurePlaybackGlassView(NSGlassEffectView *glass, NSView *cont
     [window orderOut:window];
     self.retainedWindow = window;
 
-    _voutViewController = [PIPVoutViewController new];
+    VLCPlayerController * const controller = notification.object;
+    _voutViewController = [[PIPVoutViewController alloc] initWithPIPViewController:_pipViewController
+                                                                  playerController:controller];
     _voutViewController.view = [self acquireVideoView];
     NSAssert(_voutViewController.view != nil, @"Vout view should not be nil");
-    VLCPlayerController * const controller = notification.object;
-    _pipViewController.playing = controller.playerState == VLC_PLAYER_STATE_PLAYING;
     
     VLCInputItem * const item = controller.currentMedia;
     input_item_t * const p_input = item.vlcInputItem;

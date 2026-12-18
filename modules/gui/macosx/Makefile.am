@@ -530,6 +530,9 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/preferences/prefs.m \
 	gui/macosx/preferences/prefs_widgets.h \
 	gui/macosx/preferences/prefs_widgets.m \
+	gui/macosx/private/PIPPlaybackState.h \
+	gui/macosx/private/PIPMutablePlaybackState.h \
+	gui/macosx/private/PIPSPI.h \
 	gui/macosx/shaders/VLCShaderTypes.h \
 	gui/macosx/views/VLCBasicView.h \
 	gui/macosx/views/VLCBasicView.m \
