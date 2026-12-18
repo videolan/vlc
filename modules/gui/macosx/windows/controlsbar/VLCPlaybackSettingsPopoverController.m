@@ -172,6 +172,12 @@ static const NSUInteger PlaybackDelayFractionDigits = 3;
         ]];
         content = stack;
     }
+    [self installPopoverContent:content];
+    return grid;
+}
+
+- (void)installPopoverContent:(NSView *)content
+{
     self.view = [[NSView alloc] initWithFrame:NSZeroRect];
     content.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:content];
@@ -183,7 +189,6 @@ static const NSUInteger PlaybackDelayFractionDigits = 3;
         [content.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:inset],
         [content.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-inset],
     ]];
-    return grid;
 }
 
 - (void)prepareForPopover:(NSPopover *)popover relativeToView:(NSView *)anchor

@@ -148,9 +148,9 @@ extern NSString * const VLCLibraryCollectionViewItemAdjustmentKey;
 @property (class, readonly) const CGFloat playbackSettingsPopoverControlColumnWidth;
 @property (class, readonly) const CGFloat playbackSettingsPopoverMinimumContentWidth;
 
-@property (class, readonly) const CGFloat bookmarksPopoverRowHeight;
-@property (class, readonly) const CGFloat bookmarksPopoverNameColumnWidth;
-@property (class, readonly) const CGFloat bookmarksPopoverTimeColumnWidth;
+@property (class, readonly) const CGFloat playbackPopoverRowHeight;
+@property (class, readonly) const CGFloat playbackPopoverNameColumnWidth;
+@property (class, readonly) const CGFloat playbackPopoverTimeColumnWidth;
 
 @property (class, readonly) const CGFloat sliderTickThickness;
 

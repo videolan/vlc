@@ -103,16 +103,8 @@ static const double PlaybackRateSliderOctaveLimit = 2.;
     stack.alignment = NSLayoutAttributeLeading;
     stack.spacing = VLCUIUnits.mediumSpacing;
 
-    self.view = [[NSView alloc] initWithFrame:NSZeroRect];
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:stack];
-
-    const CGFloat inset = VLCUIUnits.largeSpacing;
+    [self installPopoverContent:stack];
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:inset],
-        [stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-inset],
-        [stack.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:inset],
-        [stack.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-inset],
         [stack.widthAnchor constraintGreaterThanOrEqualToConstant:VLCUIUnits.playbackSettingsPopoverMinimumContentWidth],
         [header.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
         [_rateSlider.widthAnchor constraintEqualToAnchor:stack.widthAnchor],

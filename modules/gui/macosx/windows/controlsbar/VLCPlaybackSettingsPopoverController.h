@@ -55,6 +55,7 @@ NS_ASSUME_NONNULL_BEGIN
                 category:(enum es_format_category_e)category
                  toPopUp:(NSPopUpButton *)popup;
 - (NSGridView *)setUpRows:(NSArray<NSArray<NSView *> *> *)rows footerButton:(nullable NSButton *)footerButton;
+- (void)installPopoverContent:(NSView *)content;
 
 @end
 

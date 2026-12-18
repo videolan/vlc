@@ -1,5 +1,5 @@
 /*****************************************************************************
- * VLCBookmarksPopoverTableView.h: MacOS X interface module
+ * VLCPlaybackPopoverTableView.h: MacOS X interface module
  *****************************************************************************
  * Copyright (C) 2026 VLC authors and VideoLAN
  *
@@ -24,7 +24,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface VLCBookmarksPopoverTableView : NSTableView
+@interface VLCPlaybackPopoverTableView : NSTableView
+
+- (instancetype)initWithNameColumn:(NSUserInterfaceItemIdentifier)nameIdentifier
+                        timeColumn:(NSUserInterfaceItemIdentifier)timeIdentifier;
+- (NSScrollView *)wrapInScrollView;
+- (CGFloat)visibleContentHeight;
+
 @end
 
 NS_ASSUME_NONNULL_END

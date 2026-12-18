@@ -22,7 +22,7 @@
 
 #import "VLCBookmarksPopoverController.h"
 
-#import "VLCBookmarksPopoverTableView.h"
+#import "VLCPlaybackPopoverTableView.h"
 #import "extensions/NSString+Helpers.h"
 #import "main/VLCMain.h"
 #import "panels/VLCBookmarksWindowController.h"
@@ -34,7 +34,7 @@
 @implementation VLCBookmarksPopoverController
 {
     VLCBookmarksTableViewDataSource *_dataSource;
-    NSTableView *_table;
+    VLCPlaybackPopoverTableView *_table;
     NSScrollView *_scrollView;
     NSLayoutConstraint *_scrollHeight;
     NSTextField *_emptyLabel;
@@ -67,40 +67,13 @@
 
 - (void)loadView
 {
-    _table = [[VLCBookmarksPopoverTableView alloc] initWithFrame:NSZeroRect];
-    _table.headerView = nil;
-    _table.backgroundColor = NSColor.clearColor;
-    _table.autoresizingMask = NSViewWidthSizable;
-    _table.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
-    _table.rowHeight = VLCUIUnits.bookmarksPopoverRowHeight;
+    _table = [[VLCPlaybackPopoverTableView alloc] initWithNameColumn:VLCBookmarksTableViewNameTableColumnIdentifier
+                                                          timeColumn:VLCBookmarksTableViewTimeTableColumnIdentifier];
     _table.accessibilityLabel = _NS("Bookmarks");
     _table.target = self;
     _table.action = @selector(goToBookmark:);
-
-    NSTableColumn * const nameColumn = [[NSTableColumn alloc] initWithIdentifier:VLCBookmarksTableViewNameTableColumnIdentifier];
-    nameColumn.title = _NS("Name");
-    nameColumn.editable = NO;
-    nameColumn.width = VLCUIUnits.bookmarksPopoverNameColumnWidth;
-    nameColumn.resizingMask = NSTableColumnAutoresizingMask;
-    NSCell * const nameCell = nameColumn.dataCell;
-    nameCell.lineBreakMode = NSLineBreakByTruncatingTail;
-    [_table addTableColumn:nameColumn];
-
-    NSTableColumn * const timeColumn = [[NSTableColumn alloc] initWithIdentifier:VLCBookmarksTableViewTimeTableColumnIdentifier];
-    timeColumn.title = _NS("Time");
-    timeColumn.editable = NO;
-    timeColumn.width = VLCUIUnits.bookmarksPopoverTimeColumnWidth;
-    timeColumn.resizingMask = NSTableColumnNoResizing;
-    NSCell * const timeCell = timeColumn.dataCell;
-    timeCell.alignment = NSTextAlignmentRight;
-    [_table addTableColumn:timeColumn];
     _table.dataSource = _dataSource;
-
-    _scrollView = [[NSScrollView alloc] initWithFrame:NSZeroRect];
-    _scrollView.drawsBackground = NO;
-    _scrollView.hasVerticalScroller = YES;
-    _scrollView.autohidesScrollers = YES;
-    _scrollView.documentView = _table;
+    _scrollView = [_table wrapInScrollView];
     _scrollHeight = [_scrollView.heightAnchor constraintEqualToConstant:_table.rowHeight];
 
     _emptyLabel = [NSTextField labelWithString:@""];
@@ -130,16 +103,8 @@
     stack.alignment = NSLayoutAttributeLeading;
     stack.spacing = VLCUIUnits.mediumSpacing;
 
-    self.view = [[NSView alloc] initWithFrame:NSZeroRect];
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:stack];
-
-    const CGFloat inset = VLCUIUnits.largeSpacing;
+    [self installPopoverContent:stack];
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:inset],
-        [stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-inset],
-        [stack.topAnchor constraintEqualToAnchor:self.view.topAnchor constant:inset],
-        [stack.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-inset],
         [stack.widthAnchor constraintGreaterThanOrEqualToConstant:VLCUIUnits.playbackSettingsPopoverMinimumContentWidth],
         [_scrollView.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
         [separator.widthAnchor constraintEqualToAnchor:stack.widthAnchor],
@@ -177,11 +142,7 @@
     _emptyLabel.stringValue = hasMedia ? _NS("No bookmarks yet") : _NS("Bookmarks are unavailable for this media");
     _emptyLabel.hidden = count > 0;
     _scrollView.hidden = count == 0;
-    const CGFloat rowSpacing = _table.rowHeight + _table.intercellSpacing.height;
-    const NSUInteger maximumVisibleRows = 12;
-    const NSUInteger hiddenRows = count - MIN(count, maximumVisibleRows);
-    // The table's fitting height includes AppKit's padding around the rows.
-    _scrollHeight.constant = _table.fittingSize.height - hiddenRows * rowSpacing;
+    _scrollHeight.constant = _table.visibleContentHeight;
     if (self.isPopoverVisible) {
         self.popover.contentSize = self.view.fittingSize;
     }

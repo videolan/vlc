@@ -126,8 +126,8 @@
 		5350E4EE2B1B21A700F276CB /* VLCLibraryHomeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5350E4ED2B1B21A700F276CB /* VLCLibraryHomeViewController.m */; };
 		ED2CEC3340078611CF3812F0 /* VLCAudioPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 712D496FFAA0DABEE6AFA614 /* VLCAudioPopoverController.m */; };
 		9FB11FF41B59A06AA57E995B /* VLCBookmarksPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = D6A26DC7EBB1BAC8BB8DDA70 /* VLCBookmarksPopoverController.m */; };
-		EE6CC9BC2D6EF67AE612D568 /* VLCBookmarksPopoverTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5956AE48E95958A168141469 /* VLCBookmarksPopoverTableView.m */; };
 		8775A88CF43617F1C66A4B51 /* VLCPlaybackAdjustmentControl.m in Sources */ = {isa = PBXBuildFile; fileRef = 96A11B5892F4EFD4654B0B4F /* VLCPlaybackAdjustmentControl.m */; };
+		EE6CC9BC2D6EF67AE612D568 /* VLCPlaybackPopoverTableView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5956AE48E95958A168141469 /* VLCPlaybackPopoverTableView.m */; };
 		16EB6FB1874C122D457EB60A /* VLCPlaybackRatePopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */; };
 		22A09E66381B0469323341FE /* VLCSubtitlesPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 6F60E7A9C1105E15694E8445 /* VLCSubtitlesPopoverController.m */; };
 		0F5B2BAC5469E90CB6AD45F7 /* VLCVideoPopoverController.m in Sources */ = {isa = PBXBuildFile; fileRef = 76C1604E3FE07E44BD5F5446 /* VLCVideoPopoverController.m */; };
@@ -469,10 +469,10 @@
 		712D496FFAA0DABEE6AFA614 /* VLCAudioPopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCAudioPopoverController.m; sourceTree = "<group>"; };
 		4734CF4BEFFB62BD206189D1 /* VLCBookmarksPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCBookmarksPopoverController.h; sourceTree = "<group>"; };
 		D6A26DC7EBB1BAC8BB8DDA70 /* VLCBookmarksPopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCBookmarksPopoverController.m; sourceTree = "<group>"; };
-		D315E12BF7FD43B6729C0F87 /* VLCBookmarksPopoverTableView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCBookmarksPopoverTableView.h; sourceTree = "<group>"; };
-		5956AE48E95958A168141469 /* VLCBookmarksPopoverTableView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCBookmarksPopoverTableView.m; sourceTree = "<group>"; };
 		5CFBAD3B660503E15D7D3B0E /* VLCPlaybackAdjustmentControl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCPlaybackAdjustmentControl.h; sourceTree = "<group>"; };
 		96A11B5892F4EFD4654B0B4F /* VLCPlaybackAdjustmentControl.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCPlaybackAdjustmentControl.m; sourceTree = "<group>"; };
+		D315E12BF7FD43B6729C0F87 /* VLCPlaybackPopoverTableView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCPlaybackPopoverTableView.h; sourceTree = "<group>"; };
+		5956AE48E95958A168141469 /* VLCPlaybackPopoverTableView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCPlaybackPopoverTableView.m; sourceTree = "<group>"; };
 		D0906399607EB7B3104283A3 /* VLCPlaybackRatePopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCPlaybackRatePopoverController.h; sourceTree = "<group>"; };
 		E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = VLCPlaybackRatePopoverController.m; sourceTree = "<group>"; };
 		A4D7DC6DED76C926B0CD6380 /* VLCSubtitlesPopoverController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = VLCSubtitlesPopoverController.h; sourceTree = "<group>"; };
@@ -1469,10 +1469,10 @@
 				712D496FFAA0DABEE6AFA614 /* VLCAudioPopoverController.m */,
 				4734CF4BEFFB62BD206189D1 /* VLCBookmarksPopoverController.h */,
 				D6A26DC7EBB1BAC8BB8DDA70 /* VLCBookmarksPopoverController.m */,
-				D315E12BF7FD43B6729C0F87 /* VLCBookmarksPopoverTableView.h */,
-				5956AE48E95958A168141469 /* VLCBookmarksPopoverTableView.m */,
 				5CFBAD3B660503E15D7D3B0E /* VLCPlaybackAdjustmentControl.h */,
 				96A11B5892F4EFD4654B0B4F /* VLCPlaybackAdjustmentControl.m */,
+				D315E12BF7FD43B6729C0F87 /* VLCPlaybackPopoverTableView.h */,
+				5956AE48E95958A168141469 /* VLCPlaybackPopoverTableView.m */,
 				D0906399607EB7B3104283A3 /* VLCPlaybackRatePopoverController.h */,
 				E8C9CFC10A971A71F976C01E /* VLCPlaybackRatePopoverController.m */,
 				A4D7DC6DED76C926B0CD6380 /* VLCSubtitlesPopoverController.h */,
@@ -2650,8 +2650,8 @@
 				7D66D4392200C5B80040D04A /* VLCVideoFilterHelper.m in Sources */,
 				ED2CEC3340078611CF3812F0 /* VLCAudioPopoverController.m in Sources */,
 				9FB11FF41B59A06AA57E995B /* VLCBookmarksPopoverController.m in Sources */,
-				EE6CC9BC2D6EF67AE612D568 /* VLCBookmarksPopoverTableView.m in Sources */,
 				8775A88CF43617F1C66A4B51 /* VLCPlaybackAdjustmentControl.m in Sources */,
+				EE6CC9BC2D6EF67AE612D568 /* VLCPlaybackPopoverTableView.m in Sources */,
 				16EB6FB1874C122D457EB60A /* VLCPlaybackRatePopoverController.m in Sources */,
 				22A09E66381B0469323341FE /* VLCSubtitlesPopoverController.m in Sources */,
 				0F5B2BAC5469E90CB6AD45F7 /* VLCVideoPopoverController.m in Sources */,
