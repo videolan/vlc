@@ -29,7 +29,7 @@ T.Pane {
     property real heightLimit: parent?.height ?? Number.MAX_VALUE
     property bool compact: heightLimit < Math.max(implicitBackgroundHeight + topInset + bottomInset,
                                                   cover.height + spacing + column.implicitHeight
-                                                  + 2 * VLCStyle.margin_normal)
+                                                  + 2 * VLCStyle.margin_normal) + VLCStyle.margin_normal
 
     padding: compact ? VLCStyle.margin_small : VLCStyle.margin_normal
 
