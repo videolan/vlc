@@ -115,7 +115,6 @@ if lua_dep.found() and get_option('lua').allowed()
     '../../share/lua/playlist/vimeo.lua',
     '../../share/lua/playlist/vocaroo.lua',
     '../../share/lua/playlist/twitch.lua',
-    '../../share/lua/playlist/zapiks.lua',
     '../../share/lua/sd/fmc.lua',
     '../../share/lua/sd/jamendo.lua',
   )

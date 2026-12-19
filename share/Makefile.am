@@ -39,7 +39,6 @@ LUA_MODULES = \
 	lua/playlist/vimeo.lua \
 	lua/playlist/vocaroo.lua \
 	lua/playlist/twitch.lua \
-	lua/playlist/zapiks.lua \
 	lua/sd/fmc.lua \
 	lua/sd/jamendo.lua \
 	$(NULL)
