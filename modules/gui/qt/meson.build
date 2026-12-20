@@ -1441,6 +1441,25 @@ if qt6_dep.found()
             'dependencies': [qt6_dep, qtest_qt6_dep]
         }
 
+        vlc_tests += {
+            'name': 'test_qt_control_list_model',
+            'sources': files(
+                'tests/test_control_list_model.cpp',
+                'player/control_list_model.cpp',
+                'player/control_list_model.hpp'
+            ),
+            'moc_sources': files(
+                'tests/test_control_list_model.cpp'
+            ),
+            'moc_headers': files(
+                'player/control_list_model.hpp'
+            ),
+            'suite': ['qt'],
+            'include_directories' : qt_include_dir,
+            'link_args': qt_link_args,
+            'dependencies': [qt6_dep, qtest_qt6_dep]
+        }
+
 
         vlc_tests += {
             'name': 'test_qt_dialog_model',

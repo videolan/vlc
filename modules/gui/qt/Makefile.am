@@ -2099,6 +2099,26 @@ test_qt_navigation_model_LDFLAGS = $(QT_QTEST_COMMON_ldflags)
 check_PROGRAMS += test_qt_navigation_model
 TESTS += test_qt_navigation_model
 
+# test_qt_control_list_model
+
+test_qt_control_list_model_SOURCES = \
+	tests/test_control_list_model.cpp \
+	player/control_list_model.hpp \
+	player/control_list_model.cpp
+
+nodist_test_qt_control_list_model_SOURCES = \
+	tests/test_control_list_model.moc \
+	player/control_list_model.moc.cpp
+
+BUILT_SOURCES += tests/test_control_list_model.moc
+CLEANFILES += tests/test_control_list_model.moc tests/test_control_list_model.moc.json
+test_qt_control_list_model_CPPFLAGS = $(QT_QTEST_COMMON_cppflags)
+test_qt_control_list_model_CXXFLAGS = $(QT_QTEST_COMMON_cxxflags)
+test_qt_control_list_model_LDADD = $(QT_QTEST_COMMON_ldadd)
+test_qt_control_list_model_LDFLAGS = $(QT_QTEST_COMMON_ldflags)
+check_PROGRAMS += test_qt_control_list_model
+TESTS += test_qt_control_list_model
+
 
 endif
 
