@@ -170,6 +170,33 @@ VLC_EXPORT vlc_plugin_cb vlc_static_modules[] = {
 };
 }
 
+/* QTest's watchdog thread reads QTEST_FUNCTION_TIMEOUT with getenv() while a
+ * test function runs, and glibc's setenv() may reallocate the environment
+ * array that getenv() is walking.  Setting the variables from
+ * VLCTestingEnv::init() raced with that read; since QTest caches the timeout
+ * on its first read, it also made the timeout depend on who won the race.
+ * Do it before main(), while the process is still single-threaded. */
+static bool SetupTestEnvironment()
+{
+    //see test/libvlc/test.h
+    QByteArray alarm_timeout = qgetenv("VLC_TEST_TIMEOUT");
+    bool has_timeout;
+    auto vlc_timeout = alarm_timeout.toLongLong(&has_timeout);
+    if (!has_timeout)
+        qputenv("QTEST_FUNCTION_TIMEOUT", "5000");
+    else
+    {
+        alarm_timeout.setNum(vlc_timeout * 1000);
+        qputenv("QTEST_FUNCTION_TIMEOUT", alarm_timeout);
+    }
+
+    setenv("VLC_PLUGIN_PATH", TOP_BUILDDIR"/modules", 1);
+    setenv("VLC_LIB_PATH", TOP_BUILDDIR"/modules", 1);
+    return true;
+}
+
+static const bool test_environment [[maybe_unused]] = SetupTestEnvironment();
+
 VLCTestingEnv::VLCTestingEnv()
 {
     assert(testenv == nullptr);
@@ -191,21 +218,6 @@ static const int test_defaults_nargs = ARRAY_SIZE(test_defaults_args);
 
 bool VLCTestingEnv::init()
 {
-    //see test/libvlc/test.h
-    QByteArray alarm_timeout = qgetenv("VLC_TEST_TIMEOUT");
-    bool has_timeout;
-    auto vlc_timeout = alarm_timeout.toLongLong(&has_timeout);
-    if (!has_timeout)
-        qputenv("QTEST_FUNCTION_TIMEOUT", "5000");
-    else
-    {
-        alarm_timeout.setNum(vlc_timeout * 1000);
-        qputenv("QTEST_FUNCTION_TIMEOUT", alarm_timeout);
-    }
-
-    setenv("VLC_PLUGIN_PATH", TOP_BUILDDIR"/modules", 1);
-    setenv("VLC_LIB_PATH", TOP_BUILDDIR"/modules", 1);
-
     libvlc = libvlc_new(test_defaults_nargs, test_defaults_args);
     if (!libvlc)
         return false;
