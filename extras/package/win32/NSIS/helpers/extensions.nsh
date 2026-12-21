@@ -1,5 +1,9 @@
 !include "StrFunc.nsh"
 
+; COM class served by "vlc.exe -Embedding" (bin/winvlc.c): Explorer hands
+; it the whole selection at once instead of starting one process per file
+!define VLC_VERB_CLSID "{564C4320-6D65-6469-6120-706C61796572}"
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; 1. File type associations ;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -53,6 +57,7 @@ Function RegisterExtension
   ; The command is always refreshed
   WriteRegStr HKCR "VLC$R0\shell\Open" "MultiSelectModel" "Player"
   WriteRegStr HKCR "VLC$R0\shell\Open\command" "" '"$INSTDIR\vlc.exe" --started-from-file "%1"'
+  WriteRegStr HKCR "VLC$R0\shell\Open\command" "DelegateExecute" "${VLC_VERB_CLSID}"
 
   StrCmp $1 "" 0 Kept
   StrCpy $NewExtensions "$NewExtensions$R0;"
@@ -330,11 +335,13 @@ FunctionEnd
   WriteRegStr HKCR ${EXT}\shell\PlayWithVLC "Icon" '"$INSTDIR\vlc.exe",0'
   WriteRegStr HKCR ${EXT}\shell\PlayWithVLC "MultiSelectModel" "Player"
   WriteRegStr HKCR ${EXT}\shell\PlayWithVLC\command "" '"$INSTDIR\vlc.exe" --started-from-file --no-playlist-enqueue "%1"'
+  WriteRegStr HKCR ${EXT}\shell\PlayWithVLC\command "DelegateExecute" "${VLC_VERB_CLSID}"
 
   WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC "" "$(ContextMenuEntry_AddToPlaylist)"
   WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC "Icon" '"$INSTDIR\vlc.exe",0'
   WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC "MultiSelectModel" "Player"
   WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC\command "" '"$INSTDIR\vlc.exe" --started-from-file --playlist-enqueue "%1"'
+  WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC\command "DelegateExecute" "${VLC_VERB_CLSID}"
 !macroend
 
 !define Archive.iso
