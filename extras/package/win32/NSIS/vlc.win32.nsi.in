@@ -287,27 +287,11 @@ ${MementoSection} "$(Name_Section01)" SEC01
 
 skip_uninstall32_cleanup:
 
-  ; Remove previous version first, if this is update
   ${If} $ReinstallType == "1"
-    FileOpen $UninstallLog "$INSTDIR\uninstall.log" r
-    UninstallLoop:
-      ClearErrors
-      FileRead $UninstallLog $R0
-      IfErrors UninstallEnd
-      Push $R0
-      Call TrimNewLines
-      Pop $R0
-      Delete "$INSTDIR\$R0"
-      Goto UninstallLoop
-    UninstallEnd:
-    FileClose $UninstallLog
-    Delete "$INSTDIR\uninstall.log"
-    Delete "$INSTDIR\uninstall.exe"
-    Push "\"
-    Call RemoveEmptyDirs
+    Call RemovePreviousFiles
+  ${Else}
+    !insertmacro OpenUninstallLog
   ${EndIf}
-
-  !insertmacro OpenUninstallLog
 
   ; VLC.exe, libvlc.dll
   !insertmacro InstallFile vlc.exe
@@ -315,32 +299,31 @@ skip_uninstall32_cleanup:
   !insertmacro InstallFile vlc-preparser.exe
 
   ; All dlls
-  !insertmacro InstallFile *.dll
+  !insertmacro InstallFiles *.dll required
 
   ; Text files
-  !insertmacro InstallFile *.txt
+  !insertmacro InstallFiles *.txt required
 
   ; Subfolders
-  !insertmacro InstallFolder plugins
-@HAVE_NLS_TRUE@ !insertmacro InstallFolderOptional locale
-  !insertmacro InstallFolder hrtfs
-@BUILD_SKINS_TRUE@   !insertmacro InstallFolder skins
-@BUILD_LUA_TRUE@     !insertmacro InstallFolder lua
+  !insertmacro InstallFiles plugins required
+@HAVE_NLS_TRUE@ !insertmacro InstallFiles locale optional
+  !insertmacro InstallFiles hrtfs required
+@BUILD_SKINS_TRUE@   !insertmacro InstallFiles skins required
+@BUILD_LUA_TRUE@     !insertmacro InstallFiles lua required
 
-  ; Generate the cache and add it to uninstall.log
+  ; Generate the plugin cache
   nsExec::ExecToStack '"$INSTDIR\vlc-cache-gen.exe" "$INSTDIR\plugins"'
-  FindFirst $0 $1 "$INSTDIR\plugins\*.dat"
-  FileWrite $UninstallLog "plugins\$1$\r$\n"
-  FindClose $0
-
+  ${If} ${FileExists} "$INSTDIR\plugins\plugins.dat"
+    FileWriteUTF16LE $UninstallLog "plugins\plugins.dat$\r$\n"
+  ${EndIf}
 
   ; URLs
   WriteIniStr "$INSTDIR\${PRODUCT_GROUP} Website.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}"
-  FileWrite $UninstallLog "${PRODUCT_GROUP} Website.url$\r$\n"
+  FileWriteUTF16LE $UninstallLog "${PRODUCT_GROUP} Website.url$\r$\n"
   WriteIniStr "$INSTDIR\Documentation.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}/doc/"
-  FileWrite $UninstallLog "Documentation.url$\r$\n"
+  FileWriteUTF16LE $UninstallLog "Documentation.url$\r$\n"
   WriteIniStr "$INSTDIR\New_Skins.url" "InternetShortcut" "URL" "${PRODUCT_WEB_SITE}/vlc/skins.php"
-  FileWrite $UninstallLog "New_Skins.url$\r$\n"
+  FileWriteUTF16LE $UninstallLog "New_Skins.url$\r$\n"
 
   !insertmacro CloseUninstallLog
 
@@ -851,10 +834,10 @@ Section "un.$(Name_Section91)" SEC91
   RMDir "$SMPROGRAMS\${PRODUCT_PUBLISHER}"
   RMDir /r $SMPROGRAMS\${PRODUCT_PUBLISHER}
 
-  FileOpen $UninstallLog "$INSTDIR\uninstall.log" r
+  FileOpen $UninstallLog "$INSTDIR\${VLC_LOG}" r
   UninstallLoop:
     ClearErrors
-    FileRead $UninstallLog $R0
+    FileReadUTF16LE $UninstallLog $R0
     IfErrors UninstallEnd
     Push $R0
     Call un.TrimNewLines
@@ -863,7 +846,7 @@ Section "un.$(Name_Section91)" SEC91
     Goto UninstallLoop
   UninstallEnd:
   FileClose $UninstallLog
-  Delete "$INSTDIR\uninstall.log"
+  Delete "$INSTDIR\${VLC_LOG}"
   Delete "$INSTDIR\uninstall.exe"
   Push "\"
   Call un.RemoveEmptyDirs
