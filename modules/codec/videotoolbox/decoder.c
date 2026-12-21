@@ -228,6 +228,26 @@ static void ParseHxxxHDRSEI(const hxxx_sei_data_t *p_sei_data,
     }
 }
 
+static void QueueCaptions(decoder_t *dec, cc_data_t *cc, vlc_tick_t pts)
+{
+    if (!cc->b_reorder && !cc->i_data)
+        return;
+
+    block_t *p_cc = block_Alloc(cc->i_data);
+    if (p_cc)
+    {
+        memcpy(p_cc->p_buffer, cc->p_data, cc->i_data);
+        p_cc->i_pts = p_cc->i_dts = pts;
+        decoder_cc_desc_t desc = {
+            .i_608_channels = cc->i_608channels,
+            .i_708_channels = cc->i_708channels,
+            .i_reorder_depth = 4,
+        };
+        decoder_QueueCc(dec, p_cc, &desc);
+    }
+    cc_Flush(cc);
+}
+
 /** H264 Specific */
 
 struct vt_h264_context
@@ -235,6 +255,7 @@ struct vt_h264_context
     struct hxxx_helper hh;
     h264_poc_context_t poc;
     bool b_extra_has_config;
+    cc_data_t cc;
 };
 
 static void GetxPSH264(uint8_t i_pps_id, void *priv,
@@ -255,6 +276,7 @@ struct sei_callback_h264_s
     uint8_t i_pic_struct;
     const h264_sequence_parameter_set_t *p_sps;
     frame_info_t *p_info;
+    cc_data_t *p_cc;
 };
 
 static bool ParseH264SEI(const hxxx_sei_data_t *p_sei_data, void *priv)
@@ -270,6 +292,13 @@ static bool ParseH264SEI(const hxxx_sei_data_t *p_sei_data, void *priv)
                                        &i_dpb_output_delay );
             VLC_UNUSED(i_dpb_output_delay);
         }
+    }
+    else if (p_sei_data->i_type == HXXX_SEI_USER_DATA_REGISTERED_ITU_T_T35)
+    {
+        if (p_sei_data->itu_t35.type == HXXX_ITU_T35_TYPE_CC)
+            cc_Extract(s->p_cc, CC_PAYLOAD_GA94, true,
+                       p_sei_data->itu_t35.u.cc.p_data,
+                       p_sei_data->itu_t35.u.cc.i_data);
     }
     else
         ParseHxxxHDRSEI(p_sei_data, s->p_info);
@@ -326,10 +355,13 @@ static bool FillReorderInfoH264(decoder_t *p_dec, const block_t *p_block,
                 sei.p_sps = p_sps;
                 sei.i_pic_struct = UINT8_MAX;
                 sei.p_info = p_info;
+                sei.p_cc = &h264ctx->cc;
 
                 for (size_t i = 0; i < i_sei_count; i++)
                     HxxxParseSEI(sei_array[i].p_nal, sei_array[i].i_nal, 1,
                                  ParseH264SEI, &sei);
+
+                QueueCaptions(p_dec, &h264ctx->cc, p_block->i_pts);
 
                 p_info->i_num_ts = h264_get_num_ts(p_sps, slice, sei.i_pic_struct,
                                                    p_info->i_foc, bFOC);
@@ -390,6 +422,7 @@ static bool InitH264(decoder_t *p_dec)
     if(!ctx)
         return false;
     h264_poc_context_init(&ctx->poc);
+    cc_Init(&ctx->cc);
     hxxx_helper_init(&ctx->hh, VLC_OBJECT(p_dec),
                      p_dec->fmt_in->i_codec, 0, 4);
     if(hxxx_helper_set_extra(&ctx->hh, p_dec->fmt_in->p_extra,
@@ -617,6 +650,7 @@ struct vt_hevc_context
     hevc_poc_ctx_t poc;
     bool b_extra_has_config;
     bool b_dovi;
+    cc_data_t cc;
 };
 
 static void CleanHEVC(void *p_codec_context)
@@ -633,6 +667,7 @@ static bool InitHEVC(decoder_t *p_dec)
     if(!ctx)
         return false;
     hevc_poc_cxt_init(&ctx->poc);
+    cc_Init(&ctx->cc);
     hxxx_helper_init(&ctx->hh, VLC_OBJECT(p_dec),
                      p_dec->fmt_in->i_codec, 0, 4);
     if(hxxx_helper_set_extra(&ctx->hh, p_dec->fmt_in->p_extra,
@@ -686,6 +721,7 @@ struct hevc_sei_callback_s
     hevc_sei_pic_timing_t *p_timing;
     const hevc_sequence_parameter_set_t *p_sps;
     frame_info_t *p_info;
+    cc_data_t *p_cc;
 };
 
 static bool ParseHEVCSEI(const hxxx_sei_data_t *p_sei_data, void *priv)
@@ -698,6 +734,13 @@ static bool ParseHEVCSEI(const hxxx_sei_data_t *p_sei_data, void *priv)
             hevc_release_sei_pic_timing(s->p_timing);
             s->p_timing = hevc_decode_sei_pic_timing(p_sei_data->p_bs, s->p_sps);
         }
+    }
+    else if (p_sei_data->i_type == HXXX_SEI_USER_DATA_REGISTERED_ITU_T_T35)
+    {
+        if (p_sei_data->itu_t35.type == HXXX_ITU_T35_TYPE_CC)
+            cc_Extract(s->p_cc, CC_PAYLOAD_GA94, true,
+                       p_sei_data->itu_t35.u.cc.p_data,
+                       p_sei_data->itu_t35.u.cc.i_data);
     }
     else
         ParseHxxxHDRSEI(p_sei_data, s->p_info);
@@ -761,13 +804,29 @@ static bool FillReorderInfoHEVC(decoder_t *p_dec, const block_t *p_block,
                 sei.p_sps = p_sps;
                 sei.p_timing = NULL;
                 sei.p_info = p_info;
+                sei.p_cc = &hevcctx->cc;
 
                 const int POC = hevc_compute_picture_order_count(p_sps, p_sli,
                                                                  &hevcctx->poc);
 
+                /* Suffix SEI follow the slices */
+                const uint8_t *p_sfx; size_t i_sfx;
+                while (hxxx_iterate_next(&itctx, &p_sfx, &i_sfx))
+                {
+                    if (i_sfx >= 2 && hevc_getNALLayer(p_sfx) == 0 &&
+                        hevc_getNALType(p_sfx) == HEVC_NAL_SUFF_SEI &&
+                        i_sei_count < VT_MAX_SEI_COUNT)
+                    {
+                        sei_array[i_sei_count].p_nal = p_sfx;
+                        sei_array[i_sei_count++].i_nal = i_sfx;
+                    }
+                }
+
                 for (size_t i=0; i<i_sei_count; i++)
                     HxxxParseSEI(sei_array[i].p_nal, sei_array[i].i_nal,
                                  2, ParseHEVCSEI, &sei);
+
+                QueueCaptions(p_dec, &hevcctx->cc, p_block->i_pts);
 
                 p_info->i_poc = POC;
                 p_info->i_foc = POC; /* clearly looks wrong :/ */
@@ -1171,28 +1230,6 @@ static bool ExtractAV1Captions(struct vt_av1_context *av1ctx,
     return true;
 }
 
-static void QueueAV1Captions(decoder_t *dec, struct vt_av1_context *av1ctx,
-                             vlc_tick_t pts)
-{
-    cc_data_t *cc = &av1ctx->cc;
-    if (!cc->b_reorder && !cc->i_data)
-        return;
-
-    block_t *p_cc = block_Alloc(cc->i_data);
-    if (p_cc)
-    {
-        memcpy(p_cc->p_buffer, cc->p_data, cc->i_data);
-        p_cc->i_pts = p_cc->i_dts = pts;
-        decoder_cc_desc_t desc = {
-            .i_608_channels = cc->i_608channels,
-            .i_708_channels = cc->i_708channels,
-            .i_reorder_depth = 4,
-        };
-        decoder_QueueCc(dec, p_cc, &desc);
-    }
-    cc_Flush(cc);
-}
-
 static bool InitAV1(decoder_t *dec)
 {
     decoder_sys_t *sys = dec->p_sys;
@@ -1332,7 +1369,7 @@ static bool FillReorderInfoAV1(decoder_t *dec, const block_t *block,
     }
 
     if (b_captions)
-        QueueAV1Captions(dec, av1ctx, block->i_pts);
+        QueueCaptions(dec, &av1ctx->cc, block->i_pts);
     return true;
 }
 
