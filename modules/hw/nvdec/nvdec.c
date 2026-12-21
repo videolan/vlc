@@ -31,6 +31,9 @@
 #include <vlc_messages.h>
 
 #include "../../codec/hxxx_helper.h"
+#include "../../codec/cc.h"
+#include "../../packetizer/hxxx_nal.h"
+#include "../../packetizer/hxxx_sei.h"
 #include "nvdec_fmt.h"
 #include "nvdec_priv.h"
 #include "hw_pool.h"
@@ -117,6 +120,8 @@ struct nvdec_ctx {
     hw_pool_owner_t             pool_owner;
 
     vlc_video_context           *vctx_out;
+
+    cc_data_t                   cc;
 };
 
 #define CALL_CUDA_DEC(func, ...) CudaCheckErr(VLC_OBJECT(p_dec),  devsys->cudaFunctions, devsys->cudaFunctions->func(__VA_ARGS__), #func)
@@ -600,9 +605,61 @@ static int CuvidPushRawBlock(decoder_t *p_dec, uint8_t *buf, size_t bufsize)
     return CALL_CUVID(cuvidParseVideoData, p_sys->cuparser, &cupacket);
 }
 
+static bool CaptionsSEICallback(const hxxx_sei_data_t *p_sei_data, void *cbdata)
+{
+    cc_data_t *cc = cbdata;
+    if (p_sei_data->i_type == HXXX_SEI_USER_DATA_REGISTERED_ITU_T_T35 &&
+        p_sei_data->itu_t35.type == HXXX_ITU_T35_TYPE_CC)
+        cc_Extract(cc, CC_PAYLOAD_GA94, true,
+                   p_sei_data->itu_t35.u.cc.p_data,
+                   p_sei_data->itu_t35.u.cc.i_data);
+    return true;
+}
+
+/* Queue the captions in decode order, the cc decoder reorders them */
+static void QueueCaptions(decoder_t *p_dec, const block_t *p_block)
+{
+    nvdec_ctx_t *p_sys = p_dec->p_sys;
+    const bool b_hevc = p_dec->fmt_in->i_codec == VLC_CODEC_HEVC;
+
+    hxxx_iterator_ctx_t it;
+    hxxx_iterator_init(&it, p_block->p_buffer, p_block->i_buffer, 0);
+    const uint8_t *p_nal;
+    size_t i_nal;
+    while (hxxx_annexb_iterate_next(&it, &p_nal, &i_nal))
+    {
+        if (b_hevc ? i_nal >= 2 && (hevc_getNALType(p_nal) == HEVC_NAL_PREF_SEI ||
+                                    hevc_getNALType(p_nal) == HEVC_NAL_SUFF_SEI)
+                   : i_nal >= 1 && h264_getNALType(p_nal) == H264_NAL_SEI)
+            HxxxParseSEI(p_nal, i_nal, b_hevc ? 2 : 1,
+                         CaptionsSEICallback, &p_sys->cc);
+    }
+
+    cc_data_t *cc = &p_sys->cc;
+    if (!cc->b_reorder && !cc->i_data)
+        return;
+
+    block_t *p_cc = block_Alloc(cc->i_data);
+    if (p_cc)
+    {
+        memcpy(p_cc->p_buffer, cc->p_data, cc->i_data);
+        p_cc->i_pts = p_cc->i_dts = p_block->i_pts;
+        decoder_cc_desc_t desc = {
+            .i_608_channels = cc->i_608channels,
+            .i_708_channels = cc->i_708channels,
+            .i_reorder_depth = 4,
+        };
+        decoder_QueueCc(p_dec, p_cc, &desc);
+    }
+    cc_Flush(cc);
+}
+
 static int CuvidPushBlock(decoder_t *p_dec, block_t *p_block)
 {
     nvdec_ctx_t *p_sys = p_dec->p_sys;
+
+    if (p_sys->b_is_hxxx)
+        QueueCaptions(p_dec, p_block);
 
     CUVIDSOURCEDATAPACKET cupacket = {0};
     cupacket.flags |= CUVID_PKT_TIMESTAMP;
@@ -803,6 +860,7 @@ static int OpenDecoder(vlc_object_t *p_this)
                 goto early_exit;
             }
             p_sys->process_block = HXXXProcessBlock;
+            cc_Init(&p_sys->cc);
             break;
         case VLC_CODEC_VC1:
         case VLC_CODEC_WMV3:
