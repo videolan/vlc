@@ -498,7 +498,7 @@ void DiscOpenPanel::updateButtons()
             setDrive( psz_dvddiscpath );
             m_discType = BRD;
             const auto bm = "bluray-menu";
-            if( var_Type( p_intf, bm ) )
+            if( config_GetType( bm ) != 0 )
             {
                 ui.dvdsimple->setChecked( !var_InheritBool( p_intf, bm ) );
             }
