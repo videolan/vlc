@@ -287,7 +287,9 @@ ${MementoSection} "$(Name_Section01)" SEC01
 
 skip_uninstall32_cleanup:
 
-  ${If} $ReinstallType == "1"
+  ; Also remove old plugins on silent upgrades and changes of settings.
+  ${If} $PreviousVersion != ""
+  ${AndIf} $INSTDIR == $PreviousInstallDir
     Call RemovePreviousFiles
   ${Else}
     !insertmacro OpenUninstallLog
