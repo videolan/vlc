@@ -43,13 +43,11 @@ vlc_modules += {
 
 opengl_filter_dep = disabler()
 opengl_filter_cargs = []
-if opengl_dep.found() or opengles2_dep.found()
-    if host_system in ['darwin', 'android'] and opengles2_dep.found()
-        opengl_filter_dep = opengles2_dep
-        opengl_filter_cargs += '-DUSE_OPENGL_ES2'
-    elif opengl_dep.found()
-        opengl_filter_dep = opengl_dep
-    endif
+if opengles2_dep.found() and (host_system in ['darwin', 'android'] or not opengl_dep.found())
+    opengl_filter_dep = opengles2_dep
+    opengl_filter_cargs += '-DUSE_OPENGL_ES2'
+elif opengl_dep.found()
+    opengl_filter_dep = opengl_dep
 endif
 
 vlc_modules += {
