@@ -16,6 +16,7 @@ if build_vlc and (host_system != 'darwin' or have_osx) and not have_win_store an
     elif host_system == 'windows'
         vlc_sources += ['winvlc.c']
         vlc_deps += cc.find_library('ole32', required: true)
+        vlc_deps += cc.find_library('uuid', required: true)
     else
         vlc_sources += ['vlc.c', 'override.c']
         if have_dbus
