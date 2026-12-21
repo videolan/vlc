@@ -796,6 +796,9 @@ Section -Post
     "VersionMajor"  "@VERSION_MAJOR@"
   WriteRegStr ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}" \
     "VersionMinor" "@VERSION_MINOR@"
+
+  ; Tell Explorer that the file associations changed (icons)
+  ${RefreshShellIcons}
 SectionEnd
 
 ;;;;;;;;;;;;;;;;;;;;;;;;
@@ -908,6 +911,9 @@ Section "un.$(Name_Section91)" SEC91
 
   DeleteRegKey ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}"
   DeleteRegKey HKLM "${PRODUCT_DIR_REGKEY}"
+
+  ; Tell Explorer that the file associations changed (icons)
+  ${RefreshShellIcons}
   SetAutoClose true
 SectionEnd
 
