@@ -220,6 +220,7 @@ static void ESSubtitleUpdate( demux_t * );
 static void ButtonUpdate( demux_t *, bool );
 
 static void ESNew( demux_t *, int );
+static void ESDel( demux_t *, ps_track_t * );
 static int ProbeDVD( const char * );
 
 static char *DemuxGetLanguageCode( demux_t *p_demux, const char *psz_var );
@@ -1171,26 +1172,7 @@ static int Demux( demux_t *p_demux )
         p_sys->i_step_part = 0;
 
         for( int i = 0; i < PS_TK_COUNT; i++ )
-        {
-            ps_track_t *tk = &p_sys->tk[i];
-            if( tk->b_configured )
-            {
-                es_format_Clean( &tk->fmt );
-                if( tk->es )
-                {
-                    if( tk->es == p_sys->spu_es )
-                    {
-                        vlc_mutex_lock( &p_sys->event_lock );
-                        p_sys->spu_es = NULL;
-                        p_sys->highlight.b_pending = false;
-                        vlc_mutex_unlock( &p_sys->event_lock );
-                    }
-                    es_out_Del( p_sys->p_tf_out, tk->es );
-                    tk->es = NULL;
-                }
-            }
-            tk->b_configured = false;
-        }
+            ESDel( p_demux, &p_sys->tk[i] );
 
         ResetPcr( p_sys );
 
@@ -1937,6 +1919,32 @@ static void ESNew( demux_t *p_demux, int i_id )
         }
     }
     tk->b_configured = true;
+}
+
+/*****************************************************************************
+ * ESDel: unregister an elementary stream
+ *****************************************************************************/
+static void ESDel( demux_t *p_demux, ps_track_t *tk )
+{
+    demux_sys_t *p_sys = p_demux->p_sys;
+
+    if( tk->b_configured )
+    {
+        es_format_Clean( &tk->fmt );
+        if( tk->es )
+        {
+            if( tk->es == p_sys->spu_es )
+            {
+                vlc_mutex_lock( &p_sys->event_lock );
+                p_sys->spu_es = NULL;
+                p_sys->highlight.b_pending = false;
+                vlc_mutex_unlock( &p_sys->event_lock );
+            }
+            es_out_Del( p_sys->p_tf_out, tk->es );
+            tk->es = NULL;
+        }
+    }
+    tk->b_configured = false;
 }
 
 /*****************************************************************************
