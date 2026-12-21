@@ -517,11 +517,15 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 @property (nonatomic) CGFloat    alpha;
 @property (nonatomic) BOOL       hdr;
 @property (nonatomic) CGFloat    referenceWhiteSignal;
+/* Last drawn content */
+@property (nonatomic) CFDataRef pixels;
 @end
 
 @implementation VLCSampleBufferSubpictureRegion
 - (void)dealloc {
     CGImageRelease(_image);
+    if (_pixels != NULL)
+        CFRelease(_pixels);
 }
 @end
 
@@ -529,7 +533,7 @@ static void DeletePipController( pip_controller_t * pipcontroller );
 
 @interface VLCSampleBufferSubpicture: NSObject
 @property (nonatomic, weak) VLCSampleBufferDisplay *sys;
-@property (nonatomic) NSArray<VLCSampleBufferSubpictureRegion *> *regions;
+@property (atomic) NSArray<VLCSampleBufferSubpictureRegion *> *regions;
 @property (nonatomic) int64_t order;
 @end
 
@@ -1201,7 +1205,7 @@ API_AVAILABLE(tvos(17.0), visionos(1.0))
     @property (nonatomic) VLCSampleBufferDisplayView *displayView;
     @property (nonatomic) AVSampleBufferDisplayLayer *displayLayer;
     @property (nonatomic) VLCSampleBufferSubpictureView *spuView;
-    @property (nonatomic) VLCSampleBufferSubpicture *subpicture;
+    @property (atomic) VLCSampleBufferSubpicture *subpicture;
     @property (nonatomic) id<VLCPixelBufferRotationContext> rotationContext;
     @property (nonatomic) VLCSubpictureCompositor *subpictureCompositor;
     @property (nonatomic) VLCDisplayCriteriaMatcher *displayModeMatcher;
@@ -1683,14 +1687,43 @@ static void UpdateSubpictureRegions(vout_display_t *vd,
         region.hdr = hdr;
         region.referenceWhiteSignal = ReferenceWhiteSignalForTransferFunction(
             cvpx_map_TransferFunction_from_vtf(r->p_picture->format.transfer));
+        region.pixels = data; /* owned by the region */
 
         region.backingFrame = RegionBackingFrame(vd->cfg->display.height, r);
         [regions addObject:region];
         CGDataProviderRelease(provider);
-        CFRelease(data);
     }
 
     sys.subpicture.regions = regions;
+}
+
+/* Same alpha and pixels as last drawn */
+static bool IsSubpictureRegionUnchanged(VLCSampleBufferSubpictureRegion *region,
+                                        const struct subpicture_region_rendered *r)
+{
+    const picture_t *pic = r->p_picture;
+    const plane_t *plane = &pic->p[0];
+
+    if (region.pixels == NULL || region.image == NULL
+     || region.alpha != r->i_alpha / 255.f
+     || CGImageGetWidth(region.image) != pic->format.i_visible_width
+     || CGImageGetHeight(region.image) != pic->format.i_visible_height
+     || CGImageGetBytesPerRow(region.image) != (size_t)plane->i_pitch)
+        return false;
+
+    const uint8_t *drawn = CFDataGetBytePtr(region.pixels);
+    const uint8_t *shown = plane->p_pixels
+                         + pic->format.i_y_offset * plane->i_pitch
+                         + pic->format.i_x_offset * plane->i_pixel_pitch;
+    const size_t row_size = pic->format.i_visible_width * plane->i_pixel_pitch;
+
+    for (unsigned y = 0; y < pic->format.i_visible_height; y++)
+    {
+        const size_t offset = y * plane->i_pitch;
+        if (memcmp(drawn + offset, shown + offset, row_size) != 0)
+            return false;
+    }
+    return true;
 }
 
 static bool IsSubpictureDrawNeeded(vout_display_t *vd, const vlc_render_subpicture *subpicture)
@@ -1735,6 +1768,12 @@ static bool IsSubpictureDrawNeeded(vout_display_t *vd, const vlc_render_subpictu
             if ( !CGRectEqualToRect(region.backingFrame, newRegion) )
             {
                 /* Subpicture regions are different */
+                draw = true;
+                break;
+            }
+
+            if ( !IsSubpictureRegionUnchanged(region, r) )
+            {
                 draw = true;
                 break;
             }
