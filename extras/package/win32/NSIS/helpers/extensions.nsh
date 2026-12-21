@@ -337,8 +337,19 @@ FunctionEnd
   WriteRegStr HKCR ${EXT}\shell\AddToPlaylistVLC\command "" '"$INSTDIR\vlc.exe" --started-from-file --playlist-enqueue "%1"'
 !macroend
 
+!define Archive.iso
+!define Archive.zip
+!define Archive.rar
+
 !macro AddContextMenu TYPE EXT
-  !insertmacro AddContextMenuExt VLC${EXT}
+  ; Only offer VLC on archives and disc images associated with VLC.
+  !ifdef Archive${EXT}
+    !insertmacro AddContextMenuExt VLC${EXT}
+  !else
+    ; Show the entries even when VLC is not the default player.
+    !insertmacro DeleteContextMenuExt VLC${EXT} ; previous versions
+    !insertmacro AddContextMenuExt SystemFileAssociations\${EXT}
+  !endif
 !macroend
 
 !macro DeleteContextMenuExt EXT
@@ -347,7 +358,10 @@ FunctionEnd
 !macroend
 
 !macro DeleteContextMenu TYPE EXT
-  !insertmacro DeleteContextMenuExt VLC${EXT}
+  !insertmacro DeleteContextMenuExt VLC${EXT} ; previous versions
+  !insertmacro DeleteContextMenuExt SystemFileAssociations\${EXT}
+  DeleteRegKey /ifempty HKCR SystemFileAssociations\${EXT}\shell
+  DeleteRegKey /ifempty HKCR SystemFileAssociations\${EXT}
 !macroend
 
 
