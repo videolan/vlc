@@ -216,9 +216,14 @@ int FIND_PROC_BY_NAME(const TCHAR *szProcessName, BOOL bTerminate)
   }
   if (processIDs != NULL)
   {
+    const DWORD self = GetCurrentProcessId();
     const size_t cmpsize = lstrlen(szProcessName);
     for (size_t i=0; i<process_count; i++)
     {
+      /* The installer itself can be named vlc.exe. */
+      if (processIDs[i] == self)
+        continue;
+
       hProc = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, processIDs[i]);
       if (hProc != NULL)
       {
