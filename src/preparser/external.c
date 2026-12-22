@@ -16,6 +16,8 @@
 #endif
 
 #include <assert.h>
+#include <errno.h>      /* ECANCELED */
+#include <stdatomic.h>  /* atomic_bool */
 
 #include <vlc_common.h>
 #include <vlc_configuration.h>
@@ -46,7 +48,27 @@ struct preparser_serdes_cbs_ctx {
     vlc_tick_t timeout;
     vlc_tick_t start;
     struct vlc_process *process;
+    atomic_bool *canceled;
 };
+
+/* The serializer retries on EINTR, and the interruption is only reported
+ * once: fail every read and write of a canceled request with ECANCELED */
+static bool
+serdes_cbs_IsCanceled(const struct preparser_serdes_cbs_ctx *ctx)
+{
+    if (!atomic_load(ctx->canceled))
+        return false;
+    errno = ECANCELED;
+    return true;
+}
+
+static ssize_t
+serdes_cbs_Result(const struct preparser_serdes_cbs_ctx *ctx, ssize_t ret)
+{
+    if (ret < 0 && errno == EINTR)
+        serdes_cbs_IsCanceled(ctx);
+    return ret;
+}
 
 static ssize_t
 write_cbs(const void *data, size_t size, void *userdata)
@@ -54,6 +76,9 @@ write_cbs(const void *data, size_t size, void *userdata)
     struct preparser_serdes_cbs_ctx *ctx = userdata;
     assert(ctx->start != VLC_TICK_INVALID);
     assert(ctx->process != NULL);
+
+    if (serdes_cbs_IsCanceled(ctx))
+        return -1;
 
     int timeout_ms = -1;
     if (ctx->timeout != VLC_TICK_INVALID) {
@@ -65,8 +90,8 @@ write_cbs(const void *data, size_t size, void *userdata)
         timeout_ms = MS_FROM_VLC_TICK(ctx->timeout - time_elapsed);
     }
 
-    int ret = vlc_process_fd_Write(ctx->process, data, size, timeout_ms);
-    return ret;
+    ssize_t ret = vlc_process_fd_Write(ctx->process, data, size, timeout_ms);
+    return serdes_cbs_Result(ctx, ret);
 }
 
 static ssize_t
@@ -76,6 +101,9 @@ read_cbs(void *data, size_t size, void *userdata)
     assert(ctx->start != VLC_TICK_INVALID);
     assert(ctx->process != NULL);
 
+    if (serdes_cbs_IsCanceled(ctx))
+        return -1;
+
     int timeout_ms = -1;
     if (ctx->timeout != VLC_TICK_INVALID) {
         vlc_tick_t time_elapsed = (vlc_tick_now() - ctx->start);
@@ -86,8 +114,8 @@ read_cbs(void *data, size_t size, void *userdata)
         timeout_ms = MS_FROM_VLC_TICK(ctx->timeout - time_elapsed);
     }
 
-    int ret = vlc_process_fd_Read(ctx->process, data, size, timeout_ms);
-    return ret;
+    ssize_t ret = vlc_process_fd_Read(ctx->process, data, size, timeout_ms);
+    return serdes_cbs_Result(ctx, ret);
 }
 
 /*****************************************************************************
@@ -163,6 +191,8 @@ struct preparser_task {
 
     /* Thread interrupt */
     vlc_interrupt_t *interrupt;
+    /* Canceled while running */
+    atomic_bool canceled;
 
     /** Preparser callbacks */
     union preparser_task_cbs cbs;
@@ -190,6 +220,8 @@ preparser_task_ExecCallback(struct preparser_task *task, int status)
     assert(task->req_msg.type == VLC_PREPARSER_MSG_TYPE_REQ);
     struct vlc_preparser_msg *res_msg = &task->res_msg;
     if (status != 0) {
+        /* A canceled request can have a complete reply */
+        vlc_preparser_msg_Clean(res_msg);
         vlc_preparser_msg_Init(res_msg, VLC_PREPARSER_MSG_TYPE_RES,
                                task->req_msg.req_type);
         res_msg->res.item = input_item_Hold(task->item);
@@ -241,7 +273,8 @@ preparser_task_ExecCallback(struct preparser_task *task, int status)
 }
 
 /**
- * Execute a task: Send a request and wait for a response then call callbacks.
+ * Execute a task: Send a request and wait for a response.
+ * The caller calls the callbacks.
  */
 static int
 preparser_task_Run(struct preparser_process_thread *thread, vlc_tick_t timeout)
@@ -259,6 +292,7 @@ preparser_task_Run(struct preparser_process_thread *thread, vlc_tick_t timeout)
         .start = vlc_tick_now(),
         .timeout = timeout,
         .process = thread->process,
+        .canceled = &task->canceled,
     };
 
     int status = VLC_SUCCESS;
@@ -276,7 +310,6 @@ preparser_task_Run(struct preparser_process_thread *thread, vlc_tick_t timeout)
     }
 
 end:
-    preparser_task_ExecCallback(task, status);
     return status;
 }
 
@@ -338,6 +371,7 @@ preparser_task_New(input_item_t *item,
     vlc_preparser_msg_Init(&task->res_msg, VLC_PREPARSER_MSG_TYPE_RES,
                            req_type);
 
+    atomic_init(&task->canceled, false);
     task->interrupt = vlc_interrupt_create();
     if (task->interrupt == NULL) {
         vlc_preparser_msg_Clean(&task->req_msg);
@@ -635,10 +669,19 @@ preparser_pool_Run(void *data)
         int status = preparser_task_Run(thread, timeout);
         vlc_mutex_lock(&thread->owner->lock);
 
+        /* The task leaves the running list before its callback: from there,
+         * it is finished and cannot be canceled anymore */
+        if (atomic_load(&task->canceled))
+            status = -EINTR;
+        vlc_list_remove(&task->node);
+
+        vlc_mutex_unlock(&thread->owner->lock);
+        preparser_task_ExecCallback(task, status);
+        vlc_mutex_lock(&thread->owner->lock);
+
         vlc_thread_set_name("vlc-pool-runner");
         vlc_interrupt_set(old);
 
-        vlc_list_remove(&task->node);
         preparser_task_req_Release(&task->req);
         thread->task = NULL;
 
@@ -847,6 +890,7 @@ preparser_pool_Cancel(struct preparser_process_pool *pool,
     vlc_list_foreach(task, &pool->running, node) {
         if (req == NULL || req == &task->req) {
             count++;
+            atomic_store(&task->canceled, true);
             if (task->interrupt != NULL) {
                 vlc_interrupt_raise(task->interrupt);
             }
