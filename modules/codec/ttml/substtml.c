@@ -166,6 +166,7 @@ static ttml_style_t * ttml_style_Duplicate( const ttml_style_t *p_src )
     ttml_style_t *p_dup = ttml_style_New( );
     if( p_dup )
     {
+        text_style_Delete( p_dup->font_style );
         *p_dup = *p_src;
         p_dup->font_style = text_style_Duplicate( p_src->font_style );
     }
