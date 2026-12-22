@@ -408,10 +408,8 @@ preparser_task_InitThumbnail(struct preparser_task *task,
     assert(msg->req_type == VLC_PREPARSER_MSG_REQ_TYPE_THUMBNAIL);
     assert(cbs != NULL);
 
-    if (arg == NULL) {
-        msg->req.arg.seek.type = VLC_THUMBNAILER_SEEK_NONE;
-        msg->req.arg.hw_dec = false;
-    } else {
+    /* vlc_preparser_msg_Init() already set the default arguments */
+    if (arg != NULL) {
         msg->req.arg = *arg;
     }
 
@@ -438,10 +436,8 @@ preparser_task_InitThumbnailToFile(struct preparser_task *task,
     assert(output_count == 0 || outputs != NULL);
     assert(cbs != NULL);
 
-    if (arg == NULL) {
-        msg->req.arg.seek.type = VLC_THUMBNAILER_SEEK_NONE;
-        msg->req.arg.hw_dec = false;
-    } else {
+    /* vlc_preparser_msg_Init() already set the default arguments */
+    if (arg != NULL) {
         msg->req.arg = *arg;
     }
     if (output_count != 0) {
