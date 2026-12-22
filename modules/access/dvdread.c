@@ -110,22 +110,13 @@ static void DvdReadLog( void *foo, dvd_logger_level_t i, const char *p, va_list 
     msg_GenericVa( p_demux, i, p, z );
 }
 #endif
-/*****************************************************************************
- * Open:
- *****************************************************************************/
-int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
-                       const dvdread_ops_t *video_ops )
+/* Open the DVD from its local path, or the configured drive */
+static dvd_reader_t *DvdReadOpenPath( demux_t *p_demux, dvd_type_t type )
 {
-    demux_t      *p_demux = (demux_t*)p_this;
-    demux_sys_t  *p_sys;
-    char         *psz_file;
-    ifo_handle_t *p_vmg_file;
-
-    if (p_demux->out == NULL)
-        return VLC_EGENERIC;
+    char *psz_file;
 
     if( !p_demux->psz_filepath || !*p_demux->psz_filepath )
-        psz_file = var_InheritString( p_this, "dvd" );
+        psz_file = var_InheritString( p_demux, "dvd" );
     else
         psz_file = strdup( p_demux->psz_filepath );
 
@@ -140,13 +131,13 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
         psz_file = strdup("");
 #endif
     if( unlikely(psz_file == NULL) )
-        return VLC_EGENERIC;
+        return NULL;
 
 #ifdef __APPLE__
-    if( DiscProbeMacOSPermission( p_this, psz_file ) != VLC_SUCCESS )
+    if( DiscProbeMacOSPermission( VLC_OBJECT(p_demux), psz_file ) != VLC_SUCCESS )
     {
         free( psz_file );
-        return VLC_EGENERIC;
+        return NULL;
     }
 #endif
 
@@ -175,7 +166,7 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
 #else
             msg_Err( p_demux, "Version of libdvdread does not support DVD-VideoRecording" );
             free( psz_file );
-            return VLC_EGENERIC;
+            return NULL;
 #endif
         default:
             p_dvdread = DVDOpen2( p_demux, &cbs, psz_path );
@@ -187,7 +178,7 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
         msg_Err( p_demux, "Version of libdvdread does not support %s",
                  type == DVD_A ? "DVD-Audio" : "DVD-VideoRecording" );
         free( psz_file );
-        return VLC_EGENERIC;
+        return NULL;
     }
     p_dvdread = DVDOpen2( p_demux, &cbs, psz_path );
 #else
@@ -196,7 +187,7 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
         msg_Err( p_demux, "Version of libdvdread does not support %s",
                  type == DVD_A ? "DVD-Audio" : "DVD-VideoRecording" );
         free( psz_file );
-        return VLC_EGENERIC;
+        return NULL;
     }
     p_dvdread = DVDOpen( psz_path );
 #endif
@@ -210,9 +201,97 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
                       _("DVDRead could not open the disc \"%s\"."), psz_file );
 
         free( psz_file );
-        return VLC_EGENERIC;
+        return NULL;
     }
     free( psz_file );
+    return p_dvdread;
+}
+
+#if DVDREAD_VERSION >= DVDREAD_VERSION_CODE(6, 1, 0)
+static int DvdReadStreamSeek( void *opaque, uint64_t pos )
+{
+    demux_t *p_demux = opaque;
+    return vlc_stream_Seek( p_demux->s, pos );
+}
+
+static int DvdReadStreamRead( void *opaque, void *buffer, int size )
+{
+    demux_t *p_demux = opaque;
+    return vlc_stream_Read( p_demux->s, buffer, size );
+}
+
+static dvd_reader_t *DvdReadOpenStreamType( demux_t *p_demux, dvd_type_t type )
+{
+    static dvd_reader_stream_cb stream_cb = {
+        .pf_seek = DvdReadStreamSeek,
+        .pf_read = DvdReadStreamRead,
+    };
+    dvd_logger_cb cbs = { .pf_log = DvdReadLog };
+
+    switch( type )
+    {
+#ifdef DVDREAD_HAS_DVDAUDIO
+        case DVD_A:
+            return DVDOpenStreamAudio( p_demux, &cbs, &stream_cb );
+#endif
+#ifdef DVDREAD_HAS_DVDVIDEORECORDING
+        case DVD_VR:
+            return DVDOpenStreamVideoRecording( p_demux, &cbs, &stream_cb );
+#endif
+        case DVD_V:
+            return DVDOpenStream2( p_demux, &cbs, &stream_cb );
+        default:
+            return NULL;
+    }
+}
+#endif
+
+/* Read the DVD image from the input stream, such as over HTTP */
+static dvd_reader_t *DvdReadOpenStream( demux_t *p_demux, dvd_type_t type )
+{
+#if DVDREAD_VERSION >= DVDREAD_VERSION_CODE(6, 1, 0)
+    /* libdvdread seeks in the stream. Unless forced, probe it first: a full
+     * open is costly on a slow input. */
+    bool forced = p_demux->psz_name != NULL
+               && !strncmp( p_demux->psz_name, "dvd", 3 );
+    if( !vlc_stream_CanSeek( p_demux->s ) )
+        return NULL;
+
+    dvd_reader_t *p_dvdread = NULL;
+    if( forced || DiscProbeDVDStream( p_demux->s ) == VLC_SUCCESS )
+        p_dvdread = DvdReadOpenStreamType( p_demux, type );
+
+    /* let the next demux probe from the start */
+    if( p_dvdread == NULL && vlc_stream_Seek( p_demux->s, 0 ) != VLC_SUCCESS )
+        msg_Warn( p_demux, "cannot seek back to the start of the stream" );
+    return p_dvdread;
+#else
+    (void) p_demux; (void) type;
+    return NULL;
+#endif
+}
+
+/*****************************************************************************
+ * Open:
+ *****************************************************************************/
+int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
+                       const dvdread_ops_t *video_ops )
+{
+    demux_t      *p_demux = (demux_t*)p_this;
+    demux_sys_t  *p_sys;
+    ifo_handle_t *p_vmg_file;
+    dvd_reader_t *p_dvdread;
+
+    if (p_demux->out == NULL)
+        return VLC_EGENERIC;
+
+    if( p_demux->s != NULL
+     && ( p_demux->psz_filepath == NULL || *p_demux->psz_filepath == '\0' ) )
+        p_dvdread = DvdReadOpenStream( p_demux, type );
+    else
+        p_dvdread = DvdReadOpenPath( p_demux, type );
+    if( p_dvdread == NULL )
+        return VLC_EGENERIC;
 
     /* Ifo allocation & initialisation */
     if( !( p_vmg_file = ifoOpen( p_dvdread, 0 ) ) )
