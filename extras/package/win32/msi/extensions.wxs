@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <!-- COM class served by "vlc.exe -Embedding" (bin/winvlc.c): Explorer hands
+         it the whole selection at once instead of starting one process per file -->
+    <?define VerbClsid = "{564C4320-6D65-6469-6120-4D5349202020}" ?>
     <Fragment>
         <DirectoryRef Id="APPLICATIONFOLDER">
             <Component Id='CompAudioFileAssociation' Guid='b531047e-3556-4dff-8f96-6a2b596d5b0a'>
@@ -11,6 +14,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.3ga.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3ga.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3ga.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3ga.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".669" Value="VLC.669.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".669" Value="" Type="string" />
                 <ProgId Id='VLC.669.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -19,6 +26,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.669.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.669.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.669.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.669.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".a52" Value="VLC.a52.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".a52" Value="" Type="string" />
                 <ProgId Id='VLC.a52.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -27,6 +38,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.a52.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.a52.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.a52.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.a52.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".aac" Value="VLC.aac.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".aac" Value="" Type="string" />
                 <ProgId Id='VLC.aac.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -35,6 +50,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.aac.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aac.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aac.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aac.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ac3" Value="VLC.ac3.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ac3" Value="" Type="string" />
                 <ProgId Id='VLC.ac3.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -43,6 +62,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ac3.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ac3.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ac3.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ac3.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".adt" Value="VLC.adt.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".adt" Value="" Type="string" />
                 <ProgId Id='VLC.adt.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -51,6 +74,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.adt.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adt.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adt.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adt.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".adts" Value="VLC.adts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".adts" Value="" Type="string" />
                 <ProgId Id='VLC.adts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -59,6 +86,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.adts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.adts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".aif" Value="VLC.aif.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".aif" Value="" Type="string" />
                 <ProgId Id='VLC.aif.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -67,6 +98,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.aif.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aif.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aif.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aif.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".aifc" Value="VLC.aifc.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".aifc" Value="" Type="string" />
                 <ProgId Id='VLC.aifc.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -75,6 +110,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.aifc.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aifc.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aifc.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aifc.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".aiff" Value="VLC.aiff.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".aiff" Value="" Type="string" />
                 <ProgId Id='VLC.aiff.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -83,6 +122,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.aiff.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aiff.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aiff.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aiff.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".au" Value="VLC.au.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".au" Value="" Type="string" />
                 <ProgId Id='VLC.au.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -91,6 +134,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.au.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.au.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.au.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.au.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".amr" Value="VLC.amr.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".amr" Value="" Type="string" />
                 <ProgId Id='VLC.amr.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -99,6 +146,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.amr.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amr.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amr.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amr.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".aob" Value="VLC.aob.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".aob" Value="" Type="string" />
                 <ProgId Id='VLC.aob.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -107,6 +158,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.aob.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aob.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aob.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.aob.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ape" Value="VLC.ape.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ape" Value="" Type="string" />
                 <ProgId Id='VLC.ape.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -115,6 +170,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ape.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ape.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ape.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ape.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".caf" Value="VLC.caf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".caf" Value="" Type="string" />
                 <ProgId Id='VLC.caf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -123,6 +182,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.caf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.caf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.caf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.caf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".cda" Value="VLC.cda.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".cda" Value="" Type="string" />
                 <ProgId Id='VLC.cda.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -131,6 +194,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.cda.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cda.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cda.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cda.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".dts" Value="VLC.dts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".dts" Value="" Type="string" />
                 <ProgId Id='VLC.dts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -139,6 +206,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.dts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".dsf" Value="VLC.dsf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".dsf" Value="" Type="string" />
                 <ProgId Id='VLC.dsf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -147,6 +218,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.dsf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dsf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dsf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dsf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".dff" Value="VLC.dff.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".dff" Value="" Type="string" />
                 <ProgId Id='VLC.dff.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -155,6 +230,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.dff.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dff.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dff.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dff.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".flac" Value="VLC.flac.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".flac" Value="" Type="string" />
                 <ProgId Id='VLC.flac.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -163,6 +242,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.flac.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flac.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flac.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flac.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".it" Value="VLC.it.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".it" Value="" Type="string" />
                 <ProgId Id='VLC.it.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -171,6 +254,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.it.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.it.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.it.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.it.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m4a" Value="VLC.m4a.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m4a" Value="" Type="string" />
                 <ProgId Id='VLC.m4a.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -179,6 +266,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m4a.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4a.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4a.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4a.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m4p" Value="VLC.m4p.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m4p" Value="" Type="string" />
                 <ProgId Id='VLC.m4p.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -187,6 +278,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m4p.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4p.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4p.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4p.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mid" Value="VLC.mid.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mid" Value="" Type="string" />
                 <ProgId Id='VLC.mid.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -195,6 +290,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mid.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mid.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mid.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mid.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mka" Value="VLC.mka.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mka" Value="" Type="string" />
                 <ProgId Id='VLC.mka.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -203,6 +302,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mka.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mka.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mka.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mka.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mlp" Value="VLC.mlp.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mlp" Value="" Type="string" />
                 <ProgId Id='VLC.mlp.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -211,6 +314,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mlp.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mlp.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mlp.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mlp.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mod" Value="VLC.mod.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mod" Value="" Type="string" />
                 <ProgId Id='VLC.mod.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -219,6 +326,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mod.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mod.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mod.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mod.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp1" Value="VLC.mp1.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp1" Value="" Type="string" />
                 <ProgId Id='VLC.mp1.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -227,6 +338,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp1.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp1.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp1.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp1.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp3" Value="VLC.mp3.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp3" Value="" Type="string" />
                 <ProgId Id='VLC.mp3.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -235,6 +350,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp3.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp3.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp3.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp3.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpc" Value="VLC.mpc.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpc" Value="" Type="string" />
                 <ProgId Id='VLC.mpc.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -243,6 +362,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpc.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpc.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpc.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpc.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".oma" Value="VLC.oma.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".oma" Value="" Type="string" />
                 <ProgId Id='VLC.oma.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -251,6 +374,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.oma.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oma.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oma.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oma.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".oga" Value="VLC.oga.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".oga" Value="" Type="string" />
                 <ProgId Id='VLC.oga.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -259,6 +386,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.oga.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oga.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oga.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.oga.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".qcp" Value="VLC.qcp.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".qcp" Value="" Type="string" />
                 <ProgId Id='VLC.qcp.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -267,6 +398,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.qcp.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.qcp.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.qcp.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.qcp.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".rmi" Value="VLC.rmi.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".rmi" Value="" Type="string" />
                 <ProgId Id='VLC.rmi.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -275,6 +410,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.rmi.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmi.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmi.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmi.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".snd" Value="VLC.snd.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".snd" Value="" Type="string" />
                 <ProgId Id='VLC.snd.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -283,6 +422,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.snd.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.snd.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.snd.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.snd.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".s3m" Value="VLC.s3m.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".s3m" Value="" Type="string" />
                 <ProgId Id='VLC.s3m.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -291,6 +434,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.s3m.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.s3m.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.s3m.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.s3m.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".spx" Value="VLC.spx.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".spx" Value="" Type="string" />
                 <ProgId Id='VLC.spx.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -299,6 +446,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.spx.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.spx.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.spx.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.spx.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".tta" Value="VLC.tta.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".tta" Value="" Type="string" />
                 <ProgId Id='VLC.tta.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -307,6 +458,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.tta.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tta.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tta.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tta.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".voc" Value="VLC.voc.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".voc" Value="" Type="string" />
                 <ProgId Id='VLC.voc.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -315,6 +470,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.voc.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.voc.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.voc.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.voc.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".vqf" Value="VLC.vqf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".vqf" Value="" Type="string" />
                 <ProgId Id='VLC.vqf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -323,6 +482,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.vqf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vqf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vqf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vqf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".w64" Value="VLC.w64.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".w64" Value="" Type="string" />
                 <ProgId Id='VLC.w64.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -331,6 +494,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.w64.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.w64.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.w64.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.w64.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".wav" Value="VLC.wav.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".wav" Value="" Type="string" />
                 <ProgId Id='VLC.wav.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -339,6 +506,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.wav.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wav.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wav.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wav.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".wma" Value="VLC.wma.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".wma" Value="" Type="string" />
                 <ProgId Id='VLC.wma.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -347,6 +518,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.wma.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wma.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wma.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wma.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".wv" Value="VLC.wv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".wv" Value="" Type="string" />
                 <ProgId Id='VLC.wv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -355,6 +530,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.wv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".xa" Value="VLC.xa.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".xa" Value="" Type="string" />
                 <ProgId Id='VLC.xa.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -363,6 +542,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.xa.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xa.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xa.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xa.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".xm" Value="VLC.xm.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".xm" Value="" Type="string" />
                 <ProgId Id='VLC.xm.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -371,6 +554,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.xm.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xm.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xm.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xm.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
             </Component>
             <Component Id='CompVideoFileAssociation' Guid='869e8d63-30fe-47a0-bb36-0f98ae80a9d0'>
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".3g2" Value="VLC.3g2.Document" Type="string" />
@@ -381,6 +568,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.3g2.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3g2.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3g2.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3g2.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".3gp" Value="VLC.3gp.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".3gp" Value="" Type="string" />
                 <ProgId Id='VLC.3gp.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -389,6 +580,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.3gp.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".3gp2" Value="VLC.3gp2.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".3gp2" Value="" Type="string" />
                 <ProgId Id='VLC.3gp2.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -397,6 +592,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.3gp2.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp2.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp2.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gp2.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".3gpp" Value="VLC.3gpp.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".3gpp" Value="" Type="string" />
                 <ProgId Id='VLC.3gpp.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -405,6 +604,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.3gpp.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gpp.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gpp.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.3gpp.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".amrec" Value="VLC.ts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".amrec" Value="" Type="string" />
                 <ProgId Id='VLC.amrec.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -413,6 +616,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.amrec.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amrec.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amrec.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amrec.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".amv" Value="VLC.amv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".amv" Value="" Type="string" />
                 <ProgId Id='VLC.amv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -421,6 +628,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.amv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.amv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".asf" Value="VLC.asf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".asf" Value="" Type="string" />
                 <ProgId Id='VLC.asf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -429,6 +640,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.asf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".avi" Value="VLC.avi.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".avi" Value="" Type="string" />
                 <ProgId Id='VLC.avi.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -437,6 +652,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.avi.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.avi.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.avi.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.avi.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".dav" Value="VLC.dav.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".dav" Value="" Type="string" />
                 <ProgId Id='VLC.dav.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -445,6 +664,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.dav.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dav.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dav.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dav.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".divx" Value="VLC.divx.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".divx" Value="" Type="string" />
                 <ProgId Id='VLC.divx.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -453,6 +676,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.divx.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.divx.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.divx.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.divx.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".drc" Value="VLC.drc.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".drc" Value="" Type="string" />
                 <ProgId Id='VLC.drc.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -461,6 +688,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.drc.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.drc.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.drc.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.drc.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".dv" Value="VLC.dv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".dv" Value="" Type="string" />
                 <ProgId Id='VLC.dv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -469,6 +700,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.dv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.dv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".f4v" Value="VLC.f4v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".f4v" Value="" Type="string" />
                 <ProgId Id='VLC.f4v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -477,6 +712,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.f4v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.f4v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.f4v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.f4v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".flv" Value="VLC.flv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".flv" Value="" Type="string" />
                 <ProgId Id='VLC.flv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -485,6 +724,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.flv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.flv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".gxf" Value="VLC.gxf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".gxf" Value="" Type="string" />
                 <ProgId Id='VLC.gxf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -493,6 +736,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.gxf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.gxf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.gxf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.gxf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m1v" Value="VLC.m1v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m1v" Value="" Type="string" />
                 <ProgId Id='VLC.m1v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -501,6 +748,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m1v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m1v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m1v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m1v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m2t" Value="VLC.m2t.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m2t" Value="" Type="string" />
                 <ProgId Id='VLC.m2t.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -509,6 +760,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m2t.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2t.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2t.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2t.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m2v" Value="VLC.m2v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m2v" Value="" Type="string" />
                 <ProgId Id='VLC.m2v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -517,6 +772,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m2v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m2ts" Value="VLC.m2ts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m2ts" Value="" Type="string" />
                 <ProgId Id='VLC.m2ts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -525,6 +784,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m2ts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2ts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2ts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m2ts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m4v" Value="VLC.m4v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m4v" Value="" Type="string" />
                 <ProgId Id='VLC.m4v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -533,6 +796,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m4v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m4v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mkv" Value="VLC.mkv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mkv" Value="" Type="string" />
                 <ProgId Id='VLC.mkv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -541,6 +808,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mkv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mkv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mkv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mkv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mov" Value="VLC.mov.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mov" Value="" Type="string" />
                 <ProgId Id='VLC.mov.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -549,6 +820,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mov.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mov.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mov.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mov.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp2" Value="VLC.mp2.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp2" Value="" Type="string" />
                 <ProgId Id='VLC.mp2.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -557,6 +832,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp2.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp2v" Value="VLC.mp2v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp2v" Value="" Type="string" />
                 <ProgId Id='VLC.mp2v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -565,6 +844,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp2v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp2v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp4" Value="VLC.mp4.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp4" Value="" Type="string" />
                 <ProgId Id='VLC.mp4.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -573,6 +856,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp4.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mp4v" Value="VLC.mp4v.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mp4v" Value="" Type="string" />
                 <ProgId Id='VLC.mp4v.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -581,6 +868,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mp4v.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4v.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4v.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mp4v.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpa" Value="VLC.mpa.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpa" Value="" Type="string" />
                 <ProgId Id='VLC.mpa.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -589,6 +880,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpa.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpa.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpa.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpa.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpe" Value="VLC.mpe.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpe" Value="" Type="string" />
                 <ProgId Id='VLC.mpe.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -597,6 +892,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpe.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpe.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpe.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpe.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpeg" Value="VLC.mpeg.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpeg" Value="" Type="string" />
                 <ProgId Id='VLC.mpeg.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -605,6 +904,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpeg.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpeg1" Value="VLC.mpeg1.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpeg1" Value="" Type="string" />
                 <ProgId Id='VLC.mpeg1.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -613,6 +916,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpeg1.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg1.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg1.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg1.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpeg2" Value="VLC.mpeg2.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpeg2" Value="" Type="string" />
                 <ProgId Id='VLC.mpeg2.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -621,6 +928,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpeg2.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg2.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg2.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg2.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpeg4" Value="VLC.mpeg4.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpeg4" Value="" Type="string" />
                 <ProgId Id='VLC.mpeg4.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -629,6 +940,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpeg4.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg4.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg4.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpeg4.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpg" Value="VLC.mpg.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpg" Value="" Type="string" />
                 <ProgId Id='VLC.mpg.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -637,6 +952,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpg.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpg.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpg.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpg.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mpv2" Value="VLC.mpv2.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mpv2" Value="" Type="string" />
                 <ProgId Id='VLC.mpv2.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -645,6 +964,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mpv2.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpv2.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpv2.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mpv2.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mts" Value="VLC.mts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mts" Value="" Type="string" />
                 <ProgId Id='VLC.mts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -653,6 +976,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mtv" Value="VLC.mtv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mtv" Value="" Type="string" />
                 <ProgId Id='VLC.mtv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -661,6 +988,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mtv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mtv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mtv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mtv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".mxf" Value="VLC.mxf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".mxf" Value="" Type="string" />
                 <ProgId Id='VLC.mxf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -669,6 +1000,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.mxf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mxf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mxf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.mxf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".nsv" Value="VLC.nsv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".nsv" Value="" Type="string" />
                 <ProgId Id='VLC.nsv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -677,6 +1012,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.nsv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nsv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nsv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nsv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".nuv" Value="VLC.nuv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".nuv" Value="" Type="string" />
                 <ProgId Id='VLC.nuv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -685,6 +1024,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.nuv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nuv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nuv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.nuv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ogg" Value="VLC.ogg.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ogg" Value="" Type="string" />
                 <ProgId Id='VLC.ogg.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -693,6 +1036,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ogg.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogg.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogg.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogg.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ogm" Value="VLC.ogm.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ogm" Value="" Type="string" />
                 <ProgId Id='VLC.ogm.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -701,6 +1048,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ogm.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogm.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogm.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogm.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ogx" Value="VLC.ogx.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ogx" Value="" Type="string" />
                 <ProgId Id='VLC.ogx.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -709,6 +1060,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ogx.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogx.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogx.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogx.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ogv" Value="VLC.ogv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ogv" Value="" Type="string" />
                 <ProgId Id='VLC.ogv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -717,6 +1072,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ogv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ogv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".rec" Value="VLC.rec.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".rec" Value="" Type="string" />
                 <ProgId Id='VLC.rec.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -725,6 +1084,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.rec.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rec.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rec.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rec.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".rm" Value="VLC.rm.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".rm" Value="" Type="string" />
                 <ProgId Id='VLC.rm.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -733,6 +1096,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.rm.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rm.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rm.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rm.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".rmvb" Value="VLC.rmvb.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".rmvb" Value="" Type="string" />
                 <ProgId Id='VLC.rmvb.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -741,6 +1108,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.rmvb.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmvb.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmvb.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.rmvb.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".tod" Value="VLC.tod.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".tod" Value="" Type="string" />
                 <ProgId Id='VLC.tod.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -749,6 +1120,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.tod.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tod.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tod.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tod.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ts" Value="VLC.ts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ts" Value="" Type="string" />
                 <ProgId Id='VLC.ts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -757,6 +1132,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".tts" Value="VLC.tts.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".tts" Value="" Type="string" />
                 <ProgId Id='VLC.tts.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -765,6 +1144,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.tts.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tts.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tts.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.tts.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".vob" Value="VLC.vob.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".vob" Value="" Type="string" />
                 <ProgId Id='VLC.vob.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -773,6 +1156,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.vob.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vob.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vob.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vob.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".vro" Value="VLC.vro.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".vro" Value="" Type="string" />
                 <ProgId Id='VLC.vro.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -781,6 +1168,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.vro.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vro.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vro.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vro.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".webm" Value="VLC.webm.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".webm" Value="" Type="string" />
                 <ProgId Id='VLC.webm.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -789,6 +1180,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.webm.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.webm.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.webm.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.webm.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".wmv" Value="VLC.wmv.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".wmv" Value="" Type="string" />
                 <ProgId Id='VLC.wmv.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -797,6 +1192,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.wmv.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wmv.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wmv.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.wmv.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
             </Component>
             <Component Id='CompOtherFileAssociation' Guid='da4482a9-c3bd-4fcc-84eb-e5cf9e09b65e'>
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".asx" Value="VLC.asx.Document" Type="string" />
@@ -807,6 +1206,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.asx.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asx.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asx.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.asx.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".b4s" Value="VLC.b4s.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".b4s" Value="" Type="string" />
                 <ProgId Id='VLC.b4s.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -815,6 +1218,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.b4s.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.b4s.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.b4s.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.b4s.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".bin" Value="VLC.bin.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".bin" Value="" Type="string" />
                 <ProgId Id='VLC.bin.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -823,6 +1230,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.bin.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.bin.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.bin.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.bin.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".cue" Value="VLC.cue.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".cue" Value="" Type="string" />
                 <ProgId Id='VLC.cue.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -831,6 +1242,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.cue.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cue.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cue.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.cue.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ifo" Value="VLC.ifo.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ifo" Value="" Type="string" />
                 <ProgId Id='VLC.ifo.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -839,6 +1254,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ifo.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ifo.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ifo.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ifo.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m3u" Value="VLC.m3u.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m3u" Value="" Type="string" />
                 <ProgId Id='VLC.m3u.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -847,6 +1266,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m3u.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".m3u8" Value="VLC.m3u8.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".m3u8" Value="" Type="string" />
                 <ProgId Id='VLC.m3u8.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -855,6 +1278,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.m3u8.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u8.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u8.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.m3u8.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".pls" Value="VLC.pls.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".pls" Value="" Type="string" />
                 <ProgId Id='VLC.pls.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -863,6 +1290,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.pls.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.pls.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.pls.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.pls.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".ram" Value="VLC.ram.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".ram" Value="" Type="string" />
                 <ProgId Id='VLC.ram.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -871,6 +1302,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.ram.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ram.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ram.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.ram.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".sdp" Value="VLC.sdp.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".sdp" Value="" Type="string" />
                 <ProgId Id='VLC.sdp.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -879,6 +1314,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.sdp.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.sdp.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.sdp.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.sdp.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".vlc" Value="VLC.vlc.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".vlc" Value="" Type="string" />
                 <ProgId Id='VLC.vlc.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -887,6 +1326,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.vlc.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vlc.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vlc.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.vlc.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
                 <RegistryValue Root="HKLM" Key="Software\Clients\Media\VLC\Capabilities\FileAssociations" Name=".xspf" Value="VLC.xspf.Document" Type="string" />
                 <RegistryValue Root="HKCR" Key="Applications\vlc.exe\SupportedTypes" Name=".xspf" Value="" Type="string" />
                 <ProgId Id='VLC.xspf.Document' Description='Video File' Icon='vlc.ico' Advertise='no'>
@@ -895,6 +1338,10 @@
                         <Verb Id='enqueue' Command='Enqueue in VLC media player' TargetFile="vlc.exe" Argument="--started-from-file --playlist-enqueue &quot;%1&quot;" />
                     </Extension>
                 </ProgId>
+                <RegistryValue Root="HKCR" Key="VLC.xspf.Document\shell\open" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xspf.Document\shell\open\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xspf.Document\shell\enqueue" Name="MultiSelectModel" Value="Player" Type="string" />
+                <RegistryValue Root="HKCR" Key="VLC.xspf.Document\shell\enqueue\command" Name="DelegateExecute" Value="$(var.VerbClsid)" Type="string" />
             </Component>
         </DirectoryRef>
     </Fragment>

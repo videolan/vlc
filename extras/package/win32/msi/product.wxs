@@ -119,6 +119,10 @@
                             <!-- Open With... contextual menu -->
                             <RegistryValue Root="HKCR" Key="Applications\vlc.exe\shell\open" Name="$(var.ShortProductName)" Value="$(var.ProductName)" Type="string" />
 
+                            <!-- Explorer verb COM server, see CLSID_VLCVerbMSI in bin/winvlc.c -->
+                            <RegistryValue Root="HKCR" Key="CLSID\{564C4320-6D65-6469-6120-4D5349202020}" Value="$(var.ProductName) Explorer verb" Type="string" />
+                            <RegistryValue Root="HKCR" Key="CLSID\{564C4320-6D65-6469-6120-4D5349202020}\LocalServer32" Value="&quot;[#vlc.exe]&quot;" Type="string" />
+
                             <!-- App Paths to support Start, Run -->
                             <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\vlc.exe" Value="[#vlc.exe]" Type="string" />
                             <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\vlc.exe" Name="Path" Value="[APPLICATIONFOLDER]" Type="string" />

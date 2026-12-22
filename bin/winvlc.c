@@ -313,9 +313,16 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
  ****************************************************************************/
 
 /* Class ID of our COM class: {564C4320-6D65-6469-6120-706C61796572}
- * Must match VLC_VERB_CLSID in the NSIS installer and VerbClsid in the MSI */
+ * Must match VLC_VERB_CLSID in the NSIS installer */
 static const CLSID CLSID_VLCVerb =
     { 0x564c4320, 0x6d65, 0x6469, { 0x61, 0x20, 0x70, 0x6c, 0x61, 0x79, 0x65, 0x72 } };
+
+/* Class ID for the MSI: {564C4320-6D65-6469-6120-4D5349202020}
+ * Must match VerbClsid in the MSI.
+ * Each installer has its class, to remove only its own on uninstall,
+ * and because "open" always plays with the MSI */
+static const CLSID CLSID_VLCVerbMSI =
+    { 0x564c4320, 0x6d65, 0x6469, { 0x61, 0x20, 0x4d, 0x53, 0x49, 0x20, 0x20, 0x20 } };
 
 /* Single COM object: one activation per process */
 static struct
@@ -326,6 +333,9 @@ static struct
     IObjectWithSite       site;       /* Receives the Explorer window (view order) */
     IInitializeCommand    verb_name;  /* Receives the verb name (play, enqueue) */
     IClassFactory         factory;    /* Lets COM get this object */
+    IClassFactory         factory_msi; /* Same, for the class of the MSI */
+    DWORD                 cookie;     /* Registration of factory */
+    DWORD                 cookie_msi; /* Registration of factory_msi */
     LONG                  refs;       /* Reference count */
     BOOL                  created;    /* Object already given to Explorer */
 
@@ -608,7 +618,7 @@ static HRESULT STDMETHODCALLTYPE VerbName_Set(IInitializeCommand *i, LPCWSTR nam
     else if (!_wcsicmp(name, L"AddToPlaylistVLC") || /* "Add to playlist" */
              !_wcsicmp(name, L"enqueue"))            /* same, from the MSI */
         verb.option = "--playlist-enqueue";
-    /* "Open": no option, follow the user preference */
+    /* "Open": keep the default of the class */
 
     return S_OK;
 }
@@ -634,8 +644,6 @@ static ULONG STDMETHODCALLTYPE Factory_Release(IClassFactory *i) { (void)i; retu
 static HRESULT STDMETHODCALLTYPE Factory_CreateInstance(IClassFactory *i, IUnknown *outer,
                                                 REFIID r, void **p)
 {
-    (void)i;
-
     *p = NULL;
     if (outer != NULL)
         return CLASS_E_NOAGGREGATION;
@@ -643,8 +651,22 @@ static HRESULT STDMETHODCALLTYPE Factory_CreateInstance(IClassFactory *i, IUnkno
         return CLASS_E_CLASSNOTAVAILABLE;
 
     const HRESULT hr = Verb_QI(r, p);
-    verb.created = SUCCEEDED(hr);
-    return hr;
+    if (FAILED(hr))
+        return hr;
+    verb.created = TRUE;
+
+    /* The single object is taken: stop serving the other class.
+     * "open" always plays with the MSI, and follows the user preference
+     * with NSIS */
+    if (i == &verb.factory_msi)
+    {
+        verb.option = "--no-playlist-enqueue";
+        CoRevokeClassObject(verb.cookie);
+    }
+    else
+        CoRevokeClassObject(verb.cookie_msi);
+
+    return S_OK;
 }
 
 static HRESULT STDMETHODCALLTYPE Factory_LockServer(IClassFactory *i, BOOL lock)
@@ -680,19 +702,26 @@ static const IClassFactoryVtbl factory_vtbl = {
  * Returns the paths (count entries) or NULL, option is the libvlc option. */
 static char **RunVerbServer(size_t *count, const char **option)
 {
-    DWORD cookie;
-
     verb.command.lpVtbl = &command_vtbl;
     verb.selection.lpVtbl = &selection_vtbl;
     verb.site.lpVtbl = &site_vtbl;
     verb.verb_name.lpVtbl = &verb_name_vtbl;
     verb.factory.lpVtbl = &factory_vtbl;
+    verb.factory_msi.lpVtbl = &factory_vtbl;
 
     if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE)))
         return NULL;
 
-    if (SUCCEEDED(CoRegisterClassObject(&CLSID_VLCVerb, (IUnknown *)&verb.factory,
-                                        CLSCTX_LOCAL_SERVER, REGCLS_SINGLEUSE, &cookie)))
+    /* COM does not tell for which class it started us: serve both */
+    const HRESULT hr = CoRegisterClassObject(&CLSID_VLCVerb,
+                                    (IUnknown *)&verb.factory,
+                                    CLSCTX_LOCAL_SERVER, REGCLS_SINGLEUSE,
+                                    &verb.cookie);
+    const HRESULT hr_msi = CoRegisterClassObject(&CLSID_VLCVerbMSI,
+                                    (IUnknown *)&verb.factory_msi,
+                                    CLSCTX_LOCAL_SERVER, REGCLS_SINGLEUSE,
+                                    &verb.cookie_msi);
+    if (SUCCEEDED(hr) || SUCCEEDED(hr_msi))
     {
         const UINT_PTR timer = SetTimer(NULL, 0, 20 * 1000, NULL);
         MSG msg;
@@ -707,8 +736,11 @@ static char **RunVerbServer(size_t *count, const char **option)
             DispatchMessage(&msg);
 
         KillTimer(NULL, timer);
-        CoRevokeClassObject(cookie);
     }
+    if (SUCCEEDED(hr))
+        CoRevokeClassObject(verb.cookie);
+    if (SUCCEEDED(hr_msi))
+        CoRevokeClassObject(verb.cookie_msi);
 
     if (verb.items != NULL)
         IShellItemArray_Release(verb.items);
