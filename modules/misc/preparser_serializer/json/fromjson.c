@@ -1382,7 +1382,7 @@ fromJSON_vlc_preparser_msg_req(struct serdes_sys *sys,
         if (req->arg.seek.type == VLC_THUMBNAILER_SEEK_TIME) {
             json_object_to_int(obj, "seek.time", &req->arg.seek.time,
                                  &err);
-        } else {
+        } else if (req->arg.seek.type == VLC_THUMBNAILER_SEEK_POS) {
             json_object_to_double(obj, "seek.pos", &req->arg.seek.pos,
                                   &err);
         }
