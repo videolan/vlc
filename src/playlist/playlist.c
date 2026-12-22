@@ -31,6 +31,10 @@
 #include "item.h"
 #include "player.h"
 
+#ifdef TEST_PLAYLIST
+#define vlc_module_name "test"
+#endif /* TEST_PLAYLIST */
+
 vlc_playlist_t *
 vlc_playlist_New(vlc_object_t *parent, enum vlc_playlist_preparsing rec,
                  unsigned preparse_max_threads, vlc_tick_t preparse_timeout)
@@ -53,10 +57,8 @@ vlc_playlist_New(vlc_object_t *parent, enum vlc_playlist_preparsing rec,
         };
         playlist->parser = vlc_preparser_New(parent, &cfg);
         if (playlist->parser == NULL)
-        {
-            free(playlist);
-            return NULL;
-        }
+            msg_Warn(parent, "cannot create the preparser, "
+                             "items will not be preparsed");
     }
     else
         playlist->parser = NULL;
