@@ -128,6 +128,8 @@ struct webvtt_dom_cue_t
 {
     WEBVTT_NODE_BASE_MEMBERS
     char *psz_id;
+    char *psz_settings; /* raw settings, to identify the cue */
+    char *psz_payload;  /* raw text, to identify the cue */
     vlc_tick_t i_nzstart;
     vlc_tick_t i_nzstop;
     webvtt_cue_settings_t settings;
@@ -488,6 +490,8 @@ static void webvtt_domnode_DeleteNode( webvtt_dom_node_t *p_node )
         text_style_Delete( p_cue_node->p_cssstyle );
         webvtt_cue_settings_Clean( &p_cue_node->settings );
         free( p_cue_node->psz_id );
+        free( p_cue_node->psz_settings );
+        free( p_cue_node->psz_payload );
     }
     else if( p_node->type == NODE_REGION )
     {
@@ -601,21 +605,25 @@ static void webvtt_domnode_mergeCues( webvtt_dom_cue_t *p_dst, webvtt_dom_cue_t 
     webvtt_dom_cue_Delete( p_src );
 }
 
+static bool webvtt_SameString( const char *psz_a, const char *psz_b )
+{
+    return !psz_a == !psz_b && ( !psz_a || !strcmp( psz_a, psz_b ) );
+}
+
+/* Finds a duplicate of p_new: same start, id, settings and text */
 static webvtt_dom_cue_t * webvtt_domnode_getCue( webvtt_dom_node_t *p_node,
-                                                 vlc_tick_t i_nzstart,
-                                                 const char *psz_id )
+                                                 const webvtt_dom_cue_t *p_new )
 {
     for( ; p_node ; p_node = p_node->p_next )
     {
         if( p_node->type != NODE_CUE )
             continue;
         webvtt_dom_cue_t *p_cue = (webvtt_dom_cue_t *) p_node;
-        if( p_cue->i_nzstart != i_nzstart )
-            continue;
-        if( !psz_id != !p_cue->psz_id ||
-            (psz_id && strcmp(psz_id, p_cue->psz_id)) )
-            continue;
-        return p_cue;
+        if( p_cue->i_nzstart == p_new->i_nzstart &&
+            webvtt_SameString( p_cue->psz_id, p_new->psz_id ) &&
+            webvtt_SameString( p_cue->psz_settings, p_new->psz_settings ) &&
+            webvtt_SameString( p_cue->psz_payload, p_new->psz_payload ) )
+            return p_cue;
     }
     return NULL;
 }
@@ -1025,6 +1033,8 @@ static void webvtt_dom_cue_Delete( webvtt_dom_cue_t *p_cue )
     webvtt_dom_cue_ClearText( p_cue );
     webvtt_cue_settings_Clean( &p_cue->settings );
     free( p_cue->psz_id );
+    free( p_cue->psz_settings );
+    free( p_cue->psz_payload );
     free( p_cue );
 }
 
@@ -2049,13 +2059,21 @@ static int ProcessISOBMFF( decoder_t *p_dec,
                     {
                         psz = strndup( (char *) vtcc.p_payload, vtcc.i_payload );
                         if( psz )
+                        {
+                            free( p_cue->psz_settings );
+                            p_cue->psz_settings = strdup( psz );
                             webvtt_cue_settings_Parse( &p_cue->settings, psz );
+                        }
                     } break;
                     case ATOM_payl:
                     {
                         psz = strndup( (char *) vtcc.p_payload, vtcc.i_payload );
                         if( psz )
+                        {
+                            free( p_cue->psz_payload );
+                            p_cue->psz_payload = strdup( psz );
                             ProcessCue( p_dec, psz, p_cue );
+                        }
                     } break;
                 }
                 free( psz );
@@ -2065,8 +2083,7 @@ static int ProcessISOBMFF( decoder_t *p_dec,
                                                                p_cue->settings.psz_region );
             webvtt_dom_cue_t *p_existingcue = webvtt_domnode_getCue( p_region ? p_region->p_child
                                                                               : p_sys->p_root->p_child,
-                                                                     p_cue->i_nzstart,
-                                                                     p_cue->psz_id );
+                                                                     p_cue );
             if( p_existingcue )
             {
                 webvtt_domnode_mergeCues( p_existingcue, p_cue );
