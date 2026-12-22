@@ -274,6 +274,11 @@ bool VLMDialog::exportVLMConf()
 
 void VLMDialog::mediasPopulator()
 {
+    ui.vlmListItem->clear();
+    qDeleteAll( vlmItems );
+    vlmItems.clear();
+    clearWidgets();
+
     if( vlm != NULL )
     {
         QString typeShortName;
@@ -310,7 +315,6 @@ void VLMDialog::mediasPopulator()
             /* Add a new VLMAWidget on the main List */
             vlmItemLayout->insertWidget( vlmItemCount, vlmAwidget );
             vlmItems.append( vlmAwidget );
-            clearWidgets();
         }
     }
 }
@@ -825,10 +829,6 @@ bool VLMWrapper::LoadConfig( const QString& filename, QString& error )
 
 void VLMDialog::toggleVisible()
 {
-    qDeleteAll( vlmItems );
-    vlmItems.clear();
-
-    ui.vlmListItem->clear();
     mediasPopulator();
     QVLCFrame::toggleVisible();
 }
