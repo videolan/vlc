@@ -745,7 +745,7 @@ preparser_pool_JoinStoppedThreadsLocked(struct preparser_process_pool *pool)
 {
     vlc_mutex_assert(&pool->lock);
 
-    assert(pool->nthreads_stopped == 0);
+    assert(pool->nthreads_stopped != 0);
 
     /* Move all stopped threads to a local list while holding the lock */
     struct vlc_list to_join;
@@ -759,6 +759,8 @@ preparser_pool_JoinStoppedThreadsLocked(struct preparser_process_pool *pool)
             pool->nthreads_stopped--;
         }
     }
+
+    assert(pool->nthreads_stopped == 0);
 
     vlc_mutex_unlock(&pool->lock);
     vlc_list_foreach(t, &to_join, node) {
