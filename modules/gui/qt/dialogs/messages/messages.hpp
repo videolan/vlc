@@ -42,6 +42,9 @@ public:
     MessagesDialog( qt_intf_t * );
     virtual ~MessagesDialog();
 
+protected:
+    bool eventFilter( QObject *, QEvent * );
+
 private:
     Ui::messagesPanelWidget ui;
     static void sinkMessage( void *, vlc_log_t *, unsigned );

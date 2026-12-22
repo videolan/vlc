@@ -34,6 +34,7 @@
 #include <QScrollBar>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QKeyEvent>
 
 #include <cassert>
 
@@ -124,6 +125,8 @@ MessagesDialog::MessagesDialog( qt_intf_t *_p_intf)
 
     tabChanged(0);
 
+    ui.messages->installEventFilter( this );
+
     BUTTONACT( updateButton, &MessagesDialog::updateOrClear );
     BUTTONACT( ui.saveLogButton, &MessagesDialog::save );
     connect( ui.filterEdit, &QLineEdit::editingFinished, this, &MessagesDialog::updateConfig );
@@ -155,6 +158,20 @@ MessagesDialog::~MessagesDialog()
     saveWidgetPosition( "Messages" );
     vlc_LogSet( vlc_object_instance(p_intf), NULL, NULL );
 };
+
+bool MessagesDialog::eventFilter( QObject *watched, QEvent *event )
+{
+    /* Qt only lets editable text widgets override the application shortcuts.
+       The log is read-only, so claim the copy key here, otherwise Ctrl+C
+       opens the capture device dialog instead of copying the selection. */
+    if( watched == ui.messages && event->type() == QEvent::ShortcutOverride
+        && static_cast<QKeyEvent *>(event)->matches( QKeySequence::Copy ) )
+    {
+        event->accept();
+        return true;
+    }
+    return QVLCFrame::eventFilter( watched, event );
+}
 
 void MessagesDialog::changeVerbosity( int i_verbosity )
 {
