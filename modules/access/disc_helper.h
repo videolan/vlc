@@ -63,3 +63,40 @@ inline static int DiscProbeMacOSPermission( vlc_object_t *p_this, const char *ps
     return VLC_SUCCESS;
 }
 #endif
+
+/**
+ * Very weak probing of a DVD image, to avoid going too often into a full
+ * libdvdread or libdvdnav open. The stream must be seekable.
+ */
+inline static int DiscProbeDVDStream( stream_t *s )
+{
+    /* first sector should be filled with zeros */
+    ssize_t i_peek;
+    const uint8_t *p_peek;
+    i_peek = vlc_stream_Peek( s, &p_peek, 2048 );
+    if( i_peek < 512 ) {
+        return VLC_EGENERIC;
+    }
+    while (i_peek > 0) {
+        if (p_peek[ --i_peek ]) {
+            return VLC_EGENERIC;
+        }
+    }
+
+    /* ISO 9660 volume descriptor */
+    char iso_dsc[6];
+    if( vlc_stream_Seek( s, 0x8000 + 1 ) != VLC_SUCCESS
+     || vlc_stream_Read( s, iso_dsc, sizeof (iso_dsc) ) < (int)sizeof (iso_dsc)
+     || memcmp( iso_dsc, "CD001\x01", 6 ) )
+        return VLC_EGENERIC;
+
+    /* Try to find the anchor (2 bytes at LBA 256, 2048 bytes per block) */
+    uint16_t anchor;
+
+    if( vlc_stream_Seek( s, 256 * 2048 ) == VLC_SUCCESS
+     && vlc_stream_Read( s, &anchor, 2 ) == 2
+     && GetWLE( &anchor ) == 2 )
+        return VLC_SUCCESS;
+    else
+        return VLC_EGENERIC;
+}
