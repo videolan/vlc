@@ -41,6 +41,7 @@
 #include <vlc_filter.h>
 
 #include <vlc_media_library.h>
+#include <vlc_preparser.h> /* vlc_preparser_CheckThumbnailerFormat */
 #include <ftw.h>
 
 #include "../lib/libvlc_internal.h"
@@ -63,6 +64,13 @@ static int OpenIntf(vlc_object_t *root)
 {
     vlc_medialibrary_t *ml = vlc_ml_instance_get(root);
     if (ml == NULL)
+    {
+        exitcode = 77;
+        return VLC_SUCCESS;
+    }
+
+    /* The medialibrary writes JPEG thumbnails: skip without an encoder */
+    if (vlc_preparser_CheckThumbnailerFormat(VLC_THUMBNAILER_FORMAT_JPEG) != VLC_SUCCESS)
     {
         exitcode = 77;
         return VLC_SUCCESS;
