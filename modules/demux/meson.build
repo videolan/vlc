@@ -402,7 +402,13 @@ vlc_modules += {
 # TS demux
 aribb24_dep = dependency('aribb24', version: '>= 1.0.1', required: get_option('aribb24'))
 
-libdvbcsa_dep = dependency('dvbcsa', required: get_option('dvbcsa'))
+# libdvbcsa 1.1.0 does not install a pkg-config file: look for the library too
+dvbcsa_opt = get_option('dvbcsa')
+libdvbcsa_dep = dependency('dvbcsa', required: dvbcsa_opt.enabled() ? false : dvbcsa_opt)
+if not libdvbcsa_dep.found()
+    libdvbcsa_dep = cc.find_library('dvbcsa', has_headers: 'dvbcsa/dvbcsa.h',
+                                    required: dvbcsa_opt)
+endif
 if libdvbcsa_dep.found()
     if cc.has_function('dvbcsa_decrypt', dependencies: [libdvbcsa_dep]) and \
        cc.check_header('dvbcsa/dvbcsa.h', dependencies: [libdvbcsa_dep])
