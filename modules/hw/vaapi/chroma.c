@@ -48,6 +48,32 @@ typedef struct
     bool                image_fallback_failed;
 } filter_sys_t;
 
+/* VAImage formats that FillPictureFromVAImage() can copy for a surface */
+static bool FallbackFormatMatches(vlc_fourcc_t surface_chroma, uint32_t fourcc)
+{
+    switch (surface_chroma)
+    {
+        case VLC_CODEC_VAAPI_420:
+            return fourcc == VA_FOURCC_NV12 || fourcc == VA_FOURCC_I420;
+        case VLC_CODEC_VAAPI_420_10BPP:
+            return fourcc == VA_FOURCC_P010;
+        case VLC_CODEC_VAAPI_420_12BPP:
+            return fourcc == VA_FOURCC_P012;
+        case VLC_CODEC_VAAPI_422_10BPP:
+            return fourcc == VA_FOURCC_Y210;
+        case VLC_CODEC_VAAPI_422_12BPP:
+            return fourcc == VA_FOURCC_Y212;
+        case VLC_CODEC_VAAPI_444:
+            return fourcc == VA_FOURCC_XYUV;
+        case VLC_CODEC_VAAPI_444_10BPP:
+            return fourcc == VA_FOURCC_Y410;
+        case VLC_CODEC_VAAPI_444_12BPP:
+            return fourcc == VA_FOURCC_Y412;
+        default:
+            return false;
+    }
+}
+
 static int CreateFallbackImage(filter_t *filter, picture_t *src_pic,
                                VADisplay va_dpy, VAImage *image_fallback)
 {
@@ -63,22 +89,21 @@ static int CreateFallbackImage(filter_t *filter, picture_t *src_pic,
         return VLC_EGENERIC;
     }
 
-    int i;
-    for (i = 0; i < count; i++)
-        if (fmts[i].fourcc == VA_FOURCC_NV12
-         || fmts[i].fourcc == VA_FOURCC_I420
-         || fmts[i].fourcc == VA_FOURCC_P010)
-            break;
+    /* Only an image format matching the surface can be copied to the output */
+    int ret = VLC_EGENERIC;
+    for (int i = 0; i < count; i++)
+    {
+        if (!FallbackFormatMatches(src_pic->format.i_chroma, fmts[i].fourcc))
+            continue;
 
-    int ret;
-    if ((fmts[i].fourcc == VA_FOURCC_NV12 || fmts[i].fourcc == VA_FOURCC_I420
-      || fmts[i].fourcc == VA_FOURCC_P010)
-     && !vlc_vaapi_CreateImage(VLC_OBJECT(filter), va_dpy, &fmts[i],
-                               src_pic->format.i_width, src_pic->format.i_height,
-                               image_fallback))
-        ret = VLC_SUCCESS;
-    else
-        ret = VLC_EGENERIC;
+        if (!vlc_vaapi_CreateImage(VLC_OBJECT(filter), va_dpy, &fmts[i],
+                                   src_pic->format.i_width,
+                                   src_pic->format.i_height, image_fallback))
+        {
+            ret = VLC_SUCCESS;
+            break;
+        }
+    }
 
     free(fmts);
 
