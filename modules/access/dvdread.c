@@ -43,10 +43,12 @@
 #include <vlc_dialog.h>
 #include <vlc_iso_lang.h>
 #include <limits.h>
+#include <sys/stat.h>
 #include <vlc_plugin.h>
 #include <vlc_arrays.h>
 #include <vlc_input.h>
 #include <vlc_charset.h>
+#include <vlc_fs.h>
 #include "disc_helper.h"
 #include "dvd_description.h"
 
@@ -306,6 +308,18 @@ int OpenCommonDvdread( vlc_object_t *p_this , dvd_type_t type,
 /*Call Backs*/
 static int Open( vlc_object_t *p_this )
 {
+    demux_t *p_demux = (demux_t *)p_this;
+
+#ifdef S_ISFIFO
+    /* libdvdread reopens the local path by itself, and can neither seek nor
+     * interrupt reads on a pipe. */
+    struct stat st;
+    if( p_demux->s != NULL && p_demux->psz_filepath != NULL
+     && !vlc_stream_CanSeek( p_demux->s )
+     && vlc_stat( p_demux->psz_filepath, &st ) == 0 && S_ISFIFO( st.st_mode ) )
+        return VLC_EGENERIC;
+#endif
+
     if( OpenCommonDvdread( p_this, DVD_V, &DvdReadVideoOps ) != VLC_SUCCESS )
     {
         msg_Dbg( p_this, "Trying DVD-Video Recording as a fallback" );
