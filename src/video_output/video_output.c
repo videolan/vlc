@@ -1437,6 +1437,36 @@ static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
             fmt_spu = *vd->fmt;
             fmt_spu.i_sar_num = vd->cfg->display.sar.num;
             fmt_spu.i_sar_den = vd->cfg->display.sar.den;
+
+            /* vd->fmt doesn't follow the crop of the user: use the source,
+             * unless the converter scales the visible area, as for vmem */
+            const video_format_t *pic_fmt = &filtered->format;
+            const video_format_t *source_fmt = vd->source;
+            video_format_t pic_rot, source_rot;
+            if (vd->fmt->orientation != vd->source->orientation)
+            {   /* The pictures don't have the orientation of the source */
+                pic_rot = *pic_fmt;
+                pic_rot.orientation = source_fmt->orientation;
+                video_format_TransformTo(&pic_rot, vd->fmt->orientation);
+                source_rot = *source_fmt;
+                video_format_TransformTo(&source_rot, vd->fmt->orientation);
+                pic_fmt = &pic_rot;
+                source_fmt = &source_rot;
+            }
+            if (pic_fmt->i_width          == fmt_spu.i_width &&
+                pic_fmt->i_height         == fmt_spu.i_height &&
+                pic_fmt->i_x_offset       == fmt_spu.i_x_offset &&
+                pic_fmt->i_y_offset       == fmt_spu.i_y_offset &&
+                pic_fmt->i_visible_width  == fmt_spu.i_visible_width &&
+                pic_fmt->i_visible_height == fmt_spu.i_visible_height)
+            {
+                fmt_spu.i_x_offset       = source_fmt->i_x_offset;
+                fmt_spu.i_y_offset       = source_fmt->i_y_offset;
+                fmt_spu.i_visible_width  = source_fmt->i_visible_width;
+                fmt_spu.i_visible_height = source_fmt->i_visible_height;
+                fmt_spu.i_sar_num        = source_fmt->i_sar_num;
+                fmt_spu.i_sar_den        = source_fmt->i_sar_den;
+            }
         }
 
         if (sys->spu_blend &&
