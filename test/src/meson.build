@@ -19,6 +19,13 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_src_misc_ureduce',
+    'sources' : files('misc/ureduce.c'),
+    'suite' : ['src', 'test_src'],
+    'link_with' : [libvlc, libvlccore],
+}
+
+vlc_tests += {
     'name' : 'test_src_misc_viewpoint',
     'sources' : files('misc/viewpoint.c'),
     'suite' : ['src', 'test_src'],
