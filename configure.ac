@@ -598,16 +598,6 @@ AM_COND_IF([HAVE_PROCESS_SPAWN], [
   AC_DEFINE([HAVE_VLC_PROCESS_SPAWN], [1], [Define to 1 if vlc_process_Spawn() is usable.])
 ])
 
-dnl External (out-of-process) preparser requires both process spawn support
-dnl and dynamic linking: in static builds libvlc.a and the preparser binary
-dnl both define vlc_module_name, causing a multiple-definition link error.
-AM_CONDITIONAL([HAVE_EXTERNAL_PREPARSER],
-    [test "${HAVE_PROCESS_SPAWN}" = "1" -a "${enable_shared}" != "no"])
-AM_COND_IF([HAVE_EXTERNAL_PREPARSER], [
-  AC_DEFINE([HAVE_VLC_EXTERNAL_PREPARSER], [1],
-            [Define to 1 if the out-of-process preparser is supported.])
-])
-
 AM_CONDITIONAL([HAVE_WIN32],   [test "${SYS}" = "mingw32"])
 AM_CONDITIONAL([HAVE_WIN64],   [test "${HAVE_WIN64}" = "1"]) dnl Only used for the packaging
 AM_CONDITIONAL([HAVE_WINSTORE], [test "$vlc_winstore_app" = "1"])
@@ -1069,6 +1059,18 @@ AS_VAR_IF(with_libfuzzer, no, [], [
     enable_vlc=no
 ])
 AM_CONDITIONAL([HAVE_LIBFUZZER], [test "${with_libfuzzer}" != "no"])
+
+dnl External (out-of-process) preparser requires both process spawn support
+dnl and dynamic linking: in static builds libvlc.a and the preparser binary
+dnl both define vlc_module_name, causing a multiple-definition link error.
+dnl The preparser binary is built with the VLC binary, so not for the
+dnl Windows Store. libFuzzer, just above, disables shared and vlc.
+AM_CONDITIONAL([HAVE_EXTERNAL_PREPARSER],
+    [test "${HAVE_PROCESS_SPAWN}" = "1" -a "${enable_shared}" != "no" -a "${enable_vlc}" != "no" -a "${vlc_winstore_app}" = "0"])
+AM_COND_IF([HAVE_EXTERNAL_PREPARSER], [
+  AC_DEFINE([HAVE_VLC_EXTERNAL_PREPARSER], [1],
+            [Define to 1 if the out-of-process preparser is supported.])
+])
 
 AS_IF([test "${enable_shared}" = "no"], [
   have_dynamic_objects=no
