@@ -48,13 +48,17 @@ typedef struct
     bool                image_fallback_failed;
 } filter_sys_t;
 
-/* VAImage formats that FillPictureFromVAImage() can copy for a surface */
-static bool FallbackFormatMatches(vlc_fourcc_t surface_chroma, uint32_t fourcc)
+/* VAImage formats that FillPictureFromVAImage() can copy for a surface,
+ * or that FillVAImageFromPicture() can fill for an upload */
+static bool FallbackFormatMatches(vlc_fourcc_t surface_chroma, uint32_t fourcc,
+                                  bool upload)
 {
     switch (surface_chroma)
     {
         case VLC_CODEC_VAAPI_420:
-            return fourcc == VA_FOURCC_NV12 || fourcc == VA_FOURCC_I420;
+            /* FillVAImageFromPicture() only writes semi-planar images */
+            return fourcc == VA_FOURCC_NV12 ||
+                   (fourcc == VA_FOURCC_I420 && !upload);
         case VLC_CODEC_VAAPI_420_10BPP:
             return fourcc == VA_FOURCC_P010;
         case VLC_CODEC_VAAPI_420_12BPP:
@@ -75,7 +79,8 @@ static bool FallbackFormatMatches(vlc_fourcc_t surface_chroma, uint32_t fourcc)
 }
 
 static int CreateFallbackImage(filter_t *filter, picture_t *src_pic,
-                               VADisplay va_dpy, VAImage *image_fallback)
+                               VADisplay va_dpy, VAImage *image_fallback,
+                               bool upload)
 {
     int count = vaMaxNumImageFormats(va_dpy);
 
@@ -93,7 +98,8 @@ static int CreateFallbackImage(filter_t *filter, picture_t *src_pic,
     int ret = VLC_EGENERIC;
     for (int i = 0; i < count; i++)
     {
-        if (!FallbackFormatMatches(src_pic->format.i_chroma, fmts[i].fourcc))
+        if (!FallbackFormatMatches(src_pic->format.i_chroma, fmts[i].fourcc,
+                                   upload))
             continue;
 
         if (!vlc_vaapi_CreateImage(VLC_OBJECT(filter), va_dpy, &fmts[i],
@@ -199,7 +205,8 @@ DownloadSurface(filter_t *filter, picture_t *src_pic)
         filter_sys->derive_failed = true;
 
         VAImage image_fallback;
-        if (CreateFallbackImage(filter, src_pic, va_dpy, &image_fallback))
+        if (CreateFallbackImage(filter, src_pic, va_dpy, &image_fallback,
+                                false))
         {
             filter_sys->image_fallback_failed = true;
             goto error;
@@ -323,7 +330,7 @@ UploadSurface(filter_t *filter, picture_t *src)
 
         p_sys->derive_failed = true;
 
-        if (CreateFallbackImage(filter, dest_pic, va_dpy, &dest_img))
+        if (CreateFallbackImage(filter, dest_pic, va_dpy, &dest_img, true))
         {
             p_sys->image_fallback_failed = true;
             goto error;
