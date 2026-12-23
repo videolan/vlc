@@ -100,6 +100,9 @@ public:
     VideoSurfaceProvider* videoSurfaceProvider() const { return m_provider; };
     void setVideoSurfaceProvider(VideoSurfaceProvider *newVideoSurfaceProvider);
 
+    // Only call during scene graph synchronization.
+    void invalidatePosition() { m_oldRenderPosition = {-1., -1.}; }
+
     bool hovered() const { return m_hovered; }
 
 protected:

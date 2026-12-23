@@ -18,6 +18,7 @@
 #include "compositor_wayland.hpp"
 
 #include "maininterface/mainctx.hpp"
+#include "maininterface/videosurface.hpp"
 #include "maininterface/interface_window_handler.hpp"
 
 #ifndef QT_GUI_PRIVATE
@@ -132,6 +133,21 @@ bool CompositorWayland::makeMainInterface(MainCtx* mainCtx, std::function<void(Q
 
     if (ret)
     {
+        // Maximizing or tiling can change the decoration margins without
+        // moving the video item in the scene. Sample them while the GUI
+        // thread is blocked and refresh the position in the next update.
+        connect(m_qmlView.get(), &QQuickWindow::beforeSynchronizing,
+                m_videoSurfaceProvider.get(), [this] {
+            const auto margins = m_qmlView->frameMargins();
+            const QPoint offset(margins.left(), margins.top());
+            if (offset == m_frameOffset)
+                return;
+
+            m_frameOffset = offset;
+            if (auto surface = m_videoSurfaceProvider->videoSurface())
+                surface->invalidatePosition();
+        }, Qt::DirectConnection);
+
         if (aboutToShowQuickWindowCallback)
             aboutToShowQuickWindowCallback(m_qmlView.get());
         m_qmlView->setVisible(true);
@@ -246,8 +262,6 @@ void CompositorWayland::commitSurface()
 
 void CompositorWayland::onSurfacePositionChanged(const QPointF& position)
 {
-    QMargins margins = m_qmlView->frameMargins();
-
     qreal qtDpr = m_qmlView.get()->effectiveDevicePixelRatio();
     qreal nativeDpr = dprForWindow(m_qmlView.get());
 
@@ -255,8 +269,8 @@ void CompositorWayland::onSurfacePositionChanged(const QPointF& position)
     //          position, and scale changes are applied:
     m_waylandImpl->move(
         m_waylandImpl,
-        (margins.left() * qtDpr + position.x() ) / nativeDpr,
-        (margins.top()  * qtDpr + position.y() ) / nativeDpr,
+        (m_frameOffset.x() * qtDpr + position.x() ) / nativeDpr,
+        (m_frameOffset.y() * qtDpr + position.y() ) / nativeDpr,
         false
     );
 }

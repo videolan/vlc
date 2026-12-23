@@ -95,6 +95,7 @@ protected slots:
 
 protected:
     std::unique_ptr<QQuickView> m_qmlView;
+    QPoint m_frameOffset;
     qtwayland_t* m_waylandImpl = nullptr;
 
 private:
