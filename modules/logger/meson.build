@@ -12,6 +12,14 @@ vlc_modules += {
     'plugin_dir' : 'logger',
 }
 
+# Emscripten logger
+vlc_modules += {
+    'name' : 'emscripten_logger',
+    'sources' : files('emscripten.c'),
+    'plugin_dir' : 'logger',
+    'enabled' : host_system == 'emscripten',
+}
+
 # Syslog logger
 vlc_modules += {
     'name' : 'syslog',
