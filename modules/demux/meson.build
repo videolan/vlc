@@ -699,6 +699,30 @@ if get_option('adaptive').allowed()
         'link_with' : adaptive_lib,
         'plugin_dir' : 'demux',
     }
+
+    vlc_tests += {
+        'name' : 'adaptive_test',
+        'suite' : 'demux',
+        'sources' : files(
+            'adaptive/test/logic/BufferingLogic.cpp',
+            'adaptive/test/tools/Conversions.cpp',
+            'adaptive/test/playlist/Inheritables.cpp',
+            'adaptive/test/playlist/M3U8.cpp',
+            'adaptive/test/playlist/SegmentBase.cpp',
+            'adaptive/test/playlist/SegmentList.cpp',
+            'adaptive/test/playlist/SegmentTemplate.cpp',
+            'adaptive/test/playlist/SegmentTimeline.cpp',
+            'adaptive/test/playlist/TemplatedUri.cpp',
+            'adaptive/test/plumbing/CommandsQueue.cpp',
+            'adaptive/test/plumbing/FakeEsOut.cpp',
+            'adaptive/test/SegmentTracker.cpp',
+            'adaptive/test/test.cpp',
+            'adaptive/test/test.hpp',
+        ),
+        'include_directories' : adaptive_includes,
+        'link_with' : adaptive_lib,
+        'module_depends' : ['adaptive'],
+    }
 endif
 
 vlc_modules += {
