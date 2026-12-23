@@ -28,8 +28,9 @@ if host_system == 'windows'
 elif host_system == 'darwin'
     freetype_srcs += files('freetype/fonts/darwin.c')
     freetype_deps += [corefoundation_dep, coretext_dep]
+elif host_system == 'android'
+    freetype_srcs += files('freetype/fonts/android.c')
 endif
-# TODO: Anroid-specific sources
 # TODO: Fribidi support
 # TODO: Harfbuzz support
 
