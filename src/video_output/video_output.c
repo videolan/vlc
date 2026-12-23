@@ -1380,6 +1380,9 @@ static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
         vlc_clock_Unlock(sys->clock);
     }
 
+    /* Before vd->source and vd->place are read */
+    vout_UpdateDisplaySourceProperties(vd, &filtered->format);
+
     /*
      * Check whether we let the display draw the subpicture itself (when
      * vd_does_blending=true), and if we can fallback to blending the subpicture
@@ -1544,8 +1547,6 @@ static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
     }
 
     /* Render the direct buffer */
-    vout_UpdateDisplaySourceProperties(vd, &todisplay->format);
-
     todisplay = vout_ConvertForDisplay(vd, todisplay);
     if (todisplay == NULL) {
         return VLC_EGENERIC;
