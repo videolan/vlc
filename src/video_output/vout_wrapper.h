@@ -29,6 +29,7 @@
 struct vout_crop;
 
 picture_t * vout_ConvertForDisplay(vout_display_t *, picture_t *);
+bool vout_DisplayHasConverter(vout_display_t *);
 void vout_FilterFlush(vout_display_t *);
 
 void vout_SetDisplayFitting(vout_display_t *, enum vlc_video_fitting);

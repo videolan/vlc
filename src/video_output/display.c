@@ -420,6 +420,13 @@ picture_t *vout_ConvertForDisplay(vout_display_t *vd, picture_t *picture)
     return filter_chain_VideoFilter(osys->converter->filters, picture);
 }
 
+bool vout_DisplayHasConverter(vout_display_t *vd)
+{
+    vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
+
+    return osys->converter != NULL;
+}
+
 picture_t *vout_display_Prepare(vout_display_t *vd, picture_t *picture,
                                 const vlc_render_subpicture *subpic, vlc_tick_t date)
 {
