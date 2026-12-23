@@ -482,10 +482,9 @@ endif
 
 # Adaptive streams demuxer
 
-vlc_modules += {
-    'name' : 'adaptive',
-    'enabled' : get_option('adaptive').allowed(),
-    'sources' : files(
+if get_option('adaptive').allowed()
+    adaptive_includes = include_directories('adaptive', '.', '..')
+    adaptive_lib = static_library('vlc_adaptive',
         # DASH specific sources
         'dash/mpd/AdaptationSet.cpp',
         'dash/mpd/AdaptationSet.h',
@@ -562,12 +561,6 @@ vlc_modules += {
         '../packetizer/h266_nal.c',
 
         # General adaptive sources
-
-        # TODO: Remove this source once the adaptive
-        # sources are move to a convenience library
-        # (needed for tests)
-        'adaptive/adaptive.cpp',
-
         'adaptive/playlist/BaseAdaptationSet.cpp',
         'adaptive/playlist/BaseAdaptationSet.h',
         'adaptive/playlist/BasePeriod.cpp',
@@ -691,13 +684,22 @@ vlc_modules += {
         'mp4/libmp4.c',
         'mp4/libmp4.h',
         '../meta_engine/ID3Tag.h',
+        include_directories: [vlc_include_dirs, adaptive_includes],
+        dependencies: [libvlccore_dep, socket_libs, m_lib, z_dep, gcrypt_dep],
+        link_with: vlc_http_lib,
+        pic: true,
+        build_by_default: false,
+        install: false,
+    )
 
-    ),
-    'include_directories' : include_directories('adaptive', './'),
-    'dependencies' : [socket_libs, m_lib, z_dep, gcrypt_dep],
-    'link_with' : vlc_http_lib,
-    'plugin_dir' : 'demux',
-}
+    vlc_modules += {
+        'name' : 'adaptive',
+        'sources' : files('adaptive/adaptive.cpp'),
+        'include_directories' : adaptive_includes,
+        'link_with' : adaptive_lib,
+        'plugin_dir' : 'demux',
+    }
+endif
 
 vlc_modules += {
     'name' : 'ytdl',
