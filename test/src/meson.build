@@ -121,7 +121,8 @@ vlc_tests += {
     'sources' : files('preparser/thumbnail.c'),
     'suite' : ['src', 'test_src'],
     'link_with' : [libvlc, libvlccore],
-    'module_depends' : ['demux_mock', 'rawvideo']
+    # preparserserializer_json is needed by the external preparser
+    'module_depends' : ['demux_mock', 'rawvideo', 'preparserserializer_json']
 }
 
 vlc_tests += {
@@ -129,7 +130,7 @@ vlc_tests += {
     'sources' : files('preparser/thumbnail_to_files.c'),
     'suite' : ['src', 'test_src'],
     'link_with' : [libvlc, libvlccore],
-    'module_depends' : ['demux_mock', 'rawvideo']
+    'module_depends' : ['demux_mock', 'rawvideo', 'preparserserializer_json']
 }
 
 vlc_tests += {

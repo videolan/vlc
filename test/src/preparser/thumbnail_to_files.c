@@ -77,7 +77,7 @@ struct context
     size_t test_count;
     const struct vlc_thumbnailer_output *entries;
     const struct test_entry *test_entries;
-    vlc_preparser_t *preparser;
+    vlc_preparser_t *checker; /* parses the generated thumbnails */
 
     vlc_fourcc_t parsed_fourcc;
     const char *forced_demux;
@@ -160,11 +160,11 @@ static void on_ended(vlc_preparser_req *thumbnailer_req, int status,
             }
 
             vlc_preparser_req *parser_req =
-                vlc_preparser_req_NewParse(context->preparser, thumb,
+                vlc_preparser_req_NewParse(context->checker, thumb,
                                            VLC_PREPARSER_TYPE_PARSE,
                                            &parser_cbs, context);
             assert(parser_req != NULL);
-            assert(vlc_preparser_Submit(context->preparser, parser_req)
+            assert(vlc_preparser_Submit(context->checker, parser_req)
                    == VLC_SUCCESS);
             input_item_Release(thumb);
         }
@@ -284,10 +284,9 @@ static int run_test(libvlc_instance_t *vlc, bool external)
         entry->creat_mode = 0666;
     }
 
-    /* Preparser configuration: thumbnailer + parser */
+    /* Preparser configuration: the thumbnailer to test */
     const struct vlc_preparser_cfg cfg = {
-        .types = VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES|VLC_PREPARSER_TYPE_PARSE,
-        .max_parser_threads = 1,
+        .types = VLC_PREPARSER_TYPE_THUMBNAIL_TO_FILES,
         .max_thumbnailer_threads = 1,
         .timeout = 0,
         .external_process = external,
@@ -296,11 +295,23 @@ static int run_test(libvlc_instance_t *vlc, bool external)
                                                    &cfg);
     assert(preparser != NULL);
 
+    /* The generated thumbnails are always parsed in this process: the forced
+     * demux is an item option, and it is not sent to the external process */
+    const struct vlc_preparser_cfg checker_cfg = {
+        .types = VLC_PREPARSER_TYPE_PARSE,
+        .max_parser_threads = 1,
+        .timeout = 0,
+        .external_process = false,
+    };
+    vlc_preparser_t *checker = vlc_preparser_New(VLC_OBJECT(vlc->p_libvlc_int),
+                                                 &checker_cfg);
+    assert(checker != NULL);
+
     struct context context = {
         .test_count = test_count,
         .entries = entries,
         .test_entries = test_entries,
-        .preparser = preparser,
+        .checker = checker,
         .parsed_fourcc = parsed_fourcc,
         .forced_demux = forced_demux,
     };
@@ -348,6 +359,7 @@ static int run_test(libvlc_instance_t *vlc, bool external)
     input_item_Release(item);
 
     vlc_preparser_Delete(preparser);
+    vlc_preparser_Delete(checker);
     return 0;
 
 skip:
@@ -526,7 +538,7 @@ int main(int argc, const char *argv[])
     if (ret != 0) {
         goto end;
     }
-#if !defined(HAVE_VLC_PROCESS_SPAWN)
+#if defined(HAVE_VLC_EXTERNAL_PREPARSER)
     fprintf(stderr, "Run with external preparser...\n");
     ret = run_test(vlc, true);
     if (ret != 0) {

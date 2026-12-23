@@ -255,7 +255,7 @@ static void test_preparser_cmp(vlc_object_t *obj, int i)
 
 int main( void )
 {
-#if !defined(HAVE_VLC_PROCESS_SPAWN)
+#if !defined(HAVE_VLC_EXTERNAL_PREPARSER)
     return 77;
 #else
     test_init();
