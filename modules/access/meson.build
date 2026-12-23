@@ -46,6 +46,14 @@ vlc_modules += {
     'plugin_dir' : 'access',
 }
 
+# Emscripten JavaScript file access
+vlc_modules += {
+    'name' : 'emjsfile',
+    'sources' : files('emjsfile.c'),
+    'plugin_dir' : 'access',
+    'enabled' : host_system == 'emscripten',
+}
+
 # Dummy access module
 vlc_modules += {
     'name' : 'idummy',
