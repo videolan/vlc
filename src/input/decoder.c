@@ -1966,7 +1966,8 @@ static void Decoder_VideoDrained(vlc_input_decoder_t *owner)
     owner->video.drained = true;
     if (owner->frames_countdown > 0)
     {
-        if (unlikely(vout_IsEmpty(owner->video.vout)))
+        if (unlikely(owner->video.vout == NULL
+                  || vout_IsEmpty(owner->video.vout)))
         {
             /* Unlikely case where all pictures are already sent to the vout
              * next queue while draining. This could happen with a burst of
