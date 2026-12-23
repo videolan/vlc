@@ -72,3 +72,28 @@ void vout_scenario_wait(struct vout_scenario *scenario);
 extern size_t vout_scenarios_count;
 extern struct vout_scenario vout_scenarios[];
 
+/* Subtitles blended by the core in the pictures: video_output_spu.c */
+extern const char vout_spu_source[];
+extern const char vout_spu_subtitles[];
+void vout_spu_decoder_setup_memory(decoder_t *);
+void vout_spu_decoder_setup_opaque(decoder_t *);
+void vout_spu_decoder_setup_whole(decoder_t *);
+void vout_spu_decoder_setup_rotated(decoder_t *);
+void vout_spu_decoder_setup_blending(decoder_t *);
+void vout_spu_decoder_decode(decoder_t *, block_t *);
+int  vout_spu_converter_open(filter_t *);
+picture_t *vout_spu_converter_filter(filter_t *, picture_t *);
+subpicture_region_t *vout_spu_text_render(filter_t *,
+                                          const subpicture_region_t *,
+                                          const vlc_fourcc_t *);
+void vout_spu_window_setup(vlc_window_t *);
+void vout_spu_window_close(vlc_window_t *);
+int  vout_spu_display_setup(vout_display_t *, video_format_t *,
+                            struct vlc_video_context *);
+void vout_spu_display_prepare(vout_display_t *, picture_t *,
+                              const struct vlc_render_subpicture *);
+void vout_spu_run_memory(vlc_player_t *);
+void vout_spu_run_opaque(vlc_player_t *);
+void vout_spu_run_whole(vlc_player_t *);
+void vout_spu_run_rotated(vlc_player_t *);
+void vout_spu_run_blending(vlc_player_t *);

@@ -352,7 +352,8 @@ test_src_media_source_SOURCES = src/media_source/media_source.c
 test_src_video_output_SOURCES = \
 	src/video_output/video_output.c \
 	src/video_output/video_output.h \
-	src/video_output/video_output_scenarios.c
+	src/video_output/video_output_scenarios.c \
+	src/video_output/video_output_spu.c
 test_src_video_output_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_src_video_output_inhibit_SOURCES = src/video_output/inhibit.c
 test_src_video_output_inhibit_LDADD = $(LIBVLCCORE) $(LIBVLC)

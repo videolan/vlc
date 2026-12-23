@@ -373,7 +373,8 @@ vlc_tests += {
     'sources' : files(
         'video_output/video_output.c',
         'video_output/video_output.h',
-        'video_output/video_output_scenarios.c'),
+        'video_output/video_output_scenarios.c',
+        'video_output/video_output_spu.c'),
     'suite' : ['src', 'test_src'],
     'link_with' : [libvlc, libvlccore],
     'module_depends' : vlc_plugins_targets.keys()
