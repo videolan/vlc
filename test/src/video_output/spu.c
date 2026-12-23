@@ -887,6 +887,67 @@ failed:
     return 1;
 }
 
+/* Picture with a crop at the left and at the top */
+static int test_spu_blend_offset(spu_t *spu)
+{
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = 320;
+    fmt.i_height = 240;
+    fmt.i_x_offset = 40;
+    fmt.i_y_offset = 20;
+    fmt.i_visible_width = 200;
+    fmt.i_visible_height = 160;
+    fmt.i_sar_num = fmt.i_sar_den = 1;
+
+    vlc_render_subpicture *output = NULL;
+
+    /* The two ways of placing a region: in the video, and in the window */
+    for (int in_window = 0; in_window < 2; in_window++)
+    {
+        subpicture_t *subpic = create_text_subtitle(1);
+        assert(subpic);
+        subpic->i_start = VLC_TICK_0;
+        subpic->i_stop = VLC_TICK_0 + vlc_tick_from_sec(1);
+        subtext_updater_sys_t *updtsys = subpic->updater.sys;
+        substext_updater_region_t *updtregion = &updtsys->region;
+        updtregion->align = in_window
+                          ? SUBPICTURE_ALIGN_BOTTOM
+                          : SUBPICTURE_ALIGN_TOP|SUBPICTURE_ALIGN_LEFT;
+        updtregion->b_absolute = false;
+        updtregion->b_in_window = in_window;
+
+        spu_PutSubpicture(spu, subpic);
+
+        output = spu_Render(spu, NULL, &fmt, &fmt,
+                            false, NULL, VLC_TICK_0, VLC_TICK_0, false);
+        EXPECT(output);
+        EXPECT_EQ_INT(output->regions.size, 1);
+        const struct subpicture_region_rendered *region = output->regions.data[0];
+        EXPECT_EQ_INT(region->place.width, 100);
+        EXPECT_EQ_INT(region->place.height, 100);
+        if (in_window)
+        {   /* centered at the bottom of the visible part */
+            EXPECT_EQ_INT(region->place.x, 40 + (200 - 100) / 2);
+            EXPECT_EQ_INT(region->place.y, 20 + 160 - 100);
+        }
+        else
+        {   /* top left of the visible part */
+            EXPECT_EQ_INT(region->place.x, 40);
+            EXPECT_EQ_INT(region->place.y, 20);
+        }
+        vlc_render_subpicture_Delete(output);
+        output = NULL;
+        test_reset_SPU(spu);
+    }
+    return 0;
+
+failed:
+    if (output)
+        vlc_render_subpicture_Delete(output);
+    return 1;
+}
+
 static int test_spu_crop(spu_t *spu)
 {
     video_format_t fmt_in, fmt_out;
@@ -1050,6 +1111,11 @@ int main(int argc, char **argv)
     test_reset_SPU(spu);
 
     ret |= test_spu_crop(spu);
+
+    /* flush SPU before running other test */
+    test_reset_SPU(spu);
+
+    ret |= test_spu_blend_offset(spu);
 
     spu_Destroy(spu);
 
