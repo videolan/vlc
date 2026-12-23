@@ -400,6 +400,11 @@ option('dav1d',
     value : 'auto',
     description : 'libdav1d AV1 decoder support')
 
+option('davs2',
+    type : 'feature',
+    value : 'auto',
+    description : 'libdavs2 AVS2 decoder support')
+
 option('twolame',
     type : 'feature',
     value : 'auto',

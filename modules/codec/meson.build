@@ -1020,6 +1020,16 @@ vlc_modules += {
     'enabled' : dav1d_dep.found(),
 }
 
+# davs2 AVS2 decoder
+davs2_dep = dependency('davs2', required: get_option('davs2'))
+vlc_modules += {
+    'name' : 'davs2',
+    'sources' : files('davs2.c'),
+    'dependencies' : [davs2_dep, m_lib],
+    'plugin_dir' : 'codec',
+    'enabled' : davs2_dep.found(),
+}
+
 # tests
 vlc_modules += {
     'name': 'hxxxhelper_testdec',
