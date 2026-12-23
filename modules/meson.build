@@ -524,12 +524,16 @@ foreach module : vlc_modules
         continue
     endif
 
-    common_args = [
-        '-DMODULE_STRING="@0@"'.format(module['name']),
-        '-DVLC_DYNAMIC_PLUGIN'
-    ]
-
+    module_string = '-DMODULE_STRING="@0@"'.format(module['name'])
+    module_name = '-DMODULE_NAME=' + module['name'].underscorify()
     kwargs = {}
+    foreach lang : ['c', 'cpp', 'objc', 'objcpp']
+        kwargs += {
+            lang + '_args' : [module.get(lang + '_args', []), module_string],
+            lang + '_shared_args' : '-DVLC_DYNAMIC_PLUGIN',
+            lang + '_static_args' : module_name,
+        }
+    endforeach
 
     if module.has_key('link_language')
         kwargs += { 'link_language': module.get('link_language') }
@@ -566,10 +570,6 @@ foreach module : vlc_modules
         link_depends: [module.get('link_depends', []), vlc_plugin_link_depends],
         include_directories: [module.get('include_directories', []), vlc_include_dirs],
         dependencies: [module.get('dependencies', []), libvlccore_dep],
-        c_args: [module.get('c_args', []), common_args],
-        cpp_args: [module.get('cpp_args', []), common_args],
-        objc_args: [module.get('objc_args', []), common_args],
-        objcpp_args: [module.get('objcpp_args', []), common_args],
         nasm_args: [module.get('nasm_args', []), []],
         extra_files: module.get('extra_files', []),
         build_by_default: true,
