@@ -134,15 +134,34 @@ static picture_t *ConverterFilter(filter_t *filter, picture_t *input)
     return input;
 }
 
+static picture_t *ScenarioConverterFilter(filter_t *filter, picture_t *input)
+{
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    return scenario->converter_filter(filter, input);
+}
+
 static int OpenConverter(filter_t *filter)
 {
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    if (scenario->converter_open != NULL)
+    {
+        int ret = scenario->converter_open(filter);
+        if (ret != VLC_SUCCESS)
+            return ret;
+
+        static const struct vlc_filter_operations scenario_ops = {
+            .filter_video = ScenarioConverterFilter,
+        };
+        filter->ops = &scenario_ops;
+        return VLC_SUCCESS;
+    }
+
     msg_Dbg(filter, "converter chroma %4.4s -> %4.4s size %ux%u -> %ux%u",
             (const char *)&filter->fmt_in.i_codec,
             (const char *)&filter->fmt_out.i_codec,
             filter->fmt_in.video.i_width, filter->fmt_in.video.i_height,
             filter->fmt_out.video.i_width, filter->fmt_out.video.i_height);
 
-    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
     assert(scenario->converter_setup != NULL);
     scenario->converter_setup(filter);
 
@@ -155,13 +174,69 @@ static int OpenConverter(filter_t *filter)
     return VLC_SUCCESS;
 }
 
+static subpicture_region_t *RendererRender(filter_t *filter,
+                                           const subpicture_region_t *region,
+                                           const vlc_fourcc_t *chroma_list)
+{
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    return scenario->text_render(filter, region, chroma_list);
+}
+
+static void RendererClose(filter_t *filter)
+    { VLC_UNUSED(filter); }
+
+static int OpenRenderer(filter_t *filter)
+{
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    if (scenario->text_render == NULL)
+        return VLC_EGENERIC;
+
+    static const struct vlc_filter_operations ops = {
+        .render = RendererRender,
+        .close = RendererClose,
+    };
+    filter->ops = &ops;
+    return VLC_SUCCESS;
+}
+
+static int WindowEnable(vlc_window_t *wnd, const vlc_window_cfg_t *cfg)
+{
+    vlc_window_ReportSize(wnd, cfg->width, cfg->height);
+    return VLC_SUCCESS;
+}
+
+static void WindowDestroy(vlc_window_t *wnd)
+{
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    if (scenario->window_close != NULL)
+        scenario->window_close(wnd);
+}
+
 static int OpenWindow(vlc_window_t *wnd)
 {
     static const struct vlc_window_operations ops = {
-
+        .enable = WindowEnable,
+        .resize = vlc_window_ReportSize,
+        .destroy = WindowDestroy,
     };
+    wnd->type = VLC_WINDOW_TYPE_DUMMY;
     wnd->ops = &ops;
+
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    if (scenario->window_setup != NULL)
+        scenario->window_setup(wnd);
     return VLC_SUCCESS;
+}
+
+static void Prepare(vout_display_t *vd, picture_t *picture,
+                    const struct vlc_render_subpicture *subpic,
+                    vlc_tick_t date)
+{
+    VLC_UNUSED(date);
+
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    if (scenario->display_prepare != NULL)
+        scenario->display_prepare(vd, picture, subpic);
 }
 
 static void Display(vout_display_t *vd, picture_t *picture)
@@ -179,13 +254,21 @@ static int ChangeSourceProjection(vout_display_t *vd,
     return scenario->display_change_projection(vd, projection);
 }
 
+static int SetDisplaySize(vout_display_t *vd, unsigned width, unsigned height)
+{
+    VLC_UNUSED(vd); VLC_UNUSED(width); VLC_UNUSED(height);
+    return VLC_SUCCESS;
+}
+
 static int OpenDisplay(vout_display_t *vd, video_format_t *fmtp,
                        struct vlc_video_context *vctx)
 {
     static const struct vlc_display_operations ops =
     {
+        .prepare = Prepare,
         .display = Display,
         .change_source_projection = ChangeSourceProjection,
+        .set_display_size = SetDisplaySize,
     };
     vd->ops = &ops;
 
@@ -207,6 +290,16 @@ static void play_scenario(intf_thread_t *intf, struct vout_scenario *scenario)
     input_item_t *media = input_item_New(scenario->source, "dummy");
     assert(media);
 
+    if (scenario->subtitles != NULL)
+    {
+        input_item_slave_t *slave =
+            input_item_slave_New(scenario->subtitles, SLAVE_TYPE_SPU,
+                                 SLAVE_PRIORITY_USER);
+        assert(slave != NULL);
+        int ret = input_item_AddSlave(media, slave);
+        assert(ret == VLC_SUCCESS);
+    }
+
     /* TODO: Codec doesn't seem to have effect in transcode:
      * - add a test that --codec works?
      * - do not use --codec at all here? */
@@ -219,6 +312,15 @@ static void play_scenario(intf_thread_t *intf, struct vout_scenario *scenario)
 
     var_Create(intf, "window", VLC_VAR_STRING);
     var_SetString(intf, "window", MODULE_STRING);
+
+    /* The tests run without subpictures, unless the scenario needs them */
+    var_Create(intf, "spu", VLC_VAR_BOOL);
+    var_SetBool(intf, "spu", scenario->spu);
+    var_Create(intf, "sub-track", VLC_VAR_INTEGER);
+    var_SetInteger(intf, "sub-track", scenario->spu ? 0 : -1);
+    var_Create(intf, "text-renderer", VLC_VAR_STRING);
+    var_SetString(intf, "text-renderer",
+                  scenario->spu ? MODULE_STRING : "dummy");
 
     vlc_player_t *player = vlc_player_New(&intf->obj,
         VLC_PLAYER_LOCK_NORMAL);
@@ -237,6 +339,10 @@ static void play_scenario(intf_thread_t *intf, struct vout_scenario *scenario)
     vlc_player_Delete(player);
     input_item_Release(media);
 
+    var_Destroy(intf, "text-renderer");
+    var_Destroy(intf, "sub-track");
+    var_Destroy(intf, "spu");
+    var_Destroy(intf, "window");
     var_Destroy(intf, "vout");
     var_Destroy(intf, "codec");
 }
@@ -277,6 +383,9 @@ vlc_module_begin()
         set_callback_video_converter(OpenConverter, INT_MAX)
 
     add_submodule()
+        set_callback_text_renderer(OpenRenderer, 0)
+
+    add_submodule()
         set_callback(OpenWindow)
         set_capability("vout window", INT_MAX)
 
@@ -303,7 +412,7 @@ int main( int argc, char **argv )
     const char * const args[] = {
         "-vvv", "--vout=dummy", "--aout=dummy", "--text-renderer=dummy",
         "--no-auto-preparse", dec_dev_arg,
-        "--no-spu", "--no-osd",
+        "--no-spu", "--no-osd", "--no-video-title-show",
     };
 
     libvlc_instance_t *vlc = libvlc_new(ARRAY_SIZE(args), args);

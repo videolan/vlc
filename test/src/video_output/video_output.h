@@ -21,8 +21,12 @@
  *****************************************************************************/
 
 #include <vlc_fourcc.h>
+#include <vlc_codec.h>
+#include <vlc_filter.h>
 #include <vlc_player.h>
+#include <vlc_subpicture.h>
 #include <vlc_vout_display.h>
+#include <vlc_window.h>
 
 
 #define TEST_FLAG_CONVERTER 0x01
@@ -34,12 +38,29 @@ struct vout_scenario {
     void (*decoder_decode)(decoder_t *, block_t *);
     int  (*display_setup)(vout_display_t *, video_format_t *,
                           struct vlc_video_context *);
-    void (*display_prepare)(vout_display_t *, picture_t *);
+    void (*display_prepare)(vout_display_t *, picture_t *,
+                            const struct vlc_render_subpicture *);
     void (*display_display)(vout_display_t *, picture_t *);
     int  (*display_change_projection)(vout_display_t *,
                                       video_projection_mode_t);
     void (*filter_setup)(filter_t *);
     void (*converter_setup)(filter_t *);
+
+    /* Subpictures enabled, with text_render as text renderer */
+    bool spu;
+    subpicture_region_t *(*text_render)(filter_t *,
+                                        const subpicture_region_t *,
+                                        const vlc_fourcc_t *);
+    /* URL of a subtitle file played with the source */
+    const char *subtitles;
+
+    /* converter_open refuses what is left to the real modules */
+    int (*converter_open)(filter_t *);
+    picture_t *(*converter_filter)(filter_t *, picture_t *);
+
+    /* The window can be kept between those calls, to resize it */
+    void (*window_setup)(vlc_window_t *);
+    void (*window_close)(vlc_window_t *);
 
     /* Drives the playback, instead of waiting for the end of the scenario */
     void (*run)(vlc_player_t *);
@@ -50,3 +71,4 @@ void vout_scenario_init(void);
 void vout_scenario_wait(struct vout_scenario *scenario);
 extern size_t vout_scenarios_count;
 extern struct vout_scenario vout_scenarios[];
+
