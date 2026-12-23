@@ -2311,9 +2311,20 @@ vlc_render_subpicture *spu_Render(spu_t *spu,
         chroma_list = vlc_fourcc_IsYUV(fmt_dst->i_chroma) ? chroma_list_default_yuv
                                                           : chroma_list_default_rgb;
 
+    /* Only add the offsets at the end: the updaters and the placement use
+     * them too */
     vout_display_place_t place;
-    if (video_position == NULL)
+    video_format_t fmt_visible;
+    const bool blend_in_picture = video_position == NULL;
+    const int x_offset = fmt_dst->i_x_offset;
+    const int y_offset = fmt_dst->i_y_offset;
+    if (blend_in_picture)
     {
+        fmt_visible = *fmt_dst;
+        fmt_visible.i_x_offset = 0;
+        fmt_visible.i_y_offset = 0;
+        fmt_dst = &fmt_visible;
+
         video_position = &place;
         place.x      = 0;
         place.y      = 0;
@@ -2387,6 +2398,16 @@ vlc_render_subpicture *spu_Render(spu_t *spu,
                                                 external_scale);
     free(subpicture_array);
     vlc_mutex_unlock(&sys->lock);
+
+    if (blend_in_picture && render != NULL)
+    {
+        struct subpicture_region_rendered *r;
+        vlc_vector_foreach(r, &render->regions)
+        {
+            r->place.x += x_offset;
+            r->place.y += y_offset;
+        }
+    }
 
     return render;
 }
