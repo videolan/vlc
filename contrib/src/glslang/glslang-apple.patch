@@ -1,0 +1,56 @@
+diff --git a/StandAlone/DirStackFileIncluder.h b/StandAlone/DirStackFileIncluder.h
+index ea4a7fd..c4b6377 100644
+--- a/StandAlone/DirStackFileIncluder.h
++++ b/StandAlone/DirStackFileIncluder.h
+@@ -40,7 +40,6 @@
+ #include <string>
+ #include <fstream>
+ #include <algorithm>
+-#include <filesystem>
+ #include <set>
+ 
+ #include "./../glslang/Public/ShaderLang.h"
+@@ -117,7 +116,8 @@ protected:
+     virtual IncludeResult* readLocalPath(const char* headerName)
+     {
+         // Open absolute paths directly.
+-        if (std::filesystem::path(headerName).is_absolute()) {
++        if (headerName[0] == '/' || headerName[0] == '\\' ||
++            (headerName[0] != '\0' && headerName[1] == ':')) {
+             std::ifstream file(headerName, std::ios_base::binary | std::ios_base::ate);
+ 
+             if (file) {
+diff --git a/glslang/Include/InfoSink.h b/glslang/Include/InfoSink.h
+index 8c9b42b..04ebe39 100644
+--- a/glslang/Include/InfoSink.h
++++ b/glslang/Include/InfoSink.h
+@@ -36,9 +36,6 @@
+ #define _INFOSINK_INCLUDED_
+ 
+ #include "../Include/Common.h"
+-#if __has_include(<filesystem>)
+-#include <filesystem>
+-#endif
+ #include <cmath>
+ 
+ namespace glslang {
+@@ -107,19 +104,11 @@ public:
+         }
+ 
+         if(loc.getFilename() == nullptr && shaderFileName != nullptr && absolute) {
+-        #if defined(__cpp_lib_filesystem)
+-            append(std::filesystem::absolute(shaderFileName).string());
+-        #else
+             append(shaderFileName);
+-        #endif
+         } else {
+             std::string location = loc.getStringNameOrNum(false);
+             if (absolute) {
+-        #if defined(__cpp_lib_filesystem)
+-                append(std::filesystem::absolute(location).string());
+-        #else
+                 append(location);
+-        #endif
+             } else {
+                 append(location);
+             }
