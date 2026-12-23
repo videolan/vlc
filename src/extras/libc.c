@@ -512,11 +512,18 @@ bool vlc_ureduce( unsigned *pi_dst_nom, unsigned *pi_dst_den,
         return 1;
     }
 
-    i_gcd = GCD( i_nom, i_den );
+    /* GCD() is signed: it is wrong for terms above INT64_MAX */
+    i_gcd = i_nom;
+    for( uint64_t i_b = i_den; i_b != 0; )
+    {
+        uint64_t i_r = i_gcd % i_b;
+        i_gcd = i_b;
+        i_b = i_r;
+    }
     i_nom /= i_gcd;
     i_den /= i_gcd;
 
-    if( i_max == 0 ) i_max = UINT_MAX;
+    if( i_max == 0 || i_max > UINT_MAX ) i_max = UINT_MAX;
 
     if( i_nom > i_max || i_den > i_max )
     {
@@ -526,6 +533,7 @@ bool vlc_ureduce( unsigned *pi_dst_nom, unsigned *pi_dst_den,
         for( ; ; )
         {
             uint64_t i_x = i_nom / i_den;
+            if( i_x > i_max ) break; /* the products would overflow */
             uint64_t i_a2n = i_x * i_a1_num + i_a0_num;
             uint64_t i_a2d = i_x * i_a1_den + i_a0_den;
 
@@ -540,6 +548,13 @@ bool vlc_ureduce( unsigned *pi_dst_nom, unsigned *pi_dst_den,
         }
         i_nom = i_a1_num;
         i_den = i_a1_den;
+
+        /* The value is above i_max: saturate, as av_reduce() does */
+        if( i_den == 0 )
+        {
+            i_nom = i_max;
+            i_den = 1;
+        }
     }
 
     assert(i_nom <= UINT_MAX);
