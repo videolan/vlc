@@ -118,7 +118,9 @@ static uint8_t OD_Desc_Read( vlc_object_t *, unsigned *, const uint8_t **, uint8
 static bool OD_SLDesc_Read( vlc_object_t *p_object, unsigned i_data, const uint8_t *p_data,
                              od_read_params_t params )
 {
-    sl_config_descriptor_t *sl_descr = params.sl_descr;
+    /* Only stored when it is valid: the ES is kept without it */
+    sl_config_descriptor_t sl = *params.sl_descr;
+    sl_config_descriptor_t *sl_descr = &sl;
 
     uint8_t i_predefined = ODGetBytes( &i_data, &p_data, 1 );
     switch( i_predefined )
@@ -182,6 +184,7 @@ static bool OD_SLDesc_Read( vlc_object_t *p_object, unsigned i_data, const uint8
     }
 
     od_debug( p_object, "   * read sl desc predefined: 0x%x", i_predefined );
+    *params.sl_descr = sl;
     return true;
 }
 
