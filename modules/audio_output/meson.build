@@ -54,6 +54,16 @@ if alsa_dep.found()
     }
 endif
 
+# OSS playback needs the OSS 4 device enumeration API.
+if have_oss and cc.has_header_symbol('sys/soundcard.h', 'SNDCTL_SYSINFO')
+    vlc_modules += {
+        'name' : 'oss',
+        'sources' : files('oss.c', 'volume.h'),
+        'dependencies' : [m_lib, ossaudio_dep],
+        'plugin_dir' : 'audio_output',
+    }
+endif
+
 # JACK audio output
 if jack_dep.found()
     vlc_modules += {

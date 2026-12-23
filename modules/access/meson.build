@@ -103,10 +103,13 @@ if alsa_dep.found()
 endif
 
 # OSS access
-if get_option('oss').disable_auto_if(
-    host_system not in ['freebsd', 'netbsd', 'dragonfly']).allowed()
-
-    # TODO: Actually add the OSS module
+if have_oss
+    vlc_modules += {
+        'name' : 'access_oss',
+        'sources' : files('oss.c'),
+        'dependencies' : [ossaudio_dep],
+        'plugin_dir' : 'access',
+    }
 endif
 
 # JACK input module

@@ -69,6 +69,15 @@ pulse_dep = dependency('libpulse', version: '>= 6.0', required: get_option('puls
 # ALSA
 alsa_dep = dependency('alsa', version: '>= 1.0.24', required: get_option('alsa'))
 
+# OSS
+oss = get_option('oss').disable_auto_if(
+    host_system not in ['freebsd', 'netbsd', 'dragonfly'])
+have_oss = oss.require(cdata.has('HAVE_SYS_SOUNDCARD_H'),
+                       error_message: 'OSS requires sys/soundcard.h').allowed()
+if have_oss
+    ossaudio_dep = cc.find_library('ossaudio', required: false)
+endif
+
 # GStreamer video decoder, chroma conversion and OpenGL interop
 gst_option = get_option('gst-decode')
 gst_app_dep = dependency('gstreamer-app-1.0', required: gst_option)
