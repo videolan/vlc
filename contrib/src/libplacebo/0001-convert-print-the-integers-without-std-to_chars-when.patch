@@ -1,0 +1,76 @@
+From dc0de5143b6ff3a236f882b2c61abba4e97cd1c3 Mon Sep 17 00:00:00 2001
+From: Jean-Baptiste Kempf <jb@videolan.org>
+Date: Thu, 24 Dec 2026 07:28:17 +0000
+Subject: [PATCH] convert: print the integers without std::to_chars when it is
+ missing
+
+The C++ library of Apple only has the integer std::to_chars from
+macOS 10.15 and iOS 13: before, has_std_to_chars is false for the
+integers too, which only the floating point types were expected to be.
+---
+ src/convert.cc | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+diff --git a/src/convert.cc b/src/convert.cc
+index 52f122c..09c7515 100644
+--- a/src/convert.cc
++++ b/src/convert.cc
+@@ -16,8 +16,10 @@
+  */
+ 
+ #include <charconv>
++#include <cstring>
+ #include <limits>
+ #include <system_error>
++#include <type_traits>
+ 
+ #if __has_include(<fast_float/fast_float.h>)
+ # include <fast_float/fast_float.h>
+@@ -48,12 +50,47 @@ template <>
+ constexpr bool has_std_to_chars<double> = false;
+ #endif
+ 
++// Integer std::to_chars, for the C++ libraries that do not have it
++template <typename T>
++static inline int int_to_chars(char *buf, size_t len, T n, int base = 10)
++{
++    using U = std::make_unsigned_t<T>;
++    char tmp[sizeof(T) * 8 + 1]; // binary digits and the sign
++    size_t pos = sizeof(tmp);
++    bool negative = false;
++    U u = n;
++
++    if constexpr (std::is_signed_v<T>) {
++        if (n < 0) {
++            negative = true;
++            u = U(0) - U(n);
++        }
++    }
++
++    do {
++        tmp[--pos] = "0123456789abcdefghijklmnopqrstuvwxyz"[u % base];
++        u /= base;
++    } while (u != 0);
++    if (negative)
++        tmp[--pos] = '-';
++
++    const size_t count = sizeof(tmp) - pos;
++    if (count > len)
++        return 0;
++    memcpy(buf, &tmp[pos], count);
++    return count;
++}
++
+ template <typename T, typename... Args>
+ static inline int to_chars(char *buf, size_t len, T n, Args ...args)
+ {
+     if constexpr (has_std_to_chars<T>) {
+         auto [ptr, ec] = std::to_chars(buf, buf + len, n, args...);
+         return ec == std::errc() ? ptr - buf : 0;
++    } else if constexpr (std::is_integral_v<T>) {
++        // The C++ library of Apple has no integer std::to_chars before
++        // macOS 10.15 and iOS 13.
++        return int_to_chars(buf, len, n, args...);
+     } else {
+         static_assert(std::is_same_v<float, T> || std::is_same_v<double, T>,
+                       "Not implemented!");

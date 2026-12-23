@@ -1,6 +1,6 @@
 # libplacebo
 
-PLACEBO_VERSION := 5.264.1
+PLACEBO_VERSION := 7.387.0
 PLACEBO_ARCHIVE = libplacebo-v$(PLACEBO_VERSION).tar.gz
 PLACEBO_URL := $(VIDEOLAN_GIT)/videolan/libplacebo/-/archive/v$(PLACEBO_VERSION)/$(PLACEBO_ARCHIVE)
 
@@ -9,9 +9,10 @@ PLACEBOCONF := -Dpython-path=$(PYTHON_VENV)/bin/python3 \
 	-Dshaderc=disabled \
 	-Ddemos=false \
 	-Dtests=false \
-	-Dfind_lib_path=$(PREFIX)/lib
+	-Dvulkan-sdk=$(PREFIX)
 
-DEPS_libplacebo = glad $(DEPS_glad) jinja $(DEPS_jinja) glslang $(DEPS_glslang) vulkan-headers $(DEPS_vulkan-headers)
+DEPS_libplacebo = glad $(DEPS_glad) jinja $(DEPS_jinja) glslang $(DEPS_glslang) vulkan-headers $(DEPS_vulkan-headers) \
+	fast_float $(DEPS_fast_float)
 ifndef HAVE_WINSTORE
 PKGS += libplacebo
 endif
@@ -39,9 +40,8 @@ libplacebo: $(PLACEBO_ARCHIVE) .sum-libplacebo
 	$(UNPACK)
 	$(APPLY) $(SRC)/libplacebo/0001-vulkan-meson-add-the-clang-gcc-C-runtime.patch
 	$(APPLY) $(SRC)/libplacebo/0001-meson-allow-overriding-python3-path.patch
-	$(APPLY) $(SRC)/libplacebo/0001-meson-allow-forcing-the-path-to-look-for-libraries.patch
-	$(APPLY) $(SRC)/libplacebo/0001-vulkan-utils_gen-fix-for-python-3.14.patch
-	$(APPLY) $(SRC)/libplacebo/0001-meson-add-glslang-lib-for-15.0.0-linking.patch
+	$(APPLY) $(SRC)/libplacebo/0001-meson-look-for-glslang-in-the-Vulkan-SDK-too.patch
+	$(APPLY) $(SRC)/libplacebo/0001-convert-print-the-integers-without-std-to_chars-when.patch
 	$(MOVE)
 
 .libplacebo: libplacebo crossfile.meson .python-venv

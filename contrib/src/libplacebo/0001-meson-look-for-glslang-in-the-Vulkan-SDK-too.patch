@@ -1,0 +1,24 @@
+From 597da0bc656e9fa383261fa9d8a060e3de9aac45 Mon Sep 17 00:00:00 2001
+From: Jean-Baptiste Kempf <jb@videolan.org>
+Date: Wed, 23 Dec 2026 20:59:24 +0000
+Subject: [PATCH] meson: look for glslang in the Vulkan SDK too
+
+The SPIRV and internal libraries are searched in the lib directory of
+the vulkan-sdk option, but libglslang itself was not.
+---
+ src/glsl/meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/glsl/meson.build b/src/glsl/meson.build
+index c9a8542..95aac1a 100644
+--- a/src/glsl/meson.build
++++ b/src/glsl/meson.build
+@@ -59,7 +59,7 @@ elif not glslang_req.disabled()
+ 
+     # Glslang 15.0.0 moved some code around, add also linking to glslang, while
+     # this is not needed for older versions, it will still work.
+-    glslang_deps += cxx.find_library('glslang', required: required, static: static)
++    glslang_deps += cxx.find_library('glslang', required: required, static: static, dirs: vulkan_lib_dirs)
+ 
+     if static
+       glslang_deps += [
