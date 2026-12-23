@@ -61,3 +61,10 @@ vlc_modules += {
     'plugin_dir' : 'stream_filter',
     'enabled': aribb25_dep.found(),
 }
+
+vlc_modules += {
+    'name' : 'accesstweaks',
+    'sources' : files('accesstweaks.c'),
+    'enabled' : get_option('tests').allowed(),
+    'install' : false,
+}
