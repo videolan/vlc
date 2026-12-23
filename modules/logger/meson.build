@@ -20,6 +20,16 @@ vlc_modules += {
     'enabled' : cc.check_header('syslog.h'),
 }
 
+# Android logger
+if host_system == 'android'
+    vlc_modules += {
+        'name' : 'android_logger',
+        'sources' : files('android.c'),
+        'dependencies' : [cc.find_library('log')],
+        'plugin_dir' : 'logger',
+    }
+endif
+
 # Systemd journal logger
 libsystemd_dep = dependency('libsystemd', required: false)
 vlc_modules += {
