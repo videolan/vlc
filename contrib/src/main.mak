@@ -97,6 +97,7 @@ RANLIB ?= $(MAYBEHOST)ranlib
 endif
 STRIP ?= $(MAYBEHOST)strip
 WINDRES ?= $(MAYBEHOST)windres
+DLLTOOL ?= $(MAYBEHOST)dlltool
 
 ifdef HAVE_ANDROID
 ifneq ($(findstring $(origin CC),undefined default),)
@@ -979,6 +980,7 @@ MESON_CROSSFILE_ENV = $(HOSTTOOLS) \
 
 ifdef HAVE_WIN32
 	MESON_CROSSFILE_ENV += WINDRES="$(WINDRES)"
+	MESON_CROSSFILE_ENV += DLLTOOL="$(DLLTOOL)"
 endif
 
 ifdef HAVE_DARWIN_OS
