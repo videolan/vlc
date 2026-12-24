@@ -362,7 +362,6 @@ if host_system == 'darwin'
     endif
 elif host_system == 'windows'
     cdata.set('HAVE_VLC_PROCESS_SPAWN', 1)
-    have_external_preparser = get_option('vlc').allowed()
     libvlccore_sources += [
         'win32/dirs-common.c',
         'win32/error.c',
@@ -381,6 +380,7 @@ elif host_system == 'windows'
             'win32/dirs-uap.c',
         ]
     else
+        have_external_preparser = get_option('vlc').allowed()
         libvlccore_sources += [
             'win32/timer.c',
             'win32/dirs.c',
