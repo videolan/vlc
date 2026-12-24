@@ -109,6 +109,15 @@ MLVideo::MLVideo(const vlc_ml_media_t* data)
         }
     }
 
+    for( const vlc_ml_file_t& file: ml_range_iterate<vlc_ml_file_t>( data->p_files ) )
+    {
+        if( file.i_type == VLC_ML_FILE_TYPE_MAIN )
+        {
+            m_fileSize = file.i_size;
+            break;
+        }
+    }
+
     m_channel = channelNameFromNbChannels(numChannel);
     m_resolution = resolutionNameFromSize(maxWidth, maxHeight);
 }
@@ -131,6 +140,11 @@ void MLVideo::setSmallCover(vlc_ml_thumbnail_status_t status, QString mrl)
 QString MLVideo::getDisplayMRL() const
 {
     return m_mrl.toString(QUrl::PrettyDecoded | QUrl::RemoveUserInfo | QUrl::PreferLocalFile | QUrl::NormalizePathSegments);
+}
+
+int64_t MLVideo::getFileSize() const
+{
+    return m_fileSize;
 }
 
 QString MLVideo::getResolutionName() const

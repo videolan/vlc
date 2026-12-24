@@ -39,6 +39,7 @@ public:
         VIDEO_RESOLUTION,
         VIDEO_CHANNEL,
         VIDEO_DISPLAY_MRL,
+        VIDEO_FILE_SIZE,
         VIDEO_VIDEO_TRACK,
         VIDEO_AUDIO_TRACK,
         VIDEO_SUBTITLE_TRACK,

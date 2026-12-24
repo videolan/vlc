@@ -119,6 +119,7 @@ public:
     QString getResolutionName() const;
     QString getChannel() const;
     QString getDisplayMRL() const;
+    int64_t getFileSize() const;
     QList<AudioDescription> getAudioDesc() const;
     QList<VideoDescription> getVideoDesc() const;
     QList<SubtitleDescription> getSubtitleDesc() const;
@@ -127,6 +128,7 @@ private:
     bool m_isNew;
     QString m_resolution;
     QString m_channel;
+    int64_t m_fileSize = 0;
     QList<AudioDescription> m_audioDesc;
     QList<VideoDescription> m_videoDesc;
     QList<SubtitleDescription> m_subtitleDesc;

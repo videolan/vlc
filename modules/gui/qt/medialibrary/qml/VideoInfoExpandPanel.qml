@@ -204,6 +204,17 @@ FocusScope {
                 }
 
                 Widgets.MenuCaption {
+                    readonly property real fileSize: root.model.fileSize ?? 0
+
+                    topPadding: VLCStyle.margin_xsmall
+                    text: "<b>" + qsTr("File Size:") + "</b> " + Qt.locale().formattedDataSize(fileSize)
+                    visible: fileSize > 0 // unknown for some media, e.g. streams
+                    width: parent.width
+                    color: root.Theme.fg.secondary
+                    textFormat: Text.StyledText
+                }
+
+                Widgets.MenuCaption {
 
                     readonly property string folderMRL: MainCtx.folderMRL(root.model?.mrl ?? "")
 
