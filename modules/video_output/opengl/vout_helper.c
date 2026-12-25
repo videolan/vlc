@@ -224,13 +224,6 @@ static int RestartRenderer(vout_display_opengl_t *vgl,
         return VLC_EGENERIC;
     }
 
-    int ret = vlc_gl_filters_InitFramebuffers(vgl->filters);
-    if (ret != VLC_SUCCESS)
-    {
-        msg_Err(vgl->gl, "Could not init filters framebuffers");
-        return VLC_EGENERIC;
-    }
-
     vgl->renderer_filter = new_renderer;
     vgl->renderer = new_renderer->sys;
 
