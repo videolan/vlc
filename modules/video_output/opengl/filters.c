@@ -240,12 +240,21 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
 
         /* If the previous filter operated on planes, then its output chroma is
          * the same as its input chroma. Otherwise, it's RGBA. */
+        const video_format_t *prev_fmt = &prev_filter->glfmt_in.fmt;
         vlc_fourcc_t chroma = prev_filter->filter.config.filter_planes
-                            ? prev_filter->glfmt_in.fmt.i_chroma
+                            ? prev_fmt->i_chroma
                             : VLC_CODEC_RGBA;
 
         video_format_t *fmt = &glfmt->fmt;
         video_format_Init(fmt, chroma);
+        if (!prev_filter->filter.config.flat_output)
+        {
+            /* The picture still has the layout of the source */
+            fmt->projection_mode = prev_fmt->projection_mode;
+            fmt->i_cubemap_padding = prev_fmt->i_cubemap_padding;
+            fmt->multiview_mode = prev_fmt->multiview_mode;
+            fmt->b_multiview_right_eye_first = prev_fmt->b_multiview_right_eye_first;
+        }
         fmt->i_width = fmt->i_visible_width = prev_filter->size_out.width;
         fmt->i_height = fmt->i_visible_height = prev_filter->size_out.height;
 
