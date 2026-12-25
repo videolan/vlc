@@ -158,6 +158,11 @@ int WINAPI WinMain( HINSTANCE hInstance, HINSTANCE hPrevInstance,
     argv[argc] = NULL;
     LocalFree (wargv);
 
+    /* Out of memory for one of the arguments */
+    for (int i = 0; i < argc; i++)
+        if (argv[i] == NULL)
+            return 1;
+
 #ifdef HAVE_BREAKPAD
     void* eh = NULL;
     if(crash_handling)
