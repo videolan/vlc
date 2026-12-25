@@ -1221,7 +1221,11 @@ cleanup:
 
 int main(void)
 {
-    alarm(10);
+    /* 10 seconds, or VLC_TEST_TIMEOUT like the tests using test_init() */
+    const char *timeout = getenv("VLC_TEST_TIMEOUT");
+    const int seconds = timeout != NULL ? atoi(timeout) : 10;
+    if (seconds > 0)
+        alarm(seconds);
 
 #ifndef COPY_TEST_NOOPTIM
 #ifdef CAN_COMPILE_SSE2
