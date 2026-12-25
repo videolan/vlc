@@ -64,6 +64,7 @@ static int GetMenuEntries( extensions_manager_t *p_mgr, extension_t *p_ext,
                     char ***pppsz_titles, uint16_t **ppi_ids );
 static lua_State* GetLuaState( extensions_manager_t *p_mgr,
                                extension_t *p_ext );
+static void DestroyTable( struct lua_extension *sys );
 static int TriggerMenu( extension_t *p_ext, int id );
 static int TriggerExtension( extensions_manager_t *p_mgr,
                              extension_t *p_ext );
@@ -141,7 +142,7 @@ void Close_Extension( vlc_object_t *p_this )
         }
         else
         {
-            if (sys->L != NULL)
+            if (sys->dtable.interrupt != NULL)
                 vlclua_fd_interrupt(&sys->dtable);
             // however here we need to manually signal the wait cond, since no command is queued.
             sys->b_exiting = true;
@@ -156,7 +157,7 @@ void Close_Extension( vlc_object_t *p_this )
         if (sys->L)
         {
             lua_close(sys->L);
-            vlclua_fd_cleanup(&sys->dtable);
+            DestroyTable(sys);
         }
 
         free( p_ext->psz_name );
@@ -596,7 +597,7 @@ int lua_ExtensionDeactivate( extensions_manager_t *p_mgr, extension_t *p_ext )
 
     /* Clear Lua State */
     lua_close(sys->L);
-    vlclua_fd_cleanup(&sys->dtable);
+    DestroyTable(sys);
     sys->L = NULL;
 
     return i_ret;
@@ -750,7 +751,11 @@ static lua_State* GetLuaState( extensions_manager_t *p_mgr,
     luaopen_dialog(L, p_ext);
     luaopen_input(L);
     luaopen_msg(L);
-    if (vlclua_fd_init(L, &sys->dtable))
+    /* Under the command lock, see DestroyTable() */
+    vlc_mutex_lock(&sys->command_lock);
+    int ret = vlclua_fd_init(L, &sys->dtable);
+    vlc_mutex_unlock(&sys->command_lock);
+    if (ret != 0)
     {
         lua_close(L);
         return NULL;
@@ -793,7 +798,7 @@ static lua_State* GetLuaState( extensions_manager_t *p_mgr,
     {
         msg_Warn(p_mgr, "Error while setting the module "
                 "search path for %s", p_ext->psz_name);
-        vlclua_fd_cleanup(&sys->dtable);
+        DestroyTable(sys);
         lua_close(L);
         return NULL;
     }
@@ -803,7 +808,7 @@ static lua_State* GetLuaState( extensions_manager_t *p_mgr,
     {
         msg_Warn(p_mgr, "Error loading script %s: %s", p_ext->psz_name,
                  lua_tostring(L, lua_gettop(L)));
-        vlclua_fd_cleanup(&sys->dtable);
+        DestroyTable(sys);
         lua_close(L);
         return NULL;
     }
@@ -811,6 +816,17 @@ static lua_State* GetLuaState( extensions_manager_t *p_mgr,
     sys->L = L;
 
     return L;
+}
+
+/* Close_Extension() and KillExtension() interrupt the table from other
+ * threads: its interrupt is written under the command lock, and is NULL when
+ * there is no table. */
+static void DestroyTable( struct lua_extension *sys )
+{
+    vlc_mutex_lock(&sys->command_lock);
+    vlclua_fd_cleanup(&sys->dtable);
+    sys->dtable.interrupt = NULL;
+    vlc_mutex_unlock(&sys->command_lock);
 }
 
 int lua_ExecuteFunction( extensions_manager_t *p_mgr, extension_t *p_ext,
@@ -960,7 +976,7 @@ static int TriggerExtension( extensions_manager_t *p_mgr,
     /* Close lua state for trigger-only extensions */
     if (sys->L)
     {
-        vlclua_fd_cleanup(&sys->dtable);
+        DestroyTable(sys);
         lua_close(sys->L);
     }
     sys->L = NULL;

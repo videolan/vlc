@@ -239,7 +239,8 @@ void KillExtension(extension_t *p_ext)
 {
     struct lua_extension *sys = p_ext->p_sys;
     vlc_debug(p_ext->logger, "Killing extension now");
-    vlclua_fd_interrupt(&sys->dtable);
+    if (sys->dtable.interrupt != NULL)
+        vlclua_fd_interrupt(&sys->dtable);
     sys->b_activated = false;
     sys->b_exiting = true;
     vlc_cond_signal(&sys->wait);
