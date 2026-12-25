@@ -245,6 +245,7 @@ typedef struct {
 
     /* */
     vout_display_cfg_t cfg;
+    bool projection_failed; /* the display did not apply cfg.projection */
     struct vout_crop crop;
 
     /* */
@@ -803,8 +804,13 @@ void vout_SetDisplayProjection(vout_display_t *vd,
                                video_projection_mode_t projection)
 {
     vout_display_priv_t *osys = container_of(vd, vout_display_priv_t, display);
+
+    if (osys->cfg.projection == projection && !osys->projection_failed)
+        return; /* the display already uses it */
+
     osys->cfg.projection = projection;
-    vout_display_ChangeProjection(vd, projection);
+    osys->projection_failed =
+        vout_display_ChangeProjection(vd, projection) != VLC_SUCCESS;
 }
 
 void vout_SetDisplayStereo(vout_display_t *vd, vlc_stereoscopic_mode_t mode)
@@ -838,6 +844,7 @@ vout_display_t *vout_display_New(vlc_object_t *parent,
         return NULL;
 
     osys->cfg = *cfg;
+    osys->projection_failed = false;
 
     if (cfg->display.width == 0 || cfg->display.height == 0) {
         /* Work around buggy window provider */
