@@ -1,7 +1,7 @@
 /*****************************************************************************
  * auhal.c: AUHAL and Coreaudio output plugin
  *****************************************************************************
- * Copyright (C) 2005 - 2017 VLC authors and VideoLAN
+ * Copyright (C) 2005 - 2026 VLC authors and VideoLAN
  *
  * Authors: Derk-Jan Hartman <hartman at videolan dot org>
  *          Felix Paul Kühne <fkuehne at videolan dot org>
@@ -610,6 +610,7 @@ DeviceAliveListener(AudioObjectID inObjectID,  UInt32 inNumberAddresses,
         return -1;
 
     msg_Warn(p_aout, "audio device died, resetting aout");
+    ca_AbortDrain(p_aout);
     aout_RestartRequest(p_aout, false);
 
     return noErr;
@@ -753,7 +754,10 @@ DevicesListener(AudioObjectID inObjectID, UInt32 inNumberAddresses,
                        &p_sys->i_selected_dev);
     CFRange range = CFRangeMake(0, CFArrayGetCount(p_sys->device_list));
     if (!CFArrayContainsValue(p_sys->device_list, range, selectedDevice))
+    {
+        ca_AbortDrain(p_aout);
         aout_RestartRequest(p_aout, true);
+    }
     CFRelease(selectedDevice);
     vlc_mutex_unlock(&p_sys->device_list_lock);
     vlc_mutex_unlock(&p_sys->selected_device_lock);
@@ -1559,6 +1563,7 @@ Start(audio_output_t *p_aout, audio_sample_format_t *restrict fmt)
     else
         do_spdif = false;
 
+    ca_ResetDeviceLost(p_aout);
     p_sys->i_selected_dev = p_sys->i_new_selected_dev & ~AOUT_VAR_SPDIF_FLAG;
 
     aout_FormatPrint(p_aout, "VLC is looking for:", fmt);
@@ -1733,6 +1738,7 @@ static int Open(vlc_object_t *obj)
 
     p_aout->start = Start;
     p_aout->stop = Stop;
+    p_aout->drain = ca_Drain;
     p_aout->volume_set = VolumeSet;
     p_aout->mute_set = MuteSet;
     p_aout->device_select = SwitchAudioDevice;

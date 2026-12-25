@@ -1,7 +1,7 @@
 /*****************************************************************************
  * coreaudio_common.h: Common AudioUnit code for iOS and macOS
  *****************************************************************************
- * Copyright (C) 2005 - 2017 VLC authors and VideoLAN
+ * Copyright (C) 2005 - 2026 VLC authors and VideoLAN
  *
  * Authors: Derk-Jan Hartman <hartman at videolan dot org>
  *          Felix Paul Kühne <fkuehne at videolan dot org>
@@ -59,6 +59,9 @@ struct aout_sys_common
     bool                started;
     bool                b_paused;
     bool                b_muted;
+    bool                b_draining;
+    bool                b_device_lost;
+    vlc_tick_t          drain_ticks;
 
     bool                b_played;
     block_t             *p_out_chain;
@@ -104,6 +107,12 @@ void ca_Render(audio_output_t *p_aout, uint64_t i_host_time,
 int  ca_TimeGet(audio_output_t *p_aout, vlc_tick_t *delay);
 
 void ca_Flush(audio_output_t *p_aout);
+
+void ca_Drain(audio_output_t *p_aout);
+
+void ca_AbortDrain(audio_output_t *p_aout);
+
+void ca_ResetDeviceLost(audio_output_t *p_aout);
 
 void ca_Pause(audio_output_t * p_aout, bool pause, vlc_tick_t date);
 

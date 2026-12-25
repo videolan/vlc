@@ -1,7 +1,7 @@
 /*****************************************************************************
  * coreaudio_common.c: Common AudioUnit code for iOS and macOS
  *****************************************************************************
- * Copyright (C) 2005 - 2017 VLC authors and VideoLAN
+ * Copyright (C) 2005 - 2026 VLC authors and VideoLAN
  *
  * Authors: Derk-Jan Hartman <hartman at videolan dot org>
  *          Felix Paul Kühne <fkuehne at videolan dot org>
@@ -224,7 +224,23 @@ ca_Render(audio_output_t *p_aout, uint64_t host_time,
         vlc_frame_t *f = p_sys->p_out_chain;
         if (f == NULL)
         {
-            p_sys->i_underrun_size += bytes;
+            if (p_sys->b_draining)
+            {
+                if (p_sys->drain_ticks == VLC_TICK_INVALID)
+                    p_sys->drain_ticks = host_delay_ticks + bytes_ticks
+                                       - BytesToTicks(p_sys, bytes)
+                                       + GetLatency(p_aout);
+                else
+                    p_sys->drain_ticks -= bytes_ticks;
+
+                if (p_sys->drain_ticks <= 0)
+                {
+                    p_sys->b_draining = false;
+                    aout_DrainedReport(p_aout);
+                }
+            }
+            else
+                p_sys->i_underrun_size += bytes;
             memset(data, 0, bytes);
             lock_unlock(p_sys);
             return;
@@ -296,11 +312,54 @@ ca_Flush(audio_output_t *p_aout)
     p_sys->first_pts = VLC_TICK_INVALID;
     p_sys->timing_report_delay_bytes =
     p_sys->timing_report_last_written_bytes = 0;
+    p_sys->b_draining = false;
 
     ca_ClearOutBuffers(p_aout);
     lock_unlock(p_sys);
 
     p_sys->b_played = false;
+}
+
+void
+ca_Drain(audio_output_t *p_aout)
+{
+    struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
+
+    lock_lock(p_sys);
+    if (p_sys->b_device_lost
+     || (!p_sys->started && p_sys->p_out_chain == NULL))
+        aout_DrainedReport(p_aout);
+    else
+    {
+        p_sys->b_draining = true;
+        p_sys->drain_ticks = VLC_TICK_INVALID;
+    }
+    lock_unlock(p_sys);
+}
+
+void
+ca_AbortDrain(audio_output_t *p_aout)
+{
+    struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
+
+    lock_lock(p_sys);
+    p_sys->b_device_lost = true;
+    if (p_sys->b_draining)
+    {
+        p_sys->b_draining = false;
+        aout_DrainedReport(p_aout);
+    }
+    lock_unlock(p_sys);
+}
+
+void
+ca_ResetDeviceLost(audio_output_t *p_aout)
+{
+    struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
+
+    lock_lock(p_sys);
+    p_sys->b_device_lost = false;
+    lock_unlock(p_sys);
 }
 
 void
@@ -406,6 +465,11 @@ void
 ca_Uninitialize(audio_output_t *p_aout)
 {
     struct aout_sys_common *p_sys = (struct aout_sys_common *) p_aout->sys;
+
+    lock_lock(p_sys);
+    p_sys->b_draining = false;
+    lock_unlock(p_sys);
+
     ca_ClearOutBuffers(p_aout);
     p_sys->chans_to_reorder = 0;
 }
