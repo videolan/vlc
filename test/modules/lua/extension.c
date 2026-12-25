@@ -58,12 +58,31 @@ static int OnLuaEventTriggered(vlc_object_t *obj, const char *name,
     return VLC_SUCCESS;
 }
 
+/* Closes an extension whose script blocks while it is loaded */
+static void TestBlockedLoad(extensions_manager_t *mgr, vlc_sem_t *sem_load,
+                            bool deactivate)
+{
+    mgr->p_module = module_need(mgr, "extension", "lua", true);
+    assert(mgr->p_module != NULL);
+    assert(mgr->extensions.i_size == 1);
+
+    extension_Activate(mgr, mgr->extensions.p_elems[0]);
+    vlc_sem_wait(sem_load);
+    if (deactivate)
+        extension_Deactivate(mgr, mgr->extensions.p_elems[0]);
+
+    /* The close interrupts the script */
+    module_unneed(mgr, mgr->p_module);
+}
+
 static int OpenIntf(vlc_object_t *root)
 {
     vlc_object_t *libvlc = (vlc_object_t*)vlc_object_instance(root);
     var_Create(libvlc, "test-lua-activate", VLC_VAR_STRING | VLC_VAR_ISCOMMAND);
     var_Create(libvlc, "test-lua-deactivate", VLC_VAR_STRING | VLC_VAR_ISCOMMAND);
     var_Create(libvlc, "test-lua-input-changed", VLC_VAR_STRING | VLC_VAR_ISCOMMAND);
+    var_Create(libvlc, "test-lua-load", VLC_VAR_STRING | VLC_VAR_ISCOMMAND);
+    var_Create(libvlc, "test-lua-block", VLC_VAR_BOOL);
 
     intf_thread_t *intf = (intf_thread_t*)root;
     extensions_manager_t *mgr =
@@ -116,6 +135,17 @@ static int OpenIntf(vlc_object_t *root)
 
     module_unneed(mgr, mgr->p_module);
     input_item_Release(item);
+
+    vlc_sem_t sem_load;
+    vlc_sem_init(&sem_load, 0);
+    var_AddCallback(libvlc, "test-lua-load", OnLuaEventTriggered, &sem_load);
+    var_SetBool(libvlc, "test-lua-block", true);
+
+    TestBlockedLoad(mgr, &sem_load, false);
+    /* Deactivated while it is loaded */
+    TestBlockedLoad(mgr, &sem_load, true);
+
+    var_DelCallback(libvlc, "test-lua-load", OnLuaEventTriggered, &sem_load);
 end:
     vlc_object_delete(mgr);
     return VLC_SUCCESS;

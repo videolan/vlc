@@ -42,3 +42,9 @@ end
 function meta_changed()
   signal_test("meta-changed")
 end
+
+-- There is no vlc table when the script is scanned
+if vlc and vlc.var.get(vlc.object.libvlc(), "test-lua-block") then
+  signal_test("load")
+  vlc.net.poll({})
+end
