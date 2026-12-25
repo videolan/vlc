@@ -138,6 +138,10 @@ typedef struct
     unsigned decoder_width;
     unsigned decoder_height;
 
+    // first decoded size, assumed to be the one of the crop of the demuxer
+    int first_width;
+    int first_height;
+
     /* Protect dec->fmt_out, decoder_Update*() and decoder_NewPicture()
      * functions from lavc_GetFrame(). ffmpeg_GetFormat() doesn't need locking
      * as ffmpeg is taking care of the synchronisation. */
@@ -327,7 +331,11 @@ static int lavc_GetVideoFormat(decoder_t *dec, video_format_t *restrict fmt,
 
     fmt->i_width = width;
     fmt->i_height = height;
-    if ( dec->fmt_in->video.i_visible_width != 0 &&
+
+    const decoder_sys_t *p_sys = dec->p_sys;
+    if ( ctx->width == p_sys->first_width &&
+         ctx->height == p_sys->first_height &&
+         dec->fmt_in->video.i_visible_width != 0 &&
          dec->fmt_in->video.i_visible_width <= (unsigned)ctx->width &&
          dec->fmt_in->video.i_visible_height != 0 &&
          dec->fmt_in->video.i_visible_height <= (unsigned)ctx->height )
@@ -386,14 +394,19 @@ static int lavc_UpdateVideoFormat(decoder_t *dec, AVCodecContext *ctx,
                                   enum AVPixelFormat fmt,
                                   enum AVPixelFormat swfmt)
 {
+    decoder_sys_t *p_sys = dec->p_sys;
     video_format_t fmt_out;
     int val;
+
+    if (p_sys->first_width == 0)
+    {
+        p_sys->first_width = ctx->width;
+        p_sys->first_height = ctx->height;
+    }
 
     val = lavc_GetVideoFormat(dec, &fmt_out, ctx, fmt, swfmt);
     if (val)
         return val;
-
-    decoder_sys_t *p_sys = dec->p_sys;
 
     /* always have date in fields/ticks units */
     if(p_sys->pts.i_divider_num)
