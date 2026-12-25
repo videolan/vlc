@@ -1,7 +1,7 @@
 /*****************************************************************************
  * avsamplebuffer.m: AVSampleBufferRender plugin for iOS and macOS
  *****************************************************************************
- * Copyright (C) 2024 VLC authors, VideoLAN and VideoLABS
+ * Copyright (C) 2024-2026 VLC authors, VideoLAN and VideoLABS
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License as published by
@@ -85,6 +85,8 @@ API_AVAILABLE(macos(MIN_MACOS), ios(MIN_IOS), tvos(MIN_TVOS) VISIONOS_API_AVAILA
     unsigned _sampleRate;
     BOOL _stopped;
     BOOL _dateReached;
+    BOOL _draining;
+    id _drainObserver;
     vlc_mutex_t _sessionLock;
     BOOL _corked;
     BOOL _uncorkOnPlay;
@@ -287,6 +289,59 @@ customBlock_Free(void *refcon, void *doomedMemoryBlock, size_t sizeInBytes)
                                                usingBlock:^ (CMTime time){
         [weakSelf whenTimeObserved:time];
     }];
+
+    if (_draining)
+        [self observeEnd];
+}
+
+- (void)observeEnd
+{
+    vlc_mutex_assert(&_bufferLock);
+
+    int64_t samples = _ptsSamples;
+    for (const block_t *block = _outChain; block != NULL; block = block->p_next)
+        samples += block->i_nb_samples;
+
+    CMTime end = CMTimeMake(samples, _sampleRate);
+    __weak typeof(self) weakSelf = self;
+    _drainObserver = [_sync addBoundaryTimeObserverForTimes:@[[NSValue valueWithCMTime:end]]
+                                                      queue:_timeQueue
+                                                 usingBlock:^{
+        [weakSelf finishDrain];
+    }];
+
+    /* The observer is not invoked if the end is already reached */
+    if (CMTimeCompare([_sync currentTime], end) >= 0)
+        [self reportDrained];
+}
+
+- (void)reportDrained
+{
+    vlc_mutex_assert(&_bufferLock);
+
+    if (_draining)
+    {
+        _draining = NO;
+        aout_DrainedReport(_aout);
+    }
+}
+
+- (void)finishDrain
+{
+    vlc_mutex_lock(&_bufferLock);
+    [self reportDrained];
+    vlc_mutex_unlock(&_bufferLock);
+}
+
+- (void)drain
+{
+    vlc_mutex_lock(&_bufferLock);
+    _draining = YES;
+    if (_ptsSamples < 0)
+        [self reportDrained];
+    else if (_dateReached)
+        [self observeEnd];
+    vlc_mutex_unlock(&_bufferLock);
 }
 
 - (void)whenDataReady
@@ -410,6 +465,13 @@ customBlock_Free(void *refcon, void *doomedMemoryBlock, size_t sizeInBytes)
     if (_dateReached)
         [_sync removeTimeObserver:_observer];
 
+    if (_drainObserver != nil)
+    {
+        [_sync removeTimeObserver:_drainObserver];
+        _drainObserver = nil;
+    }
+    _draining = NO;
+
     _stopped = YES;
 
     block_ChainRelease(_outChain);
@@ -450,6 +512,9 @@ customBlock_Free(void *refcon, void *doomedMemoryBlock, size_t sizeInBytes)
 - (void)flushedAutomatically:(NSNotification *)notification
 {
     msg_Warn(_aout, "flushedAutomatically");
+    dispatch_async(_timeQueue, ^{
+        [self finishDrain];
+    });
     aout_RestartRequest(_aout, false);
 }
 
@@ -623,7 +688,7 @@ customBlock_Free(void *refcon, void *doomedMemoryBlock, size_t sizeInBytes)
     [notifCenter addObserver:self
                     selector:@selector(flushedAutomatically:)
                         name:AVSampleBufferAudioRendererWasFlushedAutomaticallyNotification
-                      object:nil];
+                      object:_renderer];
 #ifdef HAS_AVAUDIOSESSION
 #if IS_AVAS_ACTIVATION_LIFECYCLE_API_AVAILABLE
     if (@available(iOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *))
@@ -711,6 +776,14 @@ Flush(audio_output_t *aout)
 }
 
 static void API_AVAILABLE(macos(MIN_MACOS), ios(MIN_IOS), tvos(MIN_TVOS), watchos(MIN_WATCHOS) VISIONOS_API_AVAILABLE)
+Drain(audio_output_t *aout)
+{
+    VLCAVSample *sys = (__bridge VLCAVSample*)aout->sys;
+
+    [sys drain];
+}
+
+static void API_AVAILABLE(macos(MIN_MACOS), ios(MIN_IOS), tvos(MIN_TVOS), watchos(MIN_WATCHOS) VISIONOS_API_AVAILABLE)
 Pause(audio_output_t *aout, bool pause, vlc_tick_t date)
 {
     VLCAVSample *sys = (__bridge VLCAVSample*)aout->sys;
@@ -770,6 +843,7 @@ Open(vlc_object_t *obj)
         aout->play = Play;
         aout->pause = Pause;
         aout->flush = Flush;
+        aout->drain = Drain;
         aout->volume_set = VolumeSet;
         aout->mute_set = MuteSet;
         aout->device_select = DeviceSelect;
