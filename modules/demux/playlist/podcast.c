@@ -29,6 +29,7 @@
 
 #include <vlc_common.h>
 #include <vlc_access.h>
+#include <vlc_arrays.h>                                      /* TAB_CLEAN() */
 
 #include "playlist.h"
 #include <vlc_xml.h>
@@ -39,6 +40,7 @@
  *****************************************************************************/
 static int ReadDir( stream_t *, input_item_node_t * );
 static vlc_tick_t strTimeToMTime( const char *psz );
+static char *TrimLink( const char *psz );
 
 /*****************************************************************************
  * Import_podcast: main import function
@@ -100,10 +102,12 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 {
     bool b_item = false;
     bool b_image = false;
+    bool b_enclosure = false;
 
     xml_reader_t *p_xml_reader;
     char *psz_elname = NULL;
     char *psz_item_mrl = NULL;
+    char *psz_item_link = NULL;
     char *psz_item_size = NULL;
     char *psz_item_type = NULL;
     char *psz_item_name = NULL;
@@ -209,6 +213,8 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 
                     if( !strcmp( psz_elname, "title" ) )
                         p = &psz_item_name;
+                    else if( !strcmp( psz_elname, "link" ) )
+                        p = &psz_item_link;
                     else if( !strcmp( psz_elname, "itunes:author" ) ||
                              !strcmp( psz_elname, "author" ) )
                         /* <author> isn't standard iTunes podcast stuff */
@@ -297,6 +303,26 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 
                 if( !strcmp( node, "item" ) )
                 {
+                    if( psz_item_mrl != NULL )
+                    {
+                        vlc_xml_decode( psz_item_mrl );
+
+                        if( !b_enclosure )
+                        {
+                            /* The links added so far are only web pages */
+                            for( int i = 0; i < p_subitems->i_children; i++ )
+                                input_item_node_Delete( p_subitems->pp_children[i] );
+                            TAB_CLEAN( p_subitems->i_children, p_subitems->pp_children );
+                            b_enclosure = true;
+                        }
+                    }
+                    else if( !b_enclosure && psz_item_link != NULL )
+                    {
+                        /* Without any enclosure, the links are the media */
+                        psz_item_mrl = TrimLink( psz_item_link );
+                    }
+                    FREENULL( psz_item_link );
+
                     if( psz_item_mrl == NULL )
                     {
                         if (psz_item_name)
@@ -323,7 +349,6 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                         continue;
                     }
 
-                    vlc_xml_decode( psz_item_mrl );
                     if( psz_item_name )
                        vlc_xml_decode( psz_item_name );
                     p_input = input_item_New( psz_item_mrl, psz_item_name );
@@ -412,6 +437,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
     if( psz_art_url != NULL )
         input_item_SetArtURL( p_current_input, psz_art_url );
 
+    free( psz_item_link );
     free( psz_item_art_url );
     free( psz_art_url );
     free( psz_elname );
@@ -422,6 +448,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
 error:
     free( psz_item_name );
     free( psz_item_mrl );
+    free( psz_item_link );
     free( psz_item_size );
     free( psz_item_type );
     free( psz_item_date );
@@ -458,4 +485,18 @@ static vlc_tick_t strTimeToMTime( const char *psz )
     default:
         return INPUT_DURATION_UNSET;
     }
+}
+
+/* The link can have spaces and line breaks around it */
+static char *TrimLink( const char *psz )
+{
+    static const char psz_blanks[] = " \t\r\n";
+
+    psz += strspn( psz, psz_blanks );
+
+    size_t i_len = strlen( psz );
+    while( i_len > 0 && strchr( psz_blanks, psz[i_len - 1] ) != NULL )
+        i_len--;
+
+    return i_len > 0 ? strndup( psz, i_len ) : NULL;
 }

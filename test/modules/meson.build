@@ -144,6 +144,16 @@ vlc_tests += {
     'module_depends' : vlc_plugins_targets.keys()
 }
 
+if libxml2_dep.found()
+vlc_tests += {
+    'name' : 'test_modules_playlist_podcast',
+    'sources' : files('demux/playlist/podcast.c'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore],
+    'module_depends' : ['playlist', 'xml'],
+}
+endif
+
 vlc_tests += {
     'name' : 'test_modules_codec_hxxx_helper',
     'sources' : files('codec/hxxx_helper.c'),
