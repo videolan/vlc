@@ -209,6 +209,14 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_modules_codec_avcodec',
+    'sources' : files('codec/avcodec.c', '../src/input/decoder.c'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore],
+    'module_depends' : ['avcodec', 'packetizer_copy', 'packetizer_h264']
+}
+
+vlc_tests += {
     'name' : 'test_modules_video_output_opengl_filters',
     'sources' : files(
         'video_output/opengl/filters.c',
