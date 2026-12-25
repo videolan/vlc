@@ -170,12 +170,22 @@ static void Display(vout_display_t *vd, picture_t *picture)
     (void) picture;
 }
 
+static int ChangeSourceProjection(vout_display_t *vd,
+                                  video_projection_mode_t projection)
+{
+    struct vout_scenario *scenario = &vout_scenarios[current_scenario];
+    /* Otherwise nothing changes it, and the display was opened with it */
+    assert(scenario->display_change_projection != NULL);
+    return scenario->display_change_projection(vd, projection);
+}
+
 static int OpenDisplay(vout_display_t *vd, video_format_t *fmtp,
                        struct vlc_video_context *vctx)
 {
     static const struct vlc_display_operations ops =
     {
         .display = Display,
+        .change_source_projection = ChangeSourceProjection,
     };
     vd->ops = &ops;
 
@@ -219,7 +229,10 @@ static void play_scenario(intf_thread_t *intf, struct vout_scenario *scenario)
     vlc_player_Start(player);
     vlc_player_Unlock(player);
 
-    vout_scenario_wait(scenario);
+    if (scenario->run != NULL)
+        scenario->run(player);
+    else
+        vout_scenario_wait(scenario);
 
     vlc_player_Delete(player);
     input_item_Release(media);

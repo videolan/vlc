@@ -28,6 +28,8 @@
 #include "video_output.h"
 
 #include <vlc_filter.h>
+#include <vlc_player.h>         /* vlc_player_vout_Hold */
+#include <vlc_vout.h>           /* vout_Release */
 #include <vlc_vout_display.h>
 
 static struct scenario_data
@@ -40,6 +42,10 @@ static struct scenario_data
     bool test_finished;
 
     vlc_fourcc_t display_chroma;
+
+    unsigned projection_count;          /* changes received by the display */
+    video_projection_mode_t projection; /* the last one */
+    int projection_ret;                 /* what the display answers */
 } scenario_data;
 
 static void decoder_fixed_size(decoder_t *dec, vlc_fourcc_t chroma,
@@ -110,6 +116,18 @@ end:
     block_Release(block);
 }
 
+/* Only opens the display: the scenario does not need any picture */
+static void decoder_decode_open_display(decoder_t *dec, block_t *block)
+{
+    if (!scenario_data.display_opened)
+    {
+        int ret = decoder_UpdateVideoOutput(dec, NULL);
+        assert(ret == 0);
+        vlc_sem_post(&scenario_data.wait_stop);
+    }
+    block_Release(block);
+}
+
 static int display_fixed_size(vout_display_t *vd, video_format_t *fmtp,
         struct vlc_video_context *vctx, vlc_fourcc_t chroma,
         unsigned width, unsigned height)
@@ -144,6 +162,66 @@ static int display_800_600_fail_second_time(
         struct vlc_video_context *vctx)
     { return display_fail_second_time(vd, fmtp, vctx, 800, 600); }
 
+static int display_800_600(vout_display_t *vd, video_format_t *fmtp,
+        struct vlc_video_context *vctx)
+    { return display_fixed_size(vd, fmtp, vctx, fmtp->i_chroma, 800, 600); }
+
+static int display_change_projection(vout_display_t *vd,
+                                     video_projection_mode_t projection)
+{
+    (void) vd;
+    scenario_data.projection_count++;
+    scenario_data.projection = projection;
+    return scenario_data.projection_ret;
+}
+
+/* The display only gets the projections that it does not use yet */
+static void run_change_projection(vlc_player_t *player)
+{
+    static const struct
+    {
+        video_projection_mode_t projection; /* what the user asks for */
+        int ret;                            /* what the display answers */
+        bool sent;                          /* does the display get it? */
+    } requests[] = {
+        /* The display was opened with the one of the source */
+        { PROJECTION_MODE_RECTANGULAR,     VLC_SUCCESS,  false },
+        { PROJECTION_MODE_EQUIRECTANGULAR, VLC_SUCCESS,  true  },
+        { PROJECTION_MODE_EQUIRECTANGULAR, VLC_SUCCESS,  false },
+        /* After an error, it gets the next one in any case */
+        { PROJECTION_MODE_RECTANGULAR,     VLC_EGENERIC, true  },
+        { PROJECTION_MODE_RECTANGULAR,     VLC_EGENERIC, true  },
+        { PROJECTION_MODE_EQUIRECTANGULAR, VLC_SUCCESS,  true  },
+        { PROJECTION_MODE_EQUIRECTANGULAR, VLC_SUCCESS,  false },
+    };
+
+    /* Until the vout is started, with its display */
+    vlc_sem_wait(&scenario_data.wait_stop);
+    assert(scenario_data.projection_count == 0);
+
+    vlc_player_Lock(player);
+    vout_thread_t *vout = vlc_player_vout_Hold(player);
+    vlc_player_Unlock(player);
+    assert(vout != NULL);
+
+    for (size_t i = 0; i < ARRAY_SIZE(requests); i++)
+    {
+        unsigned count = scenario_data.projection_count;
+        scenario_data.projection_ret = requests[i].ret;
+
+        /* The display is called before it returns */
+        var_SetInteger(vout, "projection-mode", requests[i].projection);
+
+        if (requests[i].sent)
+            count++;
+        assert(scenario_data.projection_count == count);
+        if (requests[i].sent)
+            assert(scenario_data.projection == requests[i].projection);
+    }
+
+    vout_Release(vout);
+}
+
 const char source_800_600[] = "mock://video_track_count=1;length=100000000000;video_width=800;video_height=600";
 struct vout_scenario vout_scenarios[] =
 {{
@@ -151,6 +229,13 @@ struct vout_scenario vout_scenarios[] =
     .decoder_setup = decoder_rgba_800_600,
     .decoder_decode = decoder_decode_change_chroma,
     .display_setup = display_800_600_fail_second_time,
+}, {
+    .source = source_800_600,
+    .decoder_setup = decoder_rgba_800_600,
+    .decoder_decode = decoder_decode_open_display,
+    .display_setup = display_800_600,
+    .display_change_projection = display_change_projection,
+    .run = run_change_projection,
 }};
 size_t vout_scenarios_count = ARRAY_SIZE(vout_scenarios);
 
@@ -161,6 +246,8 @@ void vout_scenario_init(void)
     scenario_data.converter_opened = false;
     scenario_data.display_opened = false;
     scenario_data.test_finished = false;
+    scenario_data.projection_count = 0;
+    scenario_data.projection_ret = VLC_SUCCESS;
     vlc_sem_init(&scenario_data.wait_stop, 0);
 }
 

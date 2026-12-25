@@ -21,6 +21,7 @@
  *****************************************************************************/
 
 #include <vlc_fourcc.h>
+#include <vlc_player.h>
 #include <vlc_vout_display.h>
 
 
@@ -35,8 +36,13 @@ struct vout_scenario {
                           struct vlc_video_context *);
     void (*display_prepare)(vout_display_t *, picture_t *);
     void (*display_display)(vout_display_t *, picture_t *);
+    int  (*display_change_projection)(vout_display_t *,
+                                      video_projection_mode_t);
     void (*filter_setup)(filter_t *);
     void (*converter_setup)(filter_t *);
+
+    /* Drives the playback, instead of waiting for the end of the scenario */
+    void (*run)(vlc_player_t *);
 };
 
 
