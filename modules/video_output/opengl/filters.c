@@ -365,8 +365,9 @@ vlc_gl_filters_Replace(struct vlc_gl_filters *filters, struct vlc_gl_filter *old
                        const char *name, const config_chain_t *config)
 {
     struct vlc_gl_filter_priv *old_priv = vlc_gl_filter_PRIV(old_filter);
-    struct vlc_gl_filter *prev_filter = NULL;
-    struct vlc_gl_filter_priv *priv_prev = vlc_gl_filter_PRIV(prev_filter);
+    struct vlc_gl_filter_priv *priv_prev =
+        vlc_list_prev_entry_or_null(&filters->list, old_priv,
+                                    struct vlc_gl_filter_priv, node);
 
     struct vlc_gl_filter_priv *new_filter = vlc_gl_filters_CreateNewFilter(filters, priv_prev, name, config);
     if (new_filter == NULL)
