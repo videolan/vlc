@@ -71,6 +71,8 @@ typedef struct
     void (*decode) (void *, const uint8_t *, unsigned);
     size_t framebits;
     date_t end_date;
+    uint8_t chan_table[AOUT_CHAN_MAX];
+    uint8_t chans_to_reorder;
 } decoder_sys_t;
 
 static void S8Decode( void *, const uint8_t *, unsigned );
@@ -284,6 +286,30 @@ static int DecoderOpen( vlc_object_t *p_this )
     p_sys->framebits = bits * p_dec->fmt_out.audio.i_channels;
     assert( p_sys->framebits );
 
+    p_sys->chans_to_reorder = 0;
+    if( (p_dec->fmt_in->i_codec == VLC_CODEC_S20B ||
+         p_dec->fmt_in->i_codec == VLC_CODEC_DAT12) &&
+        p_dec->fmt_out.audio.i_physical_channels != 0 &&
+        (p_dec->fmt_out.audio.i_physical_channels & ~AOUT_CHANS_5_1) == 0 )
+    {
+        /* RTP/AVP (RFC 3551 §4.1) channel order for octet-unaligned formats */
+        static const uint32_t rtp_chan_order[] = {
+            AOUT_CHAN_LEFT, AOUT_CHAN_REARLEFT, AOUT_CHAN_CENTER,
+            AOUT_CHAN_RIGHT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_LFE, 0,
+        };
+        /* RTP puts right before center for 3.0, but center before right for 3.1 */
+        static const uint32_t rtp_chan_order_3[] = {
+            AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER, 0,
+        };
+        const uint32_t *order =
+            (p_dec->fmt_out.audio.i_physical_channels == AOUT_CHANS_3_0)
+            ? rtp_chan_order_3 : rtp_chan_order;
+
+        p_sys->chans_to_reorder = aout_CheckChannelReorder(
+            order, NULL, p_dec->fmt_out.audio.i_physical_channels,
+            p_sys->chan_table );
+    }
+
     date_Init( &p_sys->end_date, p_dec->fmt_out.audio.i_rate, 1 );
 
     p_dec->pf_decode = DecodeBlock;
@@ -344,6 +370,10 @@ static int DecodeBlock( decoder_t *p_dec, block_t *p_block )
 
         p_sys->decode( p_out->p_buffer, p_block->p_buffer,
                        samples * p_dec->fmt_in->audio.i_channels );
+        if( p_sys->chans_to_reorder != 0 )
+            aout_ChannelReorder( p_out->p_buffer, p_out->i_buffer,
+                                 p_sys->chans_to_reorder, p_sys->chan_table,
+                                 p_dec->fmt_out.i_codec );
         block_Release( p_block );
         p_block = p_out;
     }
