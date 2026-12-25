@@ -230,6 +230,42 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_modules_video_output_opengl_vout_helper',
+    'sources' : files(
+        'video_output/opengl/vout_helper.c',
+        '../../modules/video_output/opengl/vout_helper.c',
+        '../../modules/video_output/opengl/vout_helper.h',
+        '../../modules/video_output/opengl/renderer.c',
+        '../../modules/video_output/opengl/renderer.h',
+        '../../modules/video_output/opengl/sub_renderer.c',
+        '../../modules/video_output/opengl/sub_renderer.h'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore, libvlc_opengl],
+    'c_args' : ['-DVLC_TEST_OPENGL_API=VLC_OPENGL'],
+    'dependencies' : [m_lib],
+    'module_depends' : vlc_plugins_targets.keys(),
+    'enabled' : opengl_dep.found(),
+}
+
+vlc_tests += {
+    'name' : 'test_modules_video_output_opengl_es2_vout_helper',
+    'sources' : files(
+        'video_output/opengl/vout_helper.c',
+        '../../modules/video_output/opengl/vout_helper.c',
+        '../../modules/video_output/opengl/vout_helper.h',
+        '../../modules/video_output/opengl/renderer.c',
+        '../../modules/video_output/opengl/renderer.h',
+        '../../modules/video_output/opengl/sub_renderer.c',
+        '../../modules/video_output/opengl/sub_renderer.h'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore, libvlc_opengles],
+    'c_args' : ['-DVLC_TEST_OPENGL_API=VLC_OPENGL_ES2', '-DUSE_OPENGL_ES2'],
+    'dependencies' : [opengles2_headers, m_lib],
+    'module_depends' : vlc_plugins_targets.keys(),
+    'enabled' : opengles2_dep.found(),
+}
+
+vlc_tests += {
     'name' : 'test_modules_stream_out_transcode',
     'sources' : files(
         'stream_out/transcode.c',
