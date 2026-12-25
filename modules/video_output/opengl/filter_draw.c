@@ -148,18 +148,30 @@ Open(struct vlc_gl_filter *filter, const config_chain_t *config,
     }
 
     static const char *const VERTEX_SHADER_BODY =
-        "attribute vec2 vertex_pos;\n"
-        "attribute vec2 tex_coords_in;\n"
-        "varying vec2 tex_coords;\n"
+        "#if __VERSION__ < 300\n"
+          "attribute vec2 vertex_pos;\n"
+          "attribute vec2 tex_coords_in;\n"
+          "varying vec2 tex_coords;\n"
+        "#else\n"
+          "in vec2 vertex_pos;\n"
+          "in vec2 tex_coords_in;\n"
+          "out vec2 tex_coords;\n"
+        "#endif\n"
         "void main() {\n"
         "  gl_Position = vec4(vertex_pos, 0.0, 1.0);\n"
         "  tex_coords = tex_coords_in;\n"
         "}\n";
 
     static const char *const FRAGMENT_SHADER_BODY =
-        "varying vec2 tex_coords;\n"
+        "#if __VERSION__ < 300\n"
+          "#define FragColor gl_FragColor\n"
+          "varying vec2 tex_coords;\n"
+        "#else\n"
+          "in vec2 tex_coords;\n"
+          "out vec4 FragColor;\n"
+        "#endif\n"
         "void main() {\n"
-        "  gl_FragColor = vlc_texture(tex_coords);\n"
+        "  FragColor = vlc_texture(tex_coords);\n"
         "}\n";
 
     const char *extensions = sampler->shader.extensions
