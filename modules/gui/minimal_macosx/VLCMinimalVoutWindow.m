@@ -43,6 +43,11 @@
         [self setHasShadow:YES];
         [self setMovableByWindowBackground:YES];
         [self center];
+        if (contentRect.origin.x != 0. || contentRect.origin.y != 0.) {
+            const NSRect screenFrame = [[self screen] frame];
+            [self setFrameTopLeftPoint:NSMakePoint(NSMinX(screenFrame) + contentRect.origin.x,
+                                                   NSMaxY(screenFrame) - contentRect.origin.y)];
+        }
     }
     return self;
 }
