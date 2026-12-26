@@ -47,6 +47,8 @@
 
 #include "../../../../modules/video_output/opengl/filters.h"
 #include "../../../../modules/video_output/opengl/gl_api.h"
+#include "../../../../modules/video_output/opengl/importer.h"
+#include "../../../../modules/video_output/opengl/importer_priv.h"
 
 static_assert(
     VLC_TEST_OPENGL_API == VLC_OPENGL ||
@@ -63,6 +65,43 @@ struct test_point
     int x, y;
     const uint8_t *color;
 };
+
+/* The textures have the size of the planes, rounded up when it is odd */
+static void test_odd_size(vlc_object_t *root)
+{
+    vlc_gl_t *gl = vlc_gl_CreateOffscreen(root, NULL, 3, 3,
+                                          VLC_TEST_OPENGL_API, NULL, NULL);
+    assert(gl != NULL);
+    int ret = vlc_gl_MakeCurrent(gl);
+    assert(ret == VLC_SUCCESS);
+
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_I420);
+    video_format_Setup(&fmt, VLC_CODEC_I420, 5, 3, 5, 3, 1, 1);
+
+    struct vlc_gl_interop *interop = vlc_gl_interop_New(gl, NULL, &fmt);
+    assert(interop != NULL);
+    struct vlc_gl_importer *importer = vlc_gl_importer_New(interop);
+    assert(importer != NULL);
+    picture_t *picture = picture_NewFromFormat(&fmt);
+    assert(picture != NULL);
+
+    for (int i = 0; i < picture->i_planes; ++i)
+    {
+        const plane_t *plane = &picture->p[i];
+        fprintf(stderr, "plane %d: %dx%d, texture %dx%d\n", i,
+                plane->i_visible_pitch, plane->i_visible_lines,
+                importer->glfmt.tex_widths[i], importer->glfmt.tex_heights[i]);
+        assert(importer->glfmt.tex_widths[i] == plane->i_visible_pitch);
+        assert(importer->glfmt.tex_heights[i] == plane->i_visible_lines);
+    }
+
+    picture_Release(picture);
+    vlc_gl_importer_Delete(importer);
+    vlc_gl_interop_Delete(interop);
+    vlc_gl_ReleaseCurrent(gl);
+    vlc_gl_Delete(gl);
+}
 
 static void test_opengl_offscreen(
         vlc_object_t *root,
@@ -453,7 +492,7 @@ int main( int argc, char **argv )
     test_opengl_offscreen(root, ORIENT_ANTI_TRANSPOSED, MULTIVIEW_2D, NULL, NULL,
                           points_antitransposed, ARRAY_SIZE(points_antitransposed));
 
-
+    test_odd_size(root);
 
     libvlc_release(vlc);
     return 0;
