@@ -292,6 +292,7 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
         vlc_gl_filter_Delete(filter);
         return NULL;
     }
+    priv->size_default = priv->size_out;
 
     /* A blend filter may not change its output size. */
     assert(!filter->config.blend
@@ -675,13 +676,18 @@ vlc_gl_filters_SetOutputSize(struct vlc_gl_filters *filters, unsigned width,
         if (next && next->ops->on_input_size_change)
             next->ops->on_input_size_change(next, &req);
 
-        if (!optimal_in.width || !optimal_in.height)
-            /* No specific input size requested, do not propagate further */
+        struct vlc_gl_filter_priv *prev =
+            vlc_list_prev_entry_or_null(&filters->list, priv,
+                                        struct vlc_gl_filter_priv, node);
+        if (!prev)
             break;
 
         /* Request the previous filter to output at the optimal input size of
-         * the current filter. */
-        req = optimal_in;
+         * the current filter, or at its own size if there is none. */
+        if (optimal_in.width && optimal_in.height)
+            req = optimal_in;
+        else
+            req = prev->size_default;
 
         /* The filters are iterated backwards, so the current filter will
          * become the next filter. */

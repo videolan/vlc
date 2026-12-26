@@ -257,6 +257,12 @@ Open(struct vlc_gl_filter *filter, const config_chain_t *config,
      * request_output_size(). */
     unsigned width = sampler->tex_widths[0];
     unsigned height = sampler->tex_heights[0];
+    if (ORIENT_IS_SWAP(sampler->fmt_in.orientation))
+    {
+        /* The output is upright */
+        width = sampler->tex_heights[0];
+        height = sampler->tex_widths[0];
+    }
 
     config_ChainParse(filter, CFG_PREFIX, filter_options, config);
     int upscaler = var_InheritInteger(filter, CFG_PREFIX "upscaler");

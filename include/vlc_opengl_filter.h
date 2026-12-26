@@ -86,7 +86,8 @@ struct vlc_gl_filter_ops {
      *
      * In addition, it may request to the previous filter (if any) an optimal
      * size it wants to receive. If set to non-zero value, this previous filter
-     * will receive this size as its requested size (and so on).
+     * will receive this size as its requested size (and so on). Otherwise, it
+     * will receive the size that it chose when it was opened.
      *
      * \retval true if the resize is accepted (possibly with a modified
      *              size_out)

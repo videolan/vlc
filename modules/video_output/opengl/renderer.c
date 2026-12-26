@@ -315,6 +315,12 @@ RequestOutputSize(struct vlc_gl_filter *filter,
 
     vlc_gl_renderer_SetOutputSize(renderer, req->width, req->height);
 
+    /* Only a part of a 360 picture is visible: the previous filter must keep
+     * all its pixels. With both eyes, the picture is flat. */
+    if (renderer->projection_mode != PROJECTION_MODE_RECTANGULAR
+     && renderer->multiview_mode == renderer->sampler->fmt_in.multiview_mode)
+        return VLC_SUCCESS;
+
     /* The optimal input size is the size for which the renderer do not need to
      * scale */
     optimal_in->width = renderer->target_width;

@@ -39,6 +39,9 @@ struct vlc_gl_filter_priv {
      * filter */
     struct vlc_gl_tex_size size_out;
 
+    /* The size_out that the filter chose when it was opened */
+    struct vlc_gl_tex_size size_default;
+
     struct vlc_gl_format glfmt_in;
 
     /* Describe the output planes, independently of whether textures are
