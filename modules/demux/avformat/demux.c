@@ -638,6 +638,11 @@ int avformat_OpenDemux( vlc_object_t *p_this )
         if( s->disposition & AV_DISPOSITION_DEFAULT )
             es_fmt.i_priority = ES_PRIORITY_SELECTABLE_MIN + 1000;
 
+        /* Multirate RealMedia files declare a track for each bitrate, even empty ones */
+        if( !strcmp( p_sys->fmt->name, "rm" ) &&
+            av_find_best_stream( p_sys->ic, cp->codec_type, -1, -1, NULL, 0 ) == (int)i )
+            es_fmt.i_priority = ES_PRIORITY_SELECTABLE_MIN + 1000;
+
         if( cp->codec_type != AVMEDIA_TYPE_ATTACHMENT &&
             cp->codec_type != AVMEDIA_TYPE_DATA )
         {
