@@ -114,6 +114,10 @@ vlc_window_t *vlc_window_New(vlc_object_t *obj, const char *module,
 
         /* This will be applied whence the window is enabled. */
         w->cfg.is_decorated = cfg->is_decorated;
+#if defined(__APPLE__) || defined(_WIN32)
+        w->cfg.x = cfg->x;
+        w->cfg.y = cfg->y;
+#endif
     }
 
     return window;
