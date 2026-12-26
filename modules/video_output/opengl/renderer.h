@@ -59,13 +59,11 @@ struct vlc_gl_renderer
 
     struct {
         GLfloat ProjectionMatrix[16];
-        GLfloat StereoMatrix[3*3];
         GLfloat ZoomMatrix[16];
         GLfloat ViewMatrix[16];
     } var;
 
     struct {
-        GLint StereoMatrix;
         GLint ProjectionMatrix;
         GLint ViewMatrix;
         GLint ZoomMatrix;
@@ -105,7 +103,6 @@ struct vlc_gl_renderer
 
     /* Projection mode for the input data */
     video_projection_mode_t projection_mode;
-    vlc_stereoscopic_mode_t stereo_mode;
     video_multiview_mode_t multiview_mode;
 };
 

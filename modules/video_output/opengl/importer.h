@@ -21,6 +21,8 @@
 #ifndef VLC_GL_IMPORTER_H
 #define VLC_GL_IMPORTER_H
 
+#include <vlc_vout.h> /* vlc_stereoscopic_mode_t */
+
 typedef struct picture_t picture_t;
 
 /**
@@ -35,6 +37,15 @@ vlc_gl_importer_New(struct vlc_gl_interop *interop);
 
 void
 vlc_gl_importer_Delete(struct vlc_gl_importer *importer);
+
+/**
+ * Select the eye to import from the stereo pictures
+ *
+ * By default, both are imported.
+ */
+void
+vlc_gl_importer_SetStereoMode(struct vlc_gl_importer *importer,
+                              vlc_stereoscopic_mode_t stereo_mode);
 
 int
 vlc_gl_importer_Update(struct vlc_gl_importer *importer, picture_t *picture);

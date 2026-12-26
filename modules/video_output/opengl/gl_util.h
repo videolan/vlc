@@ -37,12 +37,6 @@ static const float MATRIX4_IDENTITY[4*4] = {
     0, 0, 0, 1,
 };
 
-static const float MATRIX3_IDENTITY[3*3] = {
-    1, 0, 0,
-    0, 1, 0,
-    0, 0, 1,
-};
-
 /* In column-major order */
 static const float MATRIX2x3_IDENTITY[2*3] = {
     1, 0,

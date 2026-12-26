@@ -54,6 +54,8 @@ struct vlc_gl_importer {
     float mtx_transform[2*3];
     bool mtx_transform_defined;
 
+    float mtx_stereo[2*3];
+
     /**
      * The complete transformation matrix is stored in pic.mtx.
      *
@@ -65,7 +67,7 @@ struct vlc_gl_importer {
      *
      * Semantically, it represents the result of:
      *
-     *     get_transform_matrix() * mtx_coords_map * mtx_orientation
+     *     mtx_stereo * get_transform_matrix() * mtx_coords_map * mtx_orientation
      *
      * (The intermediate matrices are implicitly expanded to 3x3 with [0 0 1]
      * as the last row.)

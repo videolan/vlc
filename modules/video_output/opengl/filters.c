@@ -295,6 +295,12 @@ vlc_gl_filters_CreateNewFilter(struct vlc_gl_filters *filters,
     /* A filter operating on planes may not use anti-aliasing. */
     assert(!filter->config.filter_planes || !filter->config.msaa_level);
 
+    if (filter->config.flat_output
+     && glfmt->fmt.multiview_mode != MULTIVIEW_2D)
+        /* The filters only get the eye that the renderer shows */
+        vlc_gl_importer_SetStereoMode(filters->importer,
+                        var_InheritInteger(filter, "video-stereo-mode"));
+
     return priv;
 }
 

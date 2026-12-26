@@ -102,83 +102,6 @@ static void getViewpointMatrixes(struct vlc_gl_renderer *renderer,
 
 }
 
-static void
-InitStereoMatrix(GLfloat matrix_out[static 3*3],
-                 vlc_stereoscopic_mode_t stereo_mode,
-                 video_multiview_mode_t multiview_mode)
-{
-    /*
-     * The stereo matrix transforms 2D pictures coordinates to crop the
-     * content, in order to view only one eye.
-     *
-     * This 2D transformation is affine, so the matrix is 3x3 and applies to 3D
-     * vectors in the form (x, y, 1).
-     */
-
-    memcpy(matrix_out, MATRIX3_IDENTITY, sizeof(MATRIX3_IDENTITY));
-
-#define COL(x) (x*3)
-#define ROW(x) (x)
-
-    if (stereo_mode == VIDEO_STEREO_OUTPUT_SIDE_BY_SIDE)
-        return;
-    assert(stereo_mode == VIDEO_STEREO_OUTPUT_LEFT_ONLY ||
-           stereo_mode == VIDEO_STEREO_OUTPUT_RIGHT_ONLY);
-
-    switch (multiview_mode)
-    {
-        case MULTIVIEW_STEREO_SBS:
-            /*
-             * +----------+----------+
-             * |          .          |
-             * |  LEFT    .   RIGHT  |
-             * |  EYE     .     EYE  |
-             * |          .          |
-             * +----------+----------+
-             *
-             * To crop the coordinates to the left eye, divide the x
-             * coordinates by 2:
-             *
-             *            / 0.5  0    0 \
-             *  matrix =  | 0    1    0 |
-             *            \ 0    0    1 /
-             */
-            matrix_out[COL(0) + ROW(0)] = 0.5;
-            if (stereo_mode == VIDEO_STEREO_OUTPUT_RIGHT_ONLY)
-                matrix_out[COL(2) + ROW(0)] = 0.5;
-            break;
-        case MULTIVIEW_STEREO_TB:
-            /*
-             * +----------+
-             * |          |
-             * |  LEFT    |
-             * |  EYE     |
-             * |          |
-             * +..........+
-             * |          |
-             * |   RIGHT  |
-             * |     EYE  |
-             * |          |
-             * +----------+
-             *
-             * To crop the coordinates to the left eye, divide the y
-             * coordinates by 2:
-             *
-             *            / 1    0    0 \
-             *  matrix =  | 0    0.5  0 |
-             *            \ 0    0    1 /
-             */
-            matrix_out[COL(1) + ROW(1)] = 0.5;
-            if (stereo_mode == VIDEO_STEREO_OUTPUT_RIGHT_ONLY)
-                matrix_out[COL(2) + ROW(1)] = 0.5;
-            break;
-        default:
-            break;
-    }
-#undef COL
-#undef ROW
-}
-
 static int
 opengl_link_program(struct vlc_gl_filter *filter)
 {
@@ -196,13 +119,12 @@ opengl_link_program(struct vlc_gl_filter *filter)
           "out vec2 PicCoords;\n"
           "in vec3 VertexPosition;\n"
         "#endif\n"
-        "uniform mat3 StereoMatrix;\n"
         "uniform mat4 ProjectionMatrix;\n"
         "uniform mat4 ZoomMatrix;\n"
         "uniform mat4 ViewMatrix;\n"
         "uniform mat4 OrientationMatrix;\n"
         "void main() {\n"
-        " PicCoords = (StereoMatrix * vec3(PicCoordsIn, 1.0)).st;\n"
+        " PicCoords = PicCoordsIn;\n"
         " gl_Position = OrientationMatrix * ProjectionMatrix * ZoomMatrix * ViewMatrix\n"
         "               * vec4(VertexPosition, 1.0);\n"
         "}\n";
@@ -271,7 +193,6 @@ opengl_link_program(struct vlc_gl_filter *filter)
 } while (0)
 #define GET_ULOC(x, str) GET_LOC(Uniform, renderer->uloc.x, str)
 #define GET_ALOC(x, str) GET_LOC(Attrib, renderer->aloc.x, str)
-    GET_ULOC(StereoMatrix, "StereoMatrix");
     GET_ULOC(ProjectionMatrix, "ProjectionMatrix");
     GET_ULOC(ViewMatrix, "ViewMatrix");
     GET_ULOC(ZoomMatrix, "ZoomMatrix");
@@ -783,8 +704,6 @@ Draw(struct vlc_gl_filter *filter, const struct vlc_gl_picture *pic,
     vt->EnableVertexAttribArray(renderer->aloc.VertexPosition);
     vt->VertexAttribPointer(renderer->aloc.VertexPosition, 3, GL_FLOAT, 0, 0, 0);
 
-    vt->UniformMatrix3fv(renderer->uloc.StereoMatrix, 1, GL_FALSE,
-                         renderer->var.StereoMatrix);
     vt->UniformMatrix4fv(renderer->uloc.ProjectionMatrix, 1, GL_FALSE,
                          renderer->var.ProjectionMatrix);
     vt->UniformMatrix4fv(renderer->uloc.ViewMatrix, 1, GL_FALSE,
@@ -829,6 +748,7 @@ vlc_gl_renderer_Open(struct vlc_gl_filter *filter,
     };
     filter->ops = &filter_ops;
     filter->sys = renderer;
+    filter->config.flat_output = true;
 
     renderer->sampler = sampler;
 
@@ -848,29 +768,17 @@ vlc_gl_renderer_Open(struct vlc_gl_filter *filter,
     }
 
     int stereo_mode = var_InheritInteger(filter, "video-stereo-mode");
-    if (stereo_mode > VIDEO_STEREO_OUTPUT_AUTO && stereo_mode <= VIDEO_STEREO_OUTPUT_MAX)
-        renderer->stereo_mode = stereo_mode;
-
-    if (sampler->fmt_in.multiview_mode == MULTIVIEW_2D)
-    {
-        renderer->stereo_mode = VIDEO_STEREO_OUTPUT_SIDE_BY_SIDE;
-        renderer->multiview_mode = MULTIVIEW_2D;
-    }
-    else switch (stereo_mode)
+    switch (stereo_mode)
     {
         case VIDEO_STEREO_OUTPUT_LEFT_ONLY:
         case VIDEO_STEREO_OUTPUT_RIGHT_ONLY:
         case VIDEO_STEREO_OUTPUT_AUTO:
-            /* multiview_mode != MULTIVIEW_2D */
             renderer->multiview_mode = sampler->fmt_in.multiview_mode;
-            if (stereo_mode == VIDEO_STEREO_OUTPUT_AUTO)
-                renderer->stereo_mode = VIDEO_STEREO_OUTPUT_LEFT_ONLY;
             break;
         case VIDEO_STEREO_OUTPUT_SIDE_BY_SIDE:
         case VIDEO_STEREO_OUTPUT_STEREO: /* stereo mode is not supported yet */
         default:
             renderer->multiview_mode = MULTIVIEW_2D; /* Enforce the planar view */
-            renderer->stereo_mode = VIDEO_STEREO_OUTPUT_SIDE_BY_SIDE;
             break;
     }
 
@@ -881,8 +789,6 @@ vlc_gl_renderer_Open(struct vlc_gl_filter *filter,
         free(renderer);
         return ret;
     }
-
-    InitStereoMatrix(renderer->var.StereoMatrix, renderer->stereo_mode, renderer->multiview_mode);
 
     getViewpointMatrixes(renderer, renderer->projection_mode);
 

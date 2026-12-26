@@ -149,6 +149,15 @@ struct vlc_gl_filter {
          * the same framebuffer requested a higher MSAA level.
          */
         unsigned msaa_level;
+
+        /**
+         * The filter draws the picture as it must be seen, like a renderer:
+         * the projection and the multiview layout of its input do not apply
+         * to its output.
+         *
+         * This flag must be set by the filter module (default is false).
+         */
+        bool flat_output;
     } config;
 
     const struct vlc_gl_filter_ops *ops;

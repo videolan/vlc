@@ -196,6 +196,44 @@ InitOrientationMatrix(float matrix[static 2*3], video_orientation_t orientation)
     }
 }
 
+void
+vlc_gl_importer_SetStereoMode(struct vlc_gl_importer *importer,
+                              vlc_stereoscopic_mode_t stereo_mode)
+{
+    float *matrix = importer->mtx_stereo;
+    float start; /* the left eye is in the first half of the texture */
+
+    memcpy(matrix, MATRIX2x3_IDENTITY, sizeof(MATRIX2x3_IDENTITY));
+    importer->pic_mtx_defined = false; /* compute it again */
+
+    switch (stereo_mode)
+    {
+        case VIDEO_STEREO_OUTPUT_AUTO:
+        case VIDEO_STEREO_OUTPUT_LEFT_ONLY:
+            start = 0.f;
+            break;
+        case VIDEO_STEREO_OUTPUT_RIGHT_ONLY:
+            start = 0.5f;
+            break;
+        default:
+            return; /* both eyes */
+    }
+
+    switch (importer->glfmt.fmt.multiview_mode)
+    {
+        case MULTIVIEW_STEREO_SBS:
+            MATRIX_SET(0.5f, 0, start,
+                       0,    1, 0)
+            break;
+        case MULTIVIEW_STEREO_TB:
+            MATRIX_SET(1, 0,    0,
+                       0, 0.5f, start)
+            break;
+        default:
+            break;
+    }
+}
+
 struct vlc_gl_importer *
 vlc_gl_importer_New(struct vlc_gl_interop *interop)
 {
@@ -224,6 +262,8 @@ vlc_gl_importer_New(struct vlc_gl_interop *interop)
 
     /* This matrix may be updated on new pictures */
     memcpy(&importer->mtx_coords_map, MATRIX2x3_IDENTITY,
+           sizeof(MATRIX2x3_IDENTITY));
+    memcpy(&importer->mtx_stereo, MATRIX2x3_IDENTITY,
            sizeof(MATRIX2x3_IDENTITY));
 
     InitOrientationMatrix(importer->mtx_orientation, glfmt->fmt.orientation);
@@ -293,17 +333,21 @@ MatrixMultiply(float out[static 2*3],
 static void
 UpdatePictureMatrix(struct vlc_gl_importer *importer)
 {
-    float tmp[2*3];
+    float tmp[2*3], transformed[2*3];
+    const float *in = tmp;
 
-    struct vlc_gl_picture *pic = &importer->pic;
-
-    float *out = importer->mtx_transform_defined ? tmp : pic->mtx;
-    /* out = mtx_coords_map * mtx_orientation */
-    MatrixMultiply(out, importer->mtx_coords_map, importer->mtx_orientation);
+    /* tmp = mtx_coords_map * mtx_orientation */
+    MatrixMultiply(tmp, importer->mtx_coords_map, importer->mtx_orientation);
 
     if (importer->mtx_transform_defined)
-        /* mtx_all = mtx_transform * tmp */
-        MatrixMultiply(pic->mtx, importer->mtx_transform, tmp);
+    {
+        /* transformed = mtx_transform * tmp */
+        MatrixMultiply(transformed, importer->mtx_transform, tmp);
+        in = transformed;
+    }
+
+    /* mtx_all = mtx_stereo * in */
+    MatrixMultiply(importer->pic.mtx, importer->mtx_stereo, in);
 }
 
 int

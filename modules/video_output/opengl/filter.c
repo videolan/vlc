@@ -61,6 +61,7 @@ vlc_gl_filter_New(struct vlc_gl_t *gl)
     filter->config.filter_planes = false;
     filter->config.blend = false;
     filter->config.msaa_level = 0;
+    filter->config.flat_output = false;
     filter->ops = NULL;
     filter->sys = NULL;
     filter->module = NULL;
