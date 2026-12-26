@@ -286,9 +286,10 @@ static void* Manage( void* p_object )
 
         vlc_mutex_lock( &vlm->lock_manage );
 
-        while( !vlm->input_state_changed && !(exiting = vlm->exiting) )
+        while( !vlm->input_state_changed && !vlm->exiting )
             vlc_cond_wait( &vlm->wait_manage, &vlm->lock_manage );
         vlm->input_state_changed = false;
+        exiting = vlm->exiting;
         vlc_mutex_unlock( &vlm->lock_manage );
     }
     while( !exiting );
