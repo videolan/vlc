@@ -134,6 +134,43 @@ static void CheckHalves(const opengl_vtable_t *vt, enum color left,
     }
 }
 
+/* Vertical stripes of two pixels, white and black, that become grey when the
+ * picture is reduced, even by two */
+static picture_t *NewStripes(const video_format_t *fmt)
+{
+    picture_t *picture = picture_NewFromFormat(fmt);
+    assert(picture != NULL);
+    assert(picture->i_planes == 3);
+
+    const plane_t *luma = &picture->p[0];
+    for (int y = 0; y < luma->i_visible_lines; y++)
+        for (int x = 0; x < luma->i_visible_pitch; x++)
+        {
+            int column = ORIENT_IS_SWAP(fmt->orientation) ? y : x;
+            luma->p_pixels[y * luma->i_pitch + x] =
+                (column + 1) % 4 < 2 ? 235 : 16;
+        }
+    for (int i = 1; i < picture->i_planes; i++)
+        memset(picture->p[i].p_pixels, 128,
+               picture->p[i].i_lines * picture->p[i].i_pitch);
+    return picture;
+}
+
+static void CountStripes(const opengl_vtable_t *vt, unsigned *white,
+                         unsigned *black)
+{
+    static uint8_t pixels[WIDTH * HEIGHT][4];
+    vt->ReadPixels(0, 0, WIDTH, HEIGHT, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+
+    *white = *black = 0;
+    for (size_t i = 0; i < ARRAY_SIZE(pixels); i++)
+    {
+        *white += pixels[i][1] > 200;
+        *black += pixels[i][1] < 50;
+    }
+    fprintf(stderr, "    white: %u, black: %u\n", *white, *black);
+}
+
 static void OpenOutput(struct output *out, vlc_object_t *root)
 {
     struct vlc_decoder_device *device =
@@ -176,6 +213,7 @@ static vout_display_opengl_t *NewDisplay(struct output *out,
 {
     vlc_viewpoint_t viewpoint;
     vlc_viewpoint_init(&viewpoint);
+    viewpoint.fov = FIELD_OF_VIEW_DEGREES_MIN; /* see the pixels of a 360 one */
 
     vout_display_opengl_t *vgl =
         vout_display_opengl_New(fmt, NULL, out->gl, &viewpoint, NULL);
@@ -257,6 +295,76 @@ static void test_display(vlc_object_t *root, const struct test_case *test,
     CloseOutput(&out);
 }
 
+/* A 360 picture larger than the output keeps all its pixels, because only a
+ * part of it is visible. Its flat view is the one of a flat picture. */
+static void test_sphere(vlc_object_t *root, video_orientation_t orientation,
+                        bool both_eyes, int downscaler)
+{
+    fprintf(stderr, "360, orientation %d%s, gl-downscaler=%d\n", orientation,
+            both_eyes ? ", both eyes" : "", downscaler);
+    var_SetInteger(root, "gl-downscaler", downscaler);
+
+    struct output out;
+    OpenOutput(&out, root);
+    const opengl_vtable_t *vt = &out.api.vt;
+
+    unsigned width = 16 * WIDTH, height = 16 * HEIGHT;
+    if (ORIENT_IS_SWAP(orientation))
+    {
+        width = 16 * HEIGHT;
+        height = 16 * WIDTH;
+    }
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_I420);
+    video_format_Setup(&fmt, VLC_CODEC_I420, width, height, width, height,
+                       1, 1);
+    fmt.orientation = orientation;
+    picture_t *picture = NewStripes(&fmt);
+
+    unsigned white, black, flat_white;
+    vout_display_opengl_t *vgl = NewDisplay(&out, &fmt);
+    Draw(vgl, &out, picture);
+    CountStripes(vt, &flat_white, &black);
+    vout_display_opengl_Delete(vgl);
+
+    fmt.projection_mode = PROJECTION_MODE_EQUIRECTANGULAR;
+    if (both_eyes)
+        fmt.multiview_mode = MULTIVIEW_STEREO_SBS;
+    vgl = NewDisplay(&out, &fmt);
+    if (both_eyes)
+    {
+        int ret = vout_display_opengl_ChangeStereoMode(vgl,
+                                            VIDEO_STEREO_OUTPUT_SIDE_BY_SIDE);
+        assert(ret == VLC_SUCCESS);
+    }
+
+    static const video_projection_mode_t views[] = {
+        PROJECTION_MODE_EQUIRECTANGULAR, PROJECTION_MODE_RECTANGULAR,
+        PROJECTION_MODE_EQUIRECTANGULAR,
+    };
+    for (size_t i = 0; i < ARRAY_SIZE(views); i++)
+    {
+        int ret = vout_display_opengl_ChangeProjection(vgl, views[i]);
+        assert(ret == VLC_SUCCESS);
+        vout_display_opengl_SetOutputSize(vgl, WIDTH, HEIGHT);
+        Draw(vgl, &out, picture);
+        CountStripes(vt, &white, &black);
+
+        if (views[i] == PROJECTION_MODE_RECTANGULAR || both_eyes)
+            assert(white == flat_white);
+        else
+        {
+            assert(white > WIDTH * HEIGHT / 8);
+            assert(black > WIDTH * HEIGHT / 8);
+        }
+    }
+
+    vout_display_opengl_Delete(vgl);
+    video_format_Clean(&fmt);
+    picture_Release(picture);
+    CloseOutput(&out);
+}
+
 int main(void)
 {
     test_init();
@@ -317,6 +425,16 @@ int main(void)
     }
 
     var_Destroy(root, "gl-upscaler");
+
+    var_Create(root, "gl-downscaler", VLC_VAR_INTEGER);
+    for (int downscaler = 0; downscaler <= 1; downscaler++)
+    {
+        test_sphere(root, ORIENT_NORMAL, false, downscaler);
+        test_sphere(root, ORIENT_ROTATED_90, false, downscaler);
+        test_sphere(root, ORIENT_NORMAL, true, downscaler);
+    }
+    var_Destroy(root, "gl-downscaler");
+
     libvlc_release(vlc);
     return 0;
 }
