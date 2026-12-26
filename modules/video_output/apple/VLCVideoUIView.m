@@ -367,6 +367,7 @@
     _enabled = NO;
     assert(_subviews == 0);
     [self removeFromSuperview];
+    _viewContainer = nil;
 
     [_tapRecognizer.view removeGestureRecognizer:_tapRecognizer];
 }
