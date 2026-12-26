@@ -77,9 +77,11 @@
 #endif
 
 @interface VLCVideoUIView : UIView {
-    /* VLC window object, set to NULL under _mutex lock when closing. */
+    /* VLC window object, set to NULL under both locks when closing. */
     vlc_window_t *_wnd;
     vlc_mutex_t _mutex;
+    /* Never held while reporting events, unlike _mutex. */
+    vlc_mutex_t _drawable_mutex;
 
     vlc_mutex_t _size_mutex;
     unsigned _requested_width;
@@ -101,11 +103,11 @@
     dispatch_queue_t _eventq;
 }
 
++ (id)viewContainerForWindow:(vlc_window_t *)wnd;
 - (id)initWithWindow:(vlc_window_t *)wnd;
-- (BOOL)fetchViewContainer;
 - (void)detachFromParent;
 - (void)tapRecognized:(UITapGestureRecognizer *)tapRecognizer;
-- (void)enable;
+- (void)enableWithViewContainer:(id)viewContainer;
 - (void)disable;
 @end
 
@@ -130,13 +132,22 @@
 
     _eventq = dispatch_queue_create("vlc_eventq", DISPATCH_QUEUE_SERIAL);
     vlc_mutex_init(&_mutex);
+    vlc_mutex_init(&_drawable_mutex);
 
     /* The window is controlled by the host application through the UIView
      * sizing mechanisms. */
     self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-    if (![self fetchViewContainer])
+    /* We need to store the view container because we'll add our view
+     * only when a subview (hopefully able to handle the rendering) will
+     * get created. The main reason for this is that we cannot report
+     * events from the window until the display is opened, otherwise a
+     * race condition involving locking both the main thread and the lock
+     * in the core for the display are happening. */
+    _viewContainer = [VLCVideoUIView viewContainerForWindow:wnd];
+    if (_viewContainer == nil)
         return nil;
+    self.frame = self.viewContainerBounds;
 
     /* add tap gesture recognizer for DVD menus and stuff */
     if (var_InheritBool( wnd, "mouse-events" ) == true) {
@@ -169,45 +180,35 @@
     return CGRectZero;
 }
 
-- (BOOL)fetchViewContainer
++ (id)viewContainerForWindow:(vlc_window_t *)wnd
 {
     @try {
         /* get the object we will draw into */
-        id viewContainer = (__bridge id)var_InheritAddress (_wnd, "drawable-nsobject");
+        id viewContainer = (__bridge id)var_InheritAddress (wnd, "drawable-nsobject");
         if (unlikely(viewContainer == nil)) {
-            msg_Err(_wnd, "provided view container is nil");
-            return NO;
+            msg_Err(wnd, "provided view container is nil");
+            return nil;
         }
 
         if (unlikely(![viewContainer respondsToSelector:@selector(isKindOfClass:)])) {
-            msg_Err(_wnd, "void pointer not an ObjC object");
-            return NO;
+            msg_Err(wnd, "void pointer not an ObjC object");
+            return nil;
         }
 
         if (unlikely(![viewContainer respondsToSelector:@selector(addSubview:)])) {
-            msg_Err(_wnd, "view container doesn't responds to addSubview:");
-            return NO;
+            msg_Err(wnd, "view container doesn't responds to addSubview:");
+            return nil;
         }
 
         if (unlikely(![viewContainer respondsToSelector:@selector(bounds)])) {
-            msg_Err(_wnd, "view container doesn't responds to bounds");
-            return NO;
+            msg_Err(wnd, "view container doesn't responds to bounds");
+            return nil;
         }
 
-        /* We need to store the view container because we'll add our view
-         * only when a subview (hopefully able to handle the rendering) will
-         * get created. The main reason for this is that we cannot report
-         * events from the window until the display is opened, otherwise a
-         * race condition involving locking both the main thread and the lock
-         * in the core for the display are happening. */
-        _viewContainer = viewContainer;
-
-        self.frame = self.viewContainerBounds;
-
-        return YES;
+        return viewContainer;
     } @catch (NSException *exception) {
-        msg_Err(_wnd, "Handling the view container failed due to an Obj-C exception (%s, %s", [exception.name UTF8String], [exception.reason UTF8String]);
-        return NO;
+        msg_Err(wnd, "Handling the view container failed due to an Obj-C exception (%s, %s", [exception.name UTF8String], [exception.reason UTF8String]);
+        return nil;
     }
 }
 
@@ -272,8 +273,26 @@
     /* The UIView must not be attached before releasing. Disable() is doing
      * exactly this asynchronously in the main thread so ensure it was called
      * here before detaching from the parent. */
+    vlc_mutex_lock(&_drawable_mutex);
     _wnd = NULL;
+    vlc_mutex_unlock(&_drawable_mutex);
     vlc_mutex_unlock(&_mutex);
+}
+
+- (void)refreshViewContainer
+{
+    id viewContainer = nil;
+
+    vlc_mutex_lock(&_drawable_mutex);
+    if (_wnd != NULL)
+        viewContainer = [VLCVideoUIView viewContainerForWindow:_wnd];
+    vlc_mutex_unlock(&_drawable_mutex);
+
+    if (viewContainer == nil || viewContainer == _viewContainer)
+        return;
+
+    _viewContainer = viewContainer;
+    self.frame = self.viewContainerBounds;
 }
 
 /**
@@ -291,8 +310,10 @@
 {
     assert(_enabled);
     _subviews++;
-    if (_subviews == 1)
+    if (_subviews == 1) {
+        [self refreshViewContainer];
         [_viewContainer addSubview:self];
+    }
 
     VLC_UNUSED(subview);
 }
@@ -315,13 +336,16 @@
  * if there's no subview attached yet.
  */
 
-- (void)enable
+- (void)enableWithViewContainer:(id)viewContainer
 {
     if (_enabled)
         return;
 
     assert(_subviews == 0);
     _enabled = YES;
+
+    _viewContainer = viewContainer;
+    self.frame = self.viewContainerBounds;
 
     /**
      * Given -[UIView addGestureRecognizer:] can raise an exception if
@@ -474,8 +498,12 @@
 static int Enable(vlc_window_t *wnd, const vlc_window_cfg_t *cfg)
 {
     VLCVideoUIView *sys = (__bridge VLCVideoUIView *)wnd->sys;
+    id viewContainer = [VLCVideoUIView viewContainerForWindow:wnd];
+    if (viewContainer == nil)
+        return VLC_EGENERIC;
+
     dispatch_async(dispatch_get_main_queue(), ^{
-        [sys enable];
+        [sys enableWithViewContainer:viewContainer];
     });
     return VLC_SUCCESS;
 }
