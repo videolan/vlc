@@ -209,6 +209,7 @@ void vlm_Delete( vlm_t *p_vlm )
     vlc_mutex_lock( &p_vlm->lock );
     vlm_ControlInternal( p_vlm, VLM_CLEAR_MEDIAS );
     TAB_CLEAN( p_vlm->i_media, p_vlm->media );
+    vlc_mutex_unlock( &p_vlm->lock );
 
     vlc_mutex_lock( &p_vlm->lock_manage );
     p_vlm->exiting = true;
