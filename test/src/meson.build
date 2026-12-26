@@ -116,6 +116,16 @@ vlc_tests += {
     'link_with' : [libvlc, libvlccore],
 }
 
+# The test needs its static module, not supported with dynamic plugins on Windows
+if get_option('videolan_manager') and host_system != 'windows'
+vlc_tests += {
+    'name' : 'test_src_input_vlm',
+    'sources' : files('input/vlm.c'),
+    'suite' : ['src', 'test_src'],
+    'link_with' : [libvlc, libvlccore],
+}
+endif
+
 thumbnail_modules = ['demux_mock', 'rawvideo']
 if have_external_preparser
     thumbnail_modules += 'preparserserializer_json'

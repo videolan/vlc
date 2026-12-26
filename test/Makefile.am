@@ -128,6 +128,13 @@ if HAVE_DARWIN
 check_PROGRAMS += test_src_misc_image_cvpx
 endif
 
+if ENABLE_VLM
+if !HAVE_WIN32
+# needs its static module, not supported with dynamic plugins on Windows
+check_PROGRAMS += test_src_input_vlm
+endif
+endif
+
 if BUILD_LUA
 check_PROGRAMS += test_modules_lua_playlist_parser
 endif
@@ -261,6 +268,8 @@ test_src_input_stream_net_CFLAGS = $(AM_CFLAGS) -DTEST_NET
 test_src_input_stream_net_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_src_input_stream_fifo_SOURCES = src/input/stream_fifo.c
 test_src_input_stream_fifo_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_src_input_vlm_SOURCES = src/input/vlm.c
+test_src_input_vlm_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_src_preparser_cmp_internal_external_SOURCES = src/preparser/cmp_internal_external.c
 test_src_preparser_cmp_internal_external_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_src_preparser_thumbnail_SOURCES = src/preparser/thumbnail.c
