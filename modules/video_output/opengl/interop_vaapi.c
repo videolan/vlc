@@ -317,8 +317,10 @@ tc_va_check_derive_image(const struct vlc_gl_interop *interop)
             goto done_desc;
         }
 
-        EGLint w = (desc.width * interop->texs[i].w.num) / interop->texs[i].w.den;
-        EGLint h = (desc.height * interop->texs[i].h.num) / interop->texs[i].h.den;
+        EGLint w = (desc.width * interop->texs[i].w.num
+                 + interop->texs[i].w.den - 1) / interop->texs[i].w.den;
+        EGLint h = (desc.height * interop->texs[i].h.num
+                 + interop->texs[i].h.den - 1) / interop->texs[i].h.den;
         EGLImageKHR egl_image =
             CreatePlaneImage(interop, w, h, priv->format.planes[i].drm_fourcc,
                              desc.objects[obj_idx].fd,

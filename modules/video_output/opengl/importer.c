@@ -271,12 +271,12 @@ vlc_gl_importer_New(struct vlc_gl_interop *interop)
     struct vlc_gl_extension_vt extension_vt;
     vlc_gl_LoadExtensionFunctions(interop->gl, &extension_vt);
 
-    /* Texture size */
+    /* Texture size, rounded up like the planes of a picture */
     for (unsigned j = 0; j < interop->tex_count; j++) {
-        GLsizei w = (interop->fmt_out.i_visible_width + interop->fmt_out.i_x_offset) * interop->texs[j].w.num
-                  / interop->texs[j].w.den;
-        GLsizei h = (interop->fmt_out.i_visible_height + interop->fmt_out.i_y_offset) *  interop->texs[j].h.num
-                  / interop->texs[j].h.den;
+        GLsizei w = ((interop->fmt_out.i_visible_width + interop->fmt_out.i_x_offset) * interop->texs[j].w.num
+                  + interop->texs[j].w.den - 1) / interop->texs[j].w.den;
+        GLsizei h = ((interop->fmt_out.i_visible_height + interop->fmt_out.i_y_offset) * interop->texs[j].h.num
+                  + interop->texs[j].h.den - 1) / interop->texs[j].h.den;
 	glfmt->tex_widths[j]  = w;
 	glfmt->tex_heights[j] = h;
 	
