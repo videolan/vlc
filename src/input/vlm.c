@@ -59,21 +59,9 @@ static void* Manage( void * );
 static void player_on_state_changed(vlc_player_t *player,
                                     enum vlc_player_state new_state, void *data)
 {
-    vlm_media_sys_t *p_media = data;
+    vlm_media_instance_sys_t *instance = data;
+    vlm_media_sys_t *p_media = instance->media;
     vlm_t *p_vlm = p_media->vlm;
-    assert( p_vlm );
-    vlm_media_instance_sys_t *instance = NULL;
-    const char *psz_instance_name = NULL;
-
-    for( int i = 0; i < p_media->i_instance; i++ )
-    {
-        if( p_media->instance[i]->player == player )
-        {
-            instance = p_media->instance[i];
-            psz_instance_name = instance->psz_name;
-            break;
-        }
-    }
     enum vlm_state_e vlm_state;
     switch (new_state)
     {
@@ -91,18 +79,30 @@ static void player_on_state_changed(vlc_player_t *player,
             break;
         case VLC_PLAYER_STATE_STOPPING:
             vlm_state = vlc_player_GetError(player) ? VLM_ERROR_S : VLM_END_S;
-            if (instance != NULL)
-            {
-                vlc_mutex_lock(&p_vlm->lock);
-                instance->finished = true;
-                vlc_mutex_unlock(&p_vlm->lock);
-            }
-
             break;
         default:
             vlc_assert_unreachable();
     }
-    vlm_SendEventMediaInstanceState( p_vlm, p_media->cfg.id, p_media->cfg.psz_name, psz_instance_name, vlm_state );
+    vlm_SendEventMediaInstanceState( p_vlm, p_media->cfg.id, p_media->cfg.psz_name, instance->psz_name, vlm_state );
+}
+
+static void player_on_stopping_current_media(vlc_player_t *player,
+                                             input_item_t *item,
+                                             enum vlc_player_media_stopping_reason reason,
+                                             void *data)
+{
+    vlm_media_instance_sys_t *instance = data;
+    vlm_t *p_vlm = instance->media->vlm;
+    (void) item;
+
+    /* Stopped or replaced by a command. The reason can be an error for a
+     * replaced input, so check the next media too. */
+    if (reason == VLC_PLAYER_MEDIA_STOPPING_USER ||
+        vlc_player_GetNextMedia(player) != NULL)
+        return;
+
+    /* Don't lock the VLM here: the commands lock it before the player */
+    instance->finished = true;
 
     vlc_mutex_lock( &p_vlm->lock_manage );
     p_vlm->input_state_changed = true;
@@ -260,7 +260,11 @@ static void* Manage( void* p_object )
             {
                 vlm_media_instance_sys_t *p_instance = p_media->instance[j];
 
-                if (p_instance->finished)
+                vlc_player_Lock(p_instance->player);
+                bool finished = p_instance->finished;
+                vlc_player_Unlock(p_instance->player);
+
+                if (finished)
                 {
                     int i_new_input_index;
 
@@ -504,6 +508,7 @@ static vlm_media_instance_sys_t *vlm_MediaInstanceNew( vlm_media_sys_t *p_media,
         goto error;
 
     p_instance->i_index = 0;
+    p_instance->media = p_media;
 
     p_instance->player = vlc_player_New(VLC_OBJECT(p_media->vlm),
                                         VLC_PLAYER_LOCK_NORMAL);
@@ -512,10 +517,11 @@ static vlm_media_instance_sys_t *vlm_MediaInstanceNew( vlm_media_sys_t *p_media,
 
     static struct vlc_player_cbs cbs = {
         .on_state_changed = player_on_state_changed,
+        .on_stopping_current_media = player_on_stopping_current_media,
     };
     vlc_player_Lock(p_instance->player);
     p_instance->listener =
-        vlc_player_AddListener(p_instance->player, &cbs, p_media);
+        vlc_player_AddListener(p_instance->player, &cbs, p_instance);
     vlc_player_Unlock(p_instance->player);
 
     if (!p_instance->listener)
@@ -618,10 +624,10 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
     else
         input_item_SetURI( p_instance->p_item, p_media->cfg.ppsz_input[p_instance->i_index] ) ;
 
+    p_instance->finished = false;
     vlc_player_SetCurrentMedia(player, p_instance->p_item);
     vlc_player_Start(player);
     vlc_player_Unlock(player);
-    p_instance->finished = false;
 
     vlm_SendEventMediaInstanceStarted( p_vlm, id, p_media->cfg.psz_name );
 

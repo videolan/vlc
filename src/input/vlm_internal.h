@@ -27,8 +27,12 @@
 #include <vlc_player.h>
 
 /* Private */
+typedef struct vlm_media_sys_t vlm_media_sys_t;
+
 typedef struct
 {
+    vlm_media_sys_t *media;
+
     /* instance name */
     char *psz_name;
 
@@ -38,11 +42,11 @@ typedef struct
     input_item_t      *p_item;
     vlc_player_t *player;
     vlc_player_listener_id *listener;
-    bool finished;
+    bool finished; /* the input ended by itself, protected by the player lock */
 } vlm_media_instance_sys_t;
 
 
-typedef struct
+struct vlm_media_sys_t
 {
     vlm_t *vlm;
     vlm_media_t cfg;
@@ -50,7 +54,7 @@ typedef struct
     /* actual input instances */
     int                      i_instance;
     vlm_media_instance_sys_t **instance;
-} vlm_media_sys_t;
+};
 
 struct vlm_t
 {
