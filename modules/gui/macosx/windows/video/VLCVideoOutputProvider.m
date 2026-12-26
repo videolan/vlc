@@ -361,13 +361,12 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 - (void)setupWindowOriginForVideoWindow:(VLCVideoWindowCommon *)videoWindow
                              atPosition:(NSRect)videoViewPosition
 {
-    NSRect window_rect = [videoWindow frame];
-    if (videoViewPosition.origin.x > 0.)
-        window_rect.origin.x = videoViewPosition.origin.x;
-    if (videoViewPosition.origin.y > 0.)
-        window_rect.origin.y = videoViewPosition.origin.y;
+    if (videoViewPosition.origin.x == 0. && videoViewPosition.origin.y == 0.)
+        return;
 
-    [videoWindow setFrame:window_rect display:YES];
+    const NSRect screenFrame = videoWindow.screen.frame;
+    [videoWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(screenFrame) + videoViewPosition.origin.x,
+                                                  NSMaxY(screenFrame) - videoViewPosition.origin.y)];
 }
 
 - (void)cascadeVoutWindowsForVideoWindow:(VLCVideoWindowCommon *)videoWindow
@@ -392,12 +391,12 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
     // set (only!) window origin if specified
     if (!isEmbedded) {
+        [self setupWindowOriginForVideoWindow:videoWindow
+                                   atPosition:videoViewPosition];
+
         if ([videoWindow isKindOfClass:[VLCAspectRatioRetainingVideoWindow class]]) {
             [(VLCAspectRatioRetainingVideoWindow*)videoWindow setNativeVideoSize:videoViewSize];
         }
-
-        [self setupWindowOriginForVideoWindow:videoWindow
-                                   atPosition:videoViewPosition];
     }
 
     // cascade windows if we have more than one vout
