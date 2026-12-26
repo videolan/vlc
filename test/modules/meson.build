@@ -6,6 +6,16 @@ vlc_tests += {
     'module_depends' : vlc_plugins_targets.keys()
 }
 
+if avformat_dep.found()
+vlc_tests += {
+    'name' : 'test_modules_demux_avformat',
+    'sources' : files('demux/avformat.c'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore],
+    'module_depends' : ['avformat']
+}
+endif
+
 vlc_tests += {
     'name' : 'test_modules_lua_playlist_parser',
     'sources' : files('lua/playlist_parser.c'),

@@ -101,6 +101,7 @@ check_PROGRAMS = \
 	test_modules_stream_out_pcr_sync \
 	test_modules_stream_out_sdi \
 	test_modules_tls \
+	test_modules_demux_avformat \
 	test_modules_stream_out_transcode \
 	test_modules_mux_webvtt \
 	test_modules_video_filter_blend \
@@ -406,6 +407,8 @@ test_modules_keystore_SOURCES = modules/keystore/test.c
 test_modules_keystore_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_modules_tls_SOURCES = modules/misc/tls.c
 test_modules_tls_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_modules_demux_avformat_SOURCES = modules/demux/avformat.c
+test_modules_demux_avformat_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_modules_demux_json_SOURCES = modules/demux/json.c \
 				../modules/demux/json/json.h
 test_modules_demux_json_LDADD = $(LIBVLCCORE) ../modules/libvlc_json.la
