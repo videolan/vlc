@@ -623,7 +623,7 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
     vlc_player_Lock(player);
     if (vlc_player_GetCurrentMedia(player))
     {
-        if( p_instance->i_index == i_input_index )
+        if( p_instance->i_index == i_input_index && !p_instance->finished )
         {
             /* Don't check the state: the last pause can be still pending */
             vlc_player_Resume(player);
