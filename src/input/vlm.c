@@ -404,8 +404,15 @@ static int vlm_ControlMediaChange( vlm_t *p_vlm, vlm_media_t *p_cfg )
         /* TODO check what are the changes being done (stop instance if needed) */
     }
 
+    /* The player callbacks read the name of the media */
+    for( int i = 0; i < p_media->i_instance; i++ )
+        vlc_player_Lock( p_media->instance[i]->player );
+
     vlm_media_Clean( &p_media->cfg );
     vlm_media_Copy( &p_media->cfg, p_cfg );
+
+    for( int i = 0; i < p_media->i_instance; i++ )
+        vlc_player_Unlock( p_media->instance[i]->player );
 
     return vlm_OnMediaUpdate( p_vlm, p_media );
 }
