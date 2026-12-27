@@ -286,7 +286,8 @@ static void* Manage( void* p_object )
                     if( p_media->cfg.broadcast.b_loop && i_new_input_index >= p_media->cfg.i_input )
                         i_new_input_index = 0;
 
-                    if( i_new_input_index >= p_media->cfg.i_input )
+                    /* Last input, or disabled media */
+                    if( i_new_input_index >= p_media->cfg.i_input || !p_media->cfg.b_enabled )
                         vlm_ControlInternal( vlm, VLM_STOP_MEDIA_INSTANCE, p_media->cfg.id, p_instance->psz_name );
                     else if( restart_date > vlc_tick_now() )
                     {
@@ -650,9 +651,15 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
         input_item_SetURI( p_instance->p_item, p_media->cfg.ppsz_input[p_instance->i_index] ) ;
 
     p_instance->finished = false;
-    vlc_player_SetCurrentMedia(player, p_instance->p_item);
-    vlc_player_Start(player);
+    int ret = vlc_player_SetCurrentMedia(player, p_instance->p_item);
+    if (ret == VLC_SUCCESS)
+        ret = vlc_player_Start(player);
     vlc_player_Unlock(player);
+    if (ret != VLC_SUCCESS)
+    {
+        vlm_MediaInstanceDelete( p_vlm, id, p_instance, p_media );
+        return ret;
+    }
 
     vlm_SendEventMediaInstanceStarted( p_vlm, id, p_media->cfg.psz_name );
 
