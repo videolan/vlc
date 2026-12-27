@@ -80,6 +80,14 @@ static const struct scenario scenarios[] = {
         FEED_END,
         { { "first", NOPURI(0) }, { "second", NOPURI(1) } },
     },
+    /* The end of the feed is missing */
+    {
+        "truncated",
+        FEED_START
+        "<item><title>first</title><enclosure url=\"" NOPURI(0) "\"/></item>\n"
+        "<item><title>second</title><enclosure url=\"" NOPURI(1) "\"/>\n",
+        { { "first", NOPURI(0) } },
+    },
 };
 
 static void run(vlc_object_t *obj, const struct scenario *sc)

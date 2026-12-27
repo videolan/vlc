@@ -125,26 +125,27 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
     char *psz_art_url = NULL;
     const char *node;
     int i_type;
+    int i_ret = VLC_EGENERIC;
     input_item_t *p_input;
 
     input_item_t *p_current_input = GetCurrentItem(p_demux);
 
     p_xml_reader = xml_ReaderCreate( p_demux, p_demux->s );
     if( !p_xml_reader )
-        goto error;
+        goto end;
 
     /* xml */
     /* check root node */
     if( xml_ReaderNextNode( p_xml_reader, &node ) != XML_READER_STARTELEM )
     {
         msg_Err( p_demux, "invalid file (no root node)" );
-        goto error;
+        goto end;
     }
 
     if( strcmp( node, "rss" ) )
     {
         msg_Err( p_demux, "invalid root node <%s>", node );
-        goto error;
+        goto end;
     }
 
     while( (i_type = xml_ReaderNextNode( p_xml_reader, &node )) > 0 )
@@ -156,7 +157,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                 free( psz_elname );
                 psz_elname = strdup( node );
                 if( unlikely(!psz_elname) )
-                    goto error;
+                    goto end;
 
                 if( !strcmp( node, "item" ) )
                     b_item = true;
@@ -358,7 +359,7 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
                     if( p_input == NULL )
                     {
                         FREENULL( psz_item_art_url );
-                        break; /* FIXME: meta data memory leaks? */
+                        break;
                     }
 
                     /* Set the duration if available */
@@ -437,15 +438,9 @@ static int ReadDir( stream_t *p_demux, input_item_node_t *p_subitems )
     if( psz_art_url != NULL )
         input_item_SetArtURL( p_current_input, psz_art_url );
 
-    free( psz_item_link );
-    free( psz_item_art_url );
-    free( psz_art_url );
-    free( psz_elname );
-    xml_ReaderDelete( p_xml_reader );
+    i_ret = VLC_SUCCESS;
 
-    return VLC_SUCCESS;
-
-error:
+end:
     free( psz_item_name );
     free( psz_item_mrl );
     free( psz_item_link );
@@ -468,7 +463,7 @@ error:
     if( p_xml_reader )
         xml_ReaderDelete( p_xml_reader );
 
-    return VLC_EGENERIC;
+    return i_ret;
 }
 
 static vlc_tick_t strTimeToMTime( const char *psz )
