@@ -133,7 +133,7 @@ static bool OD_SLDesc_Read( vlc_object_t *p_object, unsigned i_data, const uint8
         if( sl_descr->i_timestamp_length > 64 )
             return false;
         sl_descr->i_OCR_length = ODGetBytes( &i_data, &p_data, 1 );
-        if( sl_descr->i_OCR_length > 32 )
+        if( sl_descr->i_OCR_length > 64 )
             return false;
         sl_descr->i_AU_length = ODGetBytes( &i_data, &p_data, 1 );
         if( sl_descr->i_AU_length > 32 )
