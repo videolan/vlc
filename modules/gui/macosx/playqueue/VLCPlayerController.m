@@ -1017,6 +1017,7 @@ static int BossCallback(vlc_object_t *p_this,
     msg_Dbg(getIntf(), "Playback has been ended");
 
     [self resumeOtherAudioPlaybackApps];
+    [_playbackHasTruelyEndedTimer invalidate];
     _playbackHasTruelyEndedTimer = nil;
     _currentMedia = nil;
 }
