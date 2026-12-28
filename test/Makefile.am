@@ -93,6 +93,7 @@ check_PROGRAMS = \
 	test_modules_demux_libmp4 \
 	test_modules_demux_timestamps \
 	test_modules_demux_timestamps_filter \
+	test_modules_demux_mpeg4_iod \
 	test_modules_demux_ts_pes \
 	test_modules_playlist_m3u \
 	test_modules_playlist_podcast \
@@ -414,6 +415,10 @@ test_modules_demux_libmp4_SOURCES = modules/demux/libmp4.c \
 test_modules_demux_timestamps_SOURCES = modules/demux/timestamps.c
 test_modules_demux_timestamps_filter_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_modules_demux_timestamps_filter_SOURCES = modules/demux/timestamps_filter.c
+test_modules_demux_mpeg4_iod_LDADD = $(LIBVLCCORE) $(LIBVLC)
+test_modules_demux_mpeg4_iod_SOURCES = modules/demux/mpeg4_iod.c \
+				../modules/demux/mpeg/mpeg4_iod.c \
+				../modules/demux/mpeg/mpeg4_iod.h
 test_modules_demux_ts_pes_LDADD = $(LIBVLCCORE) $(LIBVLC)
 test_modules_demux_ts_pes_SOURCES = modules/demux/ts_pes.c \
 				../modules/demux/mpeg/ts_pes.c \

@@ -134,6 +134,16 @@ vlc_tests += {
 }
 
 vlc_tests += {
+    'name' : 'test_modules_demux_mpeg4_iod',
+    'sources' : files(
+        'demux/mpeg4_iod.c',
+        '../../modules/demux/mpeg/mpeg4_iod.c',
+        '../../modules/demux/mpeg/mpeg4_iod.h'),
+    'suite' : ['modules', 'test_modules'],
+    'link_with' : [libvlc, libvlccore],
+}
+
+vlc_tests += {
     'name' : 'test_modules_ts_pes',
     'sources' : files(
         'demux/ts_pes.c',
