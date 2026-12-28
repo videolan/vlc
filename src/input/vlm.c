@@ -645,20 +645,30 @@ static int vlm_ControlMediaInstanceStart( vlm_t *p_vlm, int64_t id, const char *
         vlc_player_Lock(player);
     }
 
+    /* The previous input can still read its item, and has changed it */
+    input_item_t *p_item = input_item_Copy( p_instance->p_item );
+    if( p_item == NULL )
+    {
+        vlc_player_Unlock(player);
+        vlm_MediaInstanceDelete( p_vlm, id, p_instance, p_media );
+        return VLC_ENOMEM;
+    }
+
     /* Start new one */
     p_instance->i_index = i_input_index;
     if( strstr( p_media->cfg.ppsz_input[p_instance->i_index], "://" ) == NULL )
     {
         char *psz_uri = vlc_path2uri(
                           p_media->cfg.ppsz_input[p_instance->i_index], NULL );
-        input_item_SetURI( p_instance->p_item, psz_uri ) ;
+        input_item_SetURI( p_item, psz_uri ) ;
         free( psz_uri );
     }
     else
-        input_item_SetURI( p_instance->p_item, p_media->cfg.ppsz_input[p_instance->i_index] ) ;
+        input_item_SetURI( p_item, p_media->cfg.ppsz_input[p_instance->i_index] ) ;
 
     p_instance->finished = false;
-    int ret = vlc_player_SetCurrentMedia(player, p_instance->p_item);
+    int ret = vlc_player_SetCurrentMedia(player, p_item);
+    input_item_Release( p_item );
     if (ret == VLC_SUCCESS)
         ret = vlc_player_Start(player);
     vlc_player_Unlock(player);
