@@ -42,7 +42,11 @@ typedef struct
     input_item_t      *p_item;
     vlc_player_t *player;
     vlc_player_listener_id *listener;
-    bool finished; /* the input ended by itself, protected by the player lock */
+
+    /* Protected by the player lock */
+    bool finished;           /* input ended by itself */
+    unsigned error_count;    /* failures in a row */
+    vlc_tick_t restart_date; /* start of the next input */
 } vlm_media_instance_sys_t;
 
 

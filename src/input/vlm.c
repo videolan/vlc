@@ -73,6 +73,7 @@ static void player_on_state_changed(vlc_player_t *player,
             break;
         case VLC_PLAYER_STATE_PLAYING:
             vlm_state = VLM_PLAYING_S;
+            instance->error_count = 0;
             break;
         case VLC_PLAYER_STATE_PAUSED:
             vlm_state = VLM_PAUSE_S;
@@ -103,6 +104,15 @@ static void player_on_stopping_current_media(vlc_player_t *player,
 
     /* Don't lock the VLM here: the commands lock it before the player */
     instance->finished = true;
+    instance->restart_date = vlc_tick_now();
+
+    /* Same delays as the player: from 100 ms to 3.2 s */
+    if (reason == VLC_PLAYER_MEDIA_STOPPING_ERROR)
+    {
+        instance->restart_date += VLC_TICK_FROM_MS(100) << instance->error_count;
+        if (instance->error_count < 5)
+            instance->error_count++;
+    }
 
     vlc_mutex_lock( &p_vlm->lock_manage );
     p_vlm->input_state_changed = true;
@@ -250,6 +260,8 @@ static void* Manage( void* p_object )
 
     do
     {
+        vlc_tick_t next_date = VLC_TICK_MAX;
+
         /* destroy the inputs that wants to die, and launch the next input */
         vlc_mutex_lock( &vlm->lock );
         for( int i = 0; i < vlm->i_media; i++ )
@@ -262,6 +274,7 @@ static void* Manage( void* p_object )
 
                 vlc_player_Lock(p_instance->player);
                 bool finished = p_instance->finished;
+                vlc_tick_t restart_date = p_instance->restart_date;
                 vlc_player_Unlock(p_instance->player);
 
                 if (finished)
@@ -275,6 +288,12 @@ static void* Manage( void* p_object )
 
                     if( i_new_input_index >= p_media->cfg.i_input )
                         vlm_ControlInternal( vlm, VLM_STOP_MEDIA_INSTANCE, p_media->cfg.id, p_instance->psz_name );
+                    else if( restart_date > vlc_tick_now() )
+                    {
+                        next_date = __MIN( next_date, restart_date );
+                        j++;
+                        continue;
+                    }
                     else
                         vlm_ControlInternal( vlm, VLM_START_MEDIA_BROADCAST_INSTANCE, p_media->cfg.id, p_instance->psz_name, i_new_input_index );
 
@@ -292,7 +311,13 @@ static void* Manage( void* p_object )
         vlc_mutex_lock( &vlm->lock_manage );
 
         while( !vlm->input_state_changed && !vlm->exiting )
-            vlc_cond_wait( &vlm->wait_manage, &vlm->lock_manage );
+        {
+            if( next_date == VLC_TICK_MAX )
+                vlc_cond_wait( &vlm->wait_manage, &vlm->lock_manage );
+            else if( vlc_cond_timedwait( &vlm->wait_manage, &vlm->lock_manage,
+                                         next_date ) )
+                break;
+        }
         vlm->input_state_changed = false;
         exiting = vlm->exiting;
         vlc_mutex_unlock( &vlm->lock_manage );
