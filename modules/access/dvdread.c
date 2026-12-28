@@ -87,6 +87,12 @@ vlc_module_begin ()
         set_capability( "demux", 6 )
         add_shortcut( "iso" )
         set_callbacks( Open, Close )
+    add_submodule()
+        set_description( N_("DVDRead DVD-Audio demuxer") )
+        set_subcategory( SUBCAT_INPUT_DEMUX )
+        set_capability( "demux", 0 )
+        add_shortcut( "dvda" )
+        set_callbacks( OpenAudio, Close )
 vlc_module_end ()
 
 /* how many blocks DVDRead will read in each loop */
