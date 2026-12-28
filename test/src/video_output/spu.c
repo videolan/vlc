@@ -948,6 +948,127 @@ failed:
     return 1;
 }
 
+/* Text placed in the window, with pixels twice as wide as they are high */
+static int test_spu_window_sar(spu_t *spu)
+{
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = fmt.i_visible_width = 400;
+    fmt.i_height = fmt.i_visible_height = 200;
+    fmt.i_sar_num = 2;
+    fmt.i_sar_den = 1;
+
+    /* The window of a display, then a picture to blend in */
+    static const vout_display_place_t video_position = {0, 0, 400, 200};
+    const vout_display_place_t *positions[] = { &video_position, NULL };
+
+    vlc_render_subpicture *output = NULL;
+
+    for (size_t i = 0; i < ARRAY_SIZE(positions); i++)
+    {
+        subpicture_t *subpic = create_text_subtitle(1);
+        assert(subpic);
+        subpic->i_start = VLC_TICK_0;
+        subpic->i_stop = VLC_TICK_0 + vlc_tick_from_sec(1);
+        subtext_updater_sys_t *updtsys = subpic->updater.sys;
+        substext_updater_region_t *updtregion = &updtsys->region;
+        updtregion->align = SUBPICTURE_ALIGN_BOTTOM;
+        updtregion->b_absolute = false;
+        updtregion->b_in_window = true;
+
+        spu_PutSubpicture(spu, subpic);
+
+        output = spu_Render(spu, NULL, &fmt, &fmt,
+                            true, positions[i], VLC_TICK_0, VLC_TICK_0, false);
+        EXPECT(output);
+        EXPECT_EQ_INT(output->regions.size, 1);
+        const struct subpicture_region_rendered *region = output->regions.data[0];
+        EXPECT_EQ_INT(region->place.width, 100 / 2);
+        EXPECT_EQ_INT(region->place.height, 100);
+        EXPECT_EQ_INT(region->place.x, (400 - 100 / 2) / 2);
+        EXPECT_EQ_INT(region->place.y, 200 - 100);
+        vlc_render_subpicture_Delete(output);
+        output = NULL;
+        test_reset_SPU(spu);
+    }
+    return 0;
+
+failed:
+    if (output)
+        vlc_render_subpicture_Delete(output);
+    return 1;
+}
+
+/* The whole picture is less than one square pixel wide */
+static int test_spu_tiny_sar(spu_t *spu)
+{
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = fmt.i_visible_width = 320;
+    fmt.i_height = fmt.i_visible_height = 200;
+    fmt.i_sar_num = 1;
+    fmt.i_sar_den = 500;
+
+    subpicture_t *subpic = create_text_subtitle(1);
+    assert(subpic);
+    subpic->i_start = VLC_TICK_0;
+    subpic->i_stop = VLC_TICK_0 + vlc_tick_from_sec(1);
+
+    spu_PutSubpicture(spu, subpic);
+
+    vlc_render_subpicture *output = spu_Render(spu, NULL, &fmt, &fmt,
+                                               false, NULL, VLC_TICK_0,
+                                               VLC_TICK_0, false);
+    EXPECT(output);
+    vlc_render_subpicture_Delete(output);
+    return 0;
+
+failed:
+    return 1;
+}
+
+/* A text prerendered while the display has no size */
+static int test_spu_empty_place(spu_t *spu)
+{
+    video_format_t fmt;
+    video_format_Init(&fmt, VLC_CODEC_RGBA);
+    fmt.i_width = fmt.i_visible_width = 320;
+    fmt.i_height = fmt.i_visible_height = 200;
+    fmt.i_sar_num = fmt.i_sar_den = 1;
+
+    static const vout_display_place_t empty = {0, 0, 0, 0};
+    static const vout_display_place_t place = {0, 0, 320, 200};
+
+    /* Give the size to the prerenderer first */
+    vlc_render_subpicture *output = spu_Render(spu, NULL, &fmt, &fmt,
+                                               false, &empty, VLC_TICK_0,
+                                               VLC_TICK_0, false);
+    EXPECT(output == NULL);
+
+    subpicture_t *subpic = create_text_subtitle(1);
+    assert(subpic);
+    subpic->i_start = VLC_TICK_0;
+    subpic->i_stop = VLC_TICK_0 + VLC_TICK_FROM_SEC(1);
+    spu_PutSubpicture(spu, subpic);
+
+    output = spu_Render(spu, NULL, &fmt, &fmt, false, &empty, VLC_TICK_0,
+                        VLC_TICK_0, false);
+    if (output)
+        vlc_render_subpicture_Delete(output);
+
+    output = spu_Render(spu, NULL, &fmt, &fmt, false, &place, VLC_TICK_0,
+                        VLC_TICK_0, false);
+    EXPECT(output);
+    EXPECT_EQ_INT(output->regions.size, 1);
+    vlc_render_subpicture_Delete(output);
+    return 0;
+
+failed:
+    if (output)
+        vlc_render_subpicture_Delete(output);
+    return 1;
+}
+
 static int test_spu_crop(spu_t *spu)
 {
     video_format_t fmt_in, fmt_out;
@@ -1116,6 +1237,21 @@ int main(int argc, char **argv)
     test_reset_SPU(spu);
 
     ret |= test_spu_blend_offset(spu);
+
+    /* flush SPU before running other test */
+    test_reset_SPU(spu);
+
+    ret |= test_spu_window_sar(spu);
+
+    /* flush SPU before running other test */
+    test_reset_SPU(spu);
+
+    ret |= test_spu_tiny_sar(spu);
+
+    /* flush SPU before running other test */
+    test_reset_SPU(spu);
+
+    ret |= test_spu_empty_place(spu);
 
     spu_Destroy(spu);
 
