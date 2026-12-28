@@ -164,7 +164,8 @@ executable('vlc-window', 'vlc-window.c',
     win_subsystem: 'console')
 
 # Test of the vlc binary
-test('run_vlc', find_program('run_vlc.sh'),
+test('run_vlc', find_program('sh'),
+    args: files('run_vlc.sh'),
     workdir: vlc_build_root,
     depends: vlc_symlink,
     suite: 'test')
