@@ -839,6 +839,7 @@ vlc_modules += {
             'omxil/mediacodec_jni.c',
             'omxil/utils.c',
             'omxil/qcom.c',
+            '../packetizer/av1_obu.c',
         ),
     'include_directories' : [include_directories('.'), include_directories('omxil')],
     'link_with' : [hxxxhelper_lib, chroma_copy_lib, libandroid_utils, libandroid_env],
