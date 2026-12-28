@@ -1372,10 +1372,12 @@ static int PrerenderPicture(vout_thread_sys_t *sys, picture_t *filtered,
     /*
      * Check whether we let the display draw the subpicture itself (when
      * vd_does_blending=true), and if we can fallback to blending the subpicture
-     * ourselves (blending_before_converter=true).
+     * ourselves (blending_before_converter=true). The snapshot of a rotated
+     * picture has no subpictures: the display keeps them.
      */
     const bool do_snapshot = vout_snapshot_IsRequested(sys->snapshot);
-    const bool vd_does_blending = !do_snapshot &&
+    const bool vd_does_blending = (!do_snapshot ||
+                                   vd->source->orientation != ORIENT_NORMAL) &&
                                    vd->info.subpicture_chromas &&
                                    *vd->info.subpicture_chromas != 0;
     const bool is_cropped =
