@@ -1695,16 +1695,19 @@ static int SubSourceDelProxyCallbacks(filter_t *filter, void *opaque)
     return VLC_SUCCESS;
 }
 
-/* The updaters lay subpictures out with square pixels, but the video place is
- * in fmt_dst pixels, which aren't square when blending into a picture with a
- * non-square SAR: give them the place's width in square pixels. */
-static unsigned spu_SquarePlaceWidth(const vout_display_place_t *place,
-                                     const video_format_t *fmt_dst)
+/* The updaters lay subpictures out with square pixels, but the video place and
+ * the window are in fmt_dst pixels, which aren't square when blending into a
+ * picture with a non-square SAR: give them the widths in square pixels. */
+static unsigned spu_SquareWidth(unsigned width, const video_format_t *fmt_dst)
 {
     /* an unset SAR means square pixels */
     if (fmt_dst->i_sar_num == 0 || fmt_dst->i_sar_den == 0)
-        return place->width;
-    return (uint64_t)place->width * fmt_dst->i_sar_num / fmt_dst->i_sar_den;
+        return width;
+    /* the display can have no size yet */
+    if (width == 0)
+        return 0;
+    /* 0 would be an unset size for the subpictures */
+    return __MAX((uint64_t)width * fmt_dst->i_sar_num / fmt_dst->i_sar_den, 1);
 }
 
 static void spu_PrerenderWake(spu_private_t *sys,
@@ -1844,7 +1847,7 @@ static void * spu_PrerenderThread(void *priv)
 
         unsigned display_width, display_height;
         const unsigned place_width =
-            spu_SquarePlaceWidth(&sys->prerender.video_position, &fmtdst);
+            spu_SquareWidth(sys->prerender.video_position.width, &fmtdst);
         fmtdst.i_width  = fmtdst.i_visible_width  = place_width;
         fmtdst.i_height = fmtdst.i_visible_height = sys->prerender.video_position.height;
         fmtdst.i_sar_num = fmtdst.i_sar_den = 1;
@@ -1855,7 +1858,8 @@ static void * spu_PrerenderThread(void *priv)
         }
         else
         {
-            display_width  = sys->prerender.fmtdst.i_visible_width;
+            display_width  = spu_SquareWidth(sys->prerender.fmtdst.i_visible_width,
+                                             &sys->prerender.fmtdst);
             display_height = sys->prerender.fmtdst.i_visible_height;
         }
 
@@ -2376,7 +2380,7 @@ vlc_render_subpicture *spu_Render(spu_t *spu,
 
         unsigned display_width, display_height;
         video_format_t fmtdst = *fmt_dst;
-        const unsigned place_width = spu_SquarePlaceWidth(video_position, fmt_dst);
+        const unsigned place_width = spu_SquareWidth(video_position->width, fmt_dst);
         fmtdst.i_width  = fmtdst.i_visible_width  = place_width;
         fmtdst.i_height = fmtdst.i_visible_height = video_position->height;
         fmtdst.i_sar_num = fmtdst.i_sar_den = 1;
@@ -2387,7 +2391,7 @@ vlc_render_subpicture *spu_Render(spu_t *spu,
         }
         else
         {
-            display_width  = fmt_dst->i_visible_width;
+            display_width  = spu_SquareWidth(fmt_dst->i_visible_width, fmt_dst);
             display_height = fmt_dst->i_visible_height;
         }
 
