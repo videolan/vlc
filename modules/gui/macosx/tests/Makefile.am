@@ -46,6 +46,8 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCLyricEntryTest.m \
 	gui/macosx/tests/VLCMacOSXTestDefaults.m \
 	gui/macosx/tests/VLCPositionFormatterTest.m \
+	gui/macosx/tests/VLCPlayerControllerTimersTest.m \
+	gui/macosx/playqueue/VLCPlayerControllerTimers.m \
 	gui/macosx/tests/VLCTimeFormatterTest.m \
 	gui/macosx/tests/VLCLibraryHomeViewSectionHeaderViewTest.m \
 	gui/macosx/tests/VLCVideoFullscreenStartupTest.m \
@@ -230,6 +232,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCTimeFormatterTest \
 	VLCLogMessageTest \
 	VLCPositionFormatterTest \
+	VLCPlayerControllerTimersTest \
 	VLCLyricEntryTest \
 	VLCInputNodeTest \
 	VLCHexNumberFormatterTest
