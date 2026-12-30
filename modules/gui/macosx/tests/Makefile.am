@@ -48,6 +48,7 @@ VLCMacOSXTests_SOURCES = \
 	gui/macosx/tests/VLCPositionFormatterTest.m \
 	gui/macosx/tests/VLCTimeFormatterTest.m \
 	gui/macosx/tests/VLCLibraryHomeViewSectionHeaderViewTest.m \
+	gui/macosx/tests/VLCVideoFullscreenStartupTest.m \
 	gui/macosx/tests/VLCVisualEffectViewTest.m \
 	gui/macosx/extensions/NSAnimationContext+VLCAdditions.m \
 	gui/macosx/extensions/NSColor+VLCAdditions.m \
@@ -220,6 +221,7 @@ macosx_gui_xctest_shard_3 = \
 	VLCCarouselViewTest \
 	NSStringHelpersTest \
 	VLCLibraryDataTypesTest \
+	VLCVideoFullscreenStartupTest \
 	VLCVisualEffectViewTest \
 	VLCLibraryHistorySectionTest \
 	VLCLibraryHistoryDataSourceTest \

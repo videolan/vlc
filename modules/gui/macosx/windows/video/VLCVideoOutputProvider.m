@@ -46,6 +46,7 @@
 
 #import "windows/video/VLCAspectRatioRetainingVideoWindow.h"
 #import "windows/video/VLCMainVideoViewController.h"
+#import "windows/video/VLCVideoFullscreenStartup.h"
 #import "windows/video/VLCVoutView.h"
 
 #include <vlc_configuration.h>
@@ -449,13 +450,15 @@ static int WindowFloatOnTop(vlc_object_t *obj,
     BOOL multipleVoutWindows = _voutWindows.count > 0;
     BOOL videoWallpaper = var_InheritBool(getIntf(), "video-wallpaper") && !multipleVoutWindows;
 
-    if (!videoWallpaper && !b_have_splitter && (var_InheritBool(getIntf(), "fullscreen") || _playerController.fullscreen)) {
-        // WindowEnable waits for this main-queue block while holding window_lock.
-        // Setting player fullscreen can synchronously take the same lock again.
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self setFullscreen:1 forWindow:p_wnd withAnimation:NO];
-        });
-    }
+    const VLCVideoFullscreenStartup startup = {
+        .videoWallpaper = videoWallpaper,
+        .hasVideoSplitter = b_have_splitter,
+        .fullscreenPreference = var_InheritBool(getIntf(), "fullscreen"),
+        .playerFullscreen = _playerController.fullscreen,
+    };
+    VLCScheduleFullscreenAtStartup(startup, ^{
+        [self setFullscreen:1 forWindow:p_wnd withAnimation:NO];
+    });
 }
 
 - (VLCVoutView *)setupVoutForWindow:(vlc_window_t *)p_wnd
