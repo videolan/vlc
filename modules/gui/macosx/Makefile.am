@@ -485,6 +485,8 @@ libmacosx_plugin_la_SOURCES = \
 	gui/macosx/playqueue/VLCPlayerChapter.m \
 	gui/macosx/playqueue/VLCPlayerController.h \
 	gui/macosx/playqueue/VLCPlayerController.m \
+	gui/macosx/playqueue/VLCPlayerControllerTimers.h \
+	gui/macosx/playqueue/VLCPlayerControllerTimers.m \
 	gui/macosx/playqueue/VLCPlayerTitle.h \
 	gui/macosx/playqueue/VLCPlayerTitle.m \
 	gui/macosx/playqueue/VLCPlayQueueController.h \

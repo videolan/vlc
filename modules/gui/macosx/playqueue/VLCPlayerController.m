@@ -21,6 +21,7 @@
  *****************************************************************************/
 
 #import "VLCPlayerController.h"
+#import "VLCPlayerControllerTimers.h"
 #include "vlc_player.h"
 
 #import <vlc_configuration.h>
@@ -134,7 +135,6 @@ const CGFloat VLCVolumeDefault = 1.;
     BOOL _appleMusicPlaybackWasPaused;
     BOOL _spotifyPlaybackWasPaused;
 
-    NSTimer *_playbackHasTruelyEndedTimer;
     VLCInputItem *_currentMedia;
 
     struct vlc_player_timer_point _player_time;
@@ -144,8 +144,7 @@ const CGFloat VLCVolumeDefault = 1.;
 @property (readwrite, atomic) iTunesApplication *iTunesApp;
 @property (readwrite, atomic) SpotifyApplication *spotifyApp;
 @property (readwrite, atomic) struct vlc_player_timer_point playerTime;
-@property (readwrite, atomic) NSTimer *positionTimer;
-@property (readwrite, atomic) NSTimer *timeTimer;
+@property (nonatomic, readonly) VLCPlayerControllerTimers *timers;
 
 - (int)interpolateTime:(vlc_tick_t)system_now;
 - (void)updatePositionWithTimer:(NSTimer *)timer;
@@ -205,10 +204,10 @@ static void cb_player_current_media_changed(vlc_player_t *p_player, input_item_t
 static void cb_player_state_changed(vlc_player_t *p_player, enum vlc_player_state state, void *p_data)
 {
     VLC_UNUSED(p_player);
-    dispatch_async(dispatch_get_main_queue(), ^{
-        VLCPlayerController *playerController = (__bridge VLCPlayerController *)p_data;
+    VLCPlayerController * const playerController = (__bridge VLCPlayerController *)p_data;
+    [playerController.timers enqueueUpdate:^{
         [playerController stateChanged:state];
-    });
+    }];
 }
 
 static void cb_player_error_changed(vlc_player_t *p_player, enum vlc_player_error error, void *p_data)
@@ -484,7 +483,7 @@ static void cb_player_timer_updated(const struct vlc_player_timer_point * const 
     VLCPlayerController * const playerController = (__bridge VLCPlayerController *)p_data;
     const struct vlc_player_timer_point value_copy = *p_value;
 
-    dispatch_async(dispatch_get_main_queue(), ^{
+    [playerController.timers enqueueUpdate:^{
         playerController.playerTime = value_copy;
 
         BOOL lengthOrRateChanged = NO;
@@ -498,17 +497,17 @@ static void cb_player_timer_updated(const struct vlc_player_timer_point * const 
         }
         const vlc_tick_t system_now = vlc_tick_now();
         if ([playerController interpolateTime:system_now] == VLC_SUCCESS) {
-            if (lengthOrRateChanged || ![playerController.positionTimer isValid]) {
+            if (lengthOrRateChanged || ![playerController.timers.positionTimer isValid]) {
                 [playerController updatePosition];
 
-                if (value_copy.system_date != INT64_MAX) {
+                if (!playerController.timers.terminated && value_copy.system_date != INT64_MAX) {
                     static const vlc_tick_t POSITION_MIN_UPDATE_INTERVAL = VLC_TICK_FROM_MS(15);
                     vlc_tick_t interval = MAX(value_copy.length / value_copy.rate / VLC_TICK_FROM_MS(1), POSITION_MIN_UPDATE_INTERVAL);
                     if (interval < POSITION_MIN_UPDATE_INTERVAL)
                         interval = POSITION_MIN_UPDATE_INTERVAL;
 
-                    [playerController.positionTimer invalidate];
-                    playerController.positionTimer =
+                    [playerController.timers.positionTimer invalidate];
+                    playerController.timers.positionTimer =
                     [NSTimer scheduledTimerWithTimeInterval:SEC_FROM_VLC_TICK(interval)
                                                      target:playerController
                                                    selector:@selector(updatePositionWithTimer:)
@@ -518,13 +517,13 @@ static void cb_player_timer_updated(const struct vlc_player_timer_point * const 
             }
             [playerController updateTime:system_now forceUpdate:lengthOrRateChanged];
         }
-    });
+    }];
 }
 
 static void cb_player_timer_paused(const vlc_tick_t system_date, void * const p_data)
 {
     VLCPlayerController * const playerController = (__bridge VLCPlayerController *)p_data;
-    dispatch_async(dispatch_get_main_queue(), ^{
+    [playerController.timers enqueueUpdate:^{
         if (system_date != VLC_TICK_INVALID && [playerController interpolateTime:system_date] == VLC_SUCCESS) {
             // The discontinuity event got a valid system date, update the time properties.
             [playerController updatePosition];
@@ -532,9 +531,9 @@ static void cb_player_timer_paused(const vlc_tick_t system_date, void * const p_
         }
 
         // And stop the timers.
-        [playerController.positionTimer invalidate];
-        [playerController.timeTimer invalidate];
-    });
+        [playerController.timers.positionTimer invalidate];
+        [playerController.timers.timeTimer invalidate];
+    }];
 }
 
 static void cb_player_timer_seeked(const struct vlc_player_timer_point * const p_value, void * const p_data)
@@ -544,14 +543,14 @@ static void cb_player_timer_seeked(const struct vlc_player_timer_point * const p
     }
     VLCPlayerController * const playerController = (__bridge VLCPlayerController *)p_data;
     const struct vlc_player_timer_point value_copy = *p_value;
-    dispatch_async(dispatch_get_main_queue(), ^{
+    [playerController.timers enqueueUpdate:^{
         playerController.playerTime = value_copy;
         const vlc_tick_t system_now = vlc_tick_now();
         if ([playerController interpolateTime:system_now] == VLC_SUCCESS) {
             [playerController updatePosition];
             [playerController updateTime:system_now forceUpdate:NO];
         }
-    });
+    }];
 }
 
 static const struct vlc_player_cbs player_callbacks = {
@@ -682,6 +681,7 @@ static int BossCallback(vlc_object_t *p_this,
 {
     self = [super init];
     if (self) {
+        _timers = [[VLCPlayerControllerTimers alloc] init];
         _defaultNotificationCenter = NSNotificationCenter.defaultCenter;
         [_defaultNotificationCenter addObserver:self
                                        selector:@selector(applicationWillTerminate:)
@@ -735,6 +735,9 @@ static int BossCallback(vlc_object_t *p_this,
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification
 {
+    if (_timers.terminated)
+        return;
+
     _remoteControlService = [[VLCRemoteControlService alloc] init];
     [_remoteControlService subscribeToRemoteCommands];
 
@@ -747,16 +750,20 @@ static int BossCallback(vlc_object_t *p_this,
 
         self.spotifyApp = (SpotifyApplication *) [SBApplication applicationWithBundleIdentifier:@"com.spotify.client"];
 
-        dispatch_async(dispatch_get_main_queue(), ^{
+        [self.timers enqueueUpdate:^{
             if (self->_playerState == VLC_PLAYER_STATE_PLAYING || self->_playerState == VLC_PLAYER_STATE_STARTED) {
                 [self stopOtherAudioPlaybackApps];
             }
-        });
+        }];
     });
 }
 
 - (void)applicationWillTerminate:(NSNotification *)aNotification
 {
+    if (_timers.terminated)
+        return;
+
+    [_timers terminate];
     libvlc_int_t *libvlc = vlc_object_instance(getIntf());
     var_DelCallback(libvlc, "intf-boss", BossCallback, (__bridge void *)self);
 
@@ -978,10 +985,8 @@ static int BossCallback(vlc_object_t *p_this,
 
     /* we seem to start (over), don't start other players */
     if (_playerState != VLC_PLAYER_STATE_STOPPED) {
-        if (_playbackHasTruelyEndedTimer) {
-            [_playbackHasTruelyEndedTimer invalidate];
-            _playbackHasTruelyEndedTimer = nil;
-        }
+        [_timers.playbackEndTimer invalidate];
+        _timers.playbackEndTimer = nil;
     }
 
     [_defaultNotificationCenter postNotificationName:VLCPlayerStateChanged
@@ -993,16 +998,18 @@ static int BossCallback(vlc_object_t *p_this,
                                                                  userInfo:nil
                                                        deliverImmediately:YES];
 
+    if (_timers.terminated)
+        return;
+
     /* schedule a timer to restart iTunes / Spotify because we are done here */
     if (_playerState == VLC_PLAYER_STATE_STOPPED) {
-        if (_playbackHasTruelyEndedTimer) {
-            [_playbackHasTruelyEndedTimer invalidate];
-        }
-        _playbackHasTruelyEndedTimer = [NSTimer scheduledTimerWithTimeInterval:0.5
-                                                                        target:self
-                                                                      selector:@selector(onPlaybackHasTruelyEnded:)
-                                                                      userInfo:nil
-                                                                       repeats:NO];
+        static const NSTimeInterval playbackEndDelay = 0.5;
+        [_timers.playbackEndTimer invalidate];
+        _timers.playbackEndTimer = [NSTimer scheduledTimerWithTimeInterval:playbackEndDelay
+                                                                    target:self
+                                                                  selector:@selector(onPlaybackHasTruelyEnded:)
+                                                                  userInfo:nil
+                                                                   repeats:NO];
     }
 
     /* pause external players */
@@ -1017,8 +1024,8 @@ static int BossCallback(vlc_object_t *p_this,
     msg_Dbg(getIntf(), "Playback has been ended");
 
     [self resumeOtherAudioPlaybackApps];
-    [_playbackHasTruelyEndedTimer invalidate];
-    _playbackHasTruelyEndedTimer = nil;
+    [_timers.playbackEndTimer invalidate];
+    _timers.playbackEndTimer = nil;
     _currentMedia = nil;
 }
 
@@ -1201,7 +1208,10 @@ static int BossCallback(vlc_object_t *p_this,
     [_defaultNotificationCenter postNotificationName:VLCPlayerTimeAndPositionChanged
                                               object:self];
 
-    if (self.playerTime.system_date != INT64_MAX && (forceUpdate || !self.timeTimer.isValid)) {
+    if (_timers.terminated)
+        return;
+
+    if (self.playerTime.system_date != INT64_MAX && (forceUpdate || !_timers.timeTimer.isValid)) {
         const vlc_tick_t nextUpdateDate =
             vlc_player_timer_point_GetNextIntervalDate(&_playerTime, systemNow, _time, VLC_TICK_FROM_SEC(1));
         const vlc_tick_t nextUpdateInterval = nextUpdateDate - systemNow;
@@ -1213,12 +1223,12 @@ static int BossCallback(vlc_object_t *p_this,
             // seconds.
             static const double imprecisionDelaySec = 0.03;
 
-            [self.timeTimer invalidate];
-            self.timeTimer = [NSTimer timerWithTimeInterval:SEC_FROM_VLC_TICK(nextUpdateInterval) + imprecisionDelaySec
-                                                     target:self
-                                                   selector:@selector(updateTimeWithTimer:)
-                                                   userInfo:nil
-                                                    repeats:NO];
+            [_timers.timeTimer invalidate];
+            _timers.timeTimer = [NSTimer timerWithTimeInterval:SEC_FROM_VLC_TICK(nextUpdateInterval) + imprecisionDelaySec
+                                                        target:self
+                                                      selector:@selector(updateTimeWithTimer:)
+                                                      userInfo:nil
+                                                       repeats:NO];
         }
     }
 }
