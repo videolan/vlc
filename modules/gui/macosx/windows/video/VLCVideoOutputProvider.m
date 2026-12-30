@@ -450,9 +450,11 @@ static int WindowFloatOnTop(vlc_object_t *obj,
     BOOL videoWallpaper = var_InheritBool(getIntf(), "video-wallpaper") && !multipleVoutWindows;
 
     if (!videoWallpaper && !b_have_splitter && (var_InheritBool(getIntf(), "fullscreen") || _playerController.fullscreen)) {
-        // this is not set when we start in fullscreen because of
-        // fullscreen settings in video prefs the second time
-        [self setFullscreen:1 forWindow:p_wnd withAnimation:NO];
+        // WindowEnable waits for this main-queue block while holding window_lock.
+        // Setting player fullscreen can synchronously take the same lock again.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self setFullscreen:1 forWindow:p_wnd withAnimation:NO];
+        });
     }
 }
 
@@ -649,6 +651,14 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
 - (void)setFullscreen:(int)i_full forWindow:(vlc_window_t *)p_wnd withAnimation:(BOOL)b_animation
 {
+    VLCVideoWindowCommon *o_current_window = nil;
+    if (p_wnd) {
+        // WindowEnable reapplies the fullscreen configuration after registering the window.
+        o_current_window = _voutWindows[[NSValue valueWithPointer:p_wnd]];
+        if (!o_current_window)
+            return;
+    }
+
     intf_thread_t *p_intf = getIntf();
     BOOL b_nativeFullscreenMode = var_InheritBool(getIntf(), "macosx-nativefullscreenmode");
     BOOL b_fullscreen = i_full != 0;
@@ -662,11 +672,6 @@ static int WindowFloatOnTop(vlc_object_t *obj,
 
     if (!_playerController.fullscreen != !b_fullscreen) {
         _playerController.fullscreen = b_fullscreen;
-    }
-
-    VLCVideoWindowCommon *o_current_window = nil;
-    if (p_wnd) {
-        o_current_window = [_voutWindows objectForKey:[NSValue valueWithPointer:p_wnd]];
     }
 
     if (b_nativeFullscreenMode) {
