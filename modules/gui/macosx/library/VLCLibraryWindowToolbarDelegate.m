@@ -31,9 +31,6 @@
 
 #import "main/VLCMain.h"
 
-#import "menus/VLCMainMenu.h"
-#import "menus/renderers/VLCRendererMenuController.h"
-
 #import "views/VLCUIUnits.h"
 
 NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier = 
@@ -114,14 +111,6 @@ static BOOL IsContentScrolled(NSView *view)
 
     NSNotificationCenter * const notificationCenter = NSNotificationCenter.defaultCenter;
     [notificationCenter addObserver:self
-                           selector:@selector(renderersChanged:)
-                               name:VLCRendererAddedNotification
-                             object:nil];
-    [notificationCenter addObserver:self
-                           selector:@selector(renderersChanged:)
-                               name:VLCRendererRemovedNotification
-                             object:nil];
-    [notificationCenter addObserver:self
                            selector:@selector(scrollBoundsChanged:)
                                name:NSViewBoundsDidChangeNotification
                              object:nil];
@@ -136,11 +125,6 @@ static BOOL IsContentScrolled(NSView *view)
     NSImageView * const vlcIconImageView = [[NSImageView alloc] initWithFrame:NSZeroRect];
     vlcIconImageView.image = NSApp.applicationIconImage;
     self.vlcIconToolbarItem.view = vlcIconImageView;;
-
-    // Hide renderers toolbar item at first. Start discoveries and wait for notifications about
-    // renderers being added or removed to keep hidden or show depending on outcome
-    [self hideToolbarItem:self.renderersToolbarItem];
-    [VLCMain.sharedInstance.mainMenu.rendererMenuController startRendererDiscoveries];
 }
 
 #pragma mark - toolbar delegate methods
@@ -349,36 +333,6 @@ static BOOL IsContentScrolled(NSView *view)
             [errorAlert beginSheetModalForWindow:window completionHandler:nil];
         }
     }];
-}
-
-#pragma mark - renderers toolbar item handling
-
-- (IBAction)rendererControlAction:(id)sender
-{
-    [NSMenu popUpContextMenu:VLCMain.sharedInstance.mainMenu.rendererMenu
-                   withEvent:NSApp.currentEvent
-                     forView:sender];
-}
-
-- (void)renderersChanged:(NSNotification *)notification
-{
-    const NSUInteger rendererCount =
-        VLCMain.sharedInstance.mainMenu.rendererMenuController.rendererItems.count;
-    const BOOL rendererToolbarItemVisible =
-        [self.toolbar.items containsObject:self.renderersToolbarItem];
-
-    if (rendererCount > 0 && !rendererToolbarItemVisible) {
-        [self insertToolbarItem:self.renderersToolbarItem
-                      inFrontOf:@[self.sortOrderToolbarItem,
-                                  self.libraryViewModeToolbarItem,
-                                  self.forwardsToolbarItem,
-                                  self.backwardsToolbarItem,
-                                  self.trackingSeparatorToolbarItem,
-                                  self.toggleNavSidebarToolbarItem,
-                                  self.vlcIconToolbarItem]];
-    } else if (rendererCount == 0 && rendererToolbarItemVisible) {
-        [self hideToolbarItem:self.renderersToolbarItem];
-    }
 }
 
 #pragma mark - item visibility handling

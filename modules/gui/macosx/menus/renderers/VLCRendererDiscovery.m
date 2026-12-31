@@ -27,9 +27,6 @@
 
 #import "main/VLCMain.h"
 
-NSString * const VLCRendererAddedNotification = @"VLCRendererAddedNotification";
-NSString * const VLCRendererRemovedNotification = @"VLCRendererRemovedNotification";
-
 @interface VLCRendererDiscovery ()
 {
     intf_thread_t               *p_intf;
@@ -124,9 +121,6 @@ static void renderer_event_item_removed(vlc_renderer_discovery_t *rd,
         [self->_rendererItems addObject:item];
         if (self->_delegate)
             [self->_delegate addedRendererItem:item from:self];
-
-        [NSNotificationCenter.defaultCenter postNotificationName:VLCRendererAddedNotification
-                                                          object:item];
     });
 }
 
@@ -146,8 +140,6 @@ static void renderer_event_item_removed(vlc_renderer_discovery_t *rd,
             if (self->_delegate)
                 [self->_delegate removedRendererItem:result_item from:self];
             [self->_rendererItems removeObject:result_item];
-            [NSNotificationCenter.defaultCenter postNotificationName:VLCRendererRemovedNotification
-                                                              object:result_item];
         } else {
             msg_Err(self->p_intf, "VLCRendererDiscovery could not find item to remove!");
         }

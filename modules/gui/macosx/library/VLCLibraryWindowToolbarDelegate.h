@@ -56,9 +56,7 @@ extern NSString * const VLCLibraryWindowTrackingSeparatorToolbarItemIdentifier;
 @property (readwrite, weak) IBOutlet NSToolbarItem *flexibleSpaceToolbarItem;
 @property (readwrite, weak) IBOutlet NSToolbarItem *librarySearchToolbarItem;
 @property (readwrite, weak) IBOutlet NSToolbarItem *togglePlayQueueToolbarItem;
-@property (readwrite, weak) IBOutlet NSToolbarItem *renderersToolbarItem;
 
-- (IBAction)rendererControlAction:(id)sender;
 - (void)applyVisiblityFlags:(VLCLibraryWindowToolbarDisplayFlags)flags;
 - (void)updateSectionTitle:(NSString *)title page:(nullable VLCLibraryPage *)page;
 
