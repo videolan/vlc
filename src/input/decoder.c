@@ -232,6 +232,7 @@ struct vlc_input_decoder_t
     vlc_tick_t delay, output_delay;
     float rate, output_rate;
     int frames_countdown;
+    bool flush_frame; /* counted for a flush, not requested */
     bool paused, output_paused;
 
     bool error;
@@ -328,6 +329,14 @@ static void Decoder_SeekPreviousFrame(vlc_input_decoder_t *owner, int steps,
     }
 }
 
+static void Decoder_NotifyFrameNext(vlc_input_decoder_t *owner, int status)
+{
+    if (owner->flush_frame)
+        owner->flush_frame = false;
+    else
+        decoder_Notify(owner, frame_next_status, status);
+}
+
 static void Decoder_PausedForNextFrame(vlc_input_decoder_t *owner)
 {
     vlc_fifo_Assert(owner->p_fifo);
@@ -348,7 +357,7 @@ static void Decoder_PausedForNextFrame(vlc_input_decoder_t *owner)
     assert(next_request_count >= owner->frames_countdown);
     /* Notify for pictures that are processes by the vout */
     for (int i = 0; i < next_request_count - owner->frames_countdown; ++i)
-        decoder_Notify(owner, frame_next_status, 0);
+        Decoder_NotifyFrameNext(owner, 0);
 }
 
 static void Decoder_DisplayPreviousFrame(vlc_input_decoder_t *owner, picture_t *pic)
@@ -1557,7 +1566,7 @@ static int ModuleThread_PlayVideo( vlc_input_decoder_t *p_owner, picture_t *p_pi
     {
         p_owner->frames_countdown--;
         vout_PutPicture(p_vout, p_picture);
-        decoder_Notify(p_owner, frame_next_status, 0);
+        Decoder_NotifyFrameNext(p_owner, 0);
         return VLC_SUCCESS;
     }
 
@@ -1963,7 +1972,7 @@ static void Decoder_VideoDrained(vlc_input_decoder_t *owner)
              * next queue while draining. This could happen with a burst of
              * next-frame request near EOF. */
             owner->frames_countdown = 0;
-            decoder_Notify(owner, frame_next_status, -EAGAIN);
+            Decoder_NotifyFrameNext(owner, -EAGAIN);
         }
     }
     else if(owner->frames_countdown == -1)
@@ -2207,6 +2216,7 @@ CreateDecoder( vlc_object_t *p_parent, const struct vlc_input_decoder_cfg *cfg )
     p_owner->output_paused = p_owner->paused = false;
     p_owner->output_pause_date = p_owner->pause_date = VLC_TICK_INVALID;
     p_owner->frames_countdown = 0;
+    p_owner->flush_frame = false;
 
     p_owner->b_waiting = false;
     p_owner->b_first = true;
@@ -2823,7 +2833,10 @@ void vlc_input_decoder_Flush( vlc_input_decoder_t *p_owner )
      * to display one frame/subtitle */
     if( p_owner->paused && ( cat == VIDEO_ES || cat == SPU_ES )
      && p_owner->frames_countdown == 0 )
+    {
         p_owner->frames_countdown = 1;
+        p_owner->flush_frame = true;
+    }
 
     if ( p_owner->p_sout_input != NULL )
     {
@@ -2931,6 +2944,7 @@ void vlc_input_decoder_ChangePause( vlc_input_decoder_t *p_owner,
     p_owner->paused = b_paused;
     p_owner->pause_date = i_date;
     p_owner->frames_countdown = 0;
+    p_owner->flush_frame = false;
     vlc_fifo_Signal( p_owner->p_fifo );
     vlc_fifo_Unlock( p_owner->p_fifo );
 }
@@ -3083,6 +3097,7 @@ void vlc_input_decoder_FramePrevious(vlc_input_decoder_t *owner)
     if (owner->frames_countdown != -1)
     {
         owner->frames_countdown = -1;
+        owner->flush_frame = false;
 
         owner->video.pf_pts = vout_FlushAll(owner->video.vout);
     }
