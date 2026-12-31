@@ -534,6 +534,13 @@ vlc_player_UpdateTimer(vlc_player_t *player, vlc_es_id_t *es_source,
             vlc_mutex_unlock(&player->timer.lock);
             return;
         }
+
+        /* The input gave its time since the seek */
+        if (!player->timer.best_source.seeking)
+        {
+            player->timer.seek_ts = VLC_TICK_INVALID;
+            player->timer.seek_position = -1;
+        }
     }
 
     assert(point->ts != VLC_TICK_INVALID);
@@ -601,7 +608,10 @@ vlc_player_GetTimerPoint(vlc_player_t *player, bool *seeking,
     vlc_mutex_lock(&player->timer.lock);
     bool timer_seeking = player->timer.seek_ts != VLC_TICK_INVALID
                       || player->timer.seek_position >= 0.0f;
-    if (*seeking && timer_seeking)
+    /* After the flush, there is no point until the seek is output */
+    if (timer_seeking
+     && (*seeking
+      || player->timer.best_source.point.system_date == VLC_TICK_INVALID))
     {
         if (out_ts != NULL)
         {
@@ -615,6 +625,7 @@ vlc_player_GetTimerPoint(vlc_player_t *player, bool *seeking,
                 goto end;
             *out_pos = player->timer.seek_position;
         }
+        *seeking = true;
         ret = VLC_SUCCESS;
         goto end;
     }
