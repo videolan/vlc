@@ -1,5 +1,5 @@
 /*****************************************************************************
- * VLCLibraryImageCacheTest.m: Artist thumbnail selection tests
+ * VLCLibraryImageCacheTest.m: Library thumbnail tests
  *****************************************************************************
  * Copyright (C) 2026 VLC authors and VideoLAN
  *
@@ -25,7 +25,9 @@
 #import "extensions/NSImage+VLCAdditions.h"
 #import "library/VLCLibraryDataTypes.h"
 #import "library/VLCLibraryImageCache.h"
+#import "tests/VLCInputItemTestSupport.h"
 
+static const int64_t VLCArtworkTestMediaID = 42;
 static const NSInteger VLCArtistProfilePixels = 32;
 static const NSInteger VLCTrackArtworkPixels = 48;
 
@@ -49,6 +51,7 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
 @interface VLCLibraryImageCache (VLCImageCacheTesting)
 
 + (instancetype)sharedImageCache;
+- (void)generateThumbnailForMediaItem:(int64_t)mediaID;
 - (instancetype)initWithThumbnailCacheDirectory:(nullable NSString *)thumbnailCacheDirectory;
 
 @end
@@ -75,6 +78,7 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
 
 @interface VLCArtworkTestTrack : VLCMediaLibraryMediaItem
 @property (copy, nonatomic) NSString *artworkMRL;
+@property (nonatomic) vlc_ml_media_type_t trackType;
 @end
 
 @implementation VLCArtworkTestTrack
@@ -86,12 +90,17 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
 
 - (BOOL)smallArtworkGenerated
 {
-    return YES;
+    return self.artworkMRL != nil;
 }
 
 - (vlc_ml_media_type_t)mediaType
 {
-    return VLC_ML_MEDIA_TYPE_AUDIO;
+    return self.trackType;
+}
+
+- (int64_t)libraryID
+{
+    return VLCArtworkTestMediaID;
 }
 
 @end
@@ -116,6 +125,7 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
 {
     NSURL *_fixtureDirectory;
     VLCArtworkTestTrack *_track;
+    NSUInteger _thumbnailRequests;
 }
 @end
 
@@ -141,6 +151,7 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
     NSURL * const trackURL = [_fixtureDirectory URLByAppendingPathComponent:@"track.png"];
     XCTAssertTrue([VLCArtworkTestPNG(VLCTrackArtworkPixels) writeToURL:trackURL atomically:YES]);
     _track = [[VLCArtworkTestTrack alloc] init];
+    _track.trackType = VLC_ML_MEDIA_TYPE_AUDIO;
     _track.artworkMRL = trackURL.absoluteString;
 }
 
@@ -150,6 +161,60 @@ static NSData *VLCArtworkTestPNG(NSInteger size)
         [NSFileManager.defaultManager removeItemAtURL:_fixtureDirectory error:NULL];
     }
     [super tearDown];
+}
+
+- (void)requestMissingArtwork
+{
+    _track.artworkMRL = nil;
+    XCTestExpectation * const completed = [self expectationWithDescription:@"Placeholder delivered"];
+    const NSSize placeholderSize = NSImage.VLCNoArtImage.size;
+    [VLCLibraryImageCache thumbnailForLibraryItem:_track
+                                   withCompletion:^(const NSImage *image) {
+        XCTAssertTrue(NSThread.isMainThread);
+        XCTAssertTrue(NSEqualSizes(image.size, placeholderSize));
+        [completed fulfill];
+    }];
+    [self waitForExpectations:@[completed] timeout:5.];
+}
+
+- (void)observeThumbnailRequests
+{
+    [self replaceInstanceMethod:@selector(generateThumbnailForMediaItem:)
+                        onClass:VLCLibraryImageCache.class
+                      withBlock:^(id __unused cache, int64_t mediaID) {
+        XCTAssertTrue(NSThread.isMainThread);
+        XCTAssertEqual(mediaID, VLCArtworkTestMediaID);
+        self->_thumbnailRequests++;
+    }];
+}
+
+- (void)testMissingVideoArtworkRequestsThumbnail
+{
+    _track.trackType = VLC_ML_MEDIA_TYPE_VIDEO;
+    [self observeThumbnailRequests];
+    [self requestMissingArtwork];
+    XCTAssertEqual(_thumbnailRequests, 1U);
+}
+
+- (void)testQueuedRequestAfterInterfaceRelease
+{
+    _track.trackType = VLC_ML_MEDIA_TYPE_VIDEO;
+    // Any use of this invalid interface crashes, like a freed one would.
+    VLCInputItemTestSetInterface((intf_thread_t *)0x1000);
+
+    // The interface is cleared before the queued request runs.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        VLCInputItemTestSetInterface(NULL);
+    });
+    [self requestMissingArtwork];
+    XCTAssertEqual(getMediaLibrary(), NULL);
+}
+
+- (void)testMissingAudioArtworkSkipsThumbnail
+{
+    [self observeThumbnailRequests];
+    [self requestMissingArtwork];
+    XCTAssertEqual(_thumbnailRequests, 0U);
 }
 
 - (VLCArtworkTestArtist *)artistWithArtworkURL:(NSURL *)artworkURL
