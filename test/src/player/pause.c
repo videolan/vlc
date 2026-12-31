@@ -9,27 +9,6 @@
 #include "timers.h"
 
 static struct report_timer
-wait_timer_report(vlc_player_t *player, struct timer_state *timer,
-                  unsigned type)
-{
-    struct report_timer *r_found = NULL;
-    player_lock_timer(player, timer);
-    for (;;)
-    {
-        struct report_timer *r = timer_state_wait_next_report(timer);
-        if (r->type == type)
-        {
-            r_found = r;
-            break;
-        }
-    }
-    assert(r_found != NULL);
-    struct report_timer ret_timer = *r_found;
-    player_unlock_timer(player, timer);
-    return ret_timer;
-}
-
-static struct report_timer
 get_timer_report(vlc_player_t *player, struct timer_state *timer)
 {
     player_lock_timer(player, timer);
