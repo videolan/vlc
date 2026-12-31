@@ -57,7 +57,6 @@ const NSUInteger kVLCCompositeImageDefaultCompositedGridItemCount = 4;
 {
     NSCache *_imageCache;
     NSImage *_noArtImage;
-    vlc_medialibrary_t *_p_libraryInstance;
     NSString *_thumbnailCacheDirectory;
     NSMutableDictionary<NSString *, VLCThumbnailRequest *> *_pendingThumbnailRequests;
     NSMutableDictionary<NSString *, NSMutableArray<void (^)(const NSImage *)> *> *_pendingRemoteArtworkRequests;
@@ -408,10 +407,14 @@ static NSString *thumbnailHashForString(NSString *string)
         });
     } else if ([libraryItem isKindOfClass:[VLCMediaLibraryMediaItem class]]) {
         VLCMediaLibraryMediaItem * const mediaItem = (VLCMediaLibraryMediaItem *)libraryItem;
-        if (mediaItem.mediaType != VLC_ML_MEDIA_TYPE_AUDIO) {
-            [self generateThumbnailForMediaItem:mediaItem.libraryID];
-        }
+        const BOOL needsThumbnail = mediaItem.mediaType != VLC_ML_MEDIA_TYPE_AUDIO;
+        const int64_t mediaID = mediaItem.libraryID;
         dispatch_async(dispatch_get_main_queue(), ^{
+            // The shared cache outlives the interface, which is cleared on the
+            // main thread. Look up the media library from the same thread.
+            if (needsThumbnail) {
+                [self generateThumbnailForMediaItem:mediaID];
+            }
             completionHandler(self->_noArtImage);
         });
     } else {
@@ -423,10 +426,11 @@ static NSString *thumbnailHashForString(NSString *string)
 
 - (void)generateThumbnailForMediaItem:(int64_t)mediaID
 {
-    if (!_p_libraryInstance) {
-        _p_libraryInstance = vlc_ml_instance_get(getIntf());
-    }
-    vlc_ml_media_generate_thumbnail(_p_libraryInstance,
+    vlc_medialibrary_t * const library = getMediaLibrary();
+    if (!library)
+        return;
+
+    vlc_ml_media_generate_thumbnail(library,
                                     mediaID,
                                     VLC_ML_THUMBNAIL_SMALL,
                                     kVLCDesiredThumbnailWidth,

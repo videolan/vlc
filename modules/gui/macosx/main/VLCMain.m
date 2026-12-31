@@ -217,6 +217,8 @@ int OpenIntf (vlc_object_t *p_this)
             dispatch_semaphore_signal(sem);
             [NSApp run];
         }
+        // CloseIntf returns once this is posted and the interface is then freed.
+        p_interface_thread = NULL;
         vlc_sem_post(&g_wait_quit);
     });
     CFRunLoopWakeUp(CFRunLoopGetMain());
