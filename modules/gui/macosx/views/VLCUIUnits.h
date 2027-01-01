@@ -139,6 +139,7 @@ extern NSString * const VLCLibraryCollectionViewItemAdjustmentKey;
 @property (class, readonly) const CGFloat librarySplitViewMainViewMinimumWidth;
 @property (class, readonly) const CGFloat libraryWindowNavSidebarMinWidth;
 @property (class, readonly) const CGFloat libraryWindowNavSidebarMaxWidth;
+@property (class, readonly) const CGFloat libraryWindowPlayQueueSidebarMinWidth;
 @property (class, readonly) const CGFloat libraryWindowPlayQueueSidebarMaxWidth;
 
 @property (class, readonly) const CGFloat largePlaybackControlButtonSize;

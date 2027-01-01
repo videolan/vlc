@@ -475,6 +475,11 @@ NSString * const VLCLibraryCollectionViewItemAdjustmentKey = @"VLCLibraryCollect
     return 300.;
 }
 
++ (const CGFloat)libraryWindowPlayQueueSidebarMinWidth
+{
+    return 240.;
+}
+
 + (const CGFloat)libraryWindowPlayQueueSidebarMaxWidth
 {
     return 400.;

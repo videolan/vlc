@@ -140,6 +140,7 @@ static const CGFloat VLCSidebarPreferredThicknessFraction = 0.2;
         [[VLCLibraryWindowPlayQueueSidebarViewController alloc] initWithLibraryWindow:self.libraryWindow];
     _playQueueSidebarItem = [NSSplitViewItem splitViewItemWithViewController:_playQueueSidebarViewController];
     _playQueueSidebarItem.preferredThicknessFraction = VLCSidebarPreferredThicknessFraction;
+    _playQueueSidebarItem.minimumThickness = VLCUIUnits.libraryWindowPlayQueueSidebarMinWidth;
     _playQueueSidebarItem.maximumThickness = VLCUIUnits.libraryWindowPlayQueueSidebarMaxWidth;
     _playQueueSidebarItem.canCollapse = YES;
     _playQueueSidebarItem.collapseBehavior = NSSplitViewItemCollapseBehaviorPreferResizingSiblingsWithFixedSplitView;
